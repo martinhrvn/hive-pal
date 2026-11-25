@@ -97,7 +97,9 @@
     "teams": "Tímy",
     "addApiary": "Pridať včelnicu",
     "noApiarySelected": "Žiadna včelnica nie je vybraná",
-    "selectOrCreate": "Vyberte alebo vytvorte včelnicu"
+    "selectOrCreate": "Vyberte alebo vytvorte včelnicu",
+    "allApiaries": "Všetky včelnice",
+    "allApiariesSubtitle": "Zobrazenie všetkých včelníc"
   },
   "map": {
     "selectLocation": "Vybrať polohu včelnice",
@@ -114,17 +116,19 @@
     "copied": "URL odberu bolo skopírované do schránky",
     "copyFailed": "Nepodarilo sa skopírovať do schránky",
     "readOnlyNote": "Táto URL poskytuje prístup len na čítanie k vášmu plánu prehliadok. Obnovenie URL zneplatní predchádzajúce.",
-    "copyUrl": "Kopírovať URL"
+    "copyUrl": "Kopírovať URL",
+    "includeScheduledInspections": "Zahrnúť automaticky vygenerované prehliadky",
+    "updateFailed": "Nepodarilo sa aktualizovať nastavenie kalendára"
   },
   "form": {
     "namePlaceholder": "Názov včelnice",
     "locationPlaceholder": "Popis polohy",
     "inspectionType": {
-      "label": "",
-      "placeholder": "",
-      "dataDriven": "",
-      "subjective": "",
-      "description": ""
+      "label": "Typ prehliadky",
+      "placeholder": "Vyber typ prehliadky",
+      "dataDriven": "Na základe dát",
+      "subjective": "Subjektívny",
+      "description": "Metóda  výpočtu z dát využíva počty snímok a automatické bodovanie. Metóda . Subjektívne sa využíva kvalitatívne hodnotenie na škále 0 – 10."
     }
   },
   "roles": {
