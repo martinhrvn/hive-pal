@@ -56,6 +56,11 @@ services:
       SMTP_SECURE: ${SMTP_SECURE}
       SMTP_USER: ${SMTP_USER}
       FROM_EMAIL: noreply@hivepal.app
+      # Google / Facebook sign-in: a button shows once both id and secret are set.
+      GOOGLE_CLIENT_ID: '${GOOGLE_CLIENT_ID:-}'
+      GOOGLE_CLIENT_SECRET: '${GOOGLE_CLIENT_SECRET:-}'
+      FACEBOOK_CLIENT_ID: '${FACEBOOK_CLIENT_ID:-}'
+      FACEBOOK_CLIENT_SECRET: '${FACEBOOK_CLIENT_SECRET:-}'
       FRONTEND_URL: 'https://${DOMAIN:-localhost}'
     depends_on:
       postgres:
