@@ -12,6 +12,7 @@ import { McpScopeService } from '../mcp-scope.service';
 import {
   McpContext,
   READ_ONLY,
+  UPDATE,
   WRITE,
   apiaryIdArg,
   canWrite,
@@ -87,7 +88,7 @@ export function registerTaskTools(
     {
       title: 'Create todo',
       description:
-        'Add an item to the todo list. Set hiveId for a hive task; otherwise apiaryId is required. Confirm the wording with the user first.',
+        'Add an item to the todo list. Set hiveId for a hive task; otherwise apiaryId is required.',
       inputSchema: {
         ...createTodoSchema.shape,
         apiaryId: z
@@ -111,7 +112,7 @@ export function registerTaskTools(
       description:
         'Change a todo item, e.g. mark it done with completed: true or move its due date.',
       inputSchema: { todoId: z.uuid(), ...updateTodoSchema.shape },
-      annotations: { ...WRITE, idempotentHint: true },
+      annotations: UPDATE,
     },
     async ({ todoId, ...changes }) => {
       const filter = await deps.scope.resolve(ctx.userId);
@@ -125,9 +126,9 @@ export function registerTaskTools(
     {
       title: 'Dismiss alert',
       description:
-        'Dismiss an alert the user has dealt with or wants to ignore. Confirm with the user first.',
+        'Dismiss an alert the user has dealt with or wants to ignore.',
       inputSchema: { alertId: z.uuid() },
-      annotations: { ...WRITE, idempotentHint: true },
+      annotations: UPDATE,
     },
     async ({ alertId }) => {
       const filter = await deps.scope.resolve(ctx.userId);

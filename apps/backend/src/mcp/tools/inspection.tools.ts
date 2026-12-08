@@ -60,9 +60,6 @@ const hasTimeOfDay = (dateTime: string): boolean => {
 const FEEDING_HINT =
   'For a FEEDING, set details.feedTypeId to an id from list_feed_types and give amount with unit g, kg, ml or l; the sugar and gram totals are calculated from the feed type.';
 
-const CONFIRM_FIRST =
-  'Summarise what will be recorded and get the user to confirm before calling this.';
-
 export function registerInspectionTools(
   server: McpServer,
   ctx: McpContext,
@@ -202,7 +199,7 @@ export function registerInspectionTools(
     'create_inspection',
     {
       title: 'Record inspection',
-      description: `Record a hive inspection, optionally with observations and actions taken during it (e.g. feeding, treatment). Use a past or current date for a completed inspection, a future one to schedule it. A date with a time of day is saved at that time unless isAllDay is set. ${FEEDING_HINT} Returns the stored inspection, including its score. ${CONFIRM_FIRST}`,
+      description: `Record a hive inspection, optionally with observations and actions taken during it (e.g. feeding, treatment). Use a past or current date for a completed inspection, a future one to schedule it. A date with a time of day is saved at that time unless isAllDay is set. ${FEEDING_HINT} Returns the stored inspection, including its score.`,
       inputSchema: createInspectionSchema.omit({ id: true }).shape,
       annotations: WRITE,
     },
@@ -221,7 +218,7 @@ export function registerInspectionTools(
     'record_action',
     {
       title: 'Record action',
-      description: `Record a standalone action on a hive outside an inspection, such as a feeding, treatment or note. ${FEEDING_HINT} ${CONFIRM_FIRST}`,
+      description: `Record a standalone action on a hive outside an inspection, such as a feeding, treatment or note. ${FEEDING_HINT}`,
       inputSchema: createStandaloneActionSchema.shape,
       annotations: WRITE,
     },
