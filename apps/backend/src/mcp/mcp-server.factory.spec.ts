@@ -93,6 +93,31 @@ describe('McpServerFactory', () => {
     expect(JSON.stringify(recordAction?.inputSchema)).toContain('SYRUP_2_1');
   });
 
+  it('gives every tool a title and annotations, and no behaviour instructions', async () => {
+    const { client } = await connect([MCP_READ_SCOPE, MCP_WRITE_SCOPE]);
+    const { tools } = await client.listTools();
+    expect(tools).toHaveLength(19);
+    for (const tool of tools) {
+      expect(tool.title).toBeTruthy();
+      expect(typeof tool.annotations?.readOnlyHint).toBe('boolean');
+      if (!tool.annotations?.readOnlyHint) {
+        expect(typeof tool.annotations?.destructiveHint).toBe('boolean');
+      }
+      // Directory review: a description says what the tool does, not how the
+      // model should behave. Clients decide on confirmation from annotations.
+      expect(tool.description).not.toMatch(/confirm/i);
+    }
+    const destructive = tools
+      .filter((t) => t.annotations?.destructiveHint)
+      .map((t) => t.name)
+      .sort((a, b) => a.localeCompare(b));
+    expect(destructive).toEqual([
+      'dismiss_alert',
+      'update_queen',
+      'update_todo',
+    ]);
+  });
+
   it('publishes flat tool schemas without $ref or unrepresentable types', async () => {
     const { client } = await connect([MCP_READ_SCOPE, MCP_WRITE_SCOPE]);
     const { tools } = await client.listTools();

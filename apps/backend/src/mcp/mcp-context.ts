@@ -43,9 +43,20 @@ export const apiaryIdArg = z
   );
 
 export const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
+/** Adds a record and leaves existing ones as they are. */
 export const WRITE = {
   readOnlyHint: false,
   destructiveHint: false,
+  openWorldHint: false,
+} as const;
+/**
+ * Overwrites fields of an existing record, which the MCP spec counts as a
+ * destructive update. Repeating a call with the same arguments changes nothing.
+ */
+export const UPDATE = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: true,
   openWorldHint: false,
 } as const;
 
