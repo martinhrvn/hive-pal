@@ -112,6 +112,10 @@ const table = useDataTable({
 });
 ```
 
+With `manualPagination` the table does not reset the page on a new sort or
+search: do it in your `onSortingChange` / `onGlobalFilterChange`, so one user
+action is one state update.
+
 ## Pieces
 
 - `RowLink` / `RowLinkHint`: a link stretched over the whole row, and the

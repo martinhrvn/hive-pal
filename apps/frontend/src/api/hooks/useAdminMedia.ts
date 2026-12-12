@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../client';
 import type {
-  AdminMediaListQuery,
+  AdminMediaListParams,
   AdminMediaListResponse,
   AdminMediaStatsResponse,
   AdminMediaType,
@@ -9,14 +9,14 @@ import type {
 
 const ADMIN_MEDIA_KEYS = {
   all: ['admin', 'media'] as const,
-  list: (params: Partial<AdminMediaListQuery>) =>
+  list: (params: AdminMediaListParams) =>
     [...ADMIN_MEDIA_KEYS.all, 'list', params] as const,
   stats: () => [...ADMIN_MEDIA_KEYS.all, 'stats'] as const,
   downloadUrl: (type: AdminMediaType, id: string) =>
     [...ADMIN_MEDIA_KEYS.all, 'download-url', type, id] as const,
 };
 
-export const useAdminMediaList = (params: Partial<AdminMediaListQuery>) => {
+export const useAdminMediaList = (params: AdminMediaListParams) => {
   return useQuery<AdminMediaListResponse>({
     queryKey: ADMIN_MEDIA_KEYS.list(params),
     queryFn: async () => {

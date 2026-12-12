@@ -70,6 +70,8 @@ export class FeedbackController {
     return this.feedbackService.findAll({
       type: query.type,
       status: query.status,
+      sort: query.sort,
+      order: query.order,
       limit: query.limit ?? 50,
       offset: query.offset ?? 0,
     });

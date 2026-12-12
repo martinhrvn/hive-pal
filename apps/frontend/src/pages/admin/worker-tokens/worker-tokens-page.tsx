@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import {
   useWorkerTokens,
@@ -7,13 +7,10 @@ import {
   useWorkerStatus,
 } from '@/api/hooks/useWorkerTokens';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DataTable,
+  useDataTable,
+  type DataTableColumn,
+} from '@/components/data-table';
 import {
   Card,
   CardContent,
@@ -45,14 +42,124 @@ const isWorkerOnline = (lastSeenAt: string | Date | null): boolean => {
   return Date.now() - last < 2 * 60 * 1000;
 };
 
-const WorkerTokensPage: React.FC = () => {
+type TokenState = 'revoked' | 'online' | 'idle';
+
+const tokenState = (token: WorkerToken): TokenState => {
+  if (token.revokedAt) return 'revoked';
+  return isWorkerOnline(token.lastSeenAt) ? 'online' : 'idle';
+};
+
+const TokenStateBadge = ({ state }: { state: TokenState }) => {
+  const { t } = useTranslation('admin');
+  if (state === 'revoked') {
+    return <Badge variant="destructive">{t('workerTokens.revoked')}</Badge>;
+  }
+  if (state === 'online') {
+    return (
+      <Badge>
+        <span className="mr-1 inline-block size-2 rounded-full bg-success" />
+        {t('workerTokens.online')}
+      </Badge>
+    );
+  }
+  return <Badge variant="secondary">{t('workerTokens.idle')}</Badge>;
+};
+
+const useWorkerTokenColumns = (
+  onRevoke: (id: string) => void,
+  isRevoking: boolean,
+) => {
   const { t } = useTranslation(['admin', 'common']);
   const { formatDate } = useDateFormat();
+  return useMemo<DataTableColumn<WorkerToken>[]>(
+    () => [
+      {
+        id: 'name',
+        header: t('table.name'),
+        accessorFn: token => token.name,
+        meta: { cellClassName: 'font-medium' },
+      },
+      {
+        id: 'prefix',
+        header: t('table.prefix'),
+        accessorFn: token => token.prefix,
+        meta: { cellClassName: 'font-mono text-xs' },
+        cell: ({ row }) =>
+          t('workerTokens.prefixValue', { prefix: row.prefix }),
+      },
+      {
+        id: 'created',
+        header: t('table.created'),
+        accessorFn: token => new Date(token.createdAt),
+        cell: ({ row }) => formatDate(row.createdAt),
+      },
+      {
+        id: 'lastSeen',
+        header: t('table.lastSeen'),
+        accessorFn: token =>
+          token.lastSeenAt ? new Date(token.lastSeenAt) : null,
+        sortDescFirst: true,
+        cell: ({ row }) =>
+          row.lastSeenAt ? (
+            <span title={new Date(row.lastSeenAt).toISOString()}>
+              {formatDistanceToNow(new Date(row.lastSeenAt), {
+                addSuffix: true,
+              })}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">
+              {t('workerTokens.never')}
+            </span>
+          ),
+      },
+      {
+        id: 'status',
+        header: t('table.status'),
+        accessorFn: token => tokenState(token),
+        cell: ({ row }) => <TokenStateBadge state={tokenState(row)} />,
+      },
+      {
+        id: 'actions',
+        header: <span className="sr-only">{t('common:actions.actions')}</span>,
+        meta: { align: 'right' },
+        cell: ({ row }) =>
+          !row.revokedAt && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive"
+              onClick={() => onRevoke(row.id)}
+              disabled={isRevoking}
+              aria-label={t('workerTokens.revoke')}
+              title={t('workerTokens.revoke')}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          ),
+      },
+    ],
+    [t, formatDate, onRevoke, isRevoking],
+  );
+};
+
+const WorkerTokensPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common']);
   const isAdmin = useIsAdmin();
   const { data: tokens = [], isLoading, refetch } = useWorkerTokens();
   const { data: status } = useWorkerStatus();
   const createMutation = useCreateWorkerToken();
   const revokeMutation = useRevokeWorkerToken();
+
+  const columns = useWorkerTokenColumns(
+    revokeMutation.mutate,
+    revokeMutation.isPending,
+  );
+  const table = useDataTable({
+    data: tokens,
+    columns,
+    getRowId: token => token.id,
+    features: { sorting: true },
+  });
 
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState('');
@@ -82,11 +189,15 @@ const WorkerTokensPage: React.FC = () => {
     setCreateOpen(false);
   };
 
-  const handleCopy = async () => {
+  const handleCopy = () => {
     if (!createdToken) return;
-    await navigator.clipboard.writeText(createdToken);
-    setCopied(true);
-    toast.success(t('workerTokens.copied'));
+    navigator.clipboard.writeText(createdToken).then(
+      () => {
+        setCopied(true);
+        toast.success(t('workerTokens.copied'));
+      },
+      () => toast.error(t('common:messages.errorOccurred')),
+    );
   };
 
   return (
@@ -103,12 +214,12 @@ const WorkerTokensPage: React.FC = () => {
                 disabled={isLoading}
               >
                 <RefreshCw
-                  className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`}
+                  className={`size-4 mr-2 ${isLoading ? 'animate-spin' : ''}`}
                 />
                 {t('common:actions.refresh')}
               </Button>
               <Button size="sm" onClick={() => setCreateOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
+                <Plus className="size-4 mr-2" />
                 {t('workerTokens.newToken')}
               </Button>
             </div>
@@ -118,8 +229,10 @@ const WorkerTokensPage: React.FC = () => {
             {status && (
               <span className="block mt-1">
                 <span
-                  className={`inline-block h-2 w-2 rounded-full mr-2 ${
-                    status.workersOnline > 0 ? 'bg-green-500' : 'bg-gray-400'
+                  className={`inline-block size-2 rounded-full mr-2 ${
+                    status.workersOnline > 0
+                      ? 'bg-success'
+                      : 'bg-muted-foreground/60'
                   }`}
                 />
                 {status.workersOnline > 0
@@ -142,101 +255,15 @@ const WorkerTokensPage: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('table.name')}</TableHead>
-                  <TableHead>{t('table.prefix')}</TableHead>
-                  <TableHead>{t('table.created')}</TableHead>
-                  <TableHead>{t('table.lastSeen')}</TableHead>
-                  <TableHead>{t('table.status')}</TableHead>
-                  <TableHead>{t('common:actions.actions')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8">
-                      {t('common:status.loading')}
-                    </TableCell>
-                  </TableRow>
-                ) : tokens.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className="text-center py-8 text-muted-foreground"
-                    >
-                      {t('workerTokens.empty')}
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  tokens.map((token: WorkerToken) => {
-                    const revoked = Boolean(token.revokedAt);
-                    const online = !revoked && isWorkerOnline(token.lastSeenAt);
-                    return (
-                      <TableRow key={token.id}>
-                        <TableCell className="font-medium">
-                          {token.name}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {t('workerTokens.prefixValue', {
-                            prefix: token.prefix,
-                          })}
-                        </TableCell>
-                        <TableCell>{formatDate(token.createdAt)}</TableCell>
-                        <TableCell>
-                          {token.lastSeenAt ? (
-                            <span
-                              title={new Date(token.lastSeenAt).toISOString()}
-                            >
-                              {formatDistanceToNow(new Date(token.lastSeenAt), {
-                                addSuffix: true,
-                              })}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">
-                              {t('workerTokens.never')}
-                            </span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {revoked ? (
-                            <Badge variant="destructive">
-                              {t('workerTokens.revoked')}
-                            </Badge>
-                          ) : online ? (
-                            <Badge>
-                              <span className="inline-block h-2 w-2 rounded-full bg-green-500 mr-1" />
-                              {t('workerTokens.online')}
-                            </Badge>
-                          ) : (
-                            <Badge variant="secondary">
-                              {t('workerTokens.idle')}
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {!revoked && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive"
-                              onClick={() => revokeMutation.mutate(token.id)}
-                              disabled={revokeMutation.isPending}
-                              title={t('workerTokens.revoke')}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </div>
+          <DataTable
+            table={table}
+            isLoading={isLoading}
+            emptyState={
+              <p className="py-8 text-center text-muted-foreground">
+                {t('workerTokens.empty')}
+              </p>
+            }
+          />
         </CardContent>
       </Card>
 
@@ -265,9 +292,9 @@ const WorkerTokensPage: React.FC = () => {
                   title={t('workerTokens.copy')}
                 >
                   {copied ? (
-                    <Check className="h-4 w-4" />
+                    <Check className="size-4" />
                   ) : (
-                    <Copy className="h-4 w-4" />
+                    <Copy className="size-4" />
                   )}
                 </Button>
               </div>

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FeedbackType, FeedbackStatus, Prisma } from '@/prisma/client';
+import type { FeedbackSort } from 'shared-schemas';
 
 interface CreateFeedbackData {
   userId?: string | null;
@@ -13,6 +14,8 @@ interface CreateFeedbackData {
 interface FindAllOptions {
   type?: FeedbackType;
   status?: FeedbackStatus;
+  sort?: FeedbackSort;
+  order?: 'asc' | 'desc';
   limit?: number;
   offset?: number;
 }
@@ -68,9 +71,11 @@ export class FeedbackService {
             },
           },
         },
-        orderBy: {
-          createdAt: 'desc',
-        },
+        // The id tiebreak keeps pages stable when the sort value repeats.
+        orderBy: [
+          { [options.sort ?? 'createdAt']: options.order ?? 'desc' },
+          { id: 'asc' },
+        ],
         take: limit || 50,
         skip: offset || 0,
       }),

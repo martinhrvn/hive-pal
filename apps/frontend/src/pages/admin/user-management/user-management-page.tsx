@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchX, UserPlus } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
@@ -11,7 +11,9 @@ import {
   ColumnVisibilityMenu,
   DataTable,
   useDataTable,
+  type SortingState,
 } from '@/components/data-table';
+import type { AdminUserSort } from 'shared-schemas';
 import { EmptyState } from '@/components/dashboard/empty-state';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -21,6 +23,18 @@ import { UsersToolbar } from './users-toolbar';
 import { useUserColumns } from './use-user-columns';
 import { useUserActions } from './use-user-actions';
 import { USERS_PAGE_SIZE, useUserListParams } from './use-user-list-params';
+
+/** Table column id → the API's sort field, and back. */
+const SORT_BY_COLUMN: Record<string, AdminUserSort> = {
+  user: 'email',
+  lastLogin: 'lastLoginAt',
+  created: 'createdAt',
+};
+const COLUMN_BY_SORT: Record<AdminUserSort, string> = {
+  email: 'user',
+  lastLoginAt: 'lastLogin',
+  createdAt: 'created',
+};
 
 export default function UserManagementPage() {
   const { t } = useTranslation('admin');
@@ -32,6 +46,8 @@ export default function UserManagementPage() {
     search: filters.search.trim() || undefined,
     role: filters.role,
     status: filters.status,
+    sort: filters.sort,
+    order: filters.order,
     page: filters.page,
     pageSize: USERS_PAGE_SIZE,
   });
@@ -40,21 +56,36 @@ export default function UserManagementPage() {
 
   const { openAction, dialogs } = useUserActions();
   const columns = useUserColumns(currentUser?.id, openAction);
-  // The server paginates: the page number lives in the URL and the table
-  // only reflects it.
+  // The server sorts and paginates: sort and page live in the URL and the
+  // table only reflects them.
+  const sorting = useMemo<SortingState>(
+    () =>
+      filters.sort
+        ? [{ id: COLUMN_BY_SORT[filters.sort], desc: filters.order !== 'asc' }]
+        : [],
+    [filters.sort, filters.order],
+  );
   const table = useDataTable({
     data: data?.items,
     columns,
     getRowId: user => user.id,
     features: {
+      sorting: true,
       pagination: { pageSize: USERS_PAGE_SIZE },
       columnVisibility: 'admin-users',
     },
+    manualSorting: true,
     manualPagination: true,
     rowCount: data?.total,
     state: {
+      sorting,
       pagination: { pageIndex: filters.page - 1, pageSize: USERS_PAGE_SIZE },
     },
+    onSortingChange: ([sort]) =>
+      setFilters({
+        sort: sort && SORT_BY_COLUMN[sort.id],
+        order: sort && (sort.desc ? 'desc' : 'asc'),
+      }),
     onPaginationChange: ({ pageIndex }) => setFilters({ page: pageIndex + 1 }),
   });
 

@@ -303,6 +303,16 @@
         "created": "Vytvorené",
         "progress": "Priebeh"
       },
+      "types": {
+        "EXPORT": "Export",
+        "IMPORT": "Import"
+      },
+      "statuses": {
+        "PENDING": "Čaká",
+        "RUNNING": "Prebieha",
+        "COMPLETED": "Dokončené",
+        "FAILED": "Zlyhalo"
+      },
       "failed": "Zlyhalo",
       "expired": "Vypršalo",
       "viewSummary": "Zobraziť súhrn",
@@ -490,7 +500,8 @@
       "stores": "Zásoby",
       "queen": "Matka",
       "lastInspection": "Posledná prehliadka",
-      "kgValue": "{{value}} kg"
+      "kgValue": "{{value}} kg",
+      "notAvailable": "Nedostupné"
     },
     "charts": {
       "hiveScoreTrends": "Trendy skóre úľov",

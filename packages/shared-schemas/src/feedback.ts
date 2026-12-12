@@ -40,8 +40,18 @@ export type UpdateFeedbackStatusDto = z.infer<
   typeof updateFeedbackStatusSchema
 >;
 
+export const feedbackSortSchema = z.enum([
+  'createdAt',
+  'type',
+  'status',
+  'subject',
+]);
+export type FeedbackSort = z.infer<typeof feedbackSortSchema>;
+
 // Feedback filters schema for GET requests
 export const feedbackFiltersSchema = z.object({
+  sort: feedbackSortSchema.optional(),
+  order: z.enum(['asc', 'desc']).optional(),
   type: z
     .enum([FeedbackType.BUG, FeedbackType.SUGGESTION, FeedbackType.OTHER])
     .optional(),

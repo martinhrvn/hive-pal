@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { sortMediaItems } from './sort-media-items';
 import { FileUploadService } from '../storage/file-upload.service';
 import {
   AdminMediaItem,
@@ -23,7 +24,8 @@ export class AdminMediaService {
   ) {}
 
   async list(query: AdminMediaListQuery): Promise<AdminMediaListResponse> {
-    const { type, apiaryId, userId, search, page, pageSize } = query;
+    const { type, apiaryId, userId, search, sort, order, page, pageSize } =
+      query;
 
     const sources: Record<AdminMediaType, SourceFetcher> = {
       photo: (s, a, u) => this.fetchPhotos(s, a, u),
@@ -36,12 +38,7 @@ export class AdminMediaService {
     const grouped = await Promise.all(
       fetchers.map((fn) => fn(search, apiaryId, userId)),
     );
-    const all = grouped.flat();
-
-    all.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    const all = sortMediaItems(grouped.flat(), sort, order);
 
     const total = all.length;
     const start = (page - 1) * pageSize;

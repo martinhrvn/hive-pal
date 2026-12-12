@@ -1,17 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import {
   useAllFeedback,
   useUpdateFeedbackStatus,
 } from '@/api/hooks/useFeedback';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DataTable,
+  useDataTable,
+  type DataTableColumn,
+  type SortingState,
+} from '@/components/data-table';
 import {
   Card,
   CardContent,
@@ -39,79 +37,231 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useDateFormat } from '@/hooks/use-date-format';
 import { Eye, RefreshCw } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
-import { Feedback } from 'shared-schemas';
+import {
+  FeedbackStatus,
+  FeedbackType,
+  type Feedback,
+  type FeedbackSort,
+} from 'shared-schemas';
+import { cn } from '@/lib/utils';
 
-interface FeedbackResponse {
-  feedbacks: Feedback[];
-  total: number;
-  limit: number;
-  offset: number;
-}
+const PAGE_SIZE = 50;
+const ALL = 'all';
+const DEFAULT_SORTING: SortingState = [{ id: 'createdAt', desc: true }];
+const STATUSES = Object.values(FeedbackStatus);
+const TYPES = Object.values(FeedbackType);
+
+type BadgeVariant = React.ComponentProps<typeof Badge>['variant'];
+
+const STATUS_VARIANT: Record<FeedbackStatus, BadgeVariant> = {
+  NEW: 'destructive',
+  REVIEWED: 'secondary',
+  RESOLVED: 'default',
+};
+
+const TYPE_VARIANT: Record<FeedbackType, BadgeVariant> = {
+  BUG: 'destructive',
+  SUGGESTION: 'default',
+  OTHER: 'secondary',
+};
+
+const TYPE_LABEL_KEY = {
+  BUG: 'common:feedback.typeBug',
+  SUGGESTION: 'feedback.typeSuggestion',
+  OTHER: 'common:feedback.typeOther',
+} as const;
+
+const FeedbackTypeBadge = ({ type }: { type: FeedbackType }) => {
+  const { t } = useTranslation(['admin', 'common']);
+  return <Badge variant={TYPE_VARIANT[type]}>{t(TYPE_LABEL_KEY[type])}</Badge>;
+};
+
+const FeedbackSender = ({ feedback }: { feedback: Feedback }) => {
+  const { t } = useTranslation('admin');
+  return feedback.user?.name || feedback.email || t('feedback.anonymous');
+};
+
+const useSenderName = () => {
+  const { t } = useTranslation('admin');
+  return (feedback: Feedback) =>
+    feedback.user?.name || feedback.email || t('feedback.anonymous');
+};
+
+/** The eye button of a row and the dialog it opens. */
+const FeedbackDetailDialog = ({
+  feedback,
+  onStatusChange,
+}: {
+  feedback: Feedback;
+  onStatusChange: (id: string, status: string) => void;
+}) => {
+  const { t } = useTranslation(['admin', 'common']);
+  const { formatDateTime } = useDateFormat();
+  const senderName = useSenderName();
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t('common:actions.view')}
+        >
+          <Eye className="size-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <FeedbackTypeBadge type={feedback.type} />
+            {feedback.subject}
+          </DialogTitle>
+          <DialogDescription>
+            {t('feedback.fromLine', {
+              sender: senderName(feedback),
+              date: formatDateTime(feedback.createdAt),
+            })}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div>
+            <h4 className="mb-2 font-medium">{t('feedback.messageLabel')}</h4>
+            <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+              {feedback.message}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm">{t('feedback.statusLabel')}</span>
+            <Select
+              value={feedback.status}
+              onValueChange={value => onStatusChange(feedback.id, value)}
+            >
+              <SelectTrigger className="w-[150px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUSES.map(status => (
+                  <SelectItem key={status} value={status}>
+                    {t(`feedback.statuses.${status}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+/** Sortable column ids are the API's sort fields. */
+const useFeedbackColumns = (
+  onStatusChange: (id: string, status: string) => void,
+) => {
+  const { t } = useTranslation(['admin', 'common']);
+  const { formatDate } = useDateFormat();
+  return useMemo<DataTableColumn<Feedback>[]>(
+    () => [
+      {
+        id: 'type',
+        header: t('table.type'),
+        enableSorting: true,
+        cell: ({ row }) => <FeedbackTypeBadge type={row.type} />,
+      },
+      {
+        id: 'status',
+        header: t('table.status'),
+        enableSorting: true,
+        cell: ({ row }) => (
+          <Badge variant={STATUS_VARIANT[row.status]}>
+            {t(`feedback.statuses.${row.status}`)}
+          </Badge>
+        ),
+      },
+      {
+        id: 'subject',
+        header: t('table.subject'),
+        enableSorting: true,
+        meta: { cellClassName: 'max-w-xs' },
+        cell: ({ row }) => (
+          <span className="block truncate" title={row.subject}>
+            {row.subject}
+          </span>
+        ),
+      },
+      {
+        id: 'from',
+        header: t('table.from'),
+        cell: ({ row }) => <FeedbackSender feedback={row} />,
+      },
+      {
+        id: 'createdAt',
+        header: t('table.date'),
+        enableSorting: true,
+        sortDescFirst: true,
+        cell: ({ row }) => formatDate(row.createdAt),
+      },
+      {
+        id: 'actions',
+        header: <span className="sr-only">{t('common:actions.actions')}</span>,
+        meta: { align: 'right' },
+        cell: ({ row }) => (
+          <FeedbackDetailDialog
+            feedback={row}
+            onStatusChange={onStatusChange}
+          />
+        ),
+      },
+    ],
+    [t, formatDate, onStatusChange],
+  );
+};
 
 const FeedbackManagementPage: React.FC = () => {
   const { t } = useTranslation(['admin', 'common']);
-  const { formatDate, formatDateTime } = useDateFormat();
   const isAdmin = useIsAdmin();
-  const [filters, setFilters] = useState({
-    type: '',
-    status: '',
-    limit: 50,
-    offset: 0,
+  const [typeFilter, setTypeFilter] = useState(ALL);
+  const [statusFilter, setStatusFilter] = useState(ALL);
+  const [page, setPage] = useState(1);
+  const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
+
+  const offset = (page - 1) * PAGE_SIZE;
+  const { data, isLoading, isFetching, refetch } = useAllFeedback(
+    {
+      type: typeFilter === ALL ? undefined : typeFilter,
+      status: statusFilter === ALL ? undefined : statusFilter,
+      sort: sorting[0]?.id as FeedbackSort | undefined,
+      order: sorting[0] && (sorting[0].desc ? 'desc' : 'asc'),
+      limit: PAGE_SIZE,
+      offset,
+    },
+    { enabled: isAdmin },
+  );
+  const { mutate: updateStatus } = useUpdateFeedbackStatus();
+  const handleStatusChange = useMemo(
+    () => (id: string, status: string) => updateStatus({ id, status }),
+    [updateStatus],
+  );
+
+  // The server filters, sorts and paginates; the table reflects that state.
+  const columns = useFeedbackColumns(handleStatusChange);
+  const table = useDataTable({
+    data: data?.feedbacks,
+    columns,
+    getRowId: feedback => feedback.id,
+    features: { sorting: true, pagination: { pageSize: PAGE_SIZE } },
+    manualSorting: true,
+    manualPagination: true,
+    rowCount: data?.total,
+    state: {
+      sorting,
+      pagination: { pageIndex: page - 1, pageSize: PAGE_SIZE },
+    },
+    onSortingChange: next => {
+      setSorting(next);
+      setPage(1);
+    },
+    onPaginationChange: ({ pageIndex }) => setPage(pageIndex + 1),
   });
-  const queryClient = useQueryClient();
-  const {
-    data: feedbackData,
-    isLoading,
-    refetch,
-  } = useAllFeedback(filters) as {
-    data: FeedbackResponse | undefined;
-    isLoading: boolean;
-    refetch: () => void;
-  };
-
-  const updateStatusMutation = useUpdateFeedbackStatus();
-
-  useEffect(() => {
-    if (isAdmin) {
-      refetch();
-    }
-  }, [isAdmin, filters, refetch]);
-
-  const handleStatusUpdate = async (feedbackId: string, newStatus: string) => {
-    await updateStatusMutation.mutateAsync({
-      id: feedbackId,
-      status: newStatus,
-    });
-    queryClient.invalidateQueries({ queryKey: ['feedback', 'all'] });
-    refetch();
-  };
-
-  const getStatusBadgeVariant = (status: string) => {
-    switch (status) {
-      case 'NEW':
-        return 'destructive';
-      case 'REVIEWED':
-        return 'secondary';
-      case 'RESOLVED':
-        return 'default';
-      default:
-        return 'secondary';
-    }
-  };
-
-  const getTypeBadgeVariant = (type: string) => {
-    switch (type) {
-      case 'BUG':
-        return 'destructive';
-      case 'SUGGESTION':
-        return 'default';
-      case 'OTHER':
-        return 'secondary';
-      default:
-        return 'outline';
-    }
-  };
 
   if (!isAdmin) {
     return (
@@ -123,6 +273,13 @@ const FeedbackManagementPage: React.FC = () => {
     );
   }
 
+  const changeFilter = (setFilter: (value: string) => void) => {
+    return (value: string) => {
+      setFilter(value);
+      setPage(1);
+    };
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -133,10 +290,10 @@ const FeedbackManagementPage: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => refetch()}
-              disabled={isLoading}
+              disabled={isFetching}
             >
               <RefreshCw
-                className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`}
+                className={cn('mr-2 size-4', isFetching && 'animate-spin')}
               />
               {t('common:actions.refresh')}
             </Button>
@@ -144,231 +301,73 @@ const FeedbackManagementPage: React.FC = () => {
           <CardDescription>{t('feedback.description')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-4 mb-6">
-            <Select
-              value={filters.type || 'all'}
-              onValueChange={value =>
-                setFilters(prev => ({
-                  ...prev,
-                  type: value === 'all' ? '' : value || '',
-                  offset: 0,
-                }))
-              }
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder={t('feedback.filterByType')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('feedback.allTypes')}</SelectItem>
-                <SelectItem value="BUG">
-                  {t('common:feedback.typeBug')}
-                </SelectItem>
-                <SelectItem value="SUGGESTION">
-                  {t('feedback.typeSuggestion')}
-                </SelectItem>
-                <SelectItem value="OTHER">
-                  {t('common:feedback.typeOther')}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select
-              value={filters.status || 'all'}
-              onValueChange={value =>
-                setFilters(prev => ({
-                  ...prev,
-                  status: value === 'all' ? '' : value || '',
-                  offset: 0,
-                }))
-              }
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder={t('feedback.filterByStatus')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('feedback.allStatuses')}</SelectItem>
-                <SelectItem value="NEW">
-                  {t('feedback.statuses.NEW')}
-                </SelectItem>
-                <SelectItem value="REVIEWED">
-                  {t('feedback.statuses.REVIEWED')}
-                </SelectItem>
-                <SelectItem value="RESOLVED">
-                  {t('feedback.statuses.RESOLVED')}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('table.type')}</TableHead>
-                  <TableHead>{t('table.status')}</TableHead>
-                  <TableHead>{t('table.subject')}</TableHead>
-                  <TableHead>{t('table.from')}</TableHead>
-                  <TableHead>{t('table.date')}</TableHead>
-                  <TableHead>{t('common:actions.actions')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8">
-                      {t('feedback.loading')}
-                    </TableCell>
-                  </TableRow>
-                ) : feedbackData?.feedbacks?.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8">
-                      {t('feedback.empty')}
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  feedbackData?.feedbacks?.map(feedback => (
-                    <TableRow key={feedback.id}>
-                      <TableCell>
-                        <Badge variant={getTypeBadgeVariant(feedback.type)}>
-                          {feedback.type}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={getStatusBadgeVariant(feedback.status)}>
-                          {feedback.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell
-                        className="max-w-xs truncate"
-                        title={feedback.subject}
-                      >
-                        {feedback.subject}
-                      </TableCell>
-                      <TableCell>
-                        {feedback.user?.name ||
-                          feedback.email ||
-                          t('feedback.anonymous')}
-                      </TableCell>
-                      <TableCell>{formatDate(feedback.createdAt)}</TableCell>
-                      <TableCell>
-                        <div className="flex gap-2">
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button variant="outline" size="sm">
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-2xl">
-                              <DialogHeader>
-                                <DialogTitle className="flex items-center gap-2">
-                                  <Badge
-                                    variant={getTypeBadgeVariant(feedback.type)}
-                                  >
-                                    {feedback.type}
-                                  </Badge>
-                                  {feedback.subject}
-                                </DialogTitle>
-                                <DialogDescription>
-                                  {t('feedback.fromLine', {
-                                    sender:
-                                      feedback.user?.name ||
-                                      feedback.email ||
-                                      t('feedback.anonymous'),
-                                    date: formatDateTime(feedback.createdAt),
-                                  })}
-                                </DialogDescription>
-                              </DialogHeader>
-                              <div className="space-y-4">
-                                <div>
-                                  <h4 className="font-medium mb-2">
-                                    {t('feedback.messageLabel')}
-                                  </h4>
-                                  <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                                    {feedback.message}
-                                  </p>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm">
-                                    {t('feedback.statusLabel')}
-                                  </span>
-                                  <Select
-                                    value={feedback.status}
-                                    onValueChange={value =>
-                                      handleStatusUpdate(feedback.id, value)
-                                    }
-                                  >
-                                    <SelectTrigger className="w-[150px]">
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="NEW">
-                                        {t('feedback.statuses.NEW')}
-                                      </SelectItem>
-                                      <SelectItem value="REVIEWED">
-                                        {t('feedback.statuses.REVIEWED')}
-                                      </SelectItem>
-                                      <SelectItem value="RESOLVED">
-                                        {t('feedback.statuses.RESOLVED')}
-                                      </SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                              </div>
-                            </DialogContent>
-                          </Dialog>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-
-          {feedbackData && feedbackData.total > filters.limit && (
-            <div className="flex justify-between items-center mt-4">
-              <p className="text-sm text-muted-foreground">
-                {t('feedback.showing', {
-                  from: filters.offset + 1,
-                  to: Math.min(
-                    filters.offset + filters.limit,
-                    feedbackData.total,
-                  ),
-                  total: feedbackData.total,
-                })}
+          <DataTable
+            table={table}
+            isLoading={isLoading}
+            emptyState={
+              <p className="py-8 text-center text-muted-foreground">
+                {t('feedback.empty')}
               </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    setFilters(prev => ({
-                      ...prev,
-                      offset: Math.max(0, prev.offset - prev.limit),
-                    }))
-                  }
-                  disabled={filters.offset === 0}
+            }
+            footer={
+              data &&
+              data.total > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  {t('feedback.showing', {
+                    from: offset + 1,
+                    to: Math.min(offset + PAGE_SIZE, data.total),
+                    total: data.total,
+                  })}
+                </p>
+              )
+            }
+            toolbar={
+              <>
+                <Select
+                  value={typeFilter}
+                  onValueChange={changeFilter(setTypeFilter)}
                 >
-                  {t('common:actions.previous')}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    setFilters(prev => ({
-                      ...prev,
-                      offset: prev.offset + prev.limit,
-                    }))
-                  }
-                  disabled={
-                    filters.offset + filters.limit >= feedbackData.total
-                  }
+                  <SelectTrigger
+                    className="w-[180px]"
+                    aria-label={t('feedback.filterByType')}
+                  >
+                    <SelectValue placeholder={t('feedback.filterByType')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>
+                      {t('feedback.allTypes')}
+                    </SelectItem>
+                    {TYPES.map(type => (
+                      <SelectItem key={type} value={type}>
+                        {t(TYPE_LABEL_KEY[type])}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select
+                  value={statusFilter}
+                  onValueChange={changeFilter(setStatusFilter)}
                 >
-                  {t('common:actions.next')}
-                </Button>
-              </div>
-            </div>
-          )}
+                  <SelectTrigger
+                    className="w-[180px]"
+                    aria-label={t('feedback.filterByStatus')}
+                  >
+                    <SelectValue placeholder={t('feedback.filterByStatus')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>
+                      {t('feedback.allStatuses')}
+                    </SelectItem>
+                    {STATUSES.map(status => (
+                      <SelectItem key={status} value={status}>
+                        {t(`feedback.statuses.${status}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </>
+            }
+          />
         </CardContent>
       </Card>
     </div>

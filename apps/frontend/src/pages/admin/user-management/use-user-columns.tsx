@@ -26,6 +26,8 @@ export function useUserColumns(
         id: 'user',
         header: t('users.table.user'),
         enableHiding: false,
+        // Sorted by the server; see SORT_BY_COLUMN in the page.
+        enableSorting: true,
         cell: ({ row: user }) => (
           <div className="flex min-w-0 flex-col">
             <Link
@@ -78,6 +80,8 @@ export function useUserColumns(
       {
         id: 'lastLogin',
         header: t('users.table.lastLogin'),
+        enableSorting: true,
+        sortDescFirst: true,
         meta: { cellClassName: 'whitespace-nowrap text-muted-foreground' },
         cell: ({ row: user }) => (
           <DateCell
@@ -101,6 +105,8 @@ export function useUserColumns(
       {
         id: 'created',
         header: t('table.created'),
+        enableSorting: true,
+        sortDescFirst: true,
         meta: { cellClassName: 'whitespace-nowrap text-muted-foreground' },
         cell: ({ row: user }) => <DateCell value={user.createdAt} />,
       },

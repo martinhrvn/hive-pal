@@ -123,7 +123,10 @@ export interface UseDataTableOptions<T> {
   manualSorting?: boolean;
   /** `data` is already filtered by the server. */
   manualFiltering?: boolean;
-  /** `data` is one page from the server; requires `rowCount`. */
+  /**
+   * `data` is one page from the server; requires `rowCount`. The caller also
+   * returns to the first page itself when the sort or search changes.
+   */
   manualPagination?: boolean;
   /** Total rows across all pages, for `manualPagination`. */
   rowCount?: number;
