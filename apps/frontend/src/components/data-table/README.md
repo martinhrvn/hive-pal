@@ -1,77 +1,123 @@
-# DataTable + column visibility
+# Data table
 
-A small, dependency-free system for tables with **user-toggleable, persisted
-columns**. Built on the shadcn table primitives — no `@tanstack/react-table`.
+One table system for the app: a hook that holds the table logic and shadcn
+components that render it. It has no table dependency, but the names and state
+shapes follow [TanStack Table](https://tanstack.com/table) (`accessorFn`,
+`enableSorting`, `SortingState`, `manualSorting`, `onSortingChange`, …), so the
+engine can be swapped for it later without changing the pages.
 
-Three pieces:
-
-- `DataTable` — renders rows from declarative `DataTableColumn<T>[]`.
-- `useColumnVisibility(tableId, columns)` — per-table visibility, persisted to
-  `localStorage` under `hive_pal_table_columns:<tableId>`.
-- `ColumnVisibilityMenu` — the "Columns" dropdown for a table's toolbar.
-
-## Adding it to a table
+## Usage
 
 ```tsx
 import {
   DataTable,
-  ColumnVisibilityMenu,
-  useColumnVisibility,
+  RowLink,
+  useDataTable,
   type DataTableColumn,
 } from '@/components/data-table';
 
-// 1. Describe the columns (memoise so visibility state stays stable).
-const columns = useMemo<DataTableColumn<Row>[]>(
+// 1. Columns (memoise them).
+const columns = useMemo<DataTableColumn<Hive>[]>(
   () => [
-    { id: 'name', header: t('fields.name'), cell: row => row.name },
-    { id: 'date', header: t('fields.date'), cell: row => fmt(row.date) },
-    // Non-hideable columns (e.g. an actions column) set canHide: false.
     {
-      id: 'actions',
-      header: '',
-      canHide: false,
-      cellClassName: 'text-right',
-      cell: row => <RowActions row={row} />,
+      id: 'name',
+      header: t('fields.name'),
+      accessorFn: hive => hive.name,
+      cell: ({ row }) => <RowLink to={`/hives/${row.id}`}>{row.name}</RowLink>,
+    },
+    {
+      id: 'installed',
+      header: t('fields.installed'),
+      accessorFn: hive => new Date(hive.installationDate),
+      cell: ({ row }) => formatDate(row.installationDate),
+    },
+    {
+      id: 'frames',
+      header: t('fields.frames'),
+      accessorFn: hive => hive.frames,
+      meta: { align: 'right' },
     },
   ],
-  [t],
+  [t, formatDate],
 );
 
-// 2. Wire up visibility (tableId must be unique & stable).
-const {
-  visibleColumns,
-  hideableColumns,
-  isColumnVisible,
-  setColumnVisible,
-  resetColumns,
-  isCustomised,
-} = useColumnVisibility('my-table', columns);
+// 2. Data + columns + features.
+const table = useDataTable({
+  data: hives,
+  columns,
+  getRowId: hive => hive.id,
+  features: {
+    sorting: true,
+    filtering: true,
+    pagination: { pageSize: 25 },
+    columnVisibility: 'hives',
+  },
+});
 
-// 3. Toolbar button + table.
-<ColumnVisibilityMenu
-  columns={hideableColumns}
-  isColumnVisible={isColumnVisible}
-  setColumnVisible={setColumnVisible}
-  resetColumns={resetColumns}
-  visibleCount={visibleColumns.length}
-  isCustomised={isCustomised}
-/>;
-
+// 3. Render.
 <DataTable
-  columns={visibleColumns}
-  rows={rows}
-  rowKey={row => row.id}
+  table={table}
+  isLoading={isLoading}
   emptyState={<EmptyState />}
+  toolbar={<StatusSelect />}
 />;
 ```
 
-## Notes
+## Columns
 
-- **`canHide: false`** columns are always visible and never appear in the menu.
-- **`defaultHidden: true`** starts a column off until the user enables it.
-- The menu never lets the user hide the *last* visible column.
-- Unknown/removed column ids in the stored value are ignored; columns added
-  later show at their declared default — so persistence degrades gracefully as
-  a table's columns change over time.
-- The first adopter is `pages/inspection/inspection-list-page.tsx` (tableId
-  `inspections`).
+- `accessorFn` is the column's value. It drives sorting, the search filter and
+  the default cell, so return what the user sees (a hive name, not its id) and
+  a `Date` or number for dates.
+- `cell` and `header` override the rendering. A function `header` replaces the
+  standard sortable header.
+- A column is sortable when it has an `accessorFn` (or a `sortingFn`); opt out
+  with `enableSorting: false`. `sortDescFirst` suits counts and scores.
+- Only string and number values are searched; opt out with
+  `enableGlobalFilter: false`. Hidden columns are still searched.
+- `enableHiding: false` keeps a column out of the column menu;
+  `meta.defaultHidden` starts it hidden.
+- `meta.align: 'right'` right-aligns numeric columns.
+
+## Features
+
+| Feature            | What it adds                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `sorting`          | Header buttons cycling ascending → descending → unsorted. Empty values sort last.  |
+| `filtering`        | A search box; case- and diacritic-insensitive substring match.                     |
+| `pagination`       | A pager under the table. A new sort or search returns to the first page.           |
+| `columnVisibility` | The "Columns" menu, persisted in localStorage under `hive_pal_table_columns:<id>`. |
+
+With no rows at all, `emptyState` replaces the table. When a search matches
+nothing, the header stays and a "No results" row offers to clear the search.
+
+## State
+
+State lives in the hook (`useState`) unless you pass it in. For server-side
+sorting, filtering or pagination, own the state, feed it to React Query and set
+the matching `manual…` flag so the table shows the state without reordering
+the rows:
+
+```tsx
+const table = useDataTable({
+  data: data?.items,
+  columns,
+  getRowId: user => user.id,
+  features: { sorting: true, pagination: { pageSize: 25 } },
+  manualSorting: true,
+  manualPagination: true,
+  rowCount: data?.total,
+  state: { sorting, pagination },
+  onSortingChange: setSorting,
+  onPaginationChange: setPagination,
+});
+```
+
+## Pieces
+
+- `RowLink` / `RowLinkHint`: a link stretched over the whole row, and the
+  "Details ›" hint for its last cell. Other buttons in such a row need
+  `relative z-10`.
+- `DataTableSearch`, `ColumnVisibilityMenu`: the toolbar parts, for pages that
+  lay the toolbar out themselves (pass `showToolbar={false}` to `DataTable`).
+- `filterRows`: the search predicate, for content outside the table that
+  should follow the same search.

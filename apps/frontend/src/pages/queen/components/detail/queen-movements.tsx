@@ -1,16 +1,14 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeftRight, ArrowRight, Route } from 'lucide-react';
 import type { QueenMovement } from 'shared-schemas';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DataTable,
+  useDataTable,
+  type DataTableColumn,
+} from '@/components/data-table';
 import { useDateFormat } from '@/hooks/use-date-format';
 
 const Placeholder = ({ children }: { children: string }) => (
@@ -27,6 +25,59 @@ export const QueenMovements = ({
 }) => {
   const { t } = useTranslation('queen');
   const { formatDate } = useDateFormat();
+
+  const columns = useMemo<DataTableColumn<QueenMovement>[]>(
+    () => [
+      {
+        id: 'date',
+        header: t('detail.movement.date'),
+        accessorFn: movement => new Date(movement.movedAt),
+        cell: ({ row }) => formatDate(row.movedAt),
+      },
+      {
+        id: 'from',
+        header: t('detail.movement.from'),
+        accessorFn: movement => movement.fromHiveName,
+        cell: ({ row }) =>
+          row.fromHiveName ?? (
+            <Placeholder>{t('detail.movement.none')}</Placeholder>
+          ),
+      },
+      {
+        id: 'direction',
+        header: (
+          <span className="sr-only">{t('detail.movement.direction')}</span>
+        ),
+        cell: () => (
+          <ArrowRight aria-hidden className="size-4 text-muted-foreground" />
+        ),
+      },
+      {
+        id: 'to',
+        header: t('detail.movement.to'),
+        accessorFn: movement => movement.toHiveName,
+        cell: ({ row }) =>
+          row.toHiveName ?? (
+            <Placeholder>{t('detail.movement.removed')}</Placeholder>
+          ),
+      },
+      {
+        id: 'reason',
+        header: t('detail.movement.reason'),
+        accessorFn: movement => movement.reason,
+        meta: { cellClassName: 'text-muted-foreground' },
+        cell: ({ row }) => row.reason ?? '—',
+      },
+    ],
+    [t, formatDate],
+  );
+
+  const table = useDataTable({
+    data: movements,
+    columns,
+    getRowId: movement => movement.id,
+    features: { sorting: true },
+  });
 
   return (
     <Card>
@@ -53,44 +104,7 @@ export const QueenMovements = ({
             )}
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('detail.movement.date')}</TableHead>
-                <TableHead>{t('detail.movement.from')}</TableHead>
-                <TableHead>
-                  <span className="sr-only">
-                    {t('detail.movement.direction')}
-                  </span>
-                </TableHead>
-                <TableHead>{t('detail.movement.to')}</TableHead>
-                <TableHead>{t('detail.movement.reason')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {movements.map(movement => (
-                <TableRow key={movement.id}>
-                  <TableCell>{formatDate(movement.movedAt)}</TableCell>
-                  <TableCell>
-                    {movement.fromHiveName ?? (
-                      <Placeholder>{t('detail.movement.none')}</Placeholder>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <ArrowRight className="size-4 text-muted-foreground" />
-                  </TableCell>
-                  <TableCell>
-                    {movement.toHiveName ?? (
-                      <Placeholder>{t('detail.movement.removed')}</Placeholder>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {movement.reason ?? '—'}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable table={table} />
         )}
       </CardContent>
     </Card>

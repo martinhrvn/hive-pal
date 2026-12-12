@@ -22,10 +22,10 @@ export class InspectionListPage {
   }
 
   async view(text: string) {
-    await this.row(text).first().getByRole('button', { name: 'View' }).click();
+    await this.row(text).first().getByRole('link', { name: 'View' }).click();
   }
 
   async edit(text: string) {
-    await this.row(text).first().getByRole('button', { name: 'Edit' }).click();
+    await this.row(text).first().getByRole('link', { name: 'Edit' }).click();
   }
 }

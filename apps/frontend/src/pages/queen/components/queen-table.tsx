@@ -1,16 +1,14 @@
-import { Link } from 'react-router';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from 'lucide-react';
 import type { QueenResponse } from 'shared-schemas';
 import { StatusPill } from '@/components/common/status-pill';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DataTable,
+  RowLink,
+  RowLinkHint,
+  useDataTable,
+  type DataTableColumn,
+} from '@/components/data-table';
 import { useDateFormat } from '@/hooks/use-date-format';
 import {
   QUEEN_STATUS_TONE,
@@ -24,108 +22,127 @@ type QueenTableProps = {
   /** Column toggles: the list page shows the hive, a hive's history the replacement date. */
   showHive?: boolean;
   showReplaced?: boolean;
+  /** Adds the search box and the column menu (persisted under this id). */
+  tableId?: string;
+  /** Extra filter controls shown next to the search box. */
+  toolbar?: ReactNode;
+  emptyState?: ReactNode;
+  isLoading?: boolean;
 };
 
-type QueenTableRowProps = {
-  queen: QueenResponse;
-  showHive?: boolean;
-  showReplaced?: boolean;
-  formatDate: (date: string) => string;
-};
-
-const QueenTableRow = ({
-  queen,
-  showHive,
-  showReplaced,
-  formatDate,
-}: QueenTableRowProps) => {
-  const { t } = useTranslation('queen');
-  return (
-    // The name link stretches over the whole row, so any cell opens the queen
-    <TableRow className="relative">
-      <TableCell>
-        <Link
-          to={`/queens/${queen.id}`}
-          className="font-medium after:absolute after:inset-0 after:rounded-sm focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
-        >
-          {getQueenDisplayName(t, queen)}
-        </Link>
-      </TableCell>
-      <TableCell>
-        <QueenColorBadge color={queen.color} />
-      </TableCell>
-      <TableCell className="tabular-nums">{queen.year ?? '—'}</TableCell>
-      {showHive && (
-        <TableCell>
-          {queen.hiveName ?? (
-            <span className="italic text-muted-foreground">
-              {t('table.noHive')}
-            </span>
-          )}
-        </TableCell>
-      )}
-      <TableCell>
-        {queen.status && (
-          <StatusPill size="sm" tone={QUEEN_STATUS_TONE[queen.status]}>
-            {t(queenStatusLabelKey(queen.status))}
-          </StatusPill>
-        )}
-      </TableCell>
-      <TableCell>
-        {queen.installedAt ? formatDate(queen.installedAt) : '—'}
-      </TableCell>
-      {showReplaced && (
-        <TableCell>
-          {queen.replacedAt ? formatDate(queen.replacedAt) : '—'}
-        </TableCell>
-      )}
-      <TableCell className="text-right">
-        <span
-          aria-hidden
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground"
-        >
-          {t('table.details')}
-          <ChevronRight className="size-4" />
-        </span>
-      </TableCell>
-    </TableRow>
-  );
-};
+const toDate = (value?: string | null) => (value ? new Date(value) : null);
 
 export const QueenTable: React.FC<QueenTableProps> = ({
   queens,
   showHive = false,
   showReplaced = false,
+  tableId,
+  toolbar,
+  emptyState,
+  isLoading,
 }) => {
   const { t } = useTranslation('queen');
   const { formatDate } = useDateFormat();
+
+  const columns = useMemo(() => {
+    const dateCell = (date?: string | null) => (date ? formatDate(date) : '—');
+    const all: (DataTableColumn<QueenResponse> | false)[] = [
+      {
+        id: 'queen',
+        header: t('table.queen'),
+        enableHiding: false,
+        accessorFn: queen => getQueenDisplayName(t, queen),
+        cell: ({ row, value }) => (
+          <RowLink to={`/queens/${row.id}`}>{value as string}</RowLink>
+        ),
+      },
+      {
+        id: 'color',
+        header: t('table.color'),
+        accessorFn: queen => queen.color,
+        enableGlobalFilter: false,
+        cell: ({ row }) => <QueenColorBadge color={row.color} />,
+      },
+      {
+        id: 'year',
+        header: t('table.year'),
+        accessorFn: queen => queen.year,
+        enableGlobalFilter: false,
+        meta: { cellClassName: 'tabular-nums' },
+        cell: ({ row }) => row.year ?? '—',
+      },
+      showHive && {
+        id: 'hive',
+        header: t('table.hive'),
+        accessorFn: queen => queen.hiveName,
+        cell: ({ row }) =>
+          row.hiveName ?? (
+            <span className="text-muted-foreground italic">
+              {t('table.noHive')}
+            </span>
+          ),
+      },
+      {
+        id: 'status',
+        header: t('table.status'),
+        accessorFn: queen =>
+          queen.status ? t(queenStatusLabelKey(queen.status)) : null,
+        enableGlobalFilter: false,
+        cell: ({ row, value }) =>
+          row.status && (
+            <StatusPill size="sm" tone={QUEEN_STATUS_TONE[row.status]}>
+              {value as string}
+            </StatusPill>
+          ),
+      },
+      {
+        id: 'breeder',
+        header: t('fields.breeder'),
+        accessorFn: queen => queen.breeder,
+        meta: { defaultHidden: true },
+        cell: ({ row }) => row.breeder ?? '—',
+      },
+      {
+        id: 'installed',
+        header: t('table.installed'),
+        accessorFn: queen => toDate(queen.installedAt),
+        cell: ({ row }) => dateCell(row.installedAt),
+      },
+      showReplaced && {
+        id: 'replaced',
+        header: t('table.replaced'),
+        accessorFn: queen => toDate(queen.replacedAt),
+        cell: ({ row }) => dateCell(row.replacedAt),
+      },
+      {
+        id: 'details',
+        header: <span className="sr-only">{t('table.details')}</span>,
+        enableHiding: false,
+        meta: { align: 'right' },
+        cell: () => <RowLinkHint>{t('table.details')}</RowLinkHint>,
+      },
+    ];
+    return all.filter(column => column !== false);
+  }, [t, formatDate, showHive, showReplaced]);
+
+  const table = useDataTable({
+    data: queens,
+    columns,
+    getRowId: queen => queen.id,
+    features: {
+      sorting: true,
+      filtering: Boolean(tableId),
+      columnVisibility: tableId,
+    },
+  });
+
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t('table.queen')}</TableHead>
-          <TableHead>{t('table.color')}</TableHead>
-          <TableHead>{t('table.year')}</TableHead>
-          {showHive && <TableHead>{t('table.hive')}</TableHead>}
-          <TableHead>{t('table.status')}</TableHead>
-          <TableHead>{t('table.installed')}</TableHead>
-          {showReplaced && <TableHead>{t('table.replaced')}</TableHead>}
-          <TableHead>
-            <span className="sr-only">{t('table.details')}</span>
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {queens.map(queen => (
-          <QueenTableRow
-            key={queen.id}
-            queen={queen}
-            showHive={showHive}
-            showReplaced={showReplaced}
-            formatDate={formatDate}
-          />
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      table={table}
+      toolbar={toolbar}
+      emptyState={emptyState}
+      isLoading={isLoading}
+      searchPlaceholder={t('list.searchPlaceholder')}
+    />
   );
 };

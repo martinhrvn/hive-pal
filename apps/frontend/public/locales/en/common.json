@@ -2662,7 +2662,13 @@
   "table": {
     "columns": "Columns",
     "toggleColumns": "Toggle columns",
-    "resetColumns": "Reset to default"
+    "resetColumns": "Reset to default",
+    "search": "Search",
+    "noResults": "No results",
+    "clearSearch": "Clear search",
+    "sortAscending": "Sort ascending",
+    "sortDescending": "Sort descending",
+    "clearSort": "Clear sorting"
   },
   "treatmentProducts": {
     "title": "Treatment products",

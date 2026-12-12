@@ -1,29 +1,26 @@
-import { useNavigate } from 'react-router';
-import { Button } from '@/components/ui/button';
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { StatusPill } from '@/components/common/status-pill';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DataTable,
+  RowLink,
+  RowLinkHint,
+  useDataTable,
+  type DataTableColumn,
+} from '@/components/data-table';
 import { useHarvests } from '@/api/hooks/useHarvests';
 import { HarvestWizard } from './components/harvest-wizard';
 import { useTranslation } from 'react-i18next';
-import { HarvestStatus } from 'shared-schemas';
+import { HarvestStatus, type HarvestListResponse } from 'shared-schemas';
 import { useApiary } from '@/hooks/use-apiary';
 import { Droplets, Calendar, Droplet, Package2 } from 'lucide-react';
 import { useUnitFormat } from '@/hooks/use-unit-format';
-import { getStatusColor } from '@/utils/status-colors';
+import { getStatusTone } from '@/utils/status-colors';
 import { useDateFormat } from '@/hooks/use-date-format';
 
 export const HarvestListPage = () => {
   const { t } = useTranslation(['harvest', 'common']);
   const { formatDate } = useDateFormat();
-  const navigate = useNavigate();
   const { activeApiaryId, viewAllApiaries } = useApiary();
   const { data: harvests = [], isLoading } = useHarvests({
     // In view-all mode, omit the apiary filter so the backend returns harvests
@@ -31,19 +28,6 @@ export const HarvestListPage = () => {
     apiaryId: viewAllApiaries ? undefined : activeApiaryId || undefined,
   });
   const { getWeightUnit } = useUnitFormat();
-
-  const getStatusIcon = (status: HarvestStatus) => {
-    switch (status) {
-      case HarvestStatus.DRAFT:
-        return '📝';
-      case HarvestStatus.IN_PROGRESS:
-        return '⚙️';
-      case HarvestStatus.COMPLETED:
-        return '✅';
-      default:
-        return '';
-    }
-  };
 
   // Calculate statistics
   const totalHarvests = harvests.length;
@@ -57,9 +41,68 @@ export const HarvestListPage = () => {
   const averageHoney =
     completedHarvests.length > 0 ? totalHoney / completedHarvests.length : 0;
 
-  if (isLoading) {
-    return <div className="p-6">{t('harvest:list.loading')}</div>;
-  }
+  const weightUnit = getWeightUnit();
+  const columns = useMemo<DataTableColumn<HarvestListResponse>[]>(
+    () => [
+      {
+        id: 'date',
+        header: t('harvest:list.columns.date'),
+        accessorFn: harvest => new Date(harvest.date),
+        cell: ({ row }) => (
+          <RowLink to={`/harvests/${row.id}`}>{formatDate(row.date)}</RowLink>
+        ),
+      },
+      {
+        id: 'status',
+        header: t('harvest:list.columns.status'),
+        accessorFn: harvest => t(`harvest:status.${harvest.status}`),
+        cell: ({ row, value }) => (
+          <StatusPill size="sm" tone={getStatusTone(row.status)}>
+            {value as string}
+          </StatusPill>
+        ),
+      },
+      {
+        id: 'hives',
+        header: t('harvest:list.columns.hives'),
+        accessorFn: harvest => harvest.hiveCount,
+        sortDescFirst: true,
+        meta: { align: 'right' },
+      },
+      {
+        id: 'frames',
+        header: t('harvest:list.columns.frames'),
+        accessorFn: harvest => harvest.totalFrames,
+        sortDescFirst: true,
+        meta: { align: 'right' },
+      },
+      {
+        id: 'honey',
+        header: t('harvest:list.columns.honey', { unit: weightUnit }),
+        accessorFn: harvest => harvest.totalWeight || null,
+        sortDescFirst: true,
+        meta: { align: 'right' },
+        cell: ({ row }) =>
+          row.totalWeight
+            ? `${row.totalWeight.toFixed(1)} ${row.totalWeightUnit || weightUnit}`
+            : '-',
+      },
+      {
+        id: 'details',
+        header: <span className="sr-only">{t('common:actions.view')}</span>,
+        meta: { align: 'right' },
+        cell: () => <RowLinkHint>{t('common:actions.view')}</RowLinkHint>,
+      },
+    ],
+    [t, formatDate, weightUnit],
+  );
+
+  const table = useDataTable({
+    data: harvests,
+    columns,
+    getRowId: harvest => harvest.id,
+    features: { sorting: true },
+  });
 
   return (
     <div className="p-6 space-y-6">
@@ -81,7 +124,7 @@ export const HarvestListPage = () => {
             <CardTitle className="text-sm font-medium">
               {t('harvest:list.stats.totalHarvests')}
             </CardTitle>
-            <Droplets className="h-4 w-4 text-muted-foreground" />
+            <Droplets className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalHarvests}</div>
@@ -98,7 +141,7 @@ export const HarvestListPage = () => {
             <CardTitle className="text-sm font-medium">
               {t('harvest:list.stats.totalHoney')}
             </CardTitle>
-            <Droplet className="h-4 w-4 text-muted-foreground" />
+            <Droplet className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -115,7 +158,7 @@ export const HarvestListPage = () => {
             <CardTitle className="text-sm font-medium">
               {t('harvest:list.stats.averageYield')}
             </CardTitle>
-            <Package2 className="h-4 w-4 text-muted-foreground" />
+            <Package2 className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -132,7 +175,7 @@ export const HarvestListPage = () => {
             <CardTitle className="text-sm font-medium">
               {t('harvest:list.stats.latestHarvest')}
             </CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <Calendar className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -155,82 +198,24 @@ export const HarvestListPage = () => {
           <CardTitle>{t('harvest:list.history')}</CardTitle>
         </CardHeader>
         <CardContent>
-          {harvests.length === 0 ? (
-            <div className="text-center py-12">
-              <Droplets className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium mb-2">
-                {t('harvest:list.emptyTitle')}
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                {t('harvest:list.emptyDescription')}
-              </p>
-              <HarvestWizard />
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('harvest:list.columns.date')}</TableHead>
-                  <TableHead>{t('harvest:list.columns.status')}</TableHead>
-                  <TableHead>{t('harvest:list.columns.hives')}</TableHead>
-                  <TableHead>{t('harvest:list.columns.frames')}</TableHead>
-                  <TableHead>
-                    {t('harvest:list.columns.honey', {
-                      unit: getWeightUnit(),
-                    })}
-                  </TableHead>
-                  <TableHead>{t('harvest:list.columns.actions')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {harvests.map(harvest => (
-                  <TableRow
-                    key={harvest.id}
-                    className="cursor-pointer hover:bg-muted/50"
-                    onClick={() => navigate(`/harvests/${harvest.id}`)}
-                  >
-                    <TableCell>{formatDate(harvest.date)}</TableCell>
-                    <TableCell>
-                      <Badge
-                        className={cn(
-                          getStatusColor(harvest.status),
-                          'text-white',
-                        )}
-                      >
-                        {getStatusIcon(harvest.status)}{' '}
-                        {t(`harvest:status.${harvest.status}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{harvest.hiveCount}</TableCell>
-                    <TableCell>{harvest.totalFrames}</TableCell>
-                    <TableCell>
-                      {harvest.totalWeight
-                        ? `${harvest.totalWeight.toFixed(1)} ${harvest.totalWeightUnit || getWeightUnit()}`
-                        : '-'}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={e => {
-                          e.stopPropagation();
-                          navigate(`/harvests/${harvest.id}`);
-                        }}
-                      >
-                        {t('common:actions.view')}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+          <DataTable
+            table={table}
+            isLoading={isLoading}
+            emptyState={
+              <div className="text-center py-12">
+                <Droplets className="mx-auto size-12 text-muted-foreground mb-4" />
+                <h3 className="text-lg font-medium mb-2">
+                  {t('harvest:list.emptyTitle')}
+                </h3>
+                <p className="text-muted-foreground mb-4">
+                  {t('harvest:list.emptyDescription')}
+                </p>
+                <HarvestWizard />
+              </div>
+            }
+          />
         </CardContent>
       </Card>
     </div>
   );
 };
-
-function cn(...classes: (string | undefined | false)[]) {
-  return classes.filter(Boolean).join(' ');
-}

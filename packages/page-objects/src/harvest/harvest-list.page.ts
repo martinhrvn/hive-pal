@@ -81,7 +81,8 @@ export class HarvestListPage {
 
   /** Open a harvest from its history row. */
   async openHarvest(row: Locator) {
-    await row.getByRole('button', { name: 'View' }).click();
+    // The date is a link stretched over the whole row.
+    await row.getByRole('link').click();
     await expect(this.page).toHaveURL(/\/harvests\/[0-9a-f-]{36}$/);
   }
 }

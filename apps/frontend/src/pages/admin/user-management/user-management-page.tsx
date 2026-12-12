@@ -10,14 +10,11 @@ import {
 import {
   ColumnVisibilityMenu,
   DataTable,
-  useColumnVisibility,
+  useDataTable,
 } from '@/components/data-table';
-import { ListPagination } from '@/components/common/list-pagination';
 import { EmptyState } from '@/components/dashboard/empty-state';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { CreateUserDialog } from './create-user-dialog';
 import { UsersToolbar } from './users-toolbar';
@@ -43,16 +40,24 @@ export default function UserManagementPage() {
 
   const { openAction, dialogs } = useUserActions();
   const columns = useUserColumns(currentUser?.id, openAction);
-  const {
-    visibleColumns,
-    hideableColumns,
-    isColumnVisible,
-    setColumnVisible,
-    resetColumns,
-    isCustomised,
-  } = useColumnVisibility('admin-users', columns);
+  // The server paginates: the page number lives in the URL and the table
+  // only reflects it.
+  const table = useDataTable({
+    data: data?.items,
+    columns,
+    getRowId: user => user.id,
+    features: {
+      pagination: { pageSize: USERS_PAGE_SIZE },
+      columnVisibility: 'admin-users',
+    },
+    manualPagination: true,
+    rowCount: data?.total,
+    state: {
+      pagination: { pageIndex: filters.page - 1, pageSize: USERS_PAGE_SIZE },
+    },
+    onPaginationChange: ({ pageIndex }) => setFilters({ page: pageIndex + 1 }),
+  });
 
-  const rows = data?.items ?? [];
   const lastPage = data
     ? Math.max(1, Math.ceil(data.total / data.pageSize))
     : 1;
@@ -88,15 +93,7 @@ export default function UserManagementPage() {
       </header>
 
       <UsersToolbar filters={filters} onFiltersChange={setFilters}>
-        <ColumnVisibilityMenu
-          columns={hideableColumns}
-          isColumnVisible={isColumnVisible}
-          setColumnVisible={setColumnVisible}
-          resetColumns={resetColumns}
-          visibleCount={visibleColumns.length}
-          isCustomised={isCustomised}
-          align="end"
-        />
+        <ColumnVisibilityMenu table={table} />
       </UsersToolbar>
 
       {isError && (
@@ -105,55 +102,54 @@ export default function UserManagementPage() {
         </Alert>
       )}
 
-      {isLoading && <UsersTableSkeleton />}
-
-      {data?.total === 0 && (
-        <EmptyState
-          icon={<SearchX />}
-          title={t(hasFilters ? 'users.empty.title' : 'messages.noUsers')}
-          description={t(
-            hasFilters ? 'users.empty.description' : 'users.empty.noUsers',
-          )}
-        >
-          {hasFilters && (
-            <Button
-              variant="outline"
-              onClick={() =>
-                setFilters({ search: '', role: undefined, status: undefined })
-              }
-            >
-              {t('users.empty.clear')}
-            </Button>
-          )}
-        </EmptyState>
-      )}
-
-      {data && rows.length > 0 && (
-        <Card
+      {!isError && (
+        <div
           className={cn(
-            'gap-0 overflow-hidden py-0 transition-opacity',
+            'transition-opacity',
             isPlaceholderData && 'opacity-60',
           )}
           aria-busy={isPlaceholderData}
           data-test="users-table"
         >
           <DataTable
-            columns={visibleColumns}
-            rows={rows}
-            rowKey={user => user.id}
+            table={table}
+            showToolbar={false}
+            isLoading={isLoading}
+            footer={
+              data && (
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  {t('users.count', { count: data.total })}
+                </p>
+              )
+            }
+            emptyState={
+              <EmptyState
+                icon={<SearchX />}
+                title={t(hasFilters ? 'users.empty.title' : 'messages.noUsers')}
+                description={t(
+                  hasFilters
+                    ? 'users.empty.description'
+                    : 'users.empty.noUsers',
+                )}
+              >
+                {hasFilters && (
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      setFilters({
+                        search: '',
+                        role: undefined,
+                        status: undefined,
+                      })
+                    }
+                  >
+                    {t('users.empty.clear')}
+                  </Button>
+                )}
+              </EmptyState>
+            }
           />
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3">
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {t('users.count', { count: data.total })}
-            </p>
-            <ListPagination
-              page={data.page}
-              pageSize={data.pageSize}
-              total={data.total}
-              onPageChange={page => setFilters({ page })}
-            />
-          </div>
-        </Card>
+        </div>
       )}
 
       {dialogs}
@@ -165,26 +161,5 @@ export default function UserManagementPage() {
         onCreate={createUser.mutateAsync}
       />
     </div>
-  );
-}
-
-const SKELETON_ROWS = ['a', 'b', 'c', 'd', 'e', 'f'];
-
-/** Placeholder rows shaped like the users table while the first page loads. */
-function UsersTableSkeleton() {
-  return (
-    <Card className="gap-0 py-0" aria-hidden>
-      {SKELETON_ROWS.map(row => (
-        <div key={row} className="flex items-center gap-4 border-b px-4 py-3">
-          <div className="flex-1 space-y-1.5">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-3 w-56" />
-          </div>
-          <Skeleton className="h-5 w-14 rounded-full" />
-          <Skeleton className="h-5 w-16 rounded-full" />
-          <Skeleton className="h-4 w-24" />
-        </div>
-      ))}
-    </Card>
   );
 }

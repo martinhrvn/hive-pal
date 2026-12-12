@@ -7,6 +7,7 @@
     "caption": "A list of all your apiaries",
     "searchPlaceholder": "Search apiaries...",
     "noApiaries": "No apiaries found",
+    "emptyDescription": "Create an apiary to start adding hives.",
     "noApiariesMatching": "No apiaries found matching \"{{searchTerm}}\"",
     "clearFilters": "Clear filters",
     "sharedEdit": "Shared · Edit",

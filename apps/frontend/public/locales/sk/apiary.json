@@ -7,6 +7,7 @@
     "caption": "Zoznam všetkých vašich včelníc",
     "searchPlaceholder": "Hľadať včelnice...",
     "noApiaries": "Nenašli sa žiadne včelnice",
+    "emptyDescription": "Vytvorte včelnicu a začnite pridávať úle.",
     "noApiariesMatching": "Nenašli sa žiadne včelnice zodpovedajúce \"{{searchTerm}}\"",
     "clearFilters": "Vymazať filtre",
     "sharedEdit": "Zdieľaná · úpravy",
