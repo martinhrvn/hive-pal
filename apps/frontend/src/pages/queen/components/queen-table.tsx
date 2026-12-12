@@ -32,19 +32,10 @@ type QueenTableProps = {
 
 const toDate = (value?: string | null) => (value ? new Date(value) : null);
 
-export const QueenTable: React.FC<QueenTableProps> = ({
-  queens,
-  showHive = false,
-  showReplaced = false,
-  tableId,
-  toolbar,
-  emptyState,
-  isLoading,
-}) => {
+const useQueenColumns = (showHive: boolean, showReplaced: boolean) => {
   const { t } = useTranslation('queen');
   const { formatDate } = useDateFormat();
-
-  const columns = useMemo(() => {
+  return useMemo(() => {
     const dateCell = (date?: string | null) => (date ? formatDate(date) : '—');
     const all: (DataTableColumn<QueenResponse> | false)[] = [
       {
@@ -124,6 +115,19 @@ export const QueenTable: React.FC<QueenTableProps> = ({
     ];
     return all.filter(column => column !== false);
   }, [t, formatDate, showHive, showReplaced]);
+};
+
+export const QueenTable: React.FC<QueenTableProps> = ({
+  queens,
+  showHive = false,
+  showReplaced = false,
+  tableId,
+  toolbar,
+  emptyState,
+  isLoading,
+}) => {
+  const { t } = useTranslation('queen');
+  const columns = useQueenColumns(showHive, showReplaced);
 
   const table = useDataTable({
     data: queens,

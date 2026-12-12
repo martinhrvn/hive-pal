@@ -18,31 +18,10 @@ import { useUnitFormat } from '@/hooks/use-unit-format';
 import { getStatusTone } from '@/utils/status-colors';
 import { useDateFormat } from '@/hooks/use-date-format';
 
-export const HarvestListPage = () => {
+const useHarvestColumns = (weightUnit: string) => {
   const { t } = useTranslation(['harvest', 'common']);
   const { formatDate } = useDateFormat();
-  const { activeApiaryId, viewAllApiaries } = useApiary();
-  const { data: harvests = [], isLoading } = useHarvests({
-    // In view-all mode, omit the apiary filter so the backend returns harvests
-    // across all of the user's apiaries.
-    apiaryId: viewAllApiaries ? undefined : activeApiaryId || undefined,
-  });
-  const { getWeightUnit } = useUnitFormat();
-
-  // Calculate statistics
-  const totalHarvests = harvests.length;
-  const completedHarvests = harvests.filter(
-    h => h.status === HarvestStatus.COMPLETED,
-  );
-  const totalHoney = completedHarvests.reduce(
-    (sum, h) => sum + (h.totalWeight || 0),
-    0,
-  );
-  const averageHoney =
-    completedHarvests.length > 0 ? totalHoney / completedHarvests.length : 0;
-
-  const weightUnit = getWeightUnit();
-  const columns = useMemo<DataTableColumn<HarvestListResponse>[]>(
+  return useMemo<DataTableColumn<HarvestListResponse>[]>(
     () => [
       {
         id: 'date',
@@ -96,6 +75,33 @@ export const HarvestListPage = () => {
     ],
     [t, formatDate, weightUnit],
   );
+};
+
+export const HarvestListPage = () => {
+  const { t } = useTranslation(['harvest', 'common']);
+  const { formatDate } = useDateFormat();
+  const { activeApiaryId, viewAllApiaries } = useApiary();
+  const { data: harvests = [], isLoading } = useHarvests({
+    // In view-all mode, omit the apiary filter so the backend returns harvests
+    // across all of the user's apiaries.
+    apiaryId: viewAllApiaries ? undefined : activeApiaryId || undefined,
+  });
+  const { getWeightUnit } = useUnitFormat();
+
+  // Calculate statistics
+  const totalHarvests = harvests.length;
+  const completedHarvests = harvests.filter(
+    h => h.status === HarvestStatus.COMPLETED,
+  );
+  const totalHoney = completedHarvests.reduce(
+    (sum, h) => sum + (h.totalWeight || 0),
+    0,
+  );
+  const averageHoney =
+    completedHarvests.length > 0 ? totalHoney / completedHarvests.length : 0;
+
+  const weightUnit = getWeightUnit();
+  const columns = useHarvestColumns(weightUnit);
 
   const table = useDataTable({
     data: harvests,

@@ -15,18 +15,10 @@ const Placeholder = ({ children }: { children: string }) => (
   <span className="italic text-muted-foreground">{children}</span>
 );
 
-export const QueenMovements = ({
-  movements,
-  onTransfer,
-}: {
-  movements: QueenMovement[];
-  /** Omitted for viewers. */
-  onTransfer?: () => void;
-}) => {
+const useMovementColumns = () => {
   const { t } = useTranslation('queen');
   const { formatDate } = useDateFormat();
-
-  const columns = useMemo<DataTableColumn<QueenMovement>[]>(
+  return useMemo<DataTableColumn<QueenMovement>[]>(
     () => [
       {
         id: 'date',
@@ -71,6 +63,18 @@ export const QueenMovements = ({
     ],
     [t, formatDate],
   );
+};
+
+export const QueenMovements = ({
+  movements,
+  onTransfer,
+}: {
+  movements: QueenMovement[];
+  /** Omitted for viewers. */
+  onTransfer?: () => void;
+}) => {
+  const { t } = useTranslation('queen');
+  const columns = useMovementColumns();
 
   const table = useDataTable({
     data: movements,
