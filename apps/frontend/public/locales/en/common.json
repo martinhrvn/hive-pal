@@ -426,10 +426,10 @@
     }
   },
   "alerts": {
-    "alert": "alert",
-    "alerts": "alerts",
-    "activeAlerts": "Active Alerts",
-    "activeAlert": "Active Alert"
+    "count_one": "{{count}} alert",
+    "count_other": "{{count}} alerts",
+    "activeCount_one": "{{count}} active alert",
+    "activeCount_other": "{{count}} active alerts"
   },
   "calendar": {
     "title": "Calendar",

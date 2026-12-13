@@ -7,6 +7,7 @@ import { HiveScoreIndicator } from '@/components/hive';
 import { BoxStack } from '@/components/hive/box-stack';
 import { useTranslation } from 'react-i18next';
 import { useDateFormat } from '@/hooks/use-date-format';
+import { HiveStatus } from '@/pages/hive/components/hive-status';
 
 interface HiveCardProps {
   hive: HiveWithBoxesResponse;
@@ -29,6 +30,7 @@ export const HiveCard = ({
     <Card
       className={cn(
         'cursor-move hover:shadow-md transition-shadow min-w-[140px] max-w-[180px] overflow-hidden',
+        hive.status === 'DEAD' && 'opacity-60',
         isDragging && 'opacity-50',
         className,
       )}
@@ -54,6 +56,8 @@ export const HiveCard = ({
             totalFrames={hive.lastInspectionTotalFrames}
           />
         </div>
+
+        {hive.status !== 'ACTIVE' && <HiveStatus status={hive.status} />}
 
         {hive.lastInspectionDate && (
           <p className="truncate text-xs text-muted-foreground">

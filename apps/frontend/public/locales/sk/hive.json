@@ -258,7 +258,9 @@
       "feeder": "Kŕmidlo"
     },
     "rowLabel": "Rad {{number}}",
-    "removeFromLayout": "Odstrániť {{name}} z rozloženia"
+    "removeFromLayout": "Odstrániť {{name}} z rozloženia",
+    "moveFailed": "Úľ sa nepodarilo presunúť. Skúste to znova.",
+    "removeFailed": "Úľ sa nepodarilo odstrániť z rozloženia. Skúste to znova."
   },
   "equipment": {
     "currentHives": "Aktuálne úle",

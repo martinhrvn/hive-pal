@@ -35,6 +35,17 @@ export class HiveLayoutEditor {
     });
   }
 
+  /** Take a placed hive off the grid; it returns to the unpositioned card. */
+  async removeHive(name: string) {
+    const cell = this.placedHive(name);
+    // The button only shows while the cell is hovered.
+    await cell.hover();
+    await cell
+      .getByRole('button', { name: `Remove ${name} from the layout` })
+      .click();
+    await this.unpositionedHive(name).waitFor();
+  }
+
   /** Drag an unpositioned hive onto a grid cell and wait until it lands. */
   async placeHive(name: string, row: number, col: number) {
     // Scrolling mid-drag drops nothing: start with the target row at the top,

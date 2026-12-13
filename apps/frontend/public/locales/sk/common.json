@@ -361,10 +361,14 @@
     }
   },
   "alerts": {
-    "alert": "upozornenie",
-    "alerts": "upozornenia",
-    "activeAlerts": "Aktívne upozornenia",
-    "activeAlert": "Aktívne upozornenie"
+    "count_one": "{{count}} upozornenie",
+    "count_few": "{{count}} upozornenia",
+    "count_many": "{{count}} upozornenia",
+    "count_other": "{{count}} upozornení",
+    "activeCount_one": "{{count}} aktívne upozornenie",
+    "activeCount_few": "{{count}} aktívne upozornenia",
+    "activeCount_many": "{{count}} aktívneho upozornenia",
+    "activeCount_other": "{{count}} aktívnych upozornení"
   },
   "calendar": {
     "both": "Obe",

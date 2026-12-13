@@ -310,7 +310,9 @@
       "feeder": "Feeder"
     },
     "rowLabel": "Row {{number}}",
-    "removeFromLayout": "Remove {{name}} from the layout"
+    "removeFromLayout": "Remove {{name}} from the layout",
+    "moveFailed": "Could not move the hive. Try again.",
+    "removeFailed": "Could not remove the hive from the layout. Try again."
   },
   "equipment": {
     "currentHives": "Current Hives",

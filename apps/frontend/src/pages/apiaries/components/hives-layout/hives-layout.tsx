@@ -1,11 +1,17 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { toast } from 'sonner';
+import { LayoutGrid, Plus, X } from 'lucide-react';
+import { HiveWithBoxesResponse } from 'shared-schemas';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Plus, X } from 'lucide-react';
-import { HiveCard } from './hive-card';
-import { HiveWithBoxesResponse } from 'shared-schemas';
+import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import { useHivesWithBoxes, useUpdateHive } from '@/api/hooks';
+import { useApiaryPermission } from '@/hooks/useApiaryPermission';
+import { cn } from '@/lib/utils';
+import { HiveCard } from './hive-card';
 
 interface HivesLayoutProps {
   apiaryId: string;
@@ -14,252 +20,270 @@ interface HivesLayoutProps {
 
 const INITIAL_ROWS = 5;
 const INITIAL_COLS = 5;
+const SKELETON_CELLS = Array.from({ length: INITIAL_COLS * 2 }, (_, i) => i);
+
+const gridStyle = (cols: number) => ({
+  gridTemplateColumns: `repeat(${cols}, minmax(120px, 1fr))`,
+});
+
+/** Placeholder shaped like the top of the grid, shown while hives load. */
+const LayoutSkeleton = () => (
+  <div className="grid w-fit gap-2" style={gridStyle(INITIAL_COLS)}>
+    {SKELETON_CELLS.map(cell => (
+      <Skeleton key={cell} className="h-20 min-w-[120px]" />
+    ))}
+  </div>
+);
+
+type DraggableHiveProps = {
+  hive: HiveWithBoxesResponse;
+  isSubjective: boolean;
+  isDragging: boolean;
+  /** Viewers see the layout but cannot rearrange it. */
+  canEdit: boolean;
+  onDragStart: (hive: HiveWithBoxesResponse) => void;
+  onDragEnd: () => void;
+  className?: string;
+  children?: React.ReactNode;
+} & Omit<React.ComponentProps<'div'>, 'onDragStart' | 'onDragEnd'>;
+
+/** A hive card that can be picked up, on the grid or in the unplaced card. */
+const DraggableHive = ({
+  hive,
+  isSubjective,
+  isDragging,
+  canEdit,
+  onDragStart,
+  onDragEnd,
+  className,
+  children,
+  ...props
+}: DraggableHiveProps) => (
+  <div
+    {...props}
+    className={className}
+    draggable={canEdit}
+    onDragStart={e => {
+      e.dataTransfer.setData('text/plain', hive.id);
+      onDragStart(hive);
+    }}
+    onDragEnd={onDragEnd}
+  >
+    <HiveCard
+      hive={hive}
+      isSubjective={isSubjective}
+      isDragging={isDragging}
+      className={cn(!canEdit && 'cursor-default')}
+    />
+    {children}
+  </div>
+);
+
+type EmptyCellProps = {
+  row: number;
+  col: number;
+  canEdit: boolean;
+  onDropHive: (hiveId: string, row: number, col: number) => void;
+};
+
+/** An empty grid cell: a drop target for a dragged hive. */
+const EmptyCell = ({ row, col, canEdit, onDropHive }: EmptyCellProps) => (
+  <div
+    data-testid="layout-cell"
+    data-row={row}
+    data-col={col}
+    className={cn(
+      'flex min-h-20 min-w-[120px] items-center justify-center rounded-md border border-dashed border-muted-foreground/20 transition-colors',
+      canEdit && 'hover:border-muted-foreground/30 hover:bg-muted/20',
+    )}
+    onDragOver={canEdit ? e => e.preventDefault() : undefined}
+    onDrop={
+      canEdit
+        ? e => {
+            e.preventDefault();
+            const hiveId = e.dataTransfer.getData('text/plain');
+            if (hiveId) onDropHive(hiveId, row, col);
+          }
+        : undefined
+    }
+  >
+    {canEdit && <Plus className="size-4 text-muted-foreground/20" />}
+  </div>
+);
 
 export const HivesLayout = ({
   apiaryId,
   inspectionType = 'data_driven',
 }: HivesLayoutProps) => {
   const { t } = useTranslation('hive');
-  const { data: rawHives = [], refetch } = useHivesWithBoxes({
+  const { data: rawHives, isPending } = useHivesWithBoxes({
     apiaryId,
     includeInactive: true,
   });
+  const { canEdit } = useApiaryPermission(apiaryId);
   const isSubjective = inspectionType === 'subjective';
-  // Only ARCHIVED hives are hidden from the grid — all other statuses remain placeable
-  const allHives = rawHives.filter(h => h.status !== 'ARCHIVED');
-  const updateHiveMutation = useUpdateHive();
-  const [draggedHive, setDraggedHive] = useState<HiveWithBoxesResponse | null>(
-    null,
-  );
+  const { mutate: updateHive } = useUpdateHive();
+  const [draggedHiveId, setDraggedHiveId] = useState<string | null>(null);
 
-  // Organize hives by position
-  const { hivesGrid, unpositionedHives, maxRow, maxCol } = useMemo(() => {
+  // Organize hives by position. Only ARCHIVED hives are hidden: every other
+  // status, dead hives included, can stand on the grid.
+  const { hivesGrid, unpositionedHives, rows, cols, isEmpty } = useMemo(() => {
     const grid: Record<string, HiveWithBoxesResponse> = {};
     const unpositioned: HiveWithBoxesResponse[] = [];
-    let maxRowNum = 0;
-    let maxColNum = 0;
+    let maxRow = 0;
+    let maxCol = 0;
 
-    allHives.forEach(hive => {
-      if (
-        hive.positionRow !== null &&
-        hive.positionRow !== undefined &&
-        hive.positionCol !== null &&
-        hive.positionCol !== undefined
-      ) {
-        const key = `${hive.positionRow}-${hive.positionCol}`;
-        grid[key] = hive;
-        maxRowNum = Math.max(maxRowNum, hive.positionRow);
-        maxColNum = Math.max(maxColNum, hive.positionCol);
+    for (const hive of rawHives ?? []) {
+      if (hive.status === 'ARCHIVED') continue;
+      if (hive.positionRow != null && hive.positionCol != null) {
+        grid[`${hive.positionRow}-${hive.positionCol}`] = hive;
+        maxRow = Math.max(maxRow, hive.positionRow);
+        maxCol = Math.max(maxCol, hive.positionCol);
       } else {
         unpositioned.push(hive);
       }
-    });
+    }
 
+    // Start with 5x5 and keep one free row and column past the outermost
+    // hive, so there is always room to grow.
     return {
       hivesGrid: grid,
       unpositionedHives: unpositioned,
-      maxRow: maxRowNum,
-      maxCol: maxColNum,
+      rows: Math.max(INITIAL_ROWS, maxRow + 2),
+      cols: Math.max(INITIAL_COLS, maxCol + 2),
+      isEmpty: unpositioned.length === 0 && Object.keys(grid).length === 0,
     };
-  }, [allHives]);
+  }, [rawHives]);
 
-  // Calculate grid dimensions - start with 5x5, expand as needed
-  const gridDimensions = useMemo(() => {
-    let rows = Math.max(INITIAL_ROWS, maxRow + 1);
-    let cols = Math.max(INITIAL_COLS, maxCol + 1);
-
-    // Check if we need to expand (if last row or column has hives)
-    let shouldExpandRows = false;
-    let shouldExpandCols = false;
-
-    // Check if last row has any hives
-    for (let col = 0; col < cols; col++) {
-      if (hivesGrid[`${rows - 1}-${col}`]) {
-        shouldExpandRows = true;
-        break;
-      }
-    }
-
-    // Check if last column has any hives
-    for (let row = 0; row < rows; row++) {
-      if (hivesGrid[`${row}-${cols - 1}`]) {
-        shouldExpandCols = true;
-        break;
-      }
-    }
-
-    // Expand if needed
-    if (shouldExpandRows) rows += 1;
-    if (shouldExpandCols) cols += 1;
-
-    return { rows, cols };
-  }, [maxRow, maxCol, hivesGrid]);
-
-  const handleDropHive = async (hiveId: string, row: number, col: number) => {
-    try {
-      await updateHiveMutation.mutateAsync({
-        id: hiveId,
-        data: {
-          id: hiveId,
-          positionRow: row,
-          positionCol: col,
-        },
-      });
-      await refetch();
-    } catch (error) {
-      console.error('Failed to update hive position:', error);
-    }
-  };
-
-  const handleRemoveHivePosition = async (hiveId: string) => {
-    try {
-      await updateHiveMutation.mutateAsync({
-        id: hiveId,
-        data: {
-          id: hiveId,
-          positionRow: undefined,
-          positionCol: undefined,
-        },
-      });
-      await refetch();
-    } catch (error) {
-      console.error('Failed to remove hive position:', error);
-    }
-  };
-
-  const handleDragStart = (hive: HiveWithBoxesResponse) => {
-    setDraggedHive(hive);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedHive(null);
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-  };
-
-  const handleDrop = (e: React.DragEvent, row: number, col: number) => {
-    e.preventDefault();
-    const hiveId = e.dataTransfer.getData('text/plain');
-    if (hiveId) {
-      void handleDropHive(hiveId, row, col);
-    }
-  };
-
-  const renderGridCell = (row: number, col: number) => {
-    const key = `${row}-${col}`;
-    const hive = hivesGrid[key];
-
-    if (hive) {
-      return (
-        <div
-          key={key}
-          data-testid="layout-cell"
-          data-row={row}
-          data-col={col}
-          className="relative group"
-          draggable
-          onDragStart={e => {
-            e.dataTransfer.setData('text/plain', hive.id);
-            handleDragStart(hive);
-          }}
-          onDragEnd={handleDragEnd}
-        >
-          <HiveCard
-            hive={hive}
-            isSubjective={isSubjective}
-            isDragging={draggedHive?.id === hive.id}
-          />
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute -top-2 -right-2 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity bg-background shadow-sm border"
-            aria-label={t('layout.removeFromLayout', { name: hive.name })}
-            onClick={() => handleRemoveHivePosition(hive.id)}
-          >
-            <X className="h-3 w-3" />
-          </Button>
-        </div>
-      );
-    }
-
-    // Empty cell that can receive drops
-    return (
-      <div
-        key={key}
-        data-testid="layout-cell"
-        data-row={row}
-        data-col={col}
-        className="min-w-[120px] min-h-[80px] border border-dashed border-muted-foreground/20 rounded-md hover:border-muted-foreground/30 hover:bg-muted/20 transition-all flex items-center justify-center"
-        onDragOver={handleDragOver}
-        onDrop={e => handleDrop(e, row, col)}
-      >
-        <Plus className="h-4 w-4 text-muted-foreground/20" />
-      </div>
+  const handleDropHive = (hiveId: string, row: number, col: number) => {
+    updateHive(
+      { id: hiveId, data: { id: hiveId, positionRow: row, positionCol: col } },
+      { onError: () => toast.error(t('layout.moveFailed')) },
     );
   };
+
+  // The position has to be null: undefined is dropped from the request body.
+  const handleRemoveHivePosition = (hiveId: string) => {
+    updateHive(
+      {
+        id: hiveId,
+        data: { id: hiveId, positionRow: null, positionCol: null },
+      },
+      { onError: () => toast.error(t('layout.removeFailed')) },
+    );
+  };
+
+  const handleDragStart = (hive: HiveWithBoxesResponse) =>
+    setDraggedHiveId(hive.id);
+  const handleDragEnd = () => setDraggedHiveId(null);
+
+  if (isPending) {
+    return (
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold">{t('layout.title')}</h2>
+        <LayoutSkeleton />
+      </div>
+    );
+  }
+
+  if (isEmpty) {
+    return (
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold">{t('layout.title')}</h2>
+        <EmptyState
+          icon={<LayoutGrid />}
+          title={t('layout.noHivesInApiary')}
+          description={t('layout.dragToOrganize')}
+        >
+          {canEdit && (
+            <Button asChild>
+              <Link to="/hives/create">{t('list.createFirst')}</Link>
+            </Button>
+          )}
+        </EmptyState>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">{t('layout.title')}</h2>
         <p className="text-sm text-muted-foreground">
-          {t('layout.grid')}: {gridDimensions.rows} × {gridDimensions.cols}
+          {t('layout.grid')}: {rows} × {cols}
         </p>
       </div>
 
-      {/* Grid layout */}
-      <div className="overflow-auto max-h-[600px]">
-        <div
-          className="grid gap-2 w-fit"
-          style={{
-            gridTemplateColumns: `repeat(${gridDimensions.cols}, minmax(120px, 1fr))`,
-          }}
-        >
-          {Array.from({ length: gridDimensions.rows }, (_, row) =>
-            Array.from({ length: gridDimensions.cols }, (_, col) =>
-              renderGridCell(row, col),
-            ),
+      <div className="max-h-[600px] overflow-auto">
+        <div className="grid w-fit gap-2" style={gridStyle(cols)}>
+          {Array.from({ length: rows }, (_, row) =>
+            Array.from({ length: cols }, (_, col) => {
+              const hive = hivesGrid[`${row}-${col}`];
+              if (!hive) {
+                return (
+                  <EmptyCell
+                    key={`${row}-${col}`}
+                    row={row}
+                    col={col}
+                    canEdit={canEdit}
+                    onDropHive={handleDropHive}
+                  />
+                );
+              }
+              return (
+                <DraggableHive
+                  key={`${row}-${col}`}
+                  data-testid="layout-cell"
+                  data-row={row}
+                  data-col={col}
+                  className="group relative"
+                  hive={hive}
+                  isSubjective={isSubjective}
+                  isDragging={draggedHiveId === hive.id}
+                  canEdit={canEdit}
+                  onDragStart={handleDragStart}
+                  onDragEnd={handleDragEnd}
+                >
+                  {canEdit && (
+                    // Hidden until hovered or focused; always shown on touch
+                    // screens, which have no hover.
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute -top-2 -right-2 size-6 border bg-background opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                      aria-label={t('layout.removeFromLayout', {
+                        name: hive.name,
+                      })}
+                      onClick={() => handleRemoveHivePosition(hive.id)}
+                    >
+                      <X className="size-3" />
+                    </Button>
+                  )}
+                </DraggableHive>
+              );
+            }),
           )}
         </div>
       </div>
 
-      {/* Unpositioned hives */}
       {unpositionedHives.length > 0 && (
         <Card className="p-4" data-testid="unpositioned-hives">
-          <h3 className="text-sm font-medium text-muted-foreground mb-3">
+          <h3 className="mb-3 text-sm font-medium text-muted-foreground">
             {t('layout.unpositionedHives')}
           </h3>
           <div className="flex flex-wrap gap-3">
             {unpositionedHives.map(hive => (
-              <div
+              <DraggableHive
                 key={hive.id}
-                draggable
-                onDragStart={e => {
-                  e.dataTransfer.setData('text/plain', hive.id);
-                  handleDragStart(hive);
-                }}
+                hive={hive}
+                isSubjective={isSubjective}
+                isDragging={draggedHiveId === hive.id}
+                canEdit={canEdit}
+                onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
-                className="cursor-move"
-              >
-                <HiveCard
-                  hive={hive}
-                  isSubjective={isSubjective}
-                  isDragging={draggedHive?.id === hive.id}
-                />
-              </div>
+              />
             ))}
           </div>
-        </Card>
-      )}
-
-      {allHives.length === 0 && (
-        <Card className="p-8 text-center">
-          <p className="text-muted-foreground">{t('layout.noHivesInApiary')}</p>
-          <p className="text-sm text-muted-foreground mt-2">
-            {t('layout.dragToOrganize')}
-          </p>
         </Card>
       )}
     </div>
