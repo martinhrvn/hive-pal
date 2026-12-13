@@ -22,6 +22,8 @@ model User {
   apiaries               Apiary[]
   role                   Role                   @default(USER)
   passwordChangeRequired Boolean                @default(false)
+  /** Inferred from the user's apiaries, editable in settings. ISO 3166-1 alpha-2. */
+  country                String?
   equipmentItems         EquipmentItem[]
   feedTypes              UserFeedType[]
   equipmentMultiplier    EquipmentMultiplier?
@@ -56,6 +58,8 @@ model User {
   privacyConsentTimestamp DateTime?
   newsletterConsent      Boolean                @default(false)
   newsletterConsentTimestamp DateTime?
+
+  @@index([country])
 }
 
 model Session {
@@ -325,6 +329,8 @@ model Apiary {
   latitude         Float?
   longitude        Float?
   notes            String?
+  /** Derived from latitude/longitude. ISO 3166-1 alpha-2. */
+  country          String?
   hives                 Hive[]
   harvests              Harvest[]
   user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -347,6 +353,7 @@ model Apiary {
 
   // Create index for quick lookup by userId - used in authorization checks
   @@index([userId])
+  @@index([country])
 }
 
 model Hive {

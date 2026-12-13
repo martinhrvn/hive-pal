@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Card,
@@ -35,8 +35,13 @@ import { useDeleteAccount } from '@/api/hooks/useDeleteAccount';
 import { useTheme } from '@/context/use-theme';
 import type { Theme } from '@/context/theme-context';
 import { useAuth } from '@/context/auth-context/use-auth';
+import {
+  useUpdateUserProfile,
+  useUserProfileDetails,
+} from '@/api/hooks/useAuth';
 import { UserPreferences } from 'shared-schemas';
 import { normalizeLanguageCode } from '@/utils/language-utils';
+import { countryOptions } from '@/utils/country';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { PasskeysCard } from '@/components/passkeys-card';
 import { LinkedAccountsCard } from '@/components/auth/linked-accounts-card';
@@ -58,6 +63,8 @@ export const UserSettingsPage = () => {
   const { t, i18n } = useTranslation('common');
   const navigate = useNavigate();
   const { preferences, updatePreferences } = usePreferences();
+  const profile = useUserProfileDetails();
+  const updateProfile = useUpdateUserProfile();
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
   const deleteAccount = useDeleteAccount();
@@ -103,6 +110,11 @@ export const UserSettingsPage = () => {
     inspectionReminders: true,
     harvestReminders: true,
   });
+  const [country, setCountry] = useState('none');
+  const countries = useMemo(
+    () => countryOptions(i18n.language),
+    [i18n.language],
+  );
 
   // Load preferences from API when available
   useEffect(() => {
@@ -123,6 +135,12 @@ export const UserSettingsPage = () => {
     }
   }, [preferences.data, i18n.language]);
 
+  useEffect(() => {
+    if (profile.data) {
+      setCountry(profile.data.country ?? 'none');
+    }
+  }, [profile.data]);
+
   const handleSaveSettings = async () => {
     try {
       // Include theme from context with other settings
@@ -130,6 +148,11 @@ export const UserSettingsPage = () => {
         ...settings,
         theme,
       });
+      if (profile.data) {
+        await updateProfile.mutateAsync({
+          country: country === 'none' ? null : country,
+        });
+      }
       toast.success(t('messages.changesSaved'), {
         description: t('settings.preferencesUpdated'),
       });
@@ -280,27 +303,55 @@ export const UserSettingsPage = () => {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="units">{t('settings.unitsOfMeasurement')}</Label>
-              <Select
-                value={settings.units}
-                onValueChange={value =>
-                  setSettings({
-                    ...settings,
-                    units: value as 'metric' | 'imperial',
-                  })
-                }
-              >
-                <SelectTrigger id="units">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="metric">{t('settings.metric')}</SelectItem>
-                  <SelectItem value="imperial">
-                    {t('settings.imperial')}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="country">{t('settings.country')}</Label>
+                <Select value={country} onValueChange={setCountry}>
+                  <SelectTrigger id="country">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">
+                      {t('settings.countryNotSet')}
+                    </SelectItem>
+                    {countries.map(option => (
+                      <SelectItem key={option.code} value={option.code}>
+                        {option.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  {t('settings.countryHint')}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="units">
+                  {t('settings.unitsOfMeasurement')}
+                </Label>
+                <Select
+                  value={settings.units}
+                  onValueChange={value =>
+                    setSettings({
+                      ...settings,
+                      units: value as 'metric' | 'imperial',
+                    })
+                  }
+                >
+                  <SelectTrigger id="units">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="metric">
+                      {t('settings.metric')}
+                    </SelectItem>
+                    <SelectItem value="imperial">
+                      {t('settings.imperial')}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -505,7 +556,12 @@ export const UserSettingsPage = () => {
             onClick={handleSaveSettings}
             size="lg"
             className="gap-2"
-            disabled={updatePreferences.isPending || preferences.isLoading}
+            disabled={
+              updatePreferences.isPending ||
+              updateProfile.isPending ||
+              preferences.isLoading ||
+              profile.isLoading
+            }
           >
             {updatePreferences.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

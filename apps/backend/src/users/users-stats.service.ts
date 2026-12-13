@@ -311,6 +311,7 @@ export class UsersStatsService {
         apiaryLocation: apiary.location,
         latitude: apiary.latitude,
         longitude: apiary.longitude,
+        country: apiary.country,
         hivesCount: hiveIds.length,
         inspectionsCount,
         lastInspectionDate: apiaryLastInspection

@@ -13,6 +13,7 @@ import {
 } from 'shared-schemas';
 import { PrismaService } from '../prisma/prisma.service';
 import { CustomLoggerService } from '../logger/logger.service';
+import { countryCodeForCoordinates } from '../common/country';
 import { StorageService } from '../storage/storage.interface';
 import { AccountTransferService } from './account-transfer.service';
 
@@ -339,17 +340,26 @@ export class AccountTransferImportRunner {
     await this.prisma.$transaction(
       async (tx) => {
         const importDate = new Date().toISOString().slice(0, 10);
+        const country = countryCodeForCoordinates(a.latitude, a.longitude);
         const apiary = await tx.apiary.create({
           data: {
             name: `${a.name} (Imported on ${importDate})`,
             location: a.location ?? null,
             latitude: a.latitude ?? null,
             longitude: a.longitude ?? null,
+            country,
             notes: a.notes ?? null,
             settings: (a.settings ?? null) as never,
             userId,
           },
         });
+
+        if (country) {
+          await tx.user.updateMany({
+            where: { id: userId, country: null },
+            data: { country },
+          });
+        }
 
         // Hives
         for (const h of a.hives) {

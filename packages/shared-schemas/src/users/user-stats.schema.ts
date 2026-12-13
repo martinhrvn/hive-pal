@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { countryCodeSchema } from '../common/country.schema';
 import { userResponseSchema } from './user.schema';
 
 // Summary stats for user list table
@@ -27,6 +28,7 @@ export const apiaryBreakdownSchema = z.object({
   apiaryLocation: z.string().nullable(),
   latitude: z.number().nullable(),
   longitude: z.number().nullable(),
+  country: countryCodeSchema.nullable(),
   hivesCount: z.number(),
   inspectionsCount: z.number(),
   lastInspectionDate: z.string().nullable(),

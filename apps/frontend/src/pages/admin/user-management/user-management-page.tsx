@@ -29,11 +29,13 @@ const SORT_BY_COLUMN: Record<string, AdminUserSort> = {
   user: 'email',
   lastLogin: 'lastLoginAt',
   created: 'createdAt',
+  country: 'country',
 };
 const COLUMN_BY_SORT: Record<AdminUserSort, string> = {
   email: 'user',
   lastLoginAt: 'lastLogin',
   createdAt: 'created',
+  country: 'country',
 };
 
 export default function UserManagementPage() {
@@ -46,6 +48,7 @@ export default function UserManagementPage() {
     search: filters.search.trim() || undefined,
     role: filters.role,
     status: filters.status,
+    country: filters.country,
     sort: filters.sort,
     order: filters.order,
     page: filters.page,
@@ -171,6 +174,7 @@ export default function UserManagementPage() {
                         search: '',
                         role: undefined,
                         status: undefined,
+                        country: undefined,
                       })
                     }
                   >

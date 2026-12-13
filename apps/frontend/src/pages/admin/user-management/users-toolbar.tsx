@@ -1,7 +1,19 @@
-import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
-import type { AdminUserStatus, UserRole } from 'shared-schemas';
+import type {
+  AdminUserCountryFilter,
+  AdminUserStatus,
+  UserRole,
+} from 'shared-schemas';
+import { useAdminUserCountries } from '@/api/hooks/useAdminUsers';
+import { countryOptions } from '@/utils/country';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -26,7 +38,22 @@ export function UsersToolbar({
   onFiltersChange,
   children,
 }: UsersToolbarProps) {
-  const { t } = useTranslation('admin');
+  const { t, i18n } = useTranslation('admin');
+  const { data: countryCounts } = useAdminUserCountries();
+
+  // Only offer countries that exist, plus the one currently in the URL (the
+  // list may still be loading when a shared link is opened).
+  const countryCodes = useMemo(() => {
+    const present = countryCounts?.map(entry => entry.country) ?? [];
+    const selected =
+      filters.country && filters.country !== 'none' ? [filters.country] : [];
+    return [...new Set([...present, ...selected])];
+  }, [countryCounts, filters.country]);
+  const countries = useMemo(
+    () => countryOptions(i18n.language, countryCodes),
+    [i18n.language, countryCodes],
+  );
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <SearchInput
@@ -73,6 +100,32 @@ export function UsersToolbar({
           <SelectItem value={ALL}>{t('users.filters.allStatuses')}</SelectItem>
           <SelectItem value="active">{t('users.status.active')}</SelectItem>
           <SelectItem value="banned">{t('users.status.banned')}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select
+        value={filters.country ?? ALL}
+        onValueChange={value =>
+          onFiltersChange({
+            country:
+              value === ALL ? undefined : (value as AdminUserCountryFilter),
+          })
+        }
+      >
+        <SelectTrigger
+          className="w-44"
+          aria-label={t('table.country')}
+          data-test="users-country-filter"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>{t('users.filters.allCountries')}</SelectItem>
+          <SelectItem value="none">{t('users.filters.noCountry')}</SelectItem>
+          {countries.map(country => (
+            <SelectItem key={country.code} value={country.code}>
+              {country.name}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
       {children && <div className="ml-auto">{children}</div>}

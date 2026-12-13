@@ -1,9 +1,10 @@
 import React from 'react';
-import { TileLayer, Marker, MapContainer, Popup } from 'react-leaflet';
+import { TileLayer, Marker, MapContainer, Popup, Tooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useTranslation } from 'react-i18next';
 import L, { Icon } from 'leaflet';
 import { useAdminApiariesMap } from '@/api/hooks/useAdminApiaries';
+import { ApiaryMapPopup } from '@/components/admin/apiary-map/apiary-map-popup';
 import type { ApiaryMapPoint } from 'shared-schemas';
 
 // Fix for default marker icon issue with bundlers
@@ -20,11 +21,12 @@ const defaultIcon = new Icon({
 
 L.Marker.prototype.options.icon = defaultIcon;
 
-// Calculate bounds from apiaries to fit all markers
+// Calculate bounds from apiaries to fit all markers. A single marker gets a
+// fixed zoom instead: a zero-area box would be the world at maximum zoom.
 const getBounds = (
   apiaries: ApiaryMapPoint[],
 ): L.LatLngBoundsExpression | undefined => {
-  if (apiaries.length === 0) return undefined;
+  if (apiaries.length < 2) return undefined;
 
   const lats = apiaries.map(a => a.latitude);
   const lngs = apiaries.map(a => a.longitude);
@@ -35,9 +37,9 @@ const getBounds = (
   ];
 };
 
-// Default center (Europe)
-const DEFAULT_CENTER: L.LatLngExpression = [48.5, 10.5];
-const DEFAULT_ZOOM = 4;
+// Default center (Europe) for the empty state; a single marker gets its own
+// position and a closer zoom.
+const SINGLE_MARKER_ZOOM = 13;
 
 export const AllApiariesMap: React.FC = () => {
   const { t } = useTranslation('admin');
@@ -68,13 +70,17 @@ export const AllApiariesMap: React.FC = () => {
   }
 
   const bounds = getBounds(apiaries);
+  const single = apiaries.length === 1;
+  const center: L.LatLngExpression | undefined = single
+    ? [apiaries[0].latitude, apiaries[0].longitude]
+    : undefined;
 
   return (
     <div className="h-[400px] w-full border rounded-md overflow-hidden">
       <MapContainer
         className="w-full h-full"
-        center={DEFAULT_CENTER}
-        zoom={DEFAULT_ZOOM}
+        center={center}
+        zoom={single ? SINGLE_MARKER_ZOOM : undefined}
         bounds={bounds}
         boundsOptions={{ padding: [50, 50] }}
       >
@@ -88,21 +94,12 @@ export const AllApiariesMap: React.FC = () => {
             position={[apiary.latitude, apiary.longitude]}
             icon={defaultIcon}
           >
+            <Tooltip direction="top" offset={[0, -30]}>
+              {apiary.name}
+              {apiary.ownerName ? ` · ${apiary.ownerName}` : ''}
+            </Tooltip>
             <Popup>
-              <div className="text-sm">
-                <p className="font-semibold">{apiary.name}</p>
-                <p className="text-muted-foreground">
-                  {t('platformMetrics.map.hiveCount', {
-                    count: apiary.hiveCount,
-                  })}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {t('platformMetrics.map.coordinates', {
-                    lat: apiary.latitude.toFixed(4),
-                    lng: apiary.longitude.toFixed(4),
-                  })}
-                </p>
-              </div>
+              <ApiaryMapPopup apiary={apiary} showOwner />
             </Popup>
           </Marker>
         ))}

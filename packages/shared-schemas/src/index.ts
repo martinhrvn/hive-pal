@@ -1,4 +1,5 @@
 // Export all schema modules
+export * from './common/country.schema';
 export * from './seasons';
 export * from './actions';
 export * from './treatments';

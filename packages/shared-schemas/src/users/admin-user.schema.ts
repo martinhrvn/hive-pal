@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PASSWORD_MIN_LENGTH } from '../auth/auth.schema';
+import { countryCodeSchema } from '../common/country.schema';
 import { userResponseSchema } from './user.schema';
 import { userSummaryStatsSchema } from './user-stats.schema';
 
@@ -27,13 +28,24 @@ export const adminUserSortSchema = z.enum([
   'createdAt',
   'lastLoginAt',
   'email',
+  'country',
 ]);
 export type AdminUserSort = z.infer<typeof adminUserSortSchema>;
+
+/** `none` filters to users whose country is not set. */
+export const adminUserCountryFilterSchema = z.union([
+  z.literal('none'),
+  countryCodeSchema,
+]);
+export type AdminUserCountryFilter = z.infer<
+  typeof adminUserCountryFilterSchema
+>;
 
 export const adminUserListQuerySchema = z.object({
   search: z.string().trim().optional(),
   role: userRoleSchema.optional(),
   status: adminUserStatusSchema.optional(),
+  country: adminUserCountryFilterSchema.optional(),
   sort: adminUserSortSchema.prefault('createdAt'),
   order: z.enum(['asc', 'desc']).prefault('desc'),
   page: z.coerce.number().int().min(1).prefault(1),
@@ -41,6 +53,13 @@ export const adminUserListQuerySchema = z.object({
 });
 export type AdminUserListQuery = z.infer<typeof adminUserListQuerySchema>;
 export type AdminUserListParams = z.input<typeof adminUserListQuerySchema>;
+
+/** A country present in the user list, for the admin filter options. */
+export const adminUserCountryCountSchema = z.object({
+  country: countryCodeSchema,
+  count: z.int().nonnegative(),
+});
+export type AdminUserCountryCount = z.infer<typeof adminUserCountryCountSchema>;
 
 export const adminUserListResponseSchema = z.object({
   items: z.array(adminUserWithStatsSchema),

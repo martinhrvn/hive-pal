@@ -5,6 +5,7 @@
     "email": "Email",
     "name": "Meno",
     "role": "Rola",
+    "country": "Krajina",
     "passwordChangeRequired": "Vyžaduje zmenu hesla",
     "createdAt": "Vytvorené",
     "actions": "Akcie",
@@ -76,7 +77,9 @@
     "apiaryBreakdown": {
       "title": "Prehľad včelníc",
       "name": "Názov včelnice",
+      "map": "Mapa",
       "location": "Lokalita",
+      "country": "Krajina",
       "coordinates": "Súradnice",
       "hives": "Úle",
       "inspections": "Prehliadky",
@@ -85,6 +88,25 @@
     }
   },
   "accessDenied": "Prístup zamietnutý. Vyžadujú sa administrátorské oprávnenia.",
+  "mapPreview": {
+    "title": "Mapa včelníc",
+    "open": "Otvoriť väčšiu mapu",
+    "openNamed": "Otvoriť mapu pre {{name}}",
+    "empty": "Žiadne včelnice so súradnicami na zobrazenie na mape",
+    "failed": "Mapu sa nepodarilo načítať",
+    "dialogTitle": "Mapa včelníc",
+    "dialogDescription_one": "{{count}} včelnica",
+    "dialogDescription_few": "{{count}} včelnice",
+    "dialogDescription_many": "{{count}} včelnice",
+    "dialogDescription_other": "{{count}} včelníc",
+    "userDialogTitle": "Včelnice používateľa {{name}}",
+    "apiaryDialogTitle": "{{name}}",
+    "apiaryCount_one": "{{count}} včelnica",
+    "apiaryCount_few": "{{count}} včelnice",
+    "apiaryCount_many": "{{count}} včelnice",
+    "apiaryCount_other": "{{count}} včelníc",
+    "owner": "Vlastník"
+  },
   "feedback": {
     "title": "Správa spätnej väzby",
     "description": "Spravovať spätnú väzbu a žiadosti o podporu od používateľov",
@@ -269,7 +291,9 @@
     "you": "Vy",
     "filters": {
       "allRoles": "Všetky roly",
-      "allStatuses": "Všetky stavy"
+      "allStatuses": "Všetky stavy",
+      "allCountries": "Všetky krajiny",
+      "noCountry": "Neuvedené"
     },
     "roles": {
       "USER": "Používateľ",
@@ -344,6 +368,7 @@
     "detail": {
       "lastLogin": "Posledné prihlásenie:",
       "memberSince": "Členom od",
+      "country": "Krajina:",
       "banReason": "Dôvod zablokovania: {{reason}}"
     }
   }

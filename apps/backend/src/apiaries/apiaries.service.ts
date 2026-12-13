@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { FileUploadService } from '../storage/file-upload.service';
 import { PrometheusService } from '../health/prometheus/prometheus.service';
 import { HiveUpdatedEvent } from '../events/hive.events';
+import { countryCodeForCoordinates } from '../common/country';
 import {
   ApiaryResponse,
   ApiaryListResponse,
@@ -66,6 +67,7 @@ export class ApiariesService {
       location: string | null;
       latitude: number | null;
       longitude: number | null;
+      country: string | null;
       settings: Prisma.JsonValue;
       featurePhoto: { id: string; storageKey: string } | null;
       userId: string;
@@ -85,6 +87,7 @@ export class ApiariesService {
       location: apiary.location,
       latitude: apiary.latitude,
       longitude: apiary.longitude,
+      country: apiary.country,
       settings: this.parseSettings(apiary.settings),
       ...(apiary._count && { hiveCount: apiary._count.hives }),
       ...featurePhotoFields,
@@ -107,6 +110,10 @@ export class ApiariesService {
       location: createApiaryDto.location ?? null,
       latitude: createApiaryDto.latitude,
       longitude: createApiaryDto.longitude,
+      country: countryCodeForCoordinates(
+        createApiaryDto.latitude,
+        createApiaryDto.longitude,
+      ),
       featurePhotoId: createApiaryDto.featurePhotoId ?? null,
       settings: createApiaryDto.settings ?? undefined,
       userId,
@@ -117,6 +124,8 @@ export class ApiariesService {
         featurePhoto: { select: { id: true, storageKey: true } },
       },
     });
+
+    await this.fillOwnerCountry(userId, apiary.country);
 
     this.logger.log(`Apiary created with ID: ${apiary.id}`);
     this.prometheus.incrementApiariesCreated();
@@ -191,27 +200,37 @@ export class ApiariesService {
 
     try {
       const { settings, ...rest } = updateApiaryDto;
-      let data: Prisma.ApiaryUpdateInput = rest;
+      const existing = await this.prisma.apiary.findFirst({
+        where: { id, userId },
+        select: {
+          latitude: true,
+          longitude: true,
+          userId: true,
+          settings: true,
+        },
+      });
+      if (!existing) {
+        throw new NotFoundException();
+      }
+
+      const country = countryCodeForCoordinates(
+        rest.latitude !== undefined ? rest.latitude : existing.latitude,
+        rest.longitude !== undefined ? rest.longitude : existing.longitude,
+      );
+      let data: Prisma.ApiaryUpdateInput = { ...rest, country };
       let scheduleChanged = false;
 
       if (settings !== undefined) {
-        // Settings is one JSON column holding independent keys (inspection
+        // Settings is a JSON column holding independent keys (inspection
         // type, seasons, year-round defaults). Merge so a client that only
         // sends some keys — e.g. the apiary edit form — never wipes the others.
-        const existing = await this.prisma.apiary.findFirst({
-          where: { id, userId },
-          select: { settings: true },
-        });
-        if (!existing) {
-          throw new NotFoundException();
-        }
         const current =
           (existing.settings as Record<string, unknown> | null) ?? {};
         const merged = { ...current, ...settings };
         scheduleChanged = (['seasons', 'yearRound'] as const).some(
           (key) => JSON.stringify(current[key]) !== JSON.stringify(merged[key]),
         );
-        data = { ...rest, settings: merged };
+        data = { ...rest, country, settings: merged };
       }
 
       const updatedApiary = await this.prisma.apiary.update({
@@ -221,6 +240,8 @@ export class ApiariesService {
           featurePhoto: { select: { id: true, storageKey: true } },
         },
       });
+
+      await this.fillOwnerCountry(existing.userId, country);
 
       // Hives inherit the apiary's schedule, so their effective inspection
       // interval may have changed: re-run the alert checkers for them.
@@ -361,10 +382,25 @@ export class ApiariesService {
     }
   }
 
+  private async fillOwnerCountry(
+    userId: string | null | undefined,
+    country: string | null,
+  ) {
+    if (!userId || !country) {
+      return;
+    }
+    // Only fill an empty profile; a country the user chose always wins.
+    await this.prisma.user.updateMany({
+      where: { id: userId, country: null },
+      data: { country },
+    });
+  }
+
   /**
-   * Admin only: Get all apiaries with coordinates for map display
+   * Admin only: Get apiaries with coordinates for map display. Pass a user id
+   * to return only the apiaries that user owns.
    */
-  async findAllWithCoordinates(): Promise<
+  async findAllWithCoordinates(userId?: string): Promise<
     {
       id: string;
       name: string;
@@ -372,18 +408,30 @@ export class ApiariesService {
       longitude: number;
       userId: string;
       hiveCount: number;
+      location: string | null;
+      country: string | null;
+      ownerName: string | null;
+      ownerEmail: string;
     }[]
   > {
-    this.logger.log('Admin: Fetching all apiaries with coordinates');
+    this.logger.log(
+      userId
+        ? `Admin: Fetching apiaries with coordinates for user ${userId}`
+        : 'Admin: Fetching all apiaries with coordinates',
+    );
 
     const apiaries = await this.prisma.apiary.findMany({
       where: {
+        ...(userId ? { userId } : {}),
         latitude: { not: null },
         longitude: { not: null },
       },
       include: {
         _count: {
           select: { hives: true },
+        },
+        user: {
+          select: { name: true, email: true },
         },
       },
     });
@@ -399,6 +447,10 @@ export class ApiariesService {
         longitude: apiary.longitude!,
         userId: apiary.userId,
         hiveCount: apiary._count.hives,
+        location: apiary.location,
+        country: apiary.country,
+        ownerName: apiary.user.name,
+        ownerEmail: apiary.user.email,
       }));
   }
 }

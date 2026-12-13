@@ -11,6 +11,7 @@ import {
   AdminCreateUser,
   AdminUser,
   AdminUserCapabilities,
+  AdminUserCountryCount,
   AdminUserListQuery,
   AdminUserListResponse,
 } from 'shared-schemas';
@@ -31,6 +32,7 @@ const adminUserSelect = {
   name: true,
   role: true,
   passwordChangeRequired: true,
+  country: true,
   createdAt: true,
   updatedAt: true,
   lastLoginAt: true,
@@ -70,6 +72,23 @@ export class AdminUsersService {
       mailEnabled: this.mail.getMailStatus().enabled,
       registrationEnabled: !isRegistrationDisabled(),
     };
+  }
+
+  /** Countries present in the user list, for the admin filter options. */
+  async countries(): Promise<AdminUserCountryCount[]> {
+    const groups = await this.prisma.user.groupBy({
+      by: ['country'],
+      where: { country: { not: null } },
+      _count: { _all: true },
+    });
+
+    return groups
+      .flatMap((group) =>
+        group.country
+          ? [{ country: group.country, count: group._count._all }]
+          : [],
+      )
+      .sort((a, b) => a.country.localeCompare(b.country));
   }
 
   async list(query: AdminUserListQuery): Promise<AdminUserListResponse> {
@@ -176,6 +195,9 @@ export class AdminUsersService {
     if (query.sort === 'lastLoginAt') {
       return { lastLoginAt: { sort: query.order, nulls: 'last' } };
     }
+    if (query.sort === 'country') {
+      return { country: { sort: query.order, nulls: 'last' } };
+    }
     return { [query.sort]: query.order };
   }
 
@@ -188,6 +210,11 @@ export class AdminUsersService {
       ];
     }
     if (query.role) where.role = query.role;
+    if (query.country === 'none') {
+      where.country = null;
+    } else if (query.country) {
+      where.country = query.country;
+    }
     if (query.status === 'banned') where.banned = true;
     if (query.status === 'active') where.banned = { not: true };
     return where;
