@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useApiary } from '@/hooks/use-apiary';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +25,6 @@ import {
   HistoryIcon,
   InfoIcon,
   PencilIcon,
-  SearchIcon,
   SunIcon,
   ThermometerIcon,
 } from 'lucide-react';
@@ -41,7 +40,6 @@ import {
   PageGrid,
 } from '@/components/layout/page-grid-layout';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -50,7 +48,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+import { StatusPill, type StatusTone } from '@/components/common/status-pill';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import {
   Popover,
   PopoverContent,
@@ -58,9 +57,12 @@ import {
 } from '@/components/ui/popover';
 import {
   DataTable,
+  DataTableSearch,
   ColumnVisibilityMenu,
-  useColumnVisibility,
+  filterRows,
+  useDataTable,
   type DataTableColumn,
+  type DataTableInstance,
 } from '@/components/data-table';
 
 type TFn = (key: string, options?: Record<string, unknown>) => string;
@@ -80,9 +82,8 @@ export const InspectionListPage = () => {
 
   const navigate = useNavigate();
   const { activeApiary } = useApiary();
-  const { canEditApiary } = useApiaryPermission();
+  const { canEdit, canEditApiary } = useApiaryPermission();
   const isSubjective = activeApiary?.settings?.inspectionType === 'subjective';
-  const [searchTerm, setSearchTerm] = useState<string | undefined>('');
   const [selectedHiveId, setSelectedHiveId] = useState<string | undefined>(
     undefined,
   );
@@ -101,8 +102,32 @@ export const InspectionListPage = () => {
   const { data: hivesData, isLoading: isLoadingHives } = useHives();
   const { formatDate, formatTime } = useDateFormat();
 
+  // Strength of each inspection's previous inspection of the same hive, for
+  // the trend arrow. Computed from the full list so sorting or searching the
+  // table cannot change it.
+  const previousStrength = useMemo(() => {
+    const previous = new Map<string, number | null>();
+    const latestByHive = new Map<string, number | null>();
+    const oldestFirst = [...(inspections ?? [])].sort(
+      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+    );
+    for (const inspection of oldestFirst) {
+      if (latestByHive.has(inspection.hiveId)) {
+        previous.set(
+          inspection.id,
+          latestByHive.get(inspection.hiveId) ?? null,
+        );
+      }
+      latestByHive.set(
+        inspection.hiveId,
+        inspection.observations?.strength ?? null,
+      );
+    }
+    return previous;
+  }, [inspections]);
+
   // Declarative columns for the inspection tables. Kept stable per relevant
-  // input so `useColumnVisibility` doesn't churn.
+  // input so the table state doesn't churn.
   const columns = useMemo(
     () =>
       buildInspectionColumns({
@@ -110,29 +135,29 @@ export const InspectionListPage = () => {
         hives: hivesData ?? [],
         isSubjective,
         activeTab,
-        navigate,
         canEditApiary,
         formatDate,
         formatTime,
+        previousStrength,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- canEditApiary is recreated per render; it depends on hivesData/apiaries only
-    [t, hivesData, isSubjective, activeTab, navigate, formatDate, formatTime],
+    [
+      t,
+      hivesData,
+      isSubjective,
+      activeTab,
+      formatDate,
+      formatTime,
+      previousStrength,
+    ],
   );
-
-  // User-toggleable, persisted column visibility (shared across the tabs).
-  const {
-    visibleColumns,
-    hideableColumns,
-    isColumnVisible,
-    setColumnVisible,
-    resetColumns,
-    isCustomised,
-  } = useColumnVisibility('inspections', columns);
 
   // Handle tab changes
   const handleTabChange = (value: string) => {
     navigate(
-      `/inspections${value !== InspectionTab.ALL ? `/list/${value}` : ''}`,
+      value === InspectionTab.ALL
+        ? '/inspections'
+        : `/inspections/list/${value}`,
     );
   };
 
@@ -177,16 +202,47 @@ export const InspectionListPage = () => {
     });
   }, [filteredInspections, activeTab]);
 
-  if (isLoadingInspections || isLoadingHives) {
-    return <div>{t('common:status.loading')}</div>;
-  }
+  // The Upcoming tab shows scheduled inspections as cards; its table only
+  // lists the rest (cancelled, …).
+  const tableRows = useMemo(
+    () =>
+      activeTab === InspectionTab.UPCOMING
+        ? sortedInspections.filter(
+            inspection =>
+              inspection.status !== InspectionStatus.SCHEDULED &&
+              inspection.status !== InspectionStatus.COMPLETED,
+          )
+        : sortedInspections,
+    [sortedInspections, activeTab],
+  );
+
+  // One table for all tabs: rows arrive sorted by date, and the search and
+  // the persisted column visibility are shared across the tabs.
+  const table = useDataTable({
+    data: tableRows,
+    columns,
+    getRowId: inspection => inspection.id,
+    features: {
+      sorting: true,
+      filtering: true,
+      columnVisibility: 'inspections',
+    },
+  });
+
+  const isLoading = isLoadingInspections || isLoadingHives;
 
   const emptyState = (
-    <div className="flex flex-col items-center justify-center py-12 text-center">
-      <p className="text-muted-foreground mb-4">
-        {t('inspection:list.noInspections')}
-      </p>
-    </div>
+    <EmptyState
+      icon={<ClipboardCheckIcon />}
+      title={t('inspection:list.noInspections')}
+      description={t('inspection:list.emptyDescription')}
+    >
+      {canEdit && (
+        <Button asChild>
+          <Link to="/inspections/create">{t('inspection:list.emptyCta')}</Link>
+        </Button>
+      )}
+    </EmptyState>
   );
 
   return (
@@ -200,35 +256,30 @@ export const InspectionListPage = () => {
                 value={InspectionTab.ALL}
                 className="flex items-center gap-1"
               >
-                <ClipboardCheckIcon className="h-4 w-4" />
+                <ClipboardCheckIcon className="size-4" />
                 <span>{t('inspection:tabs.all')}</span>
               </TabsTrigger>
               <TabsTrigger
                 value={InspectionTab.RECENT}
                 className="flex items-center gap-1"
               >
-                <HistoryIcon className="h-4 w-4" />
+                <HistoryIcon className="size-4" />
                 <span>{t('inspection:tabs.recent')}</span>
               </TabsTrigger>
               <TabsTrigger
                 value={InspectionTab.UPCOMING}
                 className="flex items-center gap-1"
               >
-                <CalendarClockIcon className="h-4 w-4" />
+                <CalendarClockIcon className="size-4" />
                 <span>{t('inspection:tabs.upcoming')}</span>
               </TabsTrigger>
             </TabsList>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <div className="relative flex-1">
-                <SearchIcon className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder={t('inspection:list.searchPlaceholder')}
-                  className="pl-8"
-                  value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                />
-              </div>
+              <DataTableSearch
+                table={table}
+                placeholder={t('inspection:list.searchPlaceholder')}
+              />
 
               <div className="w-full sm:w-64">
                 <Select
@@ -254,22 +305,15 @@ export const InspectionListPage = () => {
               </div>
 
               {/* Choose which table columns are visible (persisted per user). */}
-              <ColumnVisibilityMenu
-                columns={hideableColumns}
-                isColumnVisible={isColumnVisible}
-                setColumnVisible={setColumnVisible}
-                resetColumns={resetColumns}
-                visibleCount={visibleColumns.length}
-                isCustomised={isCustomised}
-              />
+              <ColumnVisibilityMenu table={table} />
             </div>
           </div>
 
           <TabsContent value={InspectionTab.ALL}>
             <DataTable
-              columns={visibleColumns}
-              rows={sortedInspections}
-              rowKey={inspection => inspection.id}
+              table={table}
+              showToolbar={false}
+              isLoading={isLoading}
               caption={t('inspection:list.allInspections')}
               emptyState={emptyState}
             />
@@ -277,21 +321,31 @@ export const InspectionListPage = () => {
 
           <TabsContent value={InspectionTab.RECENT}>
             <DataTable
-              columns={visibleColumns}
-              rows={sortedInspections}
-              rowKey={inspection => inspection.id}
+              table={table}
+              showToolbar={false}
+              isLoading={isLoading}
               caption={t('inspection:list.recentInspections')}
               emptyState={emptyState}
             />
           </TabsContent>
 
           <TabsContent value={InspectionTab.UPCOMING}>
-            {renderUpcomingInspections(
-              sortedInspections,
-              hivesData,
-              t,
-              refetchInspections,
-              visibleColumns,
+            {isLoading ? (
+              <DataTable table={table} showToolbar={false} isLoading />
+            ) : (
+              renderUpcomingInspections(
+                // The search applies to the scheduled cards as well.
+                filterRows(
+                  sortedInspections,
+                  table.getState().globalFilter,
+                  columns,
+                ),
+                hivesData,
+                t,
+                refetchInspections,
+                table,
+                emptyState,
+              )
             )}
           </TabsContent>
         </Tabs>
@@ -309,48 +363,29 @@ export const InspectionListPage = () => {
   );
 };
 
+const indexHives = (hives: HiveResponse[] = []) =>
+  new Map(hives.map(hive => [hive.id, hive]));
+
 const getHiveName = (
   hiveId: string,
-  hives: HiveResponse[],
+  hives: Map<string, HiveResponse>,
   t: (key: string) => string,
-) => {
-  const hive = hives.find(h => h.id === hiveId);
-  return hive ? hive.name : t('inspection:list.unknownHive');
+) => hives.get(hiveId)?.name ?? t('inspection:list.unknownHive');
+
+const INSPECTION_STATUS_TONE: Partial<Record<InspectionStatus, StatusTone>> = {
+  [InspectionStatus.SCHEDULED]: 'info',
+  [InspectionStatus.COMPLETED]: 'success',
+  [InspectionStatus.OVERDUE]: 'danger',
 };
 
 const getStatusBadge = (
   status: InspectionStatus,
   t: (key: string) => string,
-) => {
-  switch (status) {
-    case InspectionStatus.SCHEDULED:
-      return (
-        <Badge variant="outline" className="text-blue-600 border-blue-600">
-          {t('inspection:status.scheduled')}
-        </Badge>
-      );
-    case InspectionStatus.COMPLETED:
-      return (
-        <Badge variant="outline" className="text-green-600 border-green-600">
-          {t('inspection:status.completed')}
-        </Badge>
-      );
-    case InspectionStatus.OVERDUE:
-      return (
-        <Badge variant="outline" className="text-red-600 border-red-600">
-          {t('inspection:status.overdue')}
-        </Badge>
-      );
-    case InspectionStatus.CANCELLED:
-      return (
-        <Badge variant="outline" className="text-gray-600 border-gray-600">
-          {t('inspection:status.cancelled')}
-        </Badge>
-      );
-    default:
-      return <Badge variant="outline">{status}</Badge>;
-  }
-};
+) => (
+  <StatusPill size="sm" tone={INSPECTION_STATUS_TONE[status] ?? 'neutral'}>
+    {t(`inspection:status.${status.toLowerCase()}`)}
+  </StatusPill>
+);
 
 /**
  * Renders the weather cell content: temperature and weather icon
@@ -363,7 +398,7 @@ const renderWeatherCell = (
     <div className="flex items-center gap-2">
       {inspection.temperature && (
         <div className="flex items-center gap-1 text-muted-foreground">
-          <ThermometerIcon className="h-4 w-4" />
+          <ThermometerIcon className="size-4" />
           <span>{inspection.temperature}°</span>
         </div>
       )}
@@ -383,19 +418,29 @@ const renderWeatherCell = (
 /**
  * Renders the strength/frame cell with popover containing frame breakdown
  */
-const renderStrengthCell = (
-  inspection: InspectionResponse,
-  activeTab: InspectionTab,
-  isSubjective: boolean,
-  strength: number | null,
-  totalFrames: number | null,
-  strengthDelta: number | null,
-  frameCounts: number[],
-  _frameTotal: number,
-  framePcts: number[] | null,
-  obs: NonNullable<InspectionResponse['observations']> | undefined,
-  t: (key: string) => string,
-) => {
+const renderStrengthCell = ({
+  inspection,
+  activeTab,
+  isSubjective,
+  strength,
+  totalFrames,
+  strengthDelta,
+  frameCounts,
+  framePcts,
+  obs,
+  t,
+}: {
+  inspection: InspectionResponse;
+  activeTab: InspectionTab;
+  isSubjective: boolean;
+  strength: number | null;
+  totalFrames: number | null;
+  strengthDelta: number | null;
+  frameCounts: number[];
+  framePcts: number[] | null;
+  obs: NonNullable<InspectionResponse['observations']> | undefined;
+  t: (key: string) => string;
+}) => {
   // If subjective, upcoming, or scheduled - show status badge instead
   if (
     isSubjective ||
@@ -425,7 +470,7 @@ const renderStrengthCell = (
               <TrendIndicator delta={strengthDelta} iconClassName="size-3" />
             </>
           )}
-          <InfoIcon className="h-3 w-3 text-muted-foreground ml-1" />
+          <InfoIcon className="size-3 text-muted-foreground ml-1" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-60">
@@ -441,7 +486,7 @@ const renderStrengthCell = (
                 return (
                   <div key={f.key} className="flex items-center gap-2">
                     <span
-                      className="h-2 w-2 rounded-full shrink-0"
+                      className="size-2 rounded-full shrink-0"
                       style={{ backgroundColor: f.color }}
                     />
                     <span className="text-sm flex-1">
@@ -475,8 +520,8 @@ const renderStrengthCell = (
           {inspection.score?.warnings &&
             inspection.score.warnings.length > 0 && (
               <div className="pt-2 border-t">
-                <h5 className="text-sm font-medium text-amber-500 flex items-center gap-1 mb-1">
-                  <ActivityIcon className="h-3 w-3" />
+                <h5 className="text-sm font-medium text-warning-foreground flex items-center gap-1 mb-1">
+                  <ActivityIcon className="size-3" />
                   {t('inspection:scores.warnings')}
                 </h5>
                 <ul className="text-xs space-y-1">
@@ -505,27 +550,29 @@ const buildInspectionColumns = ({
   hives,
   isSubjective,
   activeTab,
-  navigate,
   canEditApiary,
   formatDate,
   formatTime,
+  previousStrength,
 }: {
   t: TFn;
   hives: HiveResponse[];
   isSubjective: boolean;
   activeTab: InspectionTab;
-  navigate: (path: string) => void;
   // Per-row edit permission, keyed by the inspection's hive's apiary.
   canEditApiary: (apiaryId?: string | null) => boolean;
   formatDate: (date: Date | string) => string;
   formatTime: (date: Date | string) => string;
+  // Strength of the previous inspection of the same hive, by inspection id.
+  previousStrength: Map<string, number | null>;
 }): DataTableColumn<InspectionResponse>[] => {
+  const hiveById = indexHives(hives);
   const canEditInspection = (inspection: InspectionResponse) =>
-    canEditApiary(hives.find(h => h.id === inspection.hiveId)?.apiaryId);
-  const strengthHeader =
-    activeTab === InspectionTab.UPCOMING || isSubjective
-      ? t('inspection:fields.status')
-      : t('inspection:observations.strength');
+    canEditApiary(hiveById.get(inspection.hiveId)?.apiaryId);
+  const showsStatus = activeTab === InspectionTab.UPCOMING || isSubjective;
+  const strengthHeader = showsStatus
+    ? t('inspection:fields.status')
+    : t('inspection:observations.strength');
 
   return [
     {
@@ -535,31 +582,31 @@ const buildInspectionColumns = ({
       // always has these affordances. Icon-only with accessible labels.
       id: 'rowActions',
       header: <span className="sr-only">{t('inspection:actions.view')}</span>,
-      menuLabel: t('inspection:actions.view'),
-      canHide: false,
-      cellClassName: 'w-0 whitespace-nowrap',
-      cell: inspection => (
+      enableHiding: false,
+      meta: {
+        menuLabel: t('inspection:actions.view'),
+        cellClassName: 'w-0 whitespace-nowrap',
+      },
+      cell: ({ row: inspection }) => (
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            aria-label={t('inspection:actions.view')}
-            title={t('inspection:actions.view')}
-            onClick={() => navigate(`/inspections/${inspection.id}`)}
-          >
-            <EyeIcon className="h-4 w-4" />
+          <Button variant="ghost" size="icon" className="size-8" asChild>
+            <Link
+              to={`/inspections/${inspection.id}`}
+              aria-label={t('inspection:actions.view')}
+              title={t('inspection:actions.view')}
+            >
+              <EyeIcon className="size-4" />
+            </Link>
           </Button>
           {canEditInspection(inspection) && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              aria-label={t('inspection:actions.edit')}
-              title={t('inspection:actions.edit')}
-              onClick={() => navigate(`/inspections/${inspection.id}/edit`)}
-            >
-              <PencilIcon className="h-4 w-4" />
+            <Button variant="ghost" size="icon" className="size-8" asChild>
+              <Link
+                to={`/inspections/${inspection.id}/edit`}
+                aria-label={t('inspection:actions.edit')}
+                title={t('inspection:actions.edit')}
+              >
+                <PencilIcon className="size-4" />
+              </Link>
             </Button>
           )}
         </div>
@@ -568,11 +615,14 @@ const buildInspectionColumns = ({
     {
       id: 'dateTime',
       header: t('inspection:fields.dateTime'),
-      menuLabel: t('inspection:fields.dateTime'),
-      cellClassName: 'font-medium',
-      cell: inspection => (
+      accessorFn: inspection => new Date(inspection.date),
+      meta: {
+        menuLabel: t('inspection:fields.dateTime'),
+        cellClassName: 'font-medium',
+      },
+      cell: ({ row: inspection }) => (
         <div className="flex items-center gap-2">
-          <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+          <CalendarIcon className="size-4 text-muted-foreground" />
           {formatDate(new Date(inspection.date))}
           <br />
           <span className="text-xs text-muted-foreground">
@@ -586,8 +636,9 @@ const buildInspectionColumns = ({
       header: t('inspection:fields.hive'),
       // Cap the width so long hive names don't stretch the column; the full
       // name stays available on hover.
-      cell: inspection => {
-        const name = getHiveName(inspection.hiveId, hives, t);
+      accessorFn: inspection => getHiveName(inspection.hiveId, hiveById, t),
+      cell: ({ value }) => {
+        const name = value as string;
         return (
           <span className="block max-w-[7rem] truncate" title={name}>
             {name}
@@ -598,20 +649,21 @@ const buildInspectionColumns = ({
     {
       id: 'weather',
       header: t('inspection:fields.weather'),
-      cell: inspection => renderWeatherCell(inspection, t),
+      cell: ({ row: inspection }) => renderWeatherCell(inspection, t),
     },
     {
       id: 'strength',
       header: strengthHeader,
-      menuLabel: t('inspection:fields.strength', { defaultValue: 'Strength' }),
-      cell: (inspection, index, rows) => {
-        const prevInspection = rows
-          .slice(index + 1)
-          .find(candidate => candidate.hiveId === inspection.hiveId);
+      accessorFn: inspection =>
+        showsStatus ? inspection.status : inspection.observations?.strength,
+      enableGlobalFilter: false,
+      sortDescFirst: !showsStatus,
+      meta: { menuLabel: t('inspection:fields.strength') },
+      cell: ({ row: inspection }) => {
         const obs = inspection.observations;
         const strength = obs?.strength ?? null;
         const totalFrames = obs?.totalFrames ?? null;
-        const prevStrength = prevInspection?.observations?.strength ?? null;
+        const prevStrength = previousStrength.get(inspection.id) ?? null;
         const strengthDelta =
           strength != null && prevStrength != null
             ? strength - prevStrength
@@ -624,7 +676,7 @@ const buildInspectionColumns = ({
         const framePcts =
           frameTotal > 0 ? largestRemainder(frameCounts, frameTotal) : null;
 
-        return renderStrengthCell(
+        return renderStrengthCell({
           inspection,
           activeTab,
           isSubjective,
@@ -632,17 +684,17 @@ const buildInspectionColumns = ({
           totalFrames,
           strengthDelta,
           frameCounts,
-          frameTotal,
           framePcts,
           obs,
           t,
-        );
+        });
       },
     },
     {
       id: 'queenSeen',
       header: t('inspection:fields.queenSeen'),
-      cell: inspection =>
+      accessorFn: inspection => inspection.observations?.queenSeen,
+      cell: ({ row: inspection }) =>
         inspection.observations?.queenSeen === null ? (
           <span className="text-muted-foreground italic">
             {t('inspection:fields.notRecorded')}
@@ -651,8 +703,8 @@ const buildInspectionColumns = ({
           <span
             className={
               inspection.observations?.queenSeen
-                ? 'text-green-600'
-                : 'text-amber-500'
+                ? 'text-success-foreground'
+                : 'text-warning-foreground'
             }
           >
             {inspection.observations?.queenSeen
@@ -663,14 +715,14 @@ const buildInspectionColumns = ({
     },
     {
       id: 'notes',
-      header: t('inspection:fields.notes', { defaultValue: 'Notes' }),
-      menuLabel: t('inspection:fields.notes', { defaultValue: 'Notes' }),
+      header: t('inspection:fields.notes'),
+      accessorFn: inspection => inspection.notes?.trim(),
+      enableSorting: false,
       // Off by default — the user enables it via the Columns menu. Abbreviated
       // to a single truncated line; the full text shows on hover.
-      defaultHidden: true,
-      cellClassName: 'max-w-[12rem]',
-      cell: inspection => {
-        const notes = inspection.notes?.trim();
+      meta: { defaultHidden: true, cellClassName: 'max-w-[12rem]' },
+      cell: ({ value }) => {
+        const notes = value as string | undefined;
         if (!notes) {
           return <span className="text-muted-foreground">—</span>;
         }
@@ -688,9 +740,8 @@ const buildInspectionColumns = ({
       // The beekeeping actions recorded in the inspection (feeding, treatment,
       // frames, …), shown as compact chips. This is what "Actions" means here.
       id: 'actions',
-      header: t('inspection:fields.actions', { defaultValue: 'Actions' }),
-      menuLabel: t('inspection:fields.actions', { defaultValue: 'Actions' }),
-      cell: inspection => (
+      header: t('inspection:fields.actions'),
+      cell: ({ row: inspection }) => (
         <ActionTypeBadges
           actions={inspection.actions ?? []}
           weightCount={inspection.weights?.length ?? 0}
@@ -702,11 +753,13 @@ const buildInspectionColumns = ({
 
 const renderUpcomingInspections = (
   inspections: InspectionResponse[],
-  hives: HiveResponse[] = [],
+  hives: HiveResponse[] | undefined,
   t: TFn,
   refetchInspections: () => void,
-  columns: DataTableColumn<InspectionResponse>[],
+  table: DataTableInstance<InspectionResponse>,
+  emptyState: ReactNode,
 ) => {
+  const hiveById = indexHives(hives);
   // Filter only scheduled inspections for cards
   const scheduledInspections = inspections.filter(
     inspection => inspection.status === InspectionStatus.SCHEDULED,
@@ -728,19 +781,13 @@ const renderUpcomingInspections = (
     }
   }
 
-  const otherInspections = inspections.filter(
-    i =>
-      i.status !== InspectionStatus.SCHEDULED &&
-      i.status !== InspectionStatus.COMPLETED,
-  );
-
   return (
     <div className="space-y-6">
       {/* Overdue inspections */}
       {overdue.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-red-600 mb-3 flex items-center gap-2">
-            <CalendarClockIcon className="h-5 w-5" />
+          <h3 className="text-lg font-semibold text-destructive mb-3 flex items-center gap-2">
+            <CalendarClockIcon className="size-5" />
             {t('inspection:scheduled.overdueInspections')} ({overdue.length})
           </h3>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -748,7 +795,7 @@ const renderUpcomingInspections = (
               <ScheduledInspectionCard
                 key={inspection.id}
                 inspection={inspection}
-                hiveName={getHiveName(inspection.hiveId, hives, t)}
+                hiveName={getHiveName(inspection.hiveId, hiveById, t)}
                 onUpdate={refetchInspections}
               />
             ))}
@@ -759,8 +806,8 @@ const renderUpcomingInspections = (
       {/* Today's inspections */}
       {today.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-blue-600 mb-3 flex items-center gap-2">
-            <CalendarClockIcon className="h-5 w-5" />
+          <h3 className="text-lg font-semibold text-info-foreground mb-3 flex items-center gap-2">
+            <CalendarClockIcon className="size-5" />
             {t('inspection:scheduled.todaysInspections')} ({today.length})
           </h3>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -768,7 +815,7 @@ const renderUpcomingInspections = (
               <ScheduledInspectionCard
                 key={inspection.id}
                 inspection={inspection}
-                hiveName={getHiveName(inspection.hiveId, hives, t)}
+                hiveName={getHiveName(inspection.hiveId, hiveById, t)}
                 onUpdate={refetchInspections}
               />
             ))}
@@ -780,7 +827,7 @@ const renderUpcomingInspections = (
       {upcoming.length > 0 && (
         <div>
           <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-            <CalendarClockIcon className="h-5 w-5" />
+            <CalendarClockIcon className="size-5" />
             {t('inspection:scheduled.upcomingInspections')} ({upcoming.length})
           </h3>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -788,7 +835,7 @@ const renderUpcomingInspections = (
               <ScheduledInspectionCard
                 key={inspection.id}
                 inspection={inspection}
-                hiveName={getHiveName(inspection.hiveId, hives, t)}
+                hiveName={getHiveName(inspection.hiveId, hiveById, t)}
                 onUpdate={refetchInspections}
               />
             ))}
@@ -797,28 +844,23 @@ const renderUpcomingInspections = (
       )}
 
       {/* Show non-scheduled, non-completed inspections in a table below */}
-      {otherInspections.length > 0 && (
+      {table.getTotalRowCount() > 0 && (
         <div>
           <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-            <HistoryIcon className="h-5 w-5" />
+            <HistoryIcon className="size-5" />
             {t('inspection:scheduled.otherUpcomingInspections')}
           </h3>
           <DataTable
-            columns={columns}
-            rows={otherInspections}
-            rowKey={inspection => inspection.id}
-            caption="Cancelled inspections"
+            table={table}
+            showToolbar={false}
+            caption={t('inspection:list.cancelledInspections')}
           />
         </div>
       )}
 
-      {scheduledInspections.length === 0 && inspections.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <p className="text-muted-foreground mb-4">
-            {t('inspection:list.noInspections')}
-          </p>
-        </div>
-      )}
+      {scheduledInspections.length === 0 &&
+        table.getTotalRowCount() === 0 &&
+        emptyState}
     </div>
   );
 };
@@ -831,15 +873,15 @@ const getWeatherIcon = (weatherCondition: string | null | undefined) => {
 
   // Return the appropriate icon based on weather condition keywords
   if (condition.includes('sunny') || condition.includes('clear')) {
-    return <SunIcon className="h-4 w-4 text-yellow-500" />;
+    return <SunIcon className="size-4 text-honey" />;
   } else if (condition.includes('partly cloudy')) {
-    return <CloudIcon className="h-4 w-4 text-blue-300" />;
+    return <CloudIcon className="size-4 text-info" />;
   } else if (condition.includes('cloudy') || condition.includes('overcast')) {
-    return <CloudIcon className="h-4 w-4 text-gray-400" />;
+    return <CloudIcon className="size-4 text-muted-foreground" />;
   } else if (condition.includes('rain')) {
-    return <CloudRainIcon className="h-4 w-4 text-blue-500" />;
+    return <CloudRainIcon className="size-4 text-info" />;
   }
 
   // Default to thermometer if no specific condition matches
-  return <ThermometerIcon className="h-4 w-4 text-gray-500" />;
+  return <ThermometerIcon className="size-4 text-muted-foreground" />;
 };

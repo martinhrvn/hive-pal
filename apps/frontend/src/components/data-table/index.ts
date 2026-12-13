@@ -1,6 +1,18 @@
 export { DataTable } from './data-table';
+export { DataTableSearch } from './data-table-search';
 export { ColumnVisibilityMenu } from './column-visibility-menu';
-export { columnMenuLabel } from './types';
-export type { DataTableColumn, ColumnVisibility } from './types';
-export { useColumnVisibility } from '@/hooks/use-column-visibility';
-export type { UseColumnVisibilityResult } from '@/hooks/use-column-visibility';
+export { RowLink, RowLinkHint } from './row-link';
+export { useDataTable } from './use-data-table';
+export { filterRows } from './row-model';
+export type {
+  AccessorValue,
+  DataTableCellContext,
+  DataTableColumn,
+  DataTableFeatures,
+  DataTableHeaderContext,
+  DataTableInstance,
+  DataTableState,
+  PaginationState,
+  SortingState,
+  UseDataTableOptions,
+} from './types';

@@ -14,8 +14,6 @@ import {
 } from './user-actions-menu';
 import { DateCell } from './date-cell';
 
-const NUMERIC = 'text-right tabular-nums';
-
 /** Column definitions for the admin users table. */
 export function useUserColumns(
   currentUserId: string | undefined,
@@ -27,8 +25,8 @@ export function useUserColumns(
       {
         id: 'user',
         header: t('users.table.user'),
-        canHide: false,
-        cell: user => (
+        enableHiding: false,
+        cell: ({ row: user }) => (
           <div className="flex min-w-0 flex-col">
             <Link
               to={`/admin/users/${user.id}`}
@@ -45,7 +43,7 @@ export function useUserColumns(
       {
         id: 'role',
         header: t('table.role'),
-        cell: user => (
+        cell: ({ row: user }) => (
           <div className="flex items-center gap-1.5">
             <RolePill role={user.role} />
             {user.id === currentUserId && (
@@ -57,34 +55,31 @@ export function useUserColumns(
       {
         id: 'status',
         header: t('table.status'),
-        cell: user => <UserStatusPill user={user} />,
+        cell: ({ row: user }) => <UserStatusPill user={user} />,
       },
       {
         id: 'apiaries',
         header: t('table.apiaries'),
-        headerClassName: 'text-right',
-        cellClassName: NUMERIC,
-        cell: user => user.stats.apiariesCount,
+        meta: { align: 'right' },
+        cell: ({ row: user }) => user.stats.apiariesCount,
       },
       {
         id: 'hives',
         header: t('table.hives'),
-        headerClassName: 'text-right',
-        cellClassName: NUMERIC,
-        cell: user => user.stats.hivesCount,
+        meta: { align: 'right' },
+        cell: ({ row: user }) => user.stats.hivesCount,
       },
       {
         id: 'inspections',
         header: t('table.inspections'),
-        headerClassName: 'text-right',
-        cellClassName: NUMERIC,
-        cell: user => user.stats.inspectionsCount,
+        meta: { align: 'right' },
+        cell: ({ row: user }) => user.stats.inspectionsCount,
       },
       {
         id: 'lastLogin',
         header: t('users.table.lastLogin'),
-        cellClassName: 'whitespace-nowrap text-muted-foreground',
-        cell: user => (
+        meta: { cellClassName: 'whitespace-nowrap text-muted-foreground' },
+        cell: ({ row: user }) => (
           <DateCell
             value={user.lastLoginAt}
             withTime
@@ -95,23 +90,29 @@ export function useUserColumns(
       {
         id: 'lastActivity',
         header: t('table.lastActivity'),
-        defaultHidden: true,
-        cellClassName: 'whitespace-nowrap text-muted-foreground',
-        cell: user => <DateCell value={user.stats.lastActivityDate} />,
+        meta: {
+          defaultHidden: true,
+          cellClassName: 'whitespace-nowrap text-muted-foreground',
+        },
+        cell: ({ row: user }) => (
+          <DateCell value={user.stats.lastActivityDate} />
+        ),
       },
       {
         id: 'created',
         header: t('table.created'),
-        cellClassName: 'whitespace-nowrap text-muted-foreground',
-        cell: user => <DateCell value={user.createdAt} />,
+        meta: { cellClassName: 'whitespace-nowrap text-muted-foreground' },
+        cell: ({ row: user }) => <DateCell value={user.createdAt} />,
       },
       {
         id: 'actions',
         header: <span className="sr-only">{t('table.actions')}</span>,
-        menuLabel: t('table.actions'),
-        canHide: false,
-        cellClassName: 'w-10 text-right',
-        cell: user => (
+        enableHiding: false,
+        meta: {
+          menuLabel: t('table.actions'),
+          cellClassName: 'w-10 text-right',
+        },
+        cell: ({ row: user }) => (
           <UserActionsMenu
             user={user}
             isSelf={user.id === currentUserId}

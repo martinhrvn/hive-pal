@@ -10,55 +10,39 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { columnMenuLabel, type DataTableColumn } from './types';
+import { columnMenuLabel, type DataTableInstance } from './types';
 
 interface ColumnVisibilityMenuProps<T> {
-  /** The columns the user may toggle (typically `hideableColumns` from the hook). */
-  columns: DataTableColumn<T>[];
-  isColumnVisible: (id: string) => boolean;
-  setColumnVisible: (id: string, visible: boolean) => void;
-  resetColumns: () => void;
-  /** Total number of currently-visible columns — used to keep at least one on. */
-  visibleCount: number;
-  /** Whether the user has diverged from the defaults (enables "Reset"). */
-  isCustomised?: boolean;
-  /** Optional trigger label; defaults to a translated "Columns". */
-  label?: string;
-  align?: 'start' | 'center' | 'end';
+  readonly table: DataTableInstance<T>;
+  readonly align?: 'start' | 'center' | 'end';
 }
 
 /**
- * A reusable dropdown that toggles the visible columns of a {@link DataTable}.
- * Drop it into any table's toolbar next to `useColumnVisibility`.
+ * The "Columns" dropdown that toggles a table's hideable columns. `DataTable`
+ * renders it in its toolbar when `features.columnVisibility` is set.
  */
 export function ColumnVisibilityMenu<T>({
-  columns,
-  isColumnVisible,
-  setColumnVisible,
-  resetColumns,
-  visibleCount,
-  isCustomised = false,
-  label,
+  table,
   align = 'end',
 }: ColumnVisibilityMenuProps<T>) {
   const { t } = useTranslation('common');
+  const columns = table.getHideableColumns();
   if (columns.length === 0) return null;
+  const visibleCount = table.getVisibleColumns().length;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
           <SlidersHorizontal className="h-4 w-4" />
-          {label ?? t('table.columns', { defaultValue: 'Columns' })}
+          {t('table.columns')}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-52">
-        <DropdownMenuLabel>
-          {t('table.toggleColumns', { defaultValue: 'Toggle columns' })}
-        </DropdownMenuLabel>
+        <DropdownMenuLabel>{t('table.toggleColumns')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {columns.map(column => {
-          const visible = isColumnVisible(column.id);
+          const visible = table.isColumnVisible(column.id);
           // Never let the user hide the final visible column.
           const isLastVisible = visible && visibleCount <= 1;
           return (
@@ -69,18 +53,18 @@ export function ColumnVisibilityMenu<T>({
               // Keep the menu open so several columns can be toggled at once.
               onSelect={event => event.preventDefault()}
               onCheckedChange={checked =>
-                setColumnVisible(column.id, !!checked)
+                table.setColumnVisible(column.id, !!checked)
               }
             >
               {columnMenuLabel(column)}
             </DropdownMenuCheckboxItem>
           );
         })}
-        {isCustomised && (
+        {table.isColumnVisibilityCustomised() && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => resetColumns()}>
-              {t('table.resetColumns', { defaultValue: 'Reset to default' })}
+            <DropdownMenuItem onSelect={() => table.resetColumnVisibility()}>
+              {t('table.resetColumns')}
             </DropdownMenuItem>
           </>
         )}

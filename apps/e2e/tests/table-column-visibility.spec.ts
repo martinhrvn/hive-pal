@@ -111,10 +111,10 @@ test('inspections table columns can be hidden and the choice persists', async ({
   // --- Each row has leading View + Edit icon actions (the apiary owner can
   // edit, so both are present). These open the detail / edit routes. ---
   await expect(
-    page.getByRole('button', { name: 'View' }).first(),
+    page.getByRole('link', { name: 'View' }).first(),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Edit' }).first(),
+    page.getByRole('link', { name: 'Edit' }).first(),
   ).toBeVisible();
 
   // --- Hide the Weather column via the Columns menu ---

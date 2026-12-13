@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 
-/** `/apiaries` — table of the user's apiaries with a "Details" button per row. */
+/** `/apiaries` — table of the user's apiaries each row links to the apiary. */
 export class ApiaryListPage {
   readonly page: Page;
 
@@ -16,12 +16,13 @@ export class ApiaryListPage {
     return this.page.getByRole('row', { name: new RegExp(escapeRegExp(name)) });
   }
 
-  detailsButton(name: string): Locator {
-    return this.row(name).getByRole('button', { name: 'Details' });
+  /** The apiary name is a link stretched over the whole row. */
+  detailsLink(name: string): Locator {
+    return this.row(name).getByRole('link', { name });
   }
 
   async openDetails(name: string) {
-    await this.detailsButton(name).click();
+    await this.detailsLink(name).click();
   }
 }
 
