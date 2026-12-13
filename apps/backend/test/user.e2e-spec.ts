@@ -284,12 +284,16 @@ describe('User (e2e)', () => {
       });
 
       it('filters to users with an apiary in the country', async () => {
-        for (const country of ['SK', 'DE']) {
-          const res = await request(app.getHttpServer())
-            .get('/users')
-            .query({ country, search: 'guard' })
-            .set('Cookie', adminCookies)
-            .expect(200);
+        const matches = await Promise.all(
+          ['SK', 'DE'].map((country) =>
+            request(app.getHttpServer())
+              .get('/users')
+              .query({ country, search: 'guard' })
+              .set('Cookie', adminCookies)
+              .expect(200),
+          ),
+        );
+        for (const res of matches) {
           expect(emailsOf(res.body)).toEqual([nonAdminEmail]);
         }
 
@@ -335,15 +339,20 @@ describe('User (e2e)', () => {
             entry.count,
           ]),
         );
-        for (const country of ['SK', 'DE']) {
-          const owners = await prisma.apiary.findMany({
-            where: { country },
-            distinct: ['userId'],
-            select: { userId: true },
-          });
-          expect(counts.get(country)).toBe(owners.length);
-        }
-        expect([...counts.keys()]).toEqual([...counts.keys()].sort());
+        const [skOwners, deOwners] = await Promise.all(
+          ['SK', 'DE'].map((country) =>
+            prisma.apiary.findMany({
+              where: { country },
+              distinct: ['userId'],
+              select: { userId: true },
+            }),
+          ),
+        );
+        expect(counts.get('SK')).toBe(skOwners.length);
+        expect(counts.get('DE')).toBe(deOwners.length);
+        expect([...counts.keys()]).toEqual(
+          [...counts.keys()].sort((a, b) => a.localeCompare(b)),
+        );
 
         await request(app.getHttpServer())
           .get('/users/admin/countries')
@@ -363,11 +372,9 @@ describe('User (e2e)', () => {
           country: string | null;
           ownerEmail: string;
         }[];
-        expect(points.map((point) => point.name).sort()).toEqual([
-          'Berlin',
-          'Bratislava',
-          'Kosice',
-        ]);
+        expect(
+          points.map((point) => point.name).sort((a, b) => a.localeCompare(b)),
+        ).toEqual(['Berlin', 'Bratislava', 'Kosice']);
         expect(points.every((point) => point.userId === regularId)).toBe(true);
         expect(
           points.every((point) => point.ownerEmail === nonAdminEmail),

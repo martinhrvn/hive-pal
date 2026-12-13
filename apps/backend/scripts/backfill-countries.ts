@@ -66,10 +66,15 @@ async function backfillPage(cursor: string | undefined) {
   };
 }
 
+interface Totals {
+  scanned: number;
+  resolved: number;
+}
+
 async function backfillApiaryCountries(
+  totals: Totals,
   cursor?: string,
-  totals = { scanned: 0, resolved: 0 },
-): Promise<{ scanned: number; resolved: number }> {
+): Promise<Totals> {
   const page = await backfillPage(cursor);
   if (!page.lastId) {
     return totals;
@@ -82,12 +87,15 @@ async function backfillApiaryCountries(
   console.log(
     `Apiaries: scanned ${next.scanned}, resolved ${next.resolved} (through ${page.lastId})`,
   );
-  return backfillApiaryCountries(page.lastId, next);
+  return backfillApiaryCountries(next, page.lastId);
 }
 
 async function main() {
   console.log('Backfilling apiary countries...');
-  const { scanned, resolved } = await backfillApiaryCountries();
+  const { scanned, resolved } = await backfillApiaryCountries({
+    scanned: 0,
+    resolved: 0,
+  });
   console.log(
     `Resolved ${resolved} of ${scanned} apiaries with coordinates and no country.`,
   );
