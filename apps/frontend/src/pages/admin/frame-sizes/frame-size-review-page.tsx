@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import {
   useAdminFrameSizes,
@@ -8,13 +8,10 @@ import {
   useUpdateFrameSize,
 } from '@/api/hooks/useFrameSizes';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DataTable,
+  useDataTable,
+  type DataTableColumn,
+} from '@/components/data-table';
 import {
   Card,
   CardContent,
@@ -31,107 +28,126 @@ import { FrameSize, FrameSizeStatus, UpdateFrameSizeDto } from 'shared-schemas';
 import { FrameSizeEditDialog } from '@/components/frame-size-edit-dialog';
 import { FrameSizeStatusBadge } from '@/components/common/frame-size-status-badge';
 
-const PENDING_COLUMNS = 6;
-const ALL_COLUMNS = 5;
-
-interface PendingFrameSizeRowsProps {
+interface PendingFrameSizesTableProps {
   sizes: FrameSize[];
   isLoading: boolean;
-  formatDate: (date: Date | string) => string;
   onEdit: (frameSize: FrameSize) => void;
   onApprove: (id: string) => void;
   onReject: (id: string) => void;
-  approvingId?: string;
-  rejectingId?: string;
+  /** Id of the size an approve or reject request is running for. */
+  busyId?: string;
 }
 
-const PendingFrameSizeRows = ({
-  sizes,
-  isLoading,
-  formatDate,
+const usePendingColumns = ({
   onEdit,
   onApprove,
   onReject,
-  approvingId,
-  rejectingId,
-}: PendingFrameSizeRowsProps) => {
+  busyId,
+}: Omit<PendingFrameSizesTableProps, 'sizes' | 'isLoading'>) => {
   const { t } = useTranslation(['admin', 'common']);
-
-  if (isLoading) {
-    return (
-      <TableRow>
-        <TableCell colSpan={PENDING_COLUMNS} className="py-8 text-center">
-          {t('common:status.loading')}
-        </TableCell>
-      </TableRow>
-    );
-  }
-
-  if (sizes.length === 0) {
-    return (
-      <TableRow>
-        <TableCell
-          colSpan={PENDING_COLUMNS}
-          className="py-8 text-center text-muted-foreground"
-        >
-          {t('frameSizes.noPending')}
-        </TableCell>
-      </TableRow>
-    );
-  }
-
-  return (
-    <>
-      {sizes.map(size => {
-        const isBusy = approvingId === size.id || rejectingId === size.id;
-        return (
-          <TableRow key={size.id}>
-            <TableCell className="font-medium">{size.name}</TableCell>
-            <TableCell>{size.width}</TableCell>
-            <TableCell>{size.height}</TableCell>
-            <TableCell>{size.depth}</TableCell>
-            <TableCell>{formatDate(size.createdAt)}</TableCell>
-            <TableCell>
-              <div className="flex gap-2">
-                {!size.isBuiltIn && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    data-test="edit-frame-size"
-                    onClick={() => onEdit(size)}
-                  >
-                    <Pencil className="mr-1 size-4" />
-                    {t('common:actions.edit')}
-                  </Button>
-                )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onApprove(size.id)}
-                  disabled={isBusy}
-                >
-                  <Check className="mr-1 size-4" />
-                  {t('frameSizes.approve')}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onReject(size.id)}
-                  disabled={isBusy}
-                >
-                  <X className="mr-1 size-4" />
-                  {t('frameSizes.reject')}
-                </Button>
-              </div>
-            </TableCell>
-          </TableRow>
-        );
-      })}
-    </>
+  const { formatDate } = useDateFormat();
+  return useMemo<DataTableColumn<FrameSize>[]>(
+    () => [
+      {
+        id: 'name',
+        header: t('table.name'),
+        accessorFn: size => size.name,
+        meta: { cellClassName: 'font-medium' },
+      },
+      {
+        id: 'width',
+        header: t('table.widthMm'),
+        accessorFn: size => size.width,
+        meta: { align: 'right' },
+      },
+      {
+        id: 'height',
+        header: t('table.heightMm'),
+        accessorFn: size => size.height,
+        meta: { align: 'right' },
+      },
+      {
+        id: 'depth',
+        header: t('table.depthMm'),
+        accessorFn: size => size.depth,
+        meta: { align: 'right' },
+      },
+      {
+        id: 'submitted',
+        header: t('table.submitted'),
+        accessorFn: size => new Date(size.createdAt),
+        sortDescFirst: true,
+        cell: ({ row }) => formatDate(row.createdAt),
+      },
+      {
+        id: 'actions',
+        header: <span className="sr-only">{t('common:actions.actions')}</span>,
+        cell: ({ row }) => (
+          <div className="flex justify-end gap-2">
+            {!row.isBuiltIn && (
+              <Button
+                variant="outline"
+                size="sm"
+                data-test="edit-frame-size"
+                onClick={() => onEdit(row)}
+              >
+                <Pencil className="mr-1 size-4" />
+                {t('common:actions.edit')}
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onApprove(row.id)}
+              disabled={busyId === row.id}
+            >
+              <Check className="mr-1 size-4" />
+              {t('frameSizes.approve')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onReject(row.id)}
+              disabled={busyId === row.id}
+            >
+              <X className="mr-1 size-4" />
+              {t('frameSizes.reject')}
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    [t, formatDate, onEdit, onApprove, onReject, busyId],
   );
 };
 
-interface AllFrameSizeRowsProps {
+const PendingFrameSizesTable = ({
+  sizes,
+  isLoading,
+  ...handlers
+}: PendingFrameSizesTableProps) => {
+  const { t } = useTranslation('admin');
+  const columns = usePendingColumns(handlers);
+  const table = useDataTable({
+    data: sizes,
+    columns,
+    getRowId: size => size.id,
+    features: { sorting: true },
+  });
+  return (
+    <DataTable
+      table={table}
+      isLoading={isLoading}
+      emptyState={
+        <p className="py-8 text-center text-muted-foreground">
+          {t('frameSizes.noPending')}
+        </p>
+      }
+    />
+  );
+};
+
+interface AllFrameSizesTableProps {
   sizes: FrameSize[];
   isLoading: boolean;
   onEdit: (frameSize: FrameSize) => void;
@@ -139,94 +155,109 @@ interface AllFrameSizeRowsProps {
   deletingId?: string;
 }
 
-const AllFrameSizeRows = ({
-  sizes,
-  isLoading,
+const useAllColumns = ({
   onEdit,
   onDelete,
   deletingId,
-}: AllFrameSizeRowsProps) => {
+}: Omit<AllFrameSizesTableProps, 'sizes' | 'isLoading'>) => {
   const { t } = useTranslation(['admin', 'common']);
+  return useMemo<DataTableColumn<FrameSize>[]>(
+    () => [
+      {
+        id: 'name',
+        header: t('table.name'),
+        accessorFn: size => size.name,
+        meta: { cellClassName: 'font-medium' },
+      },
+      {
+        id: 'dimensions',
+        header: t('table.dimensionsMm'),
+        cell: ({ row }) =>
+          t('frameSizes.dimensions', {
+            width: row.width,
+            height: row.height,
+            depth: row.depth,
+          }),
+      },
+      {
+        id: 'source',
+        header: t('table.source'),
+        accessorFn: size =>
+          size.isBuiltIn ? t('frameSizes.builtIn') : t('frameSizes.community'),
+        cell: ({ row, value }) => (
+          <Badge variant={row.isBuiltIn ? 'outline' : 'secondary'}>
+            {value as string}
+          </Badge>
+        ),
+      },
+      {
+        id: 'status',
+        header: t('table.status'),
+        accessorFn: size => size.status,
+        enableGlobalFilter: false,
+        cell: ({ row }) => <FrameSizeStatusBadge status={row.status} />,
+      },
+      {
+        id: 'actions',
+        header: <span className="sr-only">{t('common:actions.actions')}</span>,
+        cell: ({ row }) =>
+          !row.isBuiltIn && (
+            <div className="flex justify-end gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={t('common:actions.edit')}
+                data-test="edit-frame-size"
+                onClick={() => onEdit(row)}
+              >
+                <Pencil className="size-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive"
+                aria-label={t('common:actions.delete')}
+                onClick={() => onDelete(row.id)}
+                disabled={deletingId === row.id}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
+          ),
+      },
+    ],
+    [t, onEdit, onDelete, deletingId],
+  );
+};
 
-  if (isLoading) {
-    return (
-      <TableRow>
-        <TableCell colSpan={ALL_COLUMNS} className="py-8 text-center">
-          {t('common:status.loading')}
-        </TableCell>
-      </TableRow>
-    );
-  }
-
-  if (sizes.length === 0) {
-    return (
-      <TableRow>
-        <TableCell
-          colSpan={ALL_COLUMNS}
-          className="py-8 text-center text-muted-foreground"
-        >
-          {t('frameSizes.empty')}
-        </TableCell>
-      </TableRow>
-    );
-  }
-
+const AllFrameSizesTable = ({
+  sizes,
+  isLoading,
+  ...handlers
+}: AllFrameSizesTableProps) => {
+  const { t } = useTranslation('admin');
+  const columns = useAllColumns(handlers);
+  const table = useDataTable({
+    data: sizes,
+    columns,
+    getRowId: size => size.id,
+    features: { sorting: true, filtering: true },
+  });
   return (
-    <>
-      {sizes.map(size => (
-        <TableRow key={size.id}>
-          <TableCell className="font-medium">{size.name}</TableCell>
-          <TableCell>
-            {t('frameSizes.dimensions', {
-              width: size.width,
-              height: size.height,
-              depth: size.depth,
-            })}
-          </TableCell>
-          <TableCell>
-            {size.isBuiltIn ? (
-              <Badge variant="outline">{t('frameSizes.builtIn')}</Badge>
-            ) : (
-              <Badge variant="secondary">{t('frameSizes.community')}</Badge>
-            )}
-          </TableCell>
-          <TableCell>
-            <FrameSizeStatusBadge status={size.status} />
-          </TableCell>
-          <TableCell>
-            {!size.isBuiltIn && (
-              <div className="flex gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label={t('common:actions.edit')}
-                  data-test="edit-frame-size"
-                  onClick={() => onEdit(size)}
-                >
-                  <Pencil className="size-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive"
-                  aria-label={t('common:actions.delete')}
-                  onClick={() => onDelete(size.id)}
-                  disabled={deletingId === size.id}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
-            )}
-          </TableCell>
-        </TableRow>
-      ))}
-    </>
+    <DataTable
+      table={table}
+      isLoading={isLoading}
+      emptyState={
+        <p className="py-8 text-center text-muted-foreground">
+          {t('frameSizes.empty')}
+        </p>
+      }
+    />
   );
 };
 
 const FrameSizeReviewPage: React.FC = () => {
   const { t } = useTranslation(['admin', 'common']);
-  const { formatDate } = useDateFormat();
   const isAdmin = useIsAdmin();
   const {
     data: frameSizes = [],
@@ -294,32 +325,14 @@ const FrameSizeReviewPage: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('table.name')}</TableHead>
-                  <TableHead>{t('table.widthMm')}</TableHead>
-                  <TableHead>{t('table.heightMm')}</TableHead>
-                  <TableHead>{t('table.depthMm')}</TableHead>
-                  <TableHead>{t('table.submitted')}</TableHead>
-                  <TableHead>{t('common:actions.actions')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <PendingFrameSizeRows
-                  sizes={pendingSizes}
-                  isLoading={isLoading}
-                  formatDate={formatDate}
-                  onEdit={frameSize => setEditing(frameSize)}
-                  onApprove={id => approveMutation.mutate(id)}
-                  onReject={id => rejectMutation.mutate(id)}
-                  approvingId={approvingId}
-                  rejectingId={rejectingId}
-                />
-              </TableBody>
-            </Table>
-          </div>
+          <PendingFrameSizesTable
+            sizes={pendingSizes}
+            isLoading={isLoading}
+            onEdit={setEditing}
+            onApprove={approveMutation.mutate}
+            onReject={rejectMutation.mutate}
+            busyId={approvingId ?? rejectingId}
+          />
         </CardContent>
       </Card>
 
@@ -330,28 +343,13 @@ const FrameSizeReviewPage: React.FC = () => {
           <CardDescription>{t('frameSizes.allDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('table.name')}</TableHead>
-                  <TableHead>{t('table.dimensionsMm')}</TableHead>
-                  <TableHead>{t('table.source')}</TableHead>
-                  <TableHead>{t('table.status')}</TableHead>
-                  <TableHead>{t('common:actions.actions')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <AllFrameSizeRows
-                  sizes={otherSizes}
-                  isLoading={isLoading}
-                  onEdit={frameSize => setEditing(frameSize)}
-                  onDelete={id => deleteMutation.mutate(id)}
-                  deletingId={deletingId}
-                />
-              </TableBody>
-            </Table>
-          </div>
+          <AllFrameSizesTable
+            sizes={otherSizes}
+            isLoading={isLoading}
+            onEdit={setEditing}
+            onDelete={deleteMutation.mutate}
+            deletingId={deletingId}
+          />
         </CardContent>
       </Card>
 

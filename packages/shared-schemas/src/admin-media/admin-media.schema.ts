@@ -29,16 +29,29 @@ export const adminMediaItemSchema = z.object({
 
 export type AdminMediaItem = z.infer<typeof adminMediaItemSchema>;
 
+export const adminMediaSortSchema = z.enum([
+  'createdAt',
+  'type',
+  'fileName',
+  'ownerEmail',
+  'apiaryName',
+  'fileSize',
+]);
+export type AdminMediaSort = z.infer<typeof adminMediaSortSchema>;
+
 export const adminMediaListQuerySchema = z.object({
   type: adminMediaTypeSchema.optional(),
   apiaryId: z.uuid().optional(),
   userId: z.uuid().optional(),
   search: z.string().optional(),
+  sort: adminMediaSortSchema.prefault('createdAt'),
+  order: z.enum(['asc', 'desc']).prefault('desc'),
   page: z.coerce.number().int().min(1).prefault(1),
   pageSize: z.coerce.number().int().min(1).max(200).prefault(50),
 });
 
 export type AdminMediaListQuery = z.infer<typeof adminMediaListQuerySchema>;
+export type AdminMediaListParams = z.input<typeof adminMediaListQuerySchema>;
 
 export const adminMediaListResponseSchema = z.object({
   items: z.array(adminMediaItemSchema),

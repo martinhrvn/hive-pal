@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import {
@@ -22,13 +22,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DataTable,
+  useDataTable,
+  type DataTableColumn,
+  type SortingState,
+} from '@/components/data-table';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from 'react-i18next';
 import { useDateFormat } from '@/hooks/use-date-format';
@@ -41,10 +39,13 @@ import {
   Files,
   Eye,
 } from 'lucide-react';
-import type { AdminMediaItem, AdminMediaType } from 'shared-schemas';
+import type {
+  AdminMediaItem,
+  AdminMediaSort,
+  AdminMediaType,
+} from 'shared-schemas';
 import { formatBytes } from './format-bytes';
 import { MediaPreviewDialog } from './media-preview-dialog';
-import { ListPagination } from '@/components/common/list-pagination';
 
 type TypeFilter = AdminMediaType | 'all';
 
@@ -58,9 +59,100 @@ const TYPE_ICON: Record<
   'quick-check-photo': ImageIcon,
 };
 
-const MediaPage: React.FC = () => {
+const DEFAULT_SORTING: SortingState = [{ id: 'createdAt', desc: true }];
+
+const Dash = () => <span className="text-muted-foreground">—</span>;
+
+/** Column ids are the API's sort fields. */
+const useMediaColumns = (onPreview: (item: AdminMediaItem) => void) => {
   const { t } = useTranslation(['admin', 'common']);
   const { formatDate } = useDateFormat();
+  return useMemo<DataTableColumn<AdminMediaItem>[]>(
+    () => [
+      {
+        id: 'type',
+        header: t('table.type'),
+        accessorFn: item => t(`media.types.${item.type}`),
+        cell: ({ row, value }) => {
+          const Icon = TYPE_ICON[row.type];
+          return (
+            <Badge variant="secondary" className="gap-1">
+              <Icon className="size-3" />
+              {value as string}
+            </Badge>
+          );
+        },
+      },
+      {
+        id: 'fileName',
+        header: t('table.file'),
+        accessorFn: item => item.fileName,
+        meta: { cellClassName: 'max-w-[280px]' },
+        cell: ({ row }) => (
+          <>
+            <div className="truncate font-medium">{row.fileName}</div>
+            {row.caption && (
+              <div className="truncate text-xs text-muted-foreground">
+                {row.caption}
+              </div>
+            )}
+            <div className="text-xs text-muted-foreground">{row.mimeType}</div>
+          </>
+        ),
+      },
+      {
+        id: 'ownerEmail',
+        header: t('table.owner'),
+        accessorFn: item => item.ownerEmail,
+        meta: { cellClassName: 'text-sm' },
+        cell: ({ row }) => row.ownerEmail ?? <Dash />,
+      },
+      {
+        id: 'apiaryName',
+        header: t('table.apiary'),
+        accessorFn: item => item.apiaryName,
+        meta: { cellClassName: 'text-sm' },
+        cell: ({ row }) => row.apiaryName ?? <Dash />,
+      },
+      {
+        id: 'fileSize',
+        header: t('table.size'),
+        accessorFn: item => item.fileSize,
+        sortDescFirst: true,
+        meta: { align: 'right' },
+        cell: ({ row }) => formatBytes(row.fileSize),
+      },
+      {
+        id: 'createdAt',
+        header: t('table.uploaded'),
+        accessorFn: item => new Date(item.createdAt),
+        sortDescFirst: true,
+        meta: { cellClassName: 'text-sm' },
+        cell: ({ row }) => formatDate(row.createdAt),
+      },
+      {
+        id: 'preview',
+        header: <span className="sr-only">{t('common:actions.view')}</span>,
+        meta: { align: 'right' },
+        cell: ({ row }) => (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            aria-label={t('common:actions.view')}
+            onClick={() => onPreview(row)}
+          >
+            <Eye className="size-4" />
+          </Button>
+        ),
+      },
+    ],
+    [t, formatDate, onPreview],
+  );
+};
+
+const MediaPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common']);
   const isAdmin = useIsAdmin();
   const navigate = useNavigate();
 
@@ -68,6 +160,7 @@ const MediaPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [page, setPage] = useState(1);
+  const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
   const [previewItem, setPreviewItem] = useState<AdminMediaItem | null>(null);
   const pageSize = 50;
 
@@ -75,8 +168,28 @@ const MediaPage: React.FC = () => {
   const { data: list, isLoading } = useAdminMediaList({
     type: typeFilter === 'all' ? undefined : typeFilter,
     search: search || undefined,
+    sort: sorting[0]?.id as AdminMediaSort | undefined,
+    order: sorting[0] && (sorting[0].desc ? 'desc' : 'asc'),
     page,
     pageSize,
+  });
+
+  // The server sorts and paginates; the table reflects that state.
+  const columns = useMediaColumns(setPreviewItem);
+  const table = useDataTable({
+    data: list?.items,
+    columns,
+    getRowId: item => `${item.type}-${item.id}`,
+    features: { sorting: true, pagination: { pageSize } },
+    manualSorting: true,
+    manualPagination: true,
+    rowCount: list?.total,
+    state: { sorting, pagination: { pageIndex: page - 1, pageSize } },
+    onSortingChange: next => {
+      setSorting(next);
+      setPage(1);
+    },
+    onPaginationChange: ({ pageIndex }) => setPage(pageIndex + 1),
   });
 
   React.useEffect(() => {
@@ -106,7 +219,7 @@ const MediaPage: React.FC = () => {
             <CardTitle className="text-sm font-medium">
               {t('media.totalFiles')}
             </CardTitle>
-            <Files className="h-4 w-4 text-muted-foreground" />
+            <Files className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats?.totalCount ?? '-'}</div>
@@ -117,7 +230,7 @@ const MediaPage: React.FC = () => {
             <CardTitle className="text-sm font-medium">
               {t('media.spaceUsed')}
             </CardTitle>
-            <HardDrive className="h-4 w-4 text-muted-foreground" />
+            <HardDrive className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -205,100 +318,14 @@ const MediaPage: React.FC = () => {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('table.type')}</TableHead>
-                <TableHead>{t('table.file')}</TableHead>
-                <TableHead>{t('table.owner')}</TableHead>
-                <TableHead>{t('table.apiary')}</TableHead>
-                <TableHead className="text-right">{t('table.size')}</TableHead>
-                <TableHead>{t('table.uploaded')}</TableHead>
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading && (
-                <TableRow>
-                  <TableCell
-                    colSpan={7}
-                    className="text-center text-muted-foreground py-8"
-                  >
-                    {t('common:status.loading')}
-                  </TableCell>
-                </TableRow>
-              )}
-              {!isLoading && list?.items.length === 0 && (
-                <TableRow>
-                  <TableCell
-                    colSpan={7}
-                    className="text-center text-muted-foreground py-8"
-                  >
-                    {t('media.empty')}
-                  </TableCell>
-                </TableRow>
-              )}
-              {list?.items.map(item => {
-                const Icon = TYPE_ICON[item.type];
-                return (
-                  <TableRow key={`${item.type}-${item.id}`}>
-                    <TableCell>
-                      <Badge variant="secondary" className="gap-1">
-                        <Icon className="h-3 w-3" />
-                        {t(`media.types.${item.type}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="max-w-[280px]">
-                      <div className="truncate font-medium">
-                        {item.fileName}
-                      </div>
-                      {item.caption && (
-                        <div className="truncate text-xs text-muted-foreground">
-                          {item.caption}
-                        </div>
-                      )}
-                      <div className="text-xs text-muted-foreground">
-                        {item.mimeType}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {item.ownerEmail ?? (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {item.apiaryName ?? (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatBytes(item.fileSize)}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {formatDate(item.createdAt)}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => setPreviewItem(item)}
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-
-          <ListPagination
-            className="mt-4"
-            page={page}
-            pageSize={pageSize}
-            total={list?.total ?? 0}
-            onPageChange={setPage}
+          <DataTable
+            table={table}
+            isLoading={isLoading}
+            emptyState={
+              <p className="py-8 text-center text-muted-foreground">
+                {t('media.empty')}
+              </p>
+            }
           />
         </CardContent>
       </Card>

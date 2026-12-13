@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
 import {
@@ -11,13 +11,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DataTable,
+  useDataTable,
+  type DataTableColumn,
+} from '@/components/data-table';
 import {
   Dialog,
   DialogContent,
@@ -46,9 +43,113 @@ const statusVariant: Record<
   FAILED: 'destructive',
 };
 
-export const DataTransferPage = () => {
+type TFn = ReturnType<typeof useTranslation<'common'>>['t'];
+
+// Progress while running, the reason a job failed, or that an export's
+// download has expired.
+const jobDetail = (job: AccountTransferJob, t: TFn): string => {
+  if (job.status === 'RUNNING') return job.progress ?? '…';
+  if (job.status === 'FAILED') {
+    return job.errorMessage ?? t('settings.dataTransfer.failed');
+  }
+  if (job.type === 'EXPORT' && job.status === 'COMPLETED' && !job.hasResult) {
+    return t('settings.dataTransfer.expired');
+  }
+  return '';
+};
+
+const JobActions = ({
+  job,
+  onSelect,
+  onDelete,
+}: {
+  job: AccountTransferJob;
+  onSelect: (job: AccountTransferJob) => void;
+  onDelete: (job: AccountTransferJob) => void;
+}) => {
+  const { t } = useTranslation('common');
+  return (
+    <div className="space-x-2">
+      {job.status === 'COMPLETED' && job.type === 'EXPORT' && job.hasResult && (
+        // A plain link hands the file to the browser's download manager: it
+        // starts at once, shows progress and streams to disk.
+        <Button size="sm" variant="outline" asChild>
+          <a href={`/api/account-transfer/jobs/${job.id}/download`} download>
+            {t('actions.download')}
+          </a>
+        </Button>
+      )}
+      {job.status === 'COMPLETED' &&
+        job.type === 'IMPORT' &&
+        job.summary !== null && (
+          <Button size="sm" variant="outline" onClick={() => onSelect(job)}>
+            {t('settings.dataTransfer.viewSummary')}
+          </Button>
+        )}
+      {job.status === 'FAILED' && (
+        <Button size="sm" variant="outline" onClick={() => onSelect(job)}>
+          {t('settings.dataTransfer.viewError')}
+        </Button>
+      )}
+      {job.status !== 'RUNNING' && (
+        <Button size="sm" variant="ghost" onClick={() => onDelete(job)}>
+          {t('actions.delete')}
+        </Button>
+      )}
+    </div>
+  );
+};
+
+const useJobColumns = (
+  onSelect: (job: AccountTransferJob) => void,
+  onDelete: (job: AccountTransferJob) => void,
+) => {
   const { t } = useTranslation('common');
   const { formatDateTime } = useDateFormat();
+  return useMemo<DataTableColumn<AccountTransferJob>[]>(
+    () => [
+      {
+        id: 'type',
+        header: t('settings.dataTransfer.columns.type'),
+        accessorFn: job => t(`settings.dataTransfer.types.${job.type}`),
+      },
+      {
+        id: 'status',
+        header: t('settings.dataTransfer.columns.status'),
+        accessorFn: job => t(`settings.dataTransfer.statuses.${job.status}`),
+        cell: ({ row, value }) => (
+          <Badge variant={statusVariant[row.status]}>{value as string}</Badge>
+        ),
+      },
+      {
+        id: 'created',
+        header: t('settings.dataTransfer.columns.created'),
+        accessorFn: job => new Date(job.createdAt),
+        sortDescFirst: true,
+        meta: { cellClassName: 'text-sm' },
+        cell: ({ row }) => formatDateTime(row.createdAt),
+      },
+      {
+        id: 'progress',
+        header: t('settings.dataTransfer.columns.progress'),
+        meta: { cellClassName: 'text-sm text-muted-foreground' },
+        cell: ({ row }) => jobDetail(row, t),
+      },
+      {
+        id: 'actions',
+        header: <span className="sr-only">{t('actions.actions')}</span>,
+        meta: { align: 'right' },
+        cell: ({ row }) => (
+          <JobActions job={row} onSelect={onSelect} onDelete={onDelete} />
+        ),
+      },
+    ],
+    [t, formatDateTime, onSelect, onDelete],
+  );
+};
+
+export const DataTransferPage = () => {
+  const { t } = useTranslation('common');
   const jobsQuery = useAccountTransferJobs();
   const startExport = useStartExport();
   const startImport = useStartImport();
@@ -105,30 +206,29 @@ export const DataTransferPage = () => {
     }
   };
 
-  // Progress while running, the reason a job failed, or that an export's
-  // download has expired.
-  const jobDetail = (job: AccountTransferJob): string => {
-    if (job.status === 'RUNNING') return job.progress ?? '…';
-    if (job.status === 'FAILED') {
-      return job.errorMessage ?? t('settings.dataTransfer.failed');
-    }
-    if (job.type === 'EXPORT' && job.status === 'COMPLETED' && !job.hasResult) {
-      return t('settings.dataTransfer.expired');
-    }
-    return '';
-  };
+  const { mutateAsync: deleteJobAsync } = deleteJob;
+  const handleDelete = useCallback(
+    async (job: AccountTransferJob) => {
+      if (!confirm(t('settings.dataTransfer.deleteConfirm'))) return;
+      try {
+        await deleteJobAsync(job.id);
+        toast.success(t('settings.dataTransfer.toasts.jobDeleted'));
+      } catch (err) {
+        toast.error(t('settings.dataTransfer.toasts.deleteFailed'), {
+          description: (err as Error).message,
+        });
+      }
+    },
+    [deleteJobAsync, t],
+  );
 
-  const handleDelete = async (job: AccountTransferJob) => {
-    if (!confirm(t('settings.dataTransfer.deleteConfirm'))) return;
-    try {
-      await deleteJob.mutateAsync(job.id);
-      toast.success(t('settings.dataTransfer.toasts.jobDeleted'));
-    } catch (err) {
-      toast.error(t('settings.dataTransfer.toasts.deleteFailed'), {
-        description: (err as Error).message,
-      });
-    }
-  };
+  const columns = useJobColumns(setSelectedJob, handleDelete);
+  const table = useDataTable({
+    data: jobs,
+    columns,
+    getRowId: job => job.id,
+    features: { sorting: true },
+  });
 
   return (
     <div className="container mx-auto p-6 max-w-4xl">
@@ -145,7 +245,7 @@ export const DataTransferPage = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Download className="h-5 w-5" />
+              <Download className="size-5" />
               {t('actions.export')}
             </CardTitle>
             <CardDescription>
@@ -159,9 +259,9 @@ export const DataTransferPage = () => {
               className="gap-2"
             >
               {hasActiveExport ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <Download className="h-4 w-4" />
+                <Download className="size-4" />
               )}
               {hasActiveExport
                 ? t('settings.dataTransfer.exportInProgress')
@@ -173,7 +273,7 @@ export const DataTransferPage = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Upload className="h-5 w-5" />
+              <Upload className="size-5" />
               {t('actions.import')}
             </CardTitle>
             <CardDescription>
@@ -195,9 +295,9 @@ export const DataTransferPage = () => {
               className="gap-2"
             >
               {hasActiveImport ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <Upload className="h-4 w-4" />
+                <Upload className="size-4" />
               )}
               {hasActiveImport
                 ? t('settings.dataTransfer.importInProgress')
@@ -214,103 +314,15 @@ export const DataTransferPage = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {jobsQuery.isLoading && (
-              <div className="flex justify-center py-6">
-                <Loader2 className="h-6 w-6 animate-spin" />
-              </div>
-            )}
-            {!jobsQuery.isLoading && jobs.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                {t('settings.dataTransfer.noJobs')}
-              </p>
-            )}
-            {jobs.length > 0 && (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>
-                      {t('settings.dataTransfer.columns.type')}
-                    </TableHead>
-                    <TableHead>
-                      {t('settings.dataTransfer.columns.status')}
-                    </TableHead>
-                    <TableHead>
-                      {t('settings.dataTransfer.columns.created')}
-                    </TableHead>
-                    <TableHead>
-                      {t('settings.dataTransfer.columns.progress')}
-                    </TableHead>
-                    <TableHead className="text-right">
-                      {t('actions.actions')}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {jobs.map(job => (
-                    <TableRow key={job.id}>
-                      <TableCell>{job.type}</TableCell>
-                      <TableCell>
-                        <Badge variant={statusVariant[job.status]}>
-                          {job.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {formatDateTime(job.createdAt)}
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {jobDetail(job)}
-                      </TableCell>
-                      <TableCell className="text-right space-x-2">
-                        {job.status === 'COMPLETED' &&
-                          job.type === 'EXPORT' &&
-                          job.hasResult && (
-                            // A plain link hands the file to the browser's
-                            // download manager: it starts at once, shows
-                            // progress and streams to disk.
-                            <Button size="sm" variant="outline" asChild>
-                              <a
-                                href={`/api/account-transfer/jobs/${job.id}/download`}
-                                download
-                              >
-                                {t('actions.download')}
-                              </a>
-                            </Button>
-                          )}
-                        {job.status === 'COMPLETED' &&
-                          job.type === 'IMPORT' &&
-                          job.summary !== null && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setSelectedJob(job)}
-                            >
-                              {t('settings.dataTransfer.viewSummary')}
-                            </Button>
-                          )}
-                        {job.status === 'FAILED' && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setSelectedJob(job)}
-                          >
-                            {t('settings.dataTransfer.viewError')}
-                          </Button>
-                        )}
-                        {job.status !== 'RUNNING' && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleDelete(job)}
-                          >
-                            {t('actions.delete')}
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+            <DataTable
+              table={table}
+              isLoading={jobsQuery.isLoading}
+              emptyState={
+                <p className="text-sm text-muted-foreground">
+                  {t('settings.dataTransfer.noJobs')}
+                </p>
+              }
+            />
           </CardContent>
         </Card>
       </div>
@@ -322,7 +334,7 @@ export const DataTransferPage = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              <AlertTriangle className="size-5 text-warning-foreground" />
               {t('settings.dataTransfer.confirmImportTitle')}
             </DialogTitle>
             <DialogDescription>

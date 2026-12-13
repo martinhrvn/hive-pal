@@ -110,12 +110,24 @@ export function useDataTable<T>({
     [setPagination, requestedPagination.pageSize],
   );
 
-  // A new sort or search starts again from the first page.
+  // A new sort or search starts again from the first page. With
+  // `manualPagination` the caller owns the page and resets it in its own
+  // change handler, so one user action stays one state update (two URL
+  // updates in the same tick would overwrite each other).
   const resetPage = useCallback(() => {
-    if (paginationEnabled && requestedPagination.pageIndex !== 0) {
+    if (
+      paginationEnabled &&
+      !manualPagination &&
+      requestedPagination.pageIndex !== 0
+    ) {
       setPageIndex(0);
     }
-  }, [paginationEnabled, requestedPagination.pageIndex, setPageIndex]);
+  }, [
+    paginationEnabled,
+    manualPagination,
+    requestedPagination.pageIndex,
+    setPageIndex,
+  ]);
 
   const setSorting = useCallback(
     (next: SortingState) => {

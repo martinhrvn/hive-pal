@@ -19,20 +19,15 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DataTable,
+  useDataTable,
+  type DataTableColumn,
+} from '@/components/data-table';
 import { actionTypeKey } from '@/utils/action-type';
 import { DateCell } from '../user-management/date-cell';
 import { UserActionsMenu } from '../user-management/user-actions-menu';
 import { useUserActions } from '../user-management/use-user-actions';
 import { RolePill, UserStatusPill } from '../user-management/user-pills';
-
-const NUMERIC = 'text-right tabular-nums';
 
 export default function UserDetailPage() {
   const { t } = useTranslation('admin');
@@ -208,18 +203,78 @@ function RecentActivityCard({
   );
 }
 
+type ApiaryBreakdownRow = UserDetailedStats['apiaryBreakdown'][number];
+
+function useApiaryBreakdownColumns() {
+  const { t, i18n } = useTranslation('admin');
+  return useMemo<DataTableColumn<ApiaryBreakdownRow>[]>(() => {
+    const coordinate = new Intl.NumberFormat(i18n.language, {
+      minimumFractionDigits: 4,
+      maximumFractionDigits: 4,
+    });
+    return [
+      {
+        id: 'name',
+        header: t('userDetail.apiaryBreakdown.name'),
+        accessorFn: apiary => apiary.apiaryName,
+        meta: { cellClassName: 'font-medium' },
+      },
+      {
+        id: 'location',
+        header: t('userDetail.apiaryBreakdown.location'),
+        accessorFn: apiary => apiary.apiaryLocation,
+        meta: { cellClassName: 'text-muted-foreground' },
+        cell: ({ row }) => row.apiaryLocation || t('status.dash'),
+      },
+      {
+        id: 'coordinates',
+        header: t('userDetail.apiaryBreakdown.coordinates'),
+        meta: { cellClassName: 'font-mono text-xs text-muted-foreground' },
+        cell: ({ row }) =>
+          row.latitude != null && row.longitude != null
+            ? `${coordinate.format(row.latitude)}, ${coordinate.format(row.longitude)}`
+            : t('status.dash'),
+      },
+      {
+        id: 'hives',
+        header: t('userDetail.apiaryBreakdown.hives'),
+        accessorFn: apiary => apiary.hivesCount,
+        sortDescFirst: true,
+        meta: { align: 'right' },
+      },
+      {
+        id: 'inspections',
+        header: t('userDetail.apiaryBreakdown.inspections'),
+        accessorFn: apiary => apiary.inspectionsCount,
+        sortDescFirst: true,
+        meta: { align: 'right' },
+      },
+      {
+        id: 'lastInspection',
+        header: t('userDetail.apiaryBreakdown.lastInspection'),
+        accessorFn: apiary =>
+          apiary.lastInspectionDate
+            ? new Date(apiary.lastInspectionDate)
+            : null,
+        sortDescFirst: true,
+        meta: { cellClassName: 'whitespace-nowrap' },
+        cell: ({ row }) => <DateCell value={row.lastInspectionDate} />,
+      },
+    ];
+  }, [t, i18n.language]);
+}
+
 function ApiaryBreakdownCard({
   apiaries,
 }: Readonly<{ apiaries: UserDetailedStats['apiaryBreakdown'] }>) {
-  const { t, i18n } = useTranslation('admin');
-  const coordinate = useMemo(
-    () =>
-      new Intl.NumberFormat(i18n.language, {
-        minimumFractionDigits: 4,
-        maximumFractionDigits: 4,
-      }),
-    [i18n.language],
-  );
+  const { t } = useTranslation('admin');
+  const columns = useApiaryBreakdownColumns();
+  const table = useDataTable({
+    data: apiaries,
+    columns,
+    getRowId: apiary => apiary.apiaryId,
+    features: { sorting: true },
+  });
 
   return (
     <Card>
@@ -227,63 +282,19 @@ function ApiaryBreakdownCard({
         <CardTitle>{t('userDetail.apiaryBreakdown.title')}</CardTitle>
       </CardHeader>
       <CardContent>
-        {apiaries.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <IconBadge>
-              <MapPin />
-            </IconBadge>
-            <p className="text-muted-foreground">
-              {t('userDetail.apiaryBreakdown.noApiaries')}
-            </p>
-          </div>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('userDetail.apiaryBreakdown.name')}</TableHead>
-                <TableHead>
-                  {t('userDetail.apiaryBreakdown.location')}
-                </TableHead>
-                <TableHead>
-                  {t('userDetail.apiaryBreakdown.coordinates')}
-                </TableHead>
-                <TableHead className="text-right">
-                  {t('userDetail.apiaryBreakdown.hives')}
-                </TableHead>
-                <TableHead className="text-right">
-                  {t('userDetail.apiaryBreakdown.inspections')}
-                </TableHead>
-                <TableHead>
-                  {t('userDetail.apiaryBreakdown.lastInspection')}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {apiaries.map(apiary => (
-                <TableRow key={apiary.apiaryId}>
-                  <TableCell className="font-medium">
-                    {apiary.apiaryName}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {apiary.apiaryLocation || t('status.dash')}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
-                    {apiary.latitude != null && apiary.longitude != null
-                      ? `${coordinate.format(apiary.latitude)}, ${coordinate.format(apiary.longitude)}`
-                      : t('status.dash')}
-                  </TableCell>
-                  <TableCell className={NUMERIC}>{apiary.hivesCount}</TableCell>
-                  <TableCell className={NUMERIC}>
-                    {apiary.inspectionsCount}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    <DateCell value={apiary.lastInspectionDate} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
+        <DataTable
+          table={table}
+          emptyState={
+            <div className="flex flex-col items-center gap-3 py-6 text-center">
+              <IconBadge>
+                <MapPin />
+              </IconBadge>
+              <p className="text-muted-foreground">
+                {t('userDetail.apiaryBreakdown.noApiaries')}
+              </p>
+            </div>
+          }
+        />
       </CardContent>
     </Card>
   );

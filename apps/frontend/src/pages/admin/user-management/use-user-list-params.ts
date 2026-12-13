@@ -1,18 +1,26 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
+import { z } from 'zod';
 import {
+  adminUserSortSchema,
   adminUserStatusSchema,
   userRoleSchema,
+  type AdminUserSort,
   type AdminUserStatus,
   type UserRole,
 } from 'shared-schemas';
 
 export const USERS_PAGE_SIZE = 25;
 
+const orderSchema = z.enum(['asc', 'desc']);
+
 export interface UserListFilters {
   search: string;
   role: UserRole | undefined;
   status: AdminUserStatus | undefined;
+  /** Unset means the server default (newest first). */
+  sort: AdminUserSort | undefined;
+  order: 'asc' | 'desc' | undefined;
   page: number;
 }
 
@@ -23,7 +31,7 @@ const parsePage = (value: string | null) => {
 
 /**
  * The users list filters, kept in the URL so a filtered view survives reloads
- * and can be linked. Changing a filter goes back to the first page.
+ * and can be linked. Changing a filter or the sort goes back to the first page.
  */
 export function useUserListParams() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -33,6 +41,8 @@ export function useUserListParams() {
       search: searchParams.get('q') ?? '',
       role: userRoleSchema.safeParse(searchParams.get('role')).data,
       status: adminUserStatusSchema.safeParse(searchParams.get('status')).data,
+      sort: adminUserSortSchema.safeParse(searchParams.get('sort')).data,
+      order: orderSchema.safeParse(searchParams.get('order')).data,
       page: parsePage(searchParams.get('page')),
     }),
     [searchParams],
@@ -53,6 +63,8 @@ export function useUserListParams() {
           if ('search' in patch) set('q', patch.search);
           if ('role' in patch) set('role', patch.role);
           if ('status' in patch) set('status', patch.status);
+          if ('sort' in patch) set('sort', patch.sort);
+          if ('order' in patch) set('order', patch.order);
           set('page', 'page' in patch ? patch.page : undefined);
           return next;
         },

@@ -368,6 +368,16 @@
         "created": "Created",
         "progress": "Progress"
       },
+      "types": {
+        "EXPORT": "Export",
+        "IMPORT": "Import"
+      },
+      "statuses": {
+        "PENDING": "Pending",
+        "RUNNING": "Running",
+        "COMPLETED": "Completed",
+        "FAILED": "Failed"
+      },
       "failed": "Failed",
       "expired": "Expired",
       "viewSummary": "View summary",
@@ -2158,7 +2168,8 @@
       "stores": "Stores",
       "queen": "Queen",
       "lastInspection": "Last Inspection",
-      "kgValue": "{{value}} kg"
+      "kgValue": "{{value}} kg",
+      "notAvailable": "N/A"
     },
     "charts": {
       "hiveScoreTrends": "Hive Score Trends",
