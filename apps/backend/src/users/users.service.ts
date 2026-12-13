@@ -90,9 +90,6 @@ export class UsersService {
       data: {
         ...(updateData.name && { name: updateData.name }),
         ...(updateData.email && { email: updateData.email }),
-        ...(updateData.country !== undefined && {
-          country: updateData.country,
-        }),
       },
     });
   }

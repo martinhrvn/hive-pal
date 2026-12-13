@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { AdminUserWithStats } from 'shared-schemas';
 import type { DataTableColumn } from '@/components/data-table';
 import { StatusPill } from '@/components/common/status-pill';
-import { CountryLabel } from '@/components/common/country-label';
+import { CountryList } from '@/components/common/country-label';
 import { RolePill, UserStatusPill } from './user-pills';
 import { UserApiariesHoverCard } from './user-apiaries-hover-card';
 import { Eye } from 'lucide-react';
@@ -62,14 +62,13 @@ export function useUserColumns(
         cell: ({ row: user }) => <UserStatusPill user={user} />,
       },
       {
-        id: 'country',
-        header: t('table.country'),
-        // Sorted by the server; see SORT_BY_COLUMN in the page.
-        enableSorting: true,
-        meta: { cellClassName: 'whitespace-nowrap text-muted-foreground' },
+        // Every country the user owns an apiary in, most apiaries first.
+        id: 'countries',
+        header: t('table.countries'),
+        meta: { cellClassName: 'text-muted-foreground' },
         cell: ({ row: user }) =>
-          user.country ? (
-            <CountryLabel code={user.country} />
+          user.stats.countries.length > 0 ? (
+            <CountryList codes={user.stats.countries} />
           ) : (
             t('status.dash')
           ),

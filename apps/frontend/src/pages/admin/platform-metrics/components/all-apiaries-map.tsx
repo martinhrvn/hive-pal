@@ -37,8 +37,7 @@ const getBounds = (
   ];
 };
 
-// Default center (Europe) for the empty state; a single marker gets its own
-// position and a closer zoom.
+// A single marker is centred on its own position at this zoom.
 const SINGLE_MARKER_ZOOM = 13;
 
 export const AllApiariesMap: React.FC = () => {

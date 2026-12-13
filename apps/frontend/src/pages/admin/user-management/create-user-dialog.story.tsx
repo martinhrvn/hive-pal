@@ -36,7 +36,6 @@ const Harness = ({ mailEnabled = true, status = 201 }: HarnessProps) => {
       name: input.name,
       role: input.role,
       passwordChangeRequired: input.credential === 'password',
-      country: null,
       createdAt: new Date('2026-11-01'),
       updatedAt: new Date('2026-11-01'),
       lastLoginAt: null,

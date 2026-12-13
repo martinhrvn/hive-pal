@@ -28,11 +28,13 @@ export const adminUserSortSchema = z.enum([
   'createdAt',
   'lastLoginAt',
   'email',
-  'country',
 ]);
 export type AdminUserSort = z.infer<typeof adminUserSortSchema>;
 
-/** `none` filters to users whose country is not set. */
+/**
+ * A country filters to users who own an apiary there; `none` to users with no
+ * apiary that has a country.
+ */
 export const adminUserCountryFilterSchema = z.union([
   z.literal('none'),
   countryCodeSchema,
@@ -54,7 +56,7 @@ export const adminUserListQuerySchema = z.object({
 export type AdminUserListQuery = z.infer<typeof adminUserListQuerySchema>;
 export type AdminUserListParams = z.input<typeof adminUserListQuerySchema>;
 
-/** A country present in the user list, for the admin filter options. */
+/** A country and how many users own an apiary there, for the admin filter. */
 export const adminUserCountryCountSchema = z.object({
   country: countryCodeSchema,
   count: z.int().nonnegative(),

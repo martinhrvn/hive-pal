@@ -8,6 +8,11 @@ export const userSummaryStatsSchema = z.object({
   hivesCount: z.number(),
   inspectionsCount: z.number(),
   lastActivityDate: z.string().nullable(),
+  /**
+   * Countries of the apiaries the user owns (ISO 3166-1 alpha-2), the one with
+   * the most apiaries first. Empty when no apiary has coordinates.
+   */
+  countries: z.array(countryCodeSchema),
 });
 
 // Extended user response with summary stats

@@ -65,7 +65,7 @@ export function ApiaryMapPreview({
   showOwner = false,
   emptyMessage,
   ariaLabel,
-}: ApiaryMapPreviewProps) {
+}: Readonly<ApiaryMapPreviewProps>) {
   const { t } = useTranslation('admin');
   const located = useMemo(() => points.filter(hasCoordinates), [points]);
 
@@ -97,14 +97,17 @@ export function ApiaryMapPreview({
         ],
       ];
 
+  // The interactive map is a landmark; the static preview is one picture.
+  const Wrapper = interactive ? 'section' : 'div';
+
   return (
-    <div
+    <Wrapper
       className={cn(
         'overflow-hidden rounded-md border',
         heightClassName,
         className,
       )}
-      role={interactive ? 'region' : 'img'}
+      role={interactive ? undefined : 'img'}
       aria-label={ariaLabel ?? t('mapPreview.title')}
     >
       <MapContainer
@@ -150,6 +153,6 @@ export function ApiaryMapPreview({
           </CircleMarker>
         ))}
       </MapContainer>
-    </div>
+    </Wrapper>
   );
 }

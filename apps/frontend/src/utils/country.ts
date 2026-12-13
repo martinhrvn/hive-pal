@@ -1,15 +1,9 @@
 /**
- * Country helpers for the admin user filter and the map popups.
+ * Country helpers for the admin user filter, tables and the map popups.
  *
  * Names come from `Intl.DisplayNames`, so they follow the interface language
  * without adding a translation key per country.
  */
-
-const ISO_COUNTRY_CODES =
-  'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW';
-
-/** All ISO 3166-1 alpha-2 country codes we offer, in code order. */
-export const COUNTRY_CODES: readonly string[] = ISO_COUNTRY_CODES.split(' ');
 
 const displayNamesCache = new Map<string, Intl.DisplayNames>();
 
@@ -38,15 +32,19 @@ export function countryName(code: string, language: string): string {
   }
 }
 
+const REGIONAL_INDICATOR_A = 0x1f1e6;
+const LATIN_CAPITAL_A = 65;
+
 /** Regional-indicator flag for a two-letter code; empty for anything else. */
 export function countryFlag(code: string): string {
   if (!/^[A-Za-z]{2}$/.test(code)) return '';
-  const base = 0x1f1e6;
   return String.fromCodePoint(
-    ...code
-      .toUpperCase()
-      .split('')
-      .map(letter => base + letter.charCodeAt(0) - 65),
+    ...[...code.toUpperCase()].map(
+      letter =>
+        REGIONAL_INDICATOR_A +
+        (letter.codePointAt(0) ?? LATIN_CAPITAL_A) -
+        LATIN_CAPITAL_A,
+    ),
   );
 }
 
@@ -55,10 +53,10 @@ export interface CountryOption {
   name: string;
 }
 
-/** Options sorted by localized name, optionally limited to the given codes. */
+/** The given country codes as options, sorted by localized name. */
 export function countryOptions(
   language: string,
-  codes: readonly string[] = COUNTRY_CODES,
+  codes: readonly string[],
 ): CountryOption[] {
   return codes
     .map(code => ({ code, name: countryName(code, language) }))

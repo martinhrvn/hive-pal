@@ -354,13 +354,6 @@ export class AccountTransferImportRunner {
           },
         });
 
-        if (country) {
-          await tx.user.updateMany({
-            where: { id: userId, country: null },
-            data: { country },
-          });
-        }
-
         // Hives
         for (const h of a.hives) {
           const newHive = await tx.hive.create({

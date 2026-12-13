@@ -32,7 +32,6 @@ const adminUserSelect = {
   name: true,
   role: true,
   passwordChangeRequired: true,
-  country: true,
   createdAt: true,
   updatedAt: true,
   lastLoginAt: true,
@@ -53,6 +52,7 @@ const EMPTY_STATS = {
   hivesCount: 0,
   inspectionsCount: 0,
   lastActivityDate: null,
+  countries: [],
 };
 
 @Injectable()
@@ -74,20 +74,29 @@ export class AdminUsersService {
     };
   }
 
-  /** Countries present in the user list, for the admin filter options. */
+  /**
+   * Countries users keep apiaries in, with the number of users in each, for
+   * the admin filter options. A user with apiaries in two countries counts
+   * once in both.
+   */
   async countries(): Promise<AdminUserCountryCount[]> {
-    const groups = await this.prisma.user.groupBy({
-      by: ['country'],
+    const groups = await this.prisma.apiary.groupBy({
+      by: ['country', 'userId'],
       where: { country: { not: null } },
-      _count: { _all: true },
     });
 
-    return groups
-      .flatMap((group) =>
-        group.country
-          ? [{ country: group.country, count: group._count._all }]
-          : [],
-      )
+    const usersByCountry = new Map<string, number>();
+    for (const group of groups) {
+      if (group.country) {
+        usersByCountry.set(
+          group.country,
+          (usersByCountry.get(group.country) ?? 0) + 1,
+        );
+      }
+    }
+
+    return [...usersByCountry.entries()]
+      .map(([country, count]) => ({ country, count }))
       .sort((a, b) => a.country.localeCompare(b.country));
   }
 
@@ -195,9 +204,6 @@ export class AdminUsersService {
     if (query.sort === 'lastLoginAt') {
       return { lastLoginAt: { sort: query.order, nulls: 'last' } };
     }
-    if (query.sort === 'country') {
-      return { country: { sort: query.order, nulls: 'last' } };
-    }
     return { [query.sort]: query.order };
   }
 
@@ -210,10 +216,12 @@ export class AdminUsersService {
       ];
     }
     if (query.role) where.role = query.role;
+    // Country belongs to the apiary: match users who own one there, or (for
+    // `none`) users with no apiary that resolved to a country.
     if (query.country === 'none') {
-      where.country = null;
+      where.apiaries = { none: { country: { not: null } } };
     } else if (query.country) {
-      where.country = query.country;
+      where.apiaries = { some: { country: query.country } };
     }
     if (query.status === 'banned') where.banned = true;
     if (query.status === 'active') where.banned = { not: true };

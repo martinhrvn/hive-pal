@@ -111,11 +111,6 @@ function AccountFacts({ user }: Readonly<{ user: AdminUser }>) {
       <span>
         {t('users.detail.memberSince')} <DateCell value={user.createdAt} />
       </span>
-      {user.country && (
-        <span className="inline-flex items-center gap-1.5">
-          {t('users.detail.country')} <CountryLabel code={user.country} />
-        </span>
-      )}
       {user.banned && user.banReason && (
         <span>{t('users.detail.banReason', { reason: user.banReason })}</span>
       )}

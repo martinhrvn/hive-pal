@@ -6,6 +6,7 @@
     "name": "Name",
     "role": "Role",
     "country": "Country",
+    "countries": "Countries",
     "passwordChangeRequired": "Password Change Required",
     "createdAt": "Created At",
     "actions": "Actions",
@@ -216,8 +217,7 @@
       "failed": "Failed to load apiaries",
       "empty": "No apiaries with coordinates found",
       "hiveCount_one": "{{count}} hive",
-      "hiveCount_other": "{{count}} hives",
-      "coordinates": "{{lat}}, {{lng}}"
+      "hiveCount_other": "{{count}} hives"
     },
     "chart": {
       "noData": "No metrics data available yet. Data will appear after the first daily snapshot.",
@@ -281,7 +281,7 @@
       "allRoles": "All roles",
       "allStatuses": "All statuses",
       "allCountries": "All countries",
-      "noCountry": "Not set"
+      "noCountry": "No country"
     },
     "roles": {
       "USER": "User",
@@ -356,7 +356,6 @@
     "detail": {
       "lastLogin": "Last sign-in:",
       "memberSince": "Member since",
-      "country": "Country:",
       "banReason": "Ban reason: {{reason}}"
     }
   }

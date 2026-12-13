@@ -6,6 +6,7 @@
     "name": "Meno",
     "role": "Rola",
     "country": "Krajina",
+    "countries": "Krajiny",
     "passwordChangeRequired": "Vyžaduje zmenu hesla",
     "createdAt": "Vytvorené",
     "actions": "Akcie",
@@ -224,8 +225,7 @@
       "hiveCount_one": "{{count}} úľ",
       "hiveCount_few": "{{count}} úle",
       "hiveCount_many": "{{count}} úľa",
-      "hiveCount_other": "{{count}} úľov",
-      "coordinates": "{{lat}}, {{lng}}"
+      "hiveCount_other": "{{count}} úľov"
     },
     "chart": {
       "noData": "Zatiaľ nie sú k dispozícii žiadne dáta metrík. Zobrazia sa po prvom dennom snímku.",
@@ -293,7 +293,7 @@
       "allRoles": "Všetky roly",
       "allStatuses": "Všetky stavy",
       "allCountries": "Všetky krajiny",
-      "noCountry": "Neuvedené"
+      "noCountry": "Bez krajiny"
     },
     "roles": {
       "USER": "Používateľ",
@@ -368,7 +368,6 @@
     "detail": {
       "lastLogin": "Posledné prihlásenie:",
       "memberSince": "Členom od",
-      "country": "Krajina:",
       "banReason": "Dôvod zablokovania: {{reason}}"
     }
   }

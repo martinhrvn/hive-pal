@@ -34,6 +34,7 @@ export class UsersStatsService {
         hivesCount: 0,
         inspectionsCount: 0,
         lastActivityDate: null,
+        countries: [],
       });
     }
 
@@ -44,10 +45,11 @@ export class UsersStatsService {
     // Get apiary counts per user
     const apiaries = await this.prisma.apiary.findMany({
       where: { userId: { in: userIds } },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, country: true },
     });
 
     const apiaryIdsByUser = new Map<string, string[]>();
+    const countryCountsByUser = new Map<string, Map<string, number>>();
     for (const apiary of apiaries) {
       const stats = statsMap.get(apiary.userId);
       if (stats) {
@@ -56,6 +58,24 @@ export class UsersStatsService {
       const userApiaries = apiaryIdsByUser.get(apiary.userId) || [];
       userApiaries.push(apiary.id);
       apiaryIdsByUser.set(apiary.userId, userApiaries);
+
+      if (apiary.country) {
+        const counts =
+          countryCountsByUser.get(apiary.userId) ?? new Map<string, number>();
+        counts.set(apiary.country, (counts.get(apiary.country) ?? 0) + 1);
+        countryCountsByUser.set(apiary.userId, counts);
+      }
+    }
+
+    // A user can keep bees in several countries: list them all, the one with
+    // the most apiaries first.
+    for (const [userId, counts] of countryCountsByUser) {
+      const stats = statsMap.get(userId);
+      if (stats) {
+        stats.countries = [...counts.entries()]
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([country]) => country);
+      }
     }
 
     const allApiaryIds = apiaries.map((a) => a.id);

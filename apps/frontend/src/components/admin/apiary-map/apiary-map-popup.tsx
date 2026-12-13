@@ -16,7 +16,7 @@ interface ApiaryMapPopupProps {
 export function ApiaryMapPopup({
   apiary,
   showOwner = false,
-}: ApiaryMapPopupProps) {
+}: Readonly<ApiaryMapPopupProps>) {
   const { t } = useTranslation('admin');
   const ownerLabel = apiary.ownerName || apiary.ownerEmail || null;
   const ownerLink =

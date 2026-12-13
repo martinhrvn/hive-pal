@@ -26,7 +26,7 @@ interface ApiaryMapCellProps {
 }
 
 /** Map bubble in one apiary breakdown row; hover previews, click enlarges. */
-export function ApiaryMapCell({ apiary }: ApiaryMapCellProps) {
+export function ApiaryMapCell({ apiary }: Readonly<ApiaryMapCellProps>) {
   const { t } = useTranslation('admin');
   const [hoverOpen, setHoverOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);

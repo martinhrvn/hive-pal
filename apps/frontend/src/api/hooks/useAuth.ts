@@ -1,7 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authClient, useSession } from '@/lib/auth-client';
-import type { UpdateUserInfo, UserResponse } from 'shared-schemas';
-import { apiClient } from '../client';
 import { logApiError } from '../errorLogger';
 
 export const useLogin = () =>
@@ -96,40 +94,6 @@ export const useAuth = () => ({
   changePassword: useChangePassword(),
   profile: useUserProfile(),
 });
-
-const USER_PROFILE_KEYS = {
-  all: ['users', 'profile'] as const,
-};
-
-/** The signed-in user's profile row (fields Better Auth's session omits). */
-export const useUserProfileDetails = () =>
-  useQuery({
-    queryKey: USER_PROFILE_KEYS.all,
-    queryFn: async () => {
-      const response = await apiClient.get<UserResponse>('/api/users/profile');
-      return response.data;
-    },
-    staleTime: 60_000,
-  });
-
-export const useUpdateUserProfile = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (data: UpdateUserInfo) => {
-      const response = await apiClient.put<UserResponse>(
-        '/api/users/profile',
-        data,
-      );
-      return response.data;
-    },
-    onSuccess: profile => {
-      queryClient.setQueryData(USER_PROFILE_KEYS.all, profile);
-    },
-    onError: error => {
-      logApiError(error, '/api/users/profile', 'PUT');
-    },
-  });
-};
 
 export const LINKED_ACCOUNTS_QUERY_KEY = ['auth', 'linked-accounts'] as const;
 

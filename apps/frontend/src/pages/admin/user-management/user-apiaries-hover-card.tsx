@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AdminUserWithStats } from 'shared-schemas';
 import { useUserApiariesMap } from '@/api/hooks/useAdminApiaries';
-import { CountryLabel } from '@/components/common/country-label';
+import { CountryList } from '@/components/common/country-label';
 import { Button } from '@/components/ui/button';
 import {
   HoverCard,
@@ -82,7 +82,9 @@ function UserApiariesDialog({
 }
 
 /** The Apiaries count in the users table: hover previews, click enlarges. */
-export function UserApiariesHoverCard({ user }: UserApiariesHoverCardProps) {
+export function UserApiariesHoverCard({
+  user,
+}: Readonly<UserApiariesHoverCardProps>) {
   const { t } = useTranslation('admin');
   const [hoverOpen, setHoverOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -104,7 +106,7 @@ export function UserApiariesHoverCard({ user }: UserApiariesHoverCardProps) {
           <button
             type="button"
             onClick={openDialog}
-            className="cursor-help tabular-nums underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="tabular-nums underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={t('mapPreview.openNamed', { name: displayName })}
           >
             {user.stats.apiariesCount}
@@ -122,13 +124,11 @@ export function UserApiariesHoverCard({ user }: UserApiariesHoverCardProps) {
               {t('mapPreview.apiaryCount', {
                 count: user.stats.apiariesCount,
               })}
-              {user.country && (
-                <>
-                  {' · '}
-                  <CountryLabel code={user.country} />
-                </>
-              )}
             </p>
+            <CountryList
+              codes={user.stats.countries}
+              className="text-xs text-muted-foreground"
+            />
           </div>
           {hoverOpen && <UserApiariesMap userId={user.id} />}
           <Button

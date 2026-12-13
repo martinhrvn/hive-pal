@@ -125,8 +125,6 @@ export class ApiariesService {
       },
     });
 
-    await this.fillOwnerCountry(userId, apiary.country);
-
     this.logger.log(`Apiary created with ID: ${apiary.id}`);
     this.prometheus.incrementApiariesCreated();
     return this.mapApiaryToResponse(apiary, userId);
@@ -202,12 +200,7 @@ export class ApiariesService {
       const { settings, ...rest } = updateApiaryDto;
       const existing = await this.prisma.apiary.findFirst({
         where: { id, userId },
-        select: {
-          latitude: true,
-          longitude: true,
-          userId: true,
-          settings: true,
-        },
+        select: { latitude: true, longitude: true, settings: true },
       });
       if (!existing) {
         throw new NotFoundException();
@@ -240,8 +233,6 @@ export class ApiariesService {
           featurePhoto: { select: { id: true, storageKey: true } },
         },
       });
-
-      await this.fillOwnerCountry(existing.userId, country);
 
       // Hives inherit the apiary's schedule, so their effective inspection
       // interval may have changed: re-run the alert checkers for them.
@@ -380,20 +371,6 @@ export class ApiariesService {
 
       throw error;
     }
-  }
-
-  private async fillOwnerCountry(
-    userId: string | null | undefined,
-    country: string | null,
-  ) {
-    if (!userId || !country) {
-      return;
-    }
-    // Only fill an empty profile; a country the user chose always wins.
-    await this.prisma.user.updateMany({
-      where: { id: userId, country: null },
-      data: { country },
-    });
   }
 
   /**

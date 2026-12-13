@@ -22,8 +22,6 @@ model User {
   apiaries               Apiary[]
   role                   Role                   @default(USER)
   passwordChangeRequired Boolean                @default(false)
-  /** Inferred from the user's apiaries, editable in settings. ISO 3166-1 alpha-2. */
-  country                String?
   equipmentItems         EquipmentItem[]
   feedTypes              UserFeedType[]
   equipmentMultiplier    EquipmentMultiplier?
@@ -58,8 +56,6 @@ model User {
   privacyConsentTimestamp DateTime?
   newsletterConsent      Boolean                @default(false)
   newsletterConsentTimestamp DateTime?
-
-  @@index([country])
 }
 
 model Session {

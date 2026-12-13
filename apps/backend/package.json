@@ -12,7 +12,7 @@
     "start": "nest start",
     "db:up": "docker compose up -d",
     "db:up:test": "docker compose -f docker-compose-testdb.yml up -d",
-    "db:backfill-countries": "ts-node scripts/backfill-countries.ts",
+    "db:backfill-countries": "dotenvx run -f .env -- ts-node scripts/backfill-countries.ts",
     "dev": "pnpm db:up && dotenvx run -f .env -- nest start --watch",
     "seed": "ts-node prisma/seed.ts",
     "prisma:generate": "prisma generate",

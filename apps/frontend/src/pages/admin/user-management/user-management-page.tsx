@@ -29,13 +29,11 @@ const SORT_BY_COLUMN: Record<string, AdminUserSort> = {
   user: 'email',
   lastLogin: 'lastLoginAt',
   created: 'createdAt',
-  country: 'country',
 };
 const COLUMN_BY_SORT: Record<AdminUserSort, string> = {
   email: 'user',
   lastLoginAt: 'lastLogin',
   createdAt: 'created',
-  country: 'country',
 };
 
 export default function UserManagementPage() {
