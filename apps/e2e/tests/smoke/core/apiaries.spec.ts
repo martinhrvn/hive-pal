@@ -3,6 +3,7 @@ import {
   ApiaryFormPage,
   ApiaryListPage,
   ApiarySwitcher,
+  HiveLayoutEditor,
 } from 'page-objects';
 import { DEFAULT_APIARY_NAME, expect, test, uniqueName } from '../fixtures';
 
@@ -47,5 +48,35 @@ test.describe('Apiaries', { tag: ['@core'] }, () => {
     );
     await expect(detail.heading(newName)).toBeVisible();
     await switcher.expectActive(newName);
+  });
+
+  test('takes a dead hive off the layout and places it again', async ({
+    page,
+    freshUser,
+  }) => {
+    const name = uniqueName('Dead Hive');
+    const hive = await freshUser.api.createHive({ name });
+    await freshUser.api.updateHive(hive.id, {
+      status: 'DEAD',
+      positionRow: 0,
+      positionCol: 0,
+    });
+    const detail = new ApiaryDetailPage(page);
+    const layout = new HiveLayoutEditor(page);
+
+    await detail.goto(freshUser.apiaryId);
+    await detail.tab('Hives').click();
+    await expect(layout.placedHive(name)).toContainText('Dead');
+
+    await layout.removeHive(name);
+    await expect(layout.placedHive(name)).toHaveCount(0);
+
+    // The removal is stored, not just a local change.
+    await page.reload();
+    await detail.tab('Hives').click();
+    await expect(layout.unpositionedHive(name)).toBeVisible();
+
+    await layout.placeHive(name, 0, 1);
+    await expect(layout.cell(0, 1)).toContainText(name);
   });
 });

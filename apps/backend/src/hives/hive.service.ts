@@ -580,15 +580,21 @@ export class HiveService {
     }
 
     // Extract boxes and featurePhotoId from updateHiveDto to handle separately
-    const { boxes: _, featurePhotoId, ...hiveUpdateData } = updateHiveDto;
+    const {
+      boxes: _,
+      featurePhotoId,
+      installationDate,
+      ...hiveUpdateData
+    } = updateHiveDto;
 
     const updatedHive = await this.prisma.hive.update({
       where: { id },
       data: {
         ...hiveUpdateData,
-        installationDate: updateHiveDto.installationDate
-          ? new Date(updateHiveDto.installationDate)
-          : null,
+        // A partial update (a layout move, a settings save) leaves the date alone.
+        ...(installationDate !== undefined && {
+          installationDate: new Date(installationDate),
+        }),
         ...(featurePhotoId !== undefined && {
           featurePhotoId: featurePhotoId ?? null,
         }),

@@ -201,6 +201,30 @@ describe('Hives (e2e)', () => {
     expect(hive?.status).toBe('INACTIVE');
   });
 
+  it('clears the layout position and keeps the installation date', async () => {
+    const installationDate = new Date('2024-04-12T10:00:00.000Z');
+    await prisma.hive.update({
+      where: { id: testHiveId },
+      data: { positionRow: 1, positionCol: 2, installationDate },
+    });
+
+    const response = await request(app.getHttpServer())
+      .patch(`/hives/${testHiveId}`)
+      .set('Cookie', authCookie)
+      .set('x-apiary-id', apiaryId)
+      .send({ id: testHiveId, positionRow: null, positionCol: null })
+      .expect(200);
+
+    expect(response.body.positionRow).toBeUndefined();
+    expect(response.body.positionCol).toBeUndefined();
+
+    const hive = await prisma.hive.findUnique({ where: { id: testHiveId } });
+    expect(hive?.positionRow).toBeNull();
+    expect(hive?.positionCol).toBeNull();
+    // A partial update must not wipe fields it doesn't mention.
+    expect(hive?.installationDate).toEqual(installationDate);
+  });
+
   it('stores hive seasons and returns the apiary season template', async () => {
     const hiveSeason = {
       id: '22222222-2222-4222-8222-222222222222',

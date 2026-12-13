@@ -241,6 +241,11 @@ export const useUpdateHive = () => {
       await queryClient.invalidateQueries({
         queryKey: HIVES_KEYS.lists(),
       });
+
+      // The apiary layout and the minimaps read this list.
+      await queryClient.invalidateQueries({
+        queryKey: HIVES_KEYS.listsWithBoxes(),
+      });
     },
     onError: (error, variables) => {
       logApiError(error, `/api/hives/${variables.id}`, 'PATCH');

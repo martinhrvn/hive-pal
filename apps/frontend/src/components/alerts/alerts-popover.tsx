@@ -15,21 +15,9 @@ interface AlertsPopoverProps {
 }
 
 const severityConfig = {
-  LOW: {
-    icon: Info,
-    color: 'text-blue-600 dark:text-blue-400',
-    label: 'alert',
-  },
-  MEDIUM: {
-    icon: AlertTriangle,
-    color: 'text-amber-600 dark:text-amber-400',
-    label: 'alert',
-  },
-  HIGH: {
-    icon: AlertCircle,
-    color: 'text-red-600 dark:text-red-400',
-    label: 'alert',
-  },
+  LOW: { icon: Info, color: 'text-info' },
+  MEDIUM: { icon: AlertTriangle, color: 'text-warning' },
+  HIGH: { icon: AlertCircle, color: 'text-destructive' },
 };
 
 export function AlertsPopover({ alerts, className }: AlertsPopoverProps) {
@@ -51,8 +39,6 @@ export function AlertsPopover({ alerts, className }: AlertsPopoverProps) {
   const config = severityConfig[highestSeverity];
   const Icon = config.icon;
   const alertCount = alerts.length;
-  const pluralLabel =
-    alertCount === 1 ? t('common:alerts.alert') : t('common:alerts.alerts');
 
   return (
     <Popover>
@@ -66,7 +52,7 @@ export function AlertsPopover({ alerts, className }: AlertsPopoverProps) {
         >
           <Icon className={cn('size-4', config.color)} />
           <span className="text-muted-foreground">
-            {alertCount} {pluralLabel}
+            {t('common:alerts.count', { count: alertCount })}
           </span>
         </button>
       </PopoverTrigger>
@@ -74,12 +60,9 @@ export function AlertsPopover({ alerts, className }: AlertsPopoverProps) {
       <PopoverContent className="w-80 p-0" align="start">
         <div className="p-3">
           <div className="flex items-center gap-2 mb-3">
-            <Icon className={cn('h-4 w-4', config.color)} />
+            <Icon className={cn('size-4', config.color)} />
             <h4 className="font-medium text-sm">
-              {alertCount}{' '}
-              {alertCount === 1
-                ? t('common:alerts.activeAlert')
-                : t('common:alerts.activeAlerts')}
+              {t('common:alerts.activeCount', { count: alertCount })}
             </h4>
           </div>
 

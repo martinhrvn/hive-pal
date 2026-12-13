@@ -55,8 +55,11 @@ export const createHiveResponseSchema = z.object({
 });
 
 // Schema for updating hives
+// A null position takes the hive off the apiary layout grid.
 export const updateHiveSchema = createHiveSchema.partial().extend({
   id: z.uuid(),
+  positionRow: z.int().min(0).nullish(),
+  positionCol: z.int().min(0).nullish(),
 });
 
 export const updateHiveResponseSchema = z.object({
