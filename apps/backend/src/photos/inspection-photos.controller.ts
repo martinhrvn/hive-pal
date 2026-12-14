@@ -21,6 +21,7 @@ import { RequestWithApiaryScope } from '../interface/request-with.apiary';
 import { ApiaryOptional } from '../guards/apiary-optional.decorator';
 import { CustomLoggerService } from '../logger/logger.service';
 import { PhotosService } from './photos.service';
+import { parseClientId } from '../common';
 import { PhotoResponse } from 'shared-schemas';
 
 @UseGuards(JwtAuthGuard, ApiaryContextGuard, ApiaryPermissionGuard)
@@ -57,6 +58,7 @@ export class InspectionPhotosController {
       file,
       { apiaryId: req.apiaryId, userId: req.user.id },
       body.caption,
+      parseClientId(body.id),
     );
   }
 

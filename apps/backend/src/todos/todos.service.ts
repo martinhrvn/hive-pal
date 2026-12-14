@@ -9,6 +9,7 @@ import {
   apiaryReadScope,
   apiaryWriteAccessWhere,
   apiaryWriteScope,
+  createOrGetExisting,
 } from '../common';
 import { CreateTodo, UpdateTodo, TodoResponse } from 'shared-schemas';
 
@@ -98,16 +99,29 @@ export class TodosService {
       filter,
     );
 
-    const todo = await this.prisma.todo.create({
-      data: {
-        title: createTodoDto.title,
-        description: createTodoDto.description ?? null,
-        dueDate: createTodoDto.dueDate ? new Date(createTodoDto.dueDate) : null,
-        completed: createTodoDto.completed ?? false,
-        hiveId: createTodoDto.hiveId ?? null,
-        apiaryId,
-      },
-      include: { hive: { select: { name: true } } },
+    const include = { hive: { select: { name: true } } };
+    const todo = await createOrGetExisting({
+      id: createTodoDto.id,
+      find: (id) =>
+        this.prisma.todo.findFirst({
+          where: { id, apiary: apiaryWriteScope(filter) },
+          include,
+        }),
+      create: () =>
+        this.prisma.todo.create({
+          data: {
+            id: createTodoDto.id,
+            title: createTodoDto.title,
+            description: createTodoDto.description ?? null,
+            dueDate: createTodoDto.dueDate
+              ? new Date(createTodoDto.dueDate)
+              : null,
+            completed: createTodoDto.completed ?? false,
+            hiveId: createTodoDto.hiveId ?? null,
+            apiaryId,
+          },
+          include,
+        }),
     });
     return this.mapTodoToResponse(todo);
   }

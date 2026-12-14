@@ -12,6 +12,7 @@ import {
   apiaryReadScope,
   apiaryWriteAccessWhere,
   apiaryWriteScope,
+  createOrGetExisting,
 } from '../common';
 import { v4 as uuidv4 } from 'uuid';
 import { stripImageMetadata } from '../storage/strip-image-metadata';
@@ -91,27 +92,39 @@ export class QuickChecksService {
       apiaryId = apiary.id;
     }
 
-    const quickCheck = await this.prisma.quickCheck.create({
-      data: {
-        apiaryId,
-        hiveId: dto.hiveId ?? null,
-        date: dto.date ? new Date(dto.date) : new Date(),
-        note: dto.note ?? null,
-        tags: dto.tags ?? [],
-        createdByUserId: filter.userId,
+    const include = {
+      photos: true,
+      createdByUser: { select: { name: true, email: true } },
+    };
+    const quickCheck = await createOrGetExisting({
+      id: dto.id,
+      find: (id) =>
+        this.prisma.quickCheck.findFirst({
+          where: { id, apiary: apiaryWriteScope(filter) },
+          include,
+        }),
+      create: async () => {
+        const created = await this.prisma.quickCheck.create({
+          data: {
+            id: dto.id,
+            apiaryId,
+            hiveId: dto.hiveId ?? null,
+            date: dto.date ? new Date(dto.date) : new Date(),
+            note: dto.note ?? null,
+            tags: dto.tags ?? [],
+            createdByUserId: filter.userId,
+          },
+          include,
+        });
+        this.logger.log({
+          message: 'Quick check created',
+          quickCheckId: created.id,
+          apiaryId,
+          hiveId: dto.hiveId,
+          userId: filter.userId,
+        });
+        return created;
       },
-      include: {
-        photos: true,
-        createdByUser: { select: { name: true, email: true } },
-      },
-    });
-
-    this.logger.log({
-      message: 'Quick check created',
-      quickCheckId: quickCheck.id,
-      apiaryId,
-      hiveId: dto.hiveId,
-      userId: filter.userId,
     });
 
     return this.mapToResponse(quickCheck);
@@ -209,6 +222,7 @@ export class QuickChecksService {
     quickCheckId: string,
     upload: Express.Multer.File,
     filter: ApiaryScopeFilter,
+    clientId?: string,
   ): Promise<QuickCheckPhotoResponse> {
     if (!this.storageService.isEnabled()) {
       throw new BadRequestException(
@@ -242,39 +256,51 @@ export class QuickChecksService {
       );
     }
 
-    if (quickCheck.photos.length >= MAX_PHOTOS_PER_CHECK) {
-      throw new BadRequestException(
-        `Maximum ${MAX_PHOTOS_PER_CHECK} photos per quick check`,
-      );
-    }
+    // A repeated upload with the same client id returns the stored photo,
+    // before the photo limit and before anything is written to storage.
+    const photo = await createOrGetExisting({
+      id: clientId,
+      find: (id) =>
+        this.prisma.quickCheckPhoto.findFirst({ where: { id, quickCheckId } }),
+      isTaken: async (id) =>
+        (await this.prisma.quickCheckPhoto.count({ where: { id } })) > 0,
+      create: async () => {
+        if (quickCheck.photos.length >= MAX_PHOTOS_PER_CHECK) {
+          throw new BadRequestException(
+            `Maximum ${MAX_PHOTOS_PER_CHECK} photos per quick check`,
+          );
+        }
 
-    const file = await stripImageMetadata(upload);
-    const photoId = uuidv4();
-    const extension = this.getExtensionFromMimeType(file.mimetype);
-    const storageKey = `quick-checks/${quickCheckId}/${photoId}.${extension}`;
+        const file = await stripImageMetadata(upload);
+        const photoId = clientId ?? uuidv4();
+        const extension = this.getExtensionFromMimeType(file.mimetype);
+        const storageKey = `quick-checks/${quickCheckId}/${photoId}.${extension}`;
 
-    await this.storageService.uploadObject(
-      storageKey,
-      file.buffer,
-      file.mimetype,
-    );
+        await this.storageService.uploadObject(
+          storageKey,
+          file.buffer,
+          file.mimetype,
+        );
 
-    const photo = await this.prisma.quickCheckPhoto.create({
-      data: {
-        id: photoId,
-        quickCheckId,
-        storageKey,
-        fileName: file.originalname,
-        mimeType: file.mimetype,
-        fileSize: file.size,
+        const created = await this.prisma.quickCheckPhoto.create({
+          data: {
+            id: photoId,
+            quickCheckId,
+            storageKey,
+            fileName: file.originalname,
+            mimeType: file.mimetype,
+            fileSize: file.size,
+          },
+        });
+
+        this.logger.log({
+          message: 'Quick check photo uploaded',
+          photoId,
+          quickCheckId,
+          fileSize: file.size,
+        });
+        return created;
       },
-    });
-
-    this.logger.log({
-      message: 'Quick check photo uploaded',
-      photoId,
-      quickCheckId,
-      fileSize: file.size,
     });
 
     return this.mapPhotoToResponse(photo);

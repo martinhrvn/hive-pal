@@ -104,12 +104,16 @@ export class FileUploadService {
     }
   }
 
-  /** Uploads a file to storage and returns the generated id, storageKey, and extension. */
+  /**
+   * Uploads a file to storage and returns its id and storageKey. The id is
+   * generated unless the caller passes one; a repeated upload under the same id
+   * overwrites the same object.
+   */
   async uploadFile(
     file: Express.Multer.File,
     storagePrefix: string,
+    id: string = uuidv4(),
   ): Promise<{ id: string; storageKey: string }> {
-    const id = uuidv4();
     const extension = MIME_TO_EXT[file.mimetype] || 'bin';
     const storageKey = `${storagePrefix}/${id}/${id}.${extension}`;
 

@@ -14,6 +14,8 @@ export type QuickCheckTag = z.infer<typeof quickCheckTagSchema>;
 
 // Create quick check
 export const createQuickCheckSchema = z.object({
+  // Chosen by the client so a repeated create (an offline retry) stores once.
+  id: z.uuid().optional(),
   hiveId: z.uuid().optional(),
   apiaryId: z.uuid(),
   date: z.iso.datetime().optional(),

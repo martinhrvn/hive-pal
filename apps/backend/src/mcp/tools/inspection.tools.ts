@@ -219,7 +219,7 @@ export function registerInspectionTools(
     {
       title: 'Record action',
       description: `Record a standalone action on a hive outside an inspection, such as a feeding, treatment or note. ${FEEDING_HINT}`,
-      inputSchema: createStandaloneActionSchema.shape,
+      inputSchema: createStandaloneActionSchema.omit({ id: true }).shape,
       annotations: WRITE,
     },
     async (input) => {
