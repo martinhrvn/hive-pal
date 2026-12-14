@@ -15,7 +15,11 @@ export const createActionSchema = baseActionSchema.extend({
 });
 
 // Create schema for standalone actions (not tied to inspection)
+// A client may choose the id so a repeated create (an offline retry) stores the
+// action once. Actions nested in an inspection take no id: they are recreated
+// whenever the inspection is saved.
 export const createStandaloneActionSchema = createActionSchema.extend({
+  id: z.uuid().optional(),
   hiveId: z.uuid(),
   date: isoDateTime().optional(),
 });
@@ -41,7 +45,7 @@ export const actionFilterSchema = z.object({
 // Update schema for actions (partial, hiveId cannot be changed)
 export const updateActionSchema = createStandaloneActionSchema
   .partial()
-  .omit({ hiveId: true });
+  .omit({ id: true, hiveId: true });
 
 export type CreateAction = z.infer<typeof createActionSchema>;
 export type CreateStandaloneAction = z.infer<

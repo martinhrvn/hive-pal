@@ -28,7 +28,11 @@ const boxesSchema = z
   .array(z.object({ type: boxTypeSchema, frameCount: z.int().min(0) }))
   .nullable();
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
-import { apiaryReadScope, apiaryWriteScope } from '../common';
+import {
+  apiaryReadScope,
+  apiaryWriteScope,
+  createOrGetExisting,
+} from '../common';
 import { SPLIT_FOLLOWUP_TITLE } from '../hives/split.service';
 import { parseBoxSnapshots } from '../hives/box-layout';
 import {
@@ -567,37 +571,51 @@ export class ActionsService {
     const { type, notes, details, date } = createActionDto;
     assertCreatableActionType(type);
 
-    // Use transaction to create action and related details
-    const result = await this.prisma.$transaction(async (tx) => {
-      // Create the base action
-      const createdAction = await tx.action.create({
-        data: {
-          hiveId: createActionDto.hiveId,
-          type,
-          notes: actionNotes(notes, details),
-          date: date ? new Date(date) : new Date(),
-          createdByUserId: filter.userId,
-        },
-      });
+    // A repeated create with the same client id returns the stored action.
+    const result = await createOrGetExisting({
+      id: createActionDto.id,
+      find: (id) =>
+        this.prisma.action.findFirst({
+          where: { id, hive: { apiary: apiaryWriteScope(filter) } },
+          include: ACTION_INCLUDE,
+        }),
+      // Use transaction to create action and related details
+      create: () =>
+        this.prisma.$transaction(async (tx) => {
+          // Create the base action
+          const createdAction = await tx.action.create({
+            data: {
+              id: createActionDto.id,
+              hiveId: createActionDto.hiveId,
+              type,
+              notes: actionNotes(notes, details),
+              date: date ? new Date(date) : new Date(),
+              createdByUserId: filter.userId,
+            },
+          });
 
-      // Add type-specific details
-      await this.createActionDetails(
-        createdAction.id,
-        details,
-        tx,
-        filter.userId,
-      );
+          // Add type-specific details
+          await this.createActionDetails(
+            createdAction.id,
+            details,
+            tx,
+            filter.userId,
+          );
 
-      // A standalone status change updates the hive's live status (newest wins).
-      if (type === ActionType.STATUS_CHANGE) {
-        await this.recomputeHiveStatusFromChanges(createActionDto.hiveId, tx);
-      }
+          // A standalone status change updates the hive's live status (newest wins).
+          if (type === ActionType.STATUS_CHANGE) {
+            await this.recomputeHiveStatusFromChanges(
+              createActionDto.hiveId,
+              tx,
+            );
+          }
 
-      // Fetch the complete action with relations
-      return await tx.action.findUnique({
-        where: { id: createdAction.id },
-        include: ACTION_INCLUDE,
-      });
+          // Fetch the complete action with relations
+          return await tx.action.findUnique({
+            where: { id: createdAction.id },
+            include: ACTION_INCLUDE,
+          });
+        }),
     });
 
     if (!result) {

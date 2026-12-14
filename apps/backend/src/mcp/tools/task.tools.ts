@@ -90,7 +90,7 @@ export function registerTaskTools(
       description:
         'Add an item to the todo list. Set hiveId for a hive task; otherwise apiaryId is required.',
       inputSchema: {
-        ...createTodoSchema.shape,
+        ...createTodoSchema.omit({ id: true }).shape,
         apiaryId: z
           .uuid()
           .optional()

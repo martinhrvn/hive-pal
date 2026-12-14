@@ -16,6 +16,7 @@ import {
   apiaryAccessWhere,
   apiaryReadScope,
   apiaryWriteScope,
+  createOrGetExisting,
 } from '../common';
 import { ActionsService } from '../actions/actions.service';
 import { CustomLoggerService } from '../logger/logger.service';
@@ -237,7 +238,36 @@ export class InspectionsService {
     }
   }
 
+  /**
+   * Creates an inspection. With a client-chosen id the call is safe to repeat:
+   * a second attempt returns the stored inspection and leaves the hive's boxes
+   * and frames alone.
+   */
   async create(
+    createInspectionDto: CreateInspection,
+    filter: ApiaryScopeFilter,
+  ): Promise<CreateInspectionResponse> {
+    return createOrGetExisting({
+      id: createInspectionDto.id,
+      find: async (id) => {
+        const stored = await this.prisma.inspection.findFirst({
+          where: { id, hive: { apiary: apiaryWriteScope(filter) } },
+          select: { id: true, hiveId: true, status: true, date: true },
+        });
+        return stored
+          ? {
+              id: stored.id,
+              hiveId: stored.hiveId,
+              status: stored.status as InspectionStatus,
+              date: stored.date.toISOString(),
+            }
+          : null;
+      },
+      create: () => this.createNew(createInspectionDto, filter),
+    });
+  }
+
+  private async createNew(
     createInspectionDto: CreateInspection,
     filter: ApiaryScopeFilter,
   ): Promise<CreateInspectionResponse> {

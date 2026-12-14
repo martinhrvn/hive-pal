@@ -22,7 +22,7 @@ import { RequestWithApiaryScope } from '../interface/request-with.apiary';
 import { ApiaryOptional } from '../guards/apiary-optional.decorator';
 import { CustomLoggerService } from '../logger/logger.service';
 import { QuickChecksService } from './quick-checks.service';
-import { ZodValidation } from '../common';
+import { ZodValidation, parseClientId } from '../common';
 import {
   createQuickCheckSchema,
   CreateQuickCheck,
@@ -117,6 +117,7 @@ export class QuickChecksController {
   async uploadPhoto(
     @Param('id') id: string,
     @UploadedFile() file: Express.Multer.File,
+    @Body() body: Record<string, string>,
     @Req() req: RequestWithApiaryScope,
   ): Promise<QuickCheckPhotoResponse> {
     if (!file) {
@@ -130,10 +131,12 @@ export class QuickChecksController {
       fileSize: file.size,
     });
 
-    return this.quickChecksService.uploadPhoto(id, file, {
-      apiaryId: req.apiaryId,
-      userId: req.user.id,
-    });
+    return this.quickChecksService.uploadPhoto(
+      id,
+      file,
+      { apiaryId: req.apiaryId, userId: req.user.id },
+      parseClientId(body?.id),
+    );
   }
 
   @Get(':id/photos/:photoId/download-url')

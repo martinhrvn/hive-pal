@@ -1,8 +1,7 @@
 import { z } from 'zod';
 import { isoDateTime } from '../utils/datetime';
 
-// Base schema for creating todos
-export const createTodoSchema = z.object({
+const todoFieldsSchema = z.object({
   title: z.string().min(1),
   description: z.string().nullish(),
   dueDate: isoDateTime().nullish(),
@@ -10,8 +9,14 @@ export const createTodoSchema = z.object({
   completed: z.boolean().optional(),
 });
 
+// Schema for creating todos. A client may choose the id so a repeated create
+// (an offline retry) stores the todo once.
+export const createTodoSchema = todoFieldsSchema.extend({
+  id: z.uuid().optional(),
+});
+
 // Schema for updating todos
-export const updateTodoSchema = createTodoSchema.partial();
+export const updateTodoSchema = todoFieldsSchema.partial();
 
 // Schema for todo response
 export const todoResponseSchema = z.object({

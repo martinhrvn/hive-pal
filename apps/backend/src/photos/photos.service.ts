@@ -6,7 +6,11 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { CustomLoggerService } from '../logger/logger.service';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
-import { apiaryReadScope, apiaryWriteScope } from '../common';
+import {
+  apiaryReadScope,
+  apiaryWriteScope,
+  createOrGetExisting,
+} from '../common';
 import {
   FileUploadService,
   FileUploadConfig,
@@ -131,6 +135,7 @@ export class PhotosService {
     upload: Express.Multer.File,
     filter: ApiaryScopeFilter,
     caption?: string,
+    clientId?: string,
   ): Promise<PhotoResponse> {
     this.fileUpload.validateFile(upload, CONFIG);
 
@@ -142,44 +147,58 @@ export class PhotosService {
       include: { hive: { select: { apiaryId: true } } },
     });
 
-    if (!inspection?.hive.apiaryId) {
+    const apiaryId = inspection?.hive.apiaryId;
+    if (!inspection || !apiaryId) {
       throw new NotFoundException(
         `Inspection with ID ${inspectionId} not found`,
       );
     }
 
-    // Enforce max photos per inspection
-    const existingCount = await this.prisma.photo.count({
-      where: { inspectionId },
-    });
-    if (existingCount >= 5) {
-      throw new BadRequestException('Maximum 5 photos per inspection');
-    }
+    // A repeated upload with the same client id returns the stored photo,
+    // before the photo limit and before anything is written to storage.
+    const photo = await createOrGetExisting({
+      id: clientId,
+      find: (id) =>
+        this.prisma.photo.findFirst({ where: { id, inspectionId } }),
+      isTaken: async (id) =>
+        (await this.prisma.photo.count({ where: { id } })) > 0,
+      create: async () => {
+        // Enforce max photos per inspection
+        const existingCount = await this.prisma.photo.count({
+          where: { inspectionId },
+        });
+        if (existingCount >= 5) {
+          throw new BadRequestException('Maximum 5 photos per inspection');
+        }
 
-    const file = await stripImageMetadata(upload);
-    const { id, storageKey } = await this.fileUpload.uploadFile(
-      file,
-      'inspection-photos',
-    );
+        const file = await stripImageMetadata(upload);
+        const { id, storageKey } = await this.fileUpload.uploadFile(
+          file,
+          'inspection-photos',
+          clientId,
+        );
 
-    const photo = await this.prisma.photo.create({
-      data: {
-        id,
-        apiaryId: inspection.hive.apiaryId,
-        hiveId: inspection.hiveId,
-        inspectionId,
-        caption: caption ?? null,
-        storageKey,
-        fileName: file.originalname,
-        mimeType: file.mimetype,
-        fileSize: file.size,
+        const created = await this.prisma.photo.create({
+          data: {
+            id,
+            apiaryId,
+            hiveId: inspection.hiveId,
+            inspectionId,
+            caption: caption ?? null,
+            storageKey,
+            fileName: file.originalname,
+            mimeType: file.mimetype,
+            fileSize: file.size,
+          },
+        });
+
+        this.logger.log({
+          message: 'Inspection photo created',
+          photoId: id,
+          inspectionId,
+        });
+        return created;
       },
-    });
-
-    this.logger.log({
-      message: 'Inspection photo created',
-      photoId: id,
-      inspectionId,
     });
     return this.mapToResponse(photo);
   }

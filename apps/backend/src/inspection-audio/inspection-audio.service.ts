@@ -8,7 +8,12 @@ import { StorageService } from '../storage/storage.interface';
 import { MediaUrlService } from '../storage/media-url.service';
 import { CustomLoggerService } from '../logger/logger.service';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
-import { apiaryReadScope, apiaryWriteScope } from '../common';
+import {
+  apiaryReadScope,
+  apiaryWriteScope,
+  createOrGetExisting,
+  parseClientId,
+} from '../common';
 import { ConfigService } from '@nestjs/config';
 import { v4 as uuidv4 } from 'uuid';
 import { Prisma, TranscriptionStatus } from '@/prisma/client';
@@ -17,6 +22,8 @@ import { sanitizeAiInspectionDraft } from '../utils/ai-inspection-draft';
 export interface UploadAudioDto {
   fileName: string;
   duration?: string; // Comes as string from form-data
+  /** Optional client-chosen id, so a repeated upload stores one recording. */
+  id?: string;
 }
 
 interface AiProcessUploadResponse {
@@ -184,36 +191,49 @@ export class InspectionAudioService {
       );
     }
 
-    const audioId = uuidv4();
-    const extension = this.getExtensionFromMimeType(file.mimetype);
-    const storageKey = `audio/${inspectionId}/${audioId}.${extension}`;
+    // A repeated upload with the same client id returns the stored recording
+    // before anything is written to storage.
+    const clientId = parseClientId(dto.id);
+    const audio = await createOrGetExisting({
+      id: clientId,
+      find: (id) =>
+        this.prisma.inspectionAudio.findFirst({ where: { id, inspectionId } }),
+      isTaken: async (id) =>
+        (await this.prisma.inspectionAudio.count({ where: { id } })) > 0,
+      create: async () => {
+        const audioId = clientId ?? uuidv4();
+        const extension = this.getExtensionFromMimeType(file.mimetype);
+        const storageKey = `audio/${inspectionId}/${audioId}.${extension}`;
 
-    await this.storageService.uploadObject(
-      storageKey,
-      file.buffer,
-      file.mimetype,
-    );
+        await this.storageService.uploadObject(
+          storageKey,
+          file.buffer,
+          file.mimetype,
+        );
 
-    const duration = dto.duration ? parseFloat(dto.duration) : null;
+        const duration = dto.duration ? parseFloat(dto.duration) : null;
 
-    const audio = await this.prisma.inspectionAudio.create({
-      data: {
-        id: audioId,
-        inspectionId,
-        storageKey,
-        fileName: dto.fileName,
-        mimeType: file.mimetype,
-        fileSize: file.size,
-        duration,
+        const created = await this.prisma.inspectionAudio.create({
+          data: {
+            id: audioId,
+            inspectionId,
+            storageKey,
+            fileName: dto.fileName,
+            mimeType: file.mimetype,
+            fileSize: file.size,
+            duration,
+          },
+        });
+
+        this.logger.log({
+          message: 'Audio recording uploaded',
+          audioId,
+          inspectionId,
+          fileName: dto.fileName,
+          fileSize: file.size,
+        });
+        return created;
       },
-    });
-
-    this.logger.log({
-      message: 'Audio recording uploaded',
-      audioId,
-      inspectionId,
-      fileName: dto.fileName,
-      fileSize: file.size,
     });
 
     return this.mapToResponse(audio);
