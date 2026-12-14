@@ -46,6 +46,7 @@ export default function UserManagementPage() {
     search: filters.search.trim() || undefined,
     role: filters.role,
     status: filters.status,
+    country: filters.country,
     sort: filters.sort,
     order: filters.order,
     page: filters.page,
@@ -171,6 +172,7 @@ export default function UserManagementPage() {
                         search: '',
                         role: undefined,
                         status: undefined,
+                        country: undefined,
                       })
                     }
                   >

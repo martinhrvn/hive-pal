@@ -66,6 +66,8 @@ describe('Apiaries (e2e)', () => {
     expect(response.body.location).toBe('Backyard');
     expect(response.body.latitude).toBe(35.6895);
     expect(response.body.longitude).toBe(139.6917);
+    // Inferred from the coordinates (Tokyo).
+    expect(response.body.country).toBe('JP');
 
     // Save the ID for later tests
     testApiaryId = response.body.id;
@@ -184,6 +186,40 @@ describe('Apiaries (e2e)', () => {
     expect(response.body.settings.inspectionType).toBe('subjective');
     expect(response.body.settings.seasons).toHaveLength(1);
     expect(response.body.settings.seasons[0].name).toBe('Spring');
+  });
+
+  it('should follow the coordinates with the country', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/apiaries')
+      .set('Cookie', authCookie)
+      .send({ name: 'Country Apiary' })
+      .expect(201);
+    expect(created.body.country).toBeNull();
+    const id = created.body.id as string;
+
+    const moved = await request(app.getHttpServer())
+      .patch(`/apiaries/${id}`)
+      .set('Cookie', authCookie)
+      .send({ latitude: 48.1486, longitude: 17.1077 })
+      .expect(200);
+    expect(moved.body.country).toBe('SK');
+
+    // An update that leaves the coordinates alone keeps the country.
+    const renamed = await request(app.getHttpServer())
+      .patch(`/apiaries/${id}`)
+      .set('Cookie', authCookie)
+      .send({ name: 'Renamed Country Apiary' })
+      .expect(200);
+    expect(renamed.body.country).toBe('SK');
+
+    const cleared = await request(app.getHttpServer())
+      .patch(`/apiaries/${id}`)
+      .set('Cookie', authCookie)
+      .send({ latitude: null, longitude: null })
+      .expect(200);
+    expect(cleared.body.country).toBeNull();
+
+    await prisma.apiary.delete({ where: { id } });
   });
 
   it('should delete an apiary', async () => {

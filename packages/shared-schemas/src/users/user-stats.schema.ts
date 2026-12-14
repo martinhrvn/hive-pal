@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { countryCodeSchema } from '../common/country.schema';
 import { userResponseSchema } from './user.schema';
 
 // Summary stats for user list table
@@ -7,6 +8,11 @@ export const userSummaryStatsSchema = z.object({
   hivesCount: z.number(),
   inspectionsCount: z.number(),
   lastActivityDate: z.string().nullable(),
+  /**
+   * Countries of the apiaries the user owns (ISO 3166-1 alpha-2), the one with
+   * the most apiaries first. Empty when no apiary has coordinates.
+   */
+  countries: z.array(countryCodeSchema),
 });
 
 // Extended user response with summary stats
@@ -27,6 +33,7 @@ export const apiaryBreakdownSchema = z.object({
   apiaryLocation: z.string().nullable(),
   latitude: z.number().nullable(),
   longitude: z.number().nullable(),
+  country: countryCodeSchema.nullable(),
   hivesCount: z.number(),
   inspectionsCount: z.number(),
   lastInspectionDate: z.string().nullable(),

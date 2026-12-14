@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { countryCodeSchema } from '../common/country.schema';
 import { seasonListSchema, yearRoundScheduleSchema } from '../seasons';
 
 export const inspectionTypeEnum = z.enum(['subjective', 'data_driven']);
@@ -54,6 +55,8 @@ export const apiaryResponseSchema = createApiarySchema.extend({
   role: apiaryRoleEnum.optional(),
   isShared: z.boolean().optional(),
   hiveCount: z.number().optional(),
+  /** Derived from the coordinates; ISO 3166-1 alpha-2. */
+  country: countryCodeSchema.nullable(),
   settings: apiarySettingsSchema,
 });
 
@@ -65,6 +68,10 @@ export const apiaryMapPointSchema = z.object({
   longitude: z.number(),
   userId: z.uuid(),
   hiveCount: z.number(),
+  location: z.string().nullable(),
+  country: countryCodeSchema.nullable(),
+  ownerName: z.string().nullable(),
+  ownerEmail: z.string(),
 });
 
 // Wrapper for the apiaries list endpoint

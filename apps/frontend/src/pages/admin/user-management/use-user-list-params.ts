@@ -2,9 +2,11 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import {
+  adminUserCountryFilterSchema,
   adminUserSortSchema,
   adminUserStatusSchema,
   userRoleSchema,
+  type AdminUserCountryFilter,
   type AdminUserSort,
   type AdminUserStatus,
   type UserRole,
@@ -18,6 +20,7 @@ export interface UserListFilters {
   search: string;
   role: UserRole | undefined;
   status: AdminUserStatus | undefined;
+  country: AdminUserCountryFilter | undefined;
   /** Unset means the server default (newest first). */
   sort: AdminUserSort | undefined;
   order: 'asc' | 'desc' | undefined;
@@ -41,6 +44,9 @@ export function useUserListParams() {
       search: searchParams.get('q') ?? '',
       role: userRoleSchema.safeParse(searchParams.get('role')).data,
       status: adminUserStatusSchema.safeParse(searchParams.get('status')).data,
+      country: adminUserCountryFilterSchema.safeParse(
+        searchParams.get('country'),
+      ).data,
       sort: adminUserSortSchema.safeParse(searchParams.get('sort')).data,
       order: orderSchema.safeParse(searchParams.get('order')).data,
       page: parsePage(searchParams.get('page')),
@@ -63,6 +69,7 @@ export function useUserListParams() {
           if ('search' in patch) set('q', patch.search);
           if ('role' in patch) set('role', patch.role);
           if ('status' in patch) set('status', patch.status);
+          if ('country' in patch) set('country', patch.country);
           if ('sort' in patch) set('sort', patch.sort);
           if ('order' in patch) set('order', patch.order);
           set('page', 'page' in patch ? patch.page : undefined);
@@ -74,7 +81,12 @@ export function useUserListParams() {
     [setSearchParams],
   );
 
-  const hasFilters = !!(filters.search || filters.role || filters.status);
+  const hasFilters = !!(
+    filters.search ||
+    filters.role ||
+    filters.status ||
+    filters.country
+  );
 
   return { filters, setFilters, hasFilters };
 }

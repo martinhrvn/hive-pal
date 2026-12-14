@@ -11,6 +11,7 @@ import {
   AdminCreateUser,
   AdminUser,
   AdminUserCapabilities,
+  AdminUserCountryCount,
   AdminUserListQuery,
   AdminUserListResponse,
 } from 'shared-schemas';
@@ -51,6 +52,7 @@ const EMPTY_STATS = {
   hivesCount: 0,
   inspectionsCount: 0,
   lastActivityDate: null,
+  countries: [],
 };
 
 @Injectable()
@@ -70,6 +72,32 @@ export class AdminUsersService {
       mailEnabled: this.mail.getMailStatus().enabled,
       registrationEnabled: !isRegistrationDisabled(),
     };
+  }
+
+  /**
+   * Countries users keep apiaries in, with the number of users in each, for
+   * the admin filter options. A user with apiaries in two countries counts
+   * once in both.
+   */
+  async countries(): Promise<AdminUserCountryCount[]> {
+    const groups = await this.prisma.apiary.groupBy({
+      by: ['country', 'userId'],
+      where: { country: { not: null } },
+    });
+
+    const usersByCountry = new Map<string, number>();
+    for (const group of groups) {
+      if (group.country) {
+        usersByCountry.set(
+          group.country,
+          (usersByCountry.get(group.country) ?? 0) + 1,
+        );
+      }
+    }
+
+    return [...usersByCountry.entries()]
+      .map(([country, count]) => ({ country, count }))
+      .sort((a, b) => a.country.localeCompare(b.country));
   }
 
   async list(query: AdminUserListQuery): Promise<AdminUserListResponse> {
@@ -188,6 +216,13 @@ export class AdminUsersService {
       ];
     }
     if (query.role) where.role = query.role;
+    // Country belongs to the apiary: match users who own one there, or (for
+    // `none`) users with no apiary that resolved to a country.
+    if (query.country === 'none') {
+      where.apiaries = { none: { country: { not: null } } };
+    } else if (query.country) {
+      where.apiaries = { some: { country: query.country } };
+    }
     if (query.status === 'banned') where.banned = true;
     if (query.status === 'active') where.banned = { not: true };
     return where;

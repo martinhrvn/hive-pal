@@ -55,6 +55,8 @@ await build({
     { in: 'dist/src/main.js', out: 'main' },
     { in: 'dist/scripts/seed-admin.js', out: 'seed-admin' },
     { in: 'dist/scripts/seed-demo.js', out: 'seed-demo' },
+    // One-off maintenance scripts, run by hand inside the container.
+    { in: 'dist/scripts/backfill-countries.js', out: 'backfill-countries' },
   ],
   outdir: 'dist/bundle',
   bundle: true,

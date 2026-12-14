@@ -63,6 +63,18 @@ export class ApiariesController {
     return this.apiariesService.findAllWithCoordinates();
   }
 
+  @Get('admin/user/:userId/map')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
+  findAllForUserMap(
+    @Param('userId') userId: string,
+  ): Promise<ApiaryMapPoint[]> {
+    this.logger.log(
+      `Admin: Getting apiaries for user ${userId} for map display`,
+    );
+    return this.apiariesService.findAllWithCoordinates(userId);
+  }
+
   @Get()
   findAll(@Req() req: RequestWithUser): Promise<ApiaryListResponse> {
     this.logger.log(`Getting all apiaries for user ${req.user.id}`);

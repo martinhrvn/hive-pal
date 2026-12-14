@@ -7,6 +7,7 @@ import { useAdminUser, useUserDetailedStats } from '@/api/hooks/useAdminUsers';
 import { useAuth } from '@/context/auth-context';
 import { Metric } from '@/components/common/metric';
 import { StatusPill } from '@/components/common/status-pill';
+import { CountryLabel } from '@/components/common/country-label';
 import { IconBadge } from '@/components/dashboard/empty-state';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ import { DateCell } from '../user-management/date-cell';
 import { UserActionsMenu } from '../user-management/user-actions-menu';
 import { useUserActions } from '../user-management/use-user-actions';
 import { RolePill, UserStatusPill } from '../user-management/user-pills';
+import { ApiaryMapCell } from './apiary-map-cell';
 
 export default function UserDetailPage() {
   const { t } = useTranslation('admin');
@@ -220,11 +222,37 @@ function useApiaryBreakdownColumns() {
         meta: { cellClassName: 'font-medium' },
       },
       {
+        id: 'map',
+        header: t('userDetail.apiaryBreakdown.map'),
+        meta: { cellClassName: 'w-10' },
+        cell: ({ row }) => (
+          <ApiaryMapCell
+            apiary={{
+              id: row.apiaryId,
+              name: row.apiaryName,
+              latitude: row.latitude,
+              longitude: row.longitude,
+              country: row.country,
+              location: row.apiaryLocation,
+              hiveCount: row.hivesCount,
+            }}
+          />
+        ),
+      },
+      {
         id: 'location',
         header: t('userDetail.apiaryBreakdown.location'),
         accessorFn: apiary => apiary.apiaryLocation,
         meta: { cellClassName: 'text-muted-foreground' },
         cell: ({ row }) => row.apiaryLocation || t('status.dash'),
+      },
+      {
+        id: 'country',
+        header: t('userDetail.apiaryBreakdown.country'),
+        accessorFn: apiary => apiary.country,
+        meta: { cellClassName: 'whitespace-nowrap' },
+        cell: ({ row }) =>
+          row.country ? <CountryLabel code={row.country} /> : t('status.dash'),
       },
       {
         id: 'coordinates',

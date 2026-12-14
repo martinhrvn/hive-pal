@@ -5,6 +5,8 @@
     "email": "Email",
     "name": "Meno",
     "role": "Rola",
+    "country": "Krajina",
+    "countries": "Krajiny",
     "passwordChangeRequired": "Vyžaduje zmenu hesla",
     "createdAt": "Vytvorené",
     "actions": "Akcie",
@@ -76,7 +78,9 @@
     "apiaryBreakdown": {
       "title": "Prehľad včelníc",
       "name": "Názov včelnice",
+      "map": "Mapa",
       "location": "Lokalita",
+      "country": "Krajina",
       "coordinates": "Súradnice",
       "hives": "Úle",
       "inspections": "Prehliadky",
@@ -85,6 +89,25 @@
     }
   },
   "accessDenied": "Prístup zamietnutý. Vyžadujú sa administrátorské oprávnenia.",
+  "mapPreview": {
+    "title": "Mapa včelníc",
+    "open": "Otvoriť väčšiu mapu",
+    "openNamed": "Otvoriť mapu pre {{name}}",
+    "empty": "Žiadne včelnice so súradnicami na zobrazenie na mape",
+    "failed": "Mapu sa nepodarilo načítať",
+    "dialogTitle": "Mapa včelníc",
+    "dialogDescription_one": "{{count}} včelnica",
+    "dialogDescription_few": "{{count}} včelnice",
+    "dialogDescription_many": "{{count}} včelnice",
+    "dialogDescription_other": "{{count}} včelníc",
+    "userDialogTitle": "Včelnice používateľa {{name}}",
+    "apiaryDialogTitle": "{{name}}",
+    "apiaryCount_one": "{{count}} včelnica",
+    "apiaryCount_few": "{{count}} včelnice",
+    "apiaryCount_many": "{{count}} včelnice",
+    "apiaryCount_other": "{{count}} včelníc",
+    "owner": "Vlastník"
+  },
   "feedback": {
     "title": "Správa spätnej väzby",
     "description": "Spravovať spätnú väzbu a žiadosti o podporu od používateľov",
@@ -202,8 +225,7 @@
       "hiveCount_one": "{{count}} úľ",
       "hiveCount_few": "{{count}} úle",
       "hiveCount_many": "{{count}} úľa",
-      "hiveCount_other": "{{count}} úľov",
-      "coordinates": "{{lat}}, {{lng}}"
+      "hiveCount_other": "{{count}} úľov"
     },
     "chart": {
       "noData": "Zatiaľ nie sú k dispozícii žiadne dáta metrík. Zobrazia sa po prvom dennom snímku.",
@@ -269,7 +291,9 @@
     "you": "Vy",
     "filters": {
       "allRoles": "Všetky roly",
-      "allStatuses": "Všetky stavy"
+      "allStatuses": "Všetky stavy",
+      "allCountries": "Všetky krajiny",
+      "noCountry": "Bez krajiny"
     },
     "roles": {
       "USER": "Používateľ",

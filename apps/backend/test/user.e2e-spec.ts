@@ -227,6 +227,169 @@ describe('User (e2e)', () => {
       });
     });
 
+    describe('countries', () => {
+      let regularId: string;
+      let regularCookies: string[];
+      const emailsOf = (body: { items: { email: string }[] }) =>
+        body.items.map((user) => user.email);
+
+      beforeAll(async () => {
+        const regular = await prisma.user.findUniqueOrThrow({
+          where: { email: nonAdminEmail },
+        });
+        regularId = regular.id;
+        regularCookies = await loginAndGetCookie(
+          app,
+          nonAdminEmail,
+          'password',
+        );
+        // Two apiaries in Slovakia, one in Germany, one without coordinates.
+        await prisma.apiary.createMany({
+          data: [
+            {
+              name: 'Bratislava',
+              userId: regularId,
+              latitude: 48.1486,
+              longitude: 17.1077,
+              country: 'SK',
+            },
+            {
+              name: 'Kosice',
+              userId: regularId,
+              latitude: 48.7164,
+              longitude: 21.2611,
+              country: 'SK',
+            },
+            {
+              name: 'Berlin',
+              userId: regularId,
+              latitude: 52.52,
+              longitude: 13.405,
+              country: 'DE',
+            },
+            { name: 'Unplaced', userId: regularId },
+          ],
+        });
+      });
+
+      it('lists every country a user owns apiaries in, most apiaries first', async () => {
+        const res = await request(app.getHttpServer())
+          .get('/users')
+          .query({ search: 'regular-guard' })
+          .set('Cookie', adminCookies)
+          .expect(200);
+
+        expect(res.body.items[0].stats.countries).toEqual(['SK', 'DE']);
+        expect(res.body.items[0]).not.toHaveProperty('country');
+      });
+
+      it('filters to users with an apiary in the country', async () => {
+        const matches = await Promise.all(
+          ['SK', 'DE'].map((country) =>
+            request(app.getHttpServer())
+              .get('/users')
+              .query({ country, search: 'guard' })
+              .set('Cookie', adminCookies)
+              .expect(200),
+          ),
+        );
+        for (const res of matches) {
+          expect(emailsOf(res.body)).toEqual([nonAdminEmail]);
+        }
+
+        const elsewhere = await request(app.getHttpServer())
+          .get('/users')
+          .query({ country: 'FR', search: 'guard' })
+          .set('Cookie', adminCookies)
+          .expect(200);
+        expect(emailsOf(elsewhere.body)).toEqual([]);
+      });
+
+      it('filters to users with no apiary that has a country', async () => {
+        const res = await request(app.getHttpServer())
+          .get('/users')
+          .query({ country: 'none', search: 'guard' })
+          .set('Cookie', adminCookies)
+          .expect(200);
+        expect(emailsOf(res.body)).toEqual([adminEmail]);
+      });
+
+      it('rejects an invalid country filter and sorting by country', async () => {
+        await request(app.getHttpServer())
+          .get('/users')
+          .query({ country: 'slovakia' })
+          .set('Cookie', adminCookies)
+          .expect(400);
+        await request(app.getHttpServer())
+          .get('/users')
+          .query({ sort: 'country' })
+          .set('Cookie', adminCookies)
+          .expect(400);
+      });
+
+      it('counts each user once per country for the filter options', async () => {
+        const res = await request(app.getHttpServer())
+          .get('/users/admin/countries')
+          .set('Cookie', adminCookies)
+          .expect(200);
+
+        const counts = new Map<string, number>(
+          (res.body as { country: string; count: number }[]).map((entry) => [
+            entry.country,
+            entry.count,
+          ]),
+        );
+        const [skOwners, deOwners] = await Promise.all(
+          ['SK', 'DE'].map((country) =>
+            prisma.apiary.findMany({
+              where: { country },
+              distinct: ['userId'],
+              select: { userId: true },
+            }),
+          ),
+        );
+        expect(counts.get('SK')).toBe(skOwners.length);
+        expect(counts.get('DE')).toBe(deOwners.length);
+        expect([...counts.keys()]).toEqual(
+          [...counts.keys()].sort((a, b) => a.localeCompare(b)),
+        );
+
+        await request(app.getHttpServer())
+          .get('/users/admin/countries')
+          .set('Cookie', regularCookies)
+          .expect(403);
+      });
+
+      it("returns a user's located apiaries for the admin map", async () => {
+        const res = await request(app.getHttpServer())
+          .get(`/apiaries/admin/user/${regularId}/map`)
+          .set('Cookie', adminCookies)
+          .expect(200);
+
+        const points = res.body as {
+          name: string;
+          userId: string;
+          country: string | null;
+          ownerEmail: string;
+        }[];
+        expect(
+          points.map((point) => point.name).sort((a, b) => a.localeCompare(b)),
+        ).toEqual(['Berlin', 'Bratislava', 'Kosice']);
+        expect(points.every((point) => point.userId === regularId)).toBe(true);
+        expect(
+          points.every((point) => point.ownerEmail === nonAdminEmail),
+        ).toBe(true);
+        expect(points.find((point) => point.name === 'Berlin')?.country).toBe(
+          'DE',
+        );
+
+        await request(app.getHttpServer())
+          .get(`/apiaries/admin/user/${regularId}/map`)
+          .set('Cookie', regularCookies)
+          .expect(403);
+      });
+    });
+
     it('forbids non-admins from creating and deleting users', async () => {
       const cookies = await loginAndGetCookie(app, nonAdminEmail, 'password');
       await request(app.getHttpServer())

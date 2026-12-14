@@ -5,6 +5,8 @@
     "email": "Email",
     "name": "Name",
     "role": "Role",
+    "country": "Country",
+    "countries": "Countries",
     "passwordChangeRequired": "Password Change Required",
     "createdAt": "Created At",
     "actions": "Actions",
@@ -76,7 +78,9 @@
     "apiaryBreakdown": {
       "title": "Apiary Breakdown",
       "name": "Apiary Name",
+      "map": "Map",
       "location": "Location",
+      "country": "Country",
       "coordinates": "Coordinates",
       "hives": "Hives",
       "inspections": "Inspections",
@@ -85,6 +89,21 @@
     }
   },
   "accessDenied": "Access denied. Admin privileges required.",
+  "mapPreview": {
+    "title": "Apiary map",
+    "open": "Open larger map",
+    "openNamed": "Open the map for {{name}}",
+    "empty": "No apiaries with coordinates to show on the map",
+    "failed": "Failed to load the map",
+    "dialogTitle": "Apiary map",
+    "dialogDescription_one": "{{count}} apiary",
+    "dialogDescription_other": "{{count}} apiaries",
+    "userDialogTitle": "Apiaries of {{name}}",
+    "apiaryDialogTitle": "{{name}}",
+    "apiaryCount_one": "{{count}} apiary",
+    "apiaryCount_other": "{{count}} apiaries",
+    "owner": "Owner"
+  },
   "feedback": {
     "title": "Feedback Management",
     "description": "Manage user feedback and support requests",
@@ -198,8 +217,7 @@
       "failed": "Failed to load apiaries",
       "empty": "No apiaries with coordinates found",
       "hiveCount_one": "{{count}} hive",
-      "hiveCount_other": "{{count}} hives",
-      "coordinates": "{{lat}}, {{lng}}"
+      "hiveCount_other": "{{count}} hives"
     },
     "chart": {
       "noData": "No metrics data available yet. Data will appear after the first daily snapshot.",
@@ -261,7 +279,9 @@
     "you": "You",
     "filters": {
       "allRoles": "All roles",
-      "allStatuses": "All statuses"
+      "allStatuses": "All statuses",
+      "allCountries": "All countries",
+      "noCountry": "No country"
     },
     "roles": {
       "USER": "User",

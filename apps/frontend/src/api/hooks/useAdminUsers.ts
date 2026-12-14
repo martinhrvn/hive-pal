@@ -8,6 +8,7 @@ import {
   AdminCreateUser,
   AdminUser,
   AdminUserCapabilities,
+  AdminUserCountryCount,
   AdminUserListParams,
   AdminUserListResponse,
   UserDetailedStats,
@@ -23,6 +24,7 @@ export const ADMIN_USERS_KEYS = {
   list: (params: AdminUserListParams) =>
     [...ADMIN_USERS_KEYS.lists(), params] as const,
   capabilities: () => [...ADMIN_USERS_KEYS.all, 'capabilities'] as const,
+  countries: () => [...ADMIN_USERS_KEYS.all, 'countries'] as const,
   details: () => [...ADMIN_USERS_KEYS.all, 'detail'] as const,
   detail: (id: string) => [...ADMIN_USERS_KEYS.details(), id] as const,
   account: (id: string) => [...ADMIN_USERS_KEYS.detail(id), 'account'] as const,
@@ -72,6 +74,14 @@ export const useAdminUserCapabilities = () =>
     queryKey: ADMIN_USERS_KEYS.capabilities(),
     queryFn: () => get<AdminUserCapabilities>('/api/users/admin/capabilities'),
     staleTime: 5 * 60_000,
+  });
+
+/** Countries present in the user list, for the toolbar filter. */
+export const useAdminUserCountries = () =>
+  useQuery({
+    queryKey: ADMIN_USERS_KEYS.countries(),
+    queryFn: () => get<AdminUserCountryCount[]>('/api/users/admin/countries'),
+    staleTime: 60_000,
   });
 
 export const useAdminUser = (userId: string | undefined) =>

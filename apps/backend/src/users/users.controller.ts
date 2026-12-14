@@ -38,6 +38,7 @@ import {
   AdminUser,
   AdminCreateUser,
   AdminUserCapabilities,
+  AdminUserCountryCount,
   AdminUserListQuery,
   AdminUserListResponse,
   adminCreateUserSchema,
@@ -113,6 +114,17 @@ export class UsersController {
   })
   getAdminCapabilities(): AdminUserCapabilities {
     return this.adminUsersService.getCapabilities();
+  }
+
+  @Get('admin/countries')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Countries present in the user list (admin only)',
+  })
+  getAdminCountries(): Promise<AdminUserCountryCount[]> {
+    return this.adminUsersService.countries();
   }
 
   @Get(':id/account')

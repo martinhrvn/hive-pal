@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import type { AdminUserWithStats } from 'shared-schemas';
 import type { DataTableColumn } from '@/components/data-table';
 import { StatusPill } from '@/components/common/status-pill';
+import { CountryList } from '@/components/common/country-label';
 import { RolePill, UserStatusPill } from './user-pills';
+import { UserApiariesHoverCard } from './user-apiaries-hover-card';
 import { Eye } from 'lucide-react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import {
@@ -60,10 +62,27 @@ export function useUserColumns(
         cell: ({ row: user }) => <UserStatusPill user={user} />,
       },
       {
+        // Every country the user owns an apiary in, most apiaries first.
+        id: 'countries',
+        header: t('table.countries'),
+        meta: { cellClassName: 'text-muted-foreground' },
+        cell: ({ row: user }) =>
+          user.stats.countries.length > 0 ? (
+            <CountryList codes={user.stats.countries} />
+          ) : (
+            t('status.dash')
+          ),
+      },
+      {
         id: 'apiaries',
         header: t('table.apiaries'),
         meta: { align: 'right' },
-        cell: ({ row: user }) => user.stats.apiariesCount,
+        cell: ({ row: user }) =>
+          user.stats.apiariesCount > 0 ? (
+            <UserApiariesHoverCard user={user} />
+          ) : (
+            0
+          ),
       },
       {
         id: 'hives',
