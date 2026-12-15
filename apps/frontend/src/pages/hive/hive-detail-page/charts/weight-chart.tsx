@@ -15,9 +15,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { ChartPeriod } from './index';
-import { useInspections, useHive } from '@/api/hooks';
+import { useHive, useMeasurements } from '@/api/hooks';
 import { useUnitFormat } from '@/hooks/use-unit-format';
-import type { MeasurementSide } from 'shared-schemas';
+import { useDateFormat } from '@/hooks/use-date-format';
+import { WEIGHT_METRIC, type MeasurementSide } from 'shared-schemas';
 
 function getStartDate(period: ChartPeriod): Date | null {
   const now = new Date();
@@ -53,9 +54,14 @@ interface WeightChartProps {
 
 export const WeightChart: React.FC<WeightChartProps> = ({ hiveId, period }) => {
   const { t } = useTranslation('inspection');
-  const { data: inspections } = useInspections(hiveId ? { hiveId } : undefined);
+  // Weight readings include both inspection weights and standalone manual
+  // weigh-ins; both are stored as `weight` measurements.
+  const { data: measurements } = useMeasurements(hiveId, {
+    metric: WEIGHT_METRIC,
+  });
   const { data: hive } = useHive(hiveId ?? '', { enabled: !!hiveId });
   const { formatWeight, getWeightUnit } = useUnitFormat();
+  const { formatDate } = useDateFormat();
   const unit = getWeightUnit();
 
   const { rows, series } = useMemo(() => {
@@ -85,26 +91,24 @@ export const WeightChart: React.FC<WeightChartProps> = ({ hiveId, period }) => {
     >();
     const rowByDate = new Map<string, Record<string, number | string>>();
 
-    (inspections ?? []).forEach(insp => {
-      const d = parseISO(insp.date);
+    (measurements ?? []).forEach(m => {
+      const d = parseISO(m.recordedAt);
       if (start && d < start) return;
-      (insp.weights ?? []).forEach(w => {
-        const composite = `${w.boxId ?? 'base'}__${w.side ?? 'whole'}`;
-        let s = seriesByComposite.get(composite);
-        if (!s) {
-          const idx = seriesByComposite.size;
-          s = {
-            key: `series_${idx}`,
-            label: `${posLabel(w.boxId)} · ${sideLabel(w.side)}`,
-            color: PALETTE[idx % PALETTE.length],
-          };
-          seriesByComposite.set(composite, s);
-        }
-        const dateKey = format(d, 'yyyy-MM-dd');
-        const row = rowByDate.get(dateKey) ?? { date: format(d, 'MMM dd') };
-        row[s.key] = formatWeight(w.value).value;
-        rowByDate.set(dateKey, row);
-      });
+      const composite = `${m.boxId ?? 'base'}__${m.side ?? 'whole'}`;
+      let s = seriesByComposite.get(composite);
+      if (!s) {
+        const idx = seriesByComposite.size;
+        s = {
+          key: `series_${idx}`,
+          label: `${posLabel(m.boxId)} · ${sideLabel(m.side)}`,
+          color: PALETTE[idx % PALETTE.length],
+        };
+        seriesByComposite.set(composite, s);
+      }
+      const dateKey = format(d, 'yyyy-MM-dd');
+      const row = rowByDate.get(dateKey) ?? { date: formatDate(d) };
+      row[s.key] = formatWeight(m.value).value;
+      rowByDate.set(dateKey, row);
     });
 
     const rows = Array.from(rowByDate.entries())
@@ -112,7 +116,7 @@ export const WeightChart: React.FC<WeightChartProps> = ({ hiveId, period }) => {
       .map(([, row]) => row);
     const series = Array.from(seriesByComposite.values());
     return { rows, series };
-  }, [inspections, hive, period, t, formatWeight]);
+  }, [measurements, hive, period, t, formatWeight, formatDate]);
 
   if (!hiveId || rows.length === 0) return null;
 

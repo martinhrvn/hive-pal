@@ -168,7 +168,8 @@
     "dataOptions": "Data Options",
     "createNewHive": "Create New Hive",
     "qr": "QR Code",
-    "splitColony": "Split colony"
+    "splitColony": "Split colony",
+    "recordWeighing": "Record weighing"
   },
   "split": {
     "titlePrefix": "Split colony",

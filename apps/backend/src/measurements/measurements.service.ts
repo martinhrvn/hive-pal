@@ -1,15 +1,21 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CustomLoggerService } from '../logger/logger.service';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
-import { apiaryReadScope } from '../common';
+import { apiaryReadScope, apiaryWriteScope } from '../common';
 import {
+  CreateManualWeights,
   CreateMeasurementBatch,
   CreateMeasurementBatchResponse,
   LatestMeasurementsResponse,
   MeasurementFilter,
   MeasurementResponse,
   MeasurementSide,
+  WEIGHT_METRIC,
 } from 'shared-schemas';
 
 interface LatestRow {
@@ -25,8 +31,8 @@ interface LatestRow {
 @Injectable()
 export class MeasurementsService {
   constructor(
-    private prisma: PrismaService,
-    private logger: CustomLoggerService,
+    private readonly prisma: PrismaService,
+    private readonly logger: CustomLoggerService,
   ) {
     this.logger.setContext('MeasurementsService');
   }
@@ -56,6 +62,69 @@ export class MeasurementsService {
       message: 'Measurements ingested',
       hiveId,
       apiaryId,
+      count: result.count,
+    });
+
+    return { inserted: result.count };
+  }
+
+  /**
+   * Records manual hive weights without an inspection. Authorizes against the
+   * hive's own apiary (write scope) so it also works in cross-apiary view-all
+   * mode, and validates that referenced boxes belong to the hive.
+   */
+  async createManualWeights(
+    hiveId: string,
+    scope: ApiaryScopeFilter,
+    dto: CreateManualWeights,
+  ): Promise<CreateMeasurementBatchResponse> {
+    const hive = await this.prisma.hive.findFirst({
+      where: { id: hiveId, apiary: apiaryWriteScope(scope) },
+      select: { id: true },
+    });
+    if (!hive) {
+      throw new NotFoundException(`Hive with ID ${hiveId} not found`);
+    }
+
+    const boxIds = [
+      ...new Set(
+        dto.weights
+          .map((w) => w.boxId)
+          .filter((b): b is string => typeof b === 'string'),
+      ),
+    ];
+    if (boxIds.length > 0) {
+      const boxes = await this.prisma.box.findMany({
+        where: { id: { in: boxIds }, hiveId },
+        select: { id: true },
+      });
+      const validBoxIds = new Set(boxes.map((b) => b.id));
+      const invalid = boxIds.filter((id) => !validBoxIds.has(id));
+      if (invalid.length > 0) {
+        throw new BadRequestException(
+          `Box(es) ${invalid.join(', ')} do not belong to hive ${hiveId}`,
+        );
+      }
+    }
+
+    const now = new Date();
+    const result = await this.prisma.measurement.createMany({
+      data: dto.weights.map((w) => ({
+        hiveId,
+        metric: WEIGHT_METRIC,
+        value: w.value,
+        unit: w.unit ?? 'kg',
+        recordedAt: w.recordedAt ? new Date(w.recordedAt) : now,
+        source: 'manual',
+        boxId: w.boxId ?? null,
+        side: w.side ?? null,
+      })),
+    });
+
+    this.logger.log({
+      message: 'Manual weights recorded',
+      hiveId,
+      userId: scope.userId,
       count: result.count,
     });
 

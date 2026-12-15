@@ -124,3 +124,14 @@ export const weightReadingResponseSchema = z.object({
 });
 
 export type WeightReadingResponse = z.infer<typeof weightReadingResponseSchema>;
+
+/**
+ * Manual weight readings recorded without an inspection (e.g. a winter
+ * weigh-in). Values are stored canonically in kilograms; recordedAt defaults
+ * to the time of the request when omitted.
+ */
+export const createManualWeightsSchema = z.object({
+  weights: z.array(weightReadingSchema).min(1).max(100),
+});
+
+export type CreateManualWeights = z.infer<typeof createManualWeightsSchema>;

@@ -288,6 +288,9 @@ export const useCreateInspection = () => {
       });
       // Frame actions can change the hive's brood-box frame counts
       await queryClient.invalidateQueries({ queryKey: ['hives'] });
+      // Inspection weight readings are stored as measurements and feed the
+      // hive's weight chart.
+      await queryClient.invalidateQueries({ queryKey: ['measurements'] });
       await invalidateTreatmentTotals(queryClient);
     },
   });
@@ -325,6 +328,8 @@ export const useUpdateInspection = () => {
       });
       // Frame actions can change the hive's brood-box frame counts
       await queryClient.invalidateQueries({ queryKey: ['hives'] });
+      // Inspection weight edits/removals change the stored measurement rows.
+      await queryClient.invalidateQueries({ queryKey: ['measurements'] });
       await invalidateTreatmentTotals(queryClient);
     },
   });
@@ -357,6 +362,8 @@ export const useDeleteInspection = () => {
         queryClient.invalidateQueries({ queryKey: INSPECTIONS_KEYS.lists() }),
         // Undoing hive changes rewrites the hive's boxes
         queryClient.invalidateQueries({ queryKey: ['hives'] }),
+        // Deleting an inspection cascades to its weight measurements.
+        queryClient.invalidateQueries({ queryKey: ['measurements'] }),
         invalidateTreatmentTotals(queryClient),
       ]);
     },

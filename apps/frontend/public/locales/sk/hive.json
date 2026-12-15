@@ -169,7 +169,8 @@
     "dataOptions": "Možnosti údajov",
     "createNewHive": "Vytvoriť nový úľ",
     "qr": "QR kód",
-    "splitColony": "Rozdeliť včelstvo"
+    "splitColony": "Rozdeliť včelstvo",
+    "recordWeighing": "Zaznamenať váženie"
   },
   "manage": {
     "title": "Spravovať úľ",
