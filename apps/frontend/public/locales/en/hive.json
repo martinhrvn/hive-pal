@@ -169,7 +169,8 @@
     "createNewHive": "Create New Hive",
     "qr": "QR Code",
     "splitColony": "Split colony",
-    "combineColony": "Combine colonies"
+    "combineColony": "Combine colonies",
+    "recordWeighing": "Record weighing"
   },
   "split": {
     "titlePrefix": "Split colony",

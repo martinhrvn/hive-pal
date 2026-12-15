@@ -20,7 +20,7 @@ import {
 import type { Box } from 'shared-schemas';
 import { measurementSideSchema } from 'shared-schemas';
 import { useUnitFormat } from '@/hooks/use-unit-format';
-import type { InspectionFormData } from './schema';
+import type { WeightFormData } from './schema';
 
 // Sentinel select values standing in for a null boxId / side. shadcn's Select
 // cannot hold an empty-string value, so we round-trip through these.
@@ -29,13 +29,17 @@ const WHOLE_WEIGHT = '__whole_weight__';
 
 const SIDES = measurementSideSchema.options; // ['FRONT','BACK','LEFT','RIGHT']
 
+export type WeightSectionFormValues = {
+  weights?: WeightFormData[];
+};
+
 type WeightSectionProps = {
   hiveBoxes?: Box[];
 };
 
 export function WeightSection({ hiveBoxes = [] }: WeightSectionProps) {
   const { t } = useTranslation('inspection');
-  const form = useFormContext<InspectionFormData>();
+  const form = useFormContext<WeightSectionFormValues>();
   const { getWeightUnit } = useUnitFormat();
   const unitLabel = getWeightUnit();
 
