@@ -118,15 +118,11 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           )}
           {canEdit && (
             <MenuItemButton
-              icon={<Scale className="h-4 w-4" />}
-              label={t('hive:actions.recordWeighing', {
-                defaultValue: 'Record weighing',
-              })}
+              icon={<Scale className="size-4" />}
+              label={t('hive:actions.recordWeighing')}
               onClick={() => setWeighingOpen(true)}
-              tooltip={t('hive:actions.recordWeighing', {
-                defaultValue: 'Record weighing',
-              })}
-              disabled={!hiveId}
+              tooltip={t('hive:actions.recordWeighing')}
+              disabled={!hive}
             />
           )}
           {canEdit && (
@@ -304,11 +300,11 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           onOpenChange={setCombineOpen}
         />
       )}
-      {hiveId && (
+      {hiveId && hive && (
         <RecordWeighingDialog
           hiveId={hiveId}
-          apiaryId={hive?.apiaryId}
-          hiveBoxes={hive?.boxes ?? []}
+          apiaryId={hive.apiaryId}
+          hiveBoxes={hive.boxes ?? []}
           open={weighingOpen}
           onOpenChange={setWeighingOpen}
         />

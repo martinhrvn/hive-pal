@@ -24,6 +24,14 @@ export const weightFormSchema = z.object({
 
 export type WeightFormData = z.infer<typeof weightFormSchema>;
 
+/** A new, blank weight reading row in the user's display unit. */
+export const emptyWeightReading = (unit: string): WeightFormData => ({
+  value: 0,
+  unit,
+  boxId: null,
+  side: null,
+});
+
 // Frontend-specific modifications for the form
 // We use date object instead of datetime string.
 // Keep the schema's input and output types identical (no transforms/defaults)

@@ -289,42 +289,6 @@
       "label": "Poznámky",
       "placeholder": "Zadajte akékoľvek pozorovania, zistenia alebo vykonané kroky počas prehliadky..."
     },
-    "weights": {
-      "title": "Hmotnosť",
-      "description": "Zaznamenajte odváženie úľa. Poznačte, kde ste položili váhu — stranu nechajte prázdnu pri vážení celého úľa a základňu použite pri zdvíhaní celého úľa zospodu.",
-      "empty": "Zatiaľ žiadne odváženia.",
-      "add": "Pridať meranie",
-      "remove": "Odstrániť meranie",
-      "value": "Hmotnosť ({{unit}})",
-      "position": "Poloha",
-      "wholeHive": "Celý úľ (základňa)",
-      "boxLabel": "Nadstavok {{position}} · {{type}}",
-      "boxType": {
-        "BROOD": "Plodový",
-        "HONEY": "Medový",
-        "FEEDER": "Kŕmidlo"
-      },
-      "side": "Strana",
-      "wholeWeight": "Celá (bez strany)",
-      "sides": {
-        "FRONT": "Predná (vlet)",
-        "BACK": "Zadná",
-        "LEFT": "Ľavá",
-        "RIGHT": "Pravá"
-      },
-      "chartTitle": "Hmotnosť",
-      "chartDescription": "Zaznamenané hmotnosti úľa v čase ({{unit}}), zoskupené podľa polohy a strany",
-      "dialog": {
-        "title": "Zaznamenať váženie",
-        "description": "Zadajte jedno alebo viac meraní hmotnosti. Pridajú sa do grafu hmotnosti úľa bez vytvorenia prehliadky.",
-        "date": "Dátum váženia",
-        "noReadings": "Pred uložením pridajte aspoň jedno meranie hmotnosti.",
-        "saving": "Ukladá sa...",
-        "save": "Uložiť váženie",
-        "saved": "Váženie uložené",
-        "saveFailed": "Váženie sa nepodarilo uložiť"
-      }
-    },
     "actions": {
       "title": "Akcie",
       "titleSingular": "Akcia",
@@ -458,7 +422,17 @@
         "RIGHT": "V pravo"
       },
       "chartTitle": "Váha",
-      "chartDescription": "Zaznamenané hmotnosti úľov v čase ({{unit}}), zoskupené podľa pozície a strany"
+      "chartDescription": "Zaznamenané hmotnosti úľov v čase ({{unit}}), zoskupené podľa pozície a strany",
+      "dialog": {
+        "title": "Zaznamenať váženie",
+        "description": "Zadajte jedno alebo viac meraní hmotnosti. Pridajú sa do grafu hmotnosti úľa bez vytvorenia prehliadky.",
+        "date": "Dátum váženia",
+        "noReadings": "Pred uložením pridajte aspoň jedno meranie hmotnosti.",
+        "saving": "Ukladá sa...",
+        "save": "Uložiť váženie",
+        "saved": "Váženie uložené",
+        "saveFailed": "Váženie sa nepodarilo uložiť"
+      }
     }
   },
   "detailSidebar": {

@@ -20,7 +20,7 @@ import {
 import type { Box } from 'shared-schemas';
 import { measurementSideSchema } from 'shared-schemas';
 import { useUnitFormat } from '@/hooks/use-unit-format';
-import type { WeightFormData } from './schema';
+import { emptyWeightReading, type WeightFormData } from './schema';
 
 // Sentinel select values standing in for a null boxId / side. shadcn's Select
 // cannot hold an empty-string value, so we round-trip through these.
@@ -37,7 +37,27 @@ type WeightSectionProps = {
   hiveBoxes?: Box[];
 };
 
+/** The inspection form's weight section: heading, hint and the readings. */
 export function WeightSection({ hiveBoxes = [] }: WeightSectionProps) {
+  const { t } = useTranslation('inspection');
+  return (
+    <div className="space-y-4 rounded-md p-3">
+      <div className="flex items-center gap-2">
+        <Scale className="size-5 text-muted-foreground" />
+        <h2 className="text-lg font-medium">
+          {t('inspection:form.weights.title')}
+        </h2>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {t('inspection:form.weights.description')}
+      </p>
+      <WeightReadingFields hiveBoxes={hiveBoxes} />
+    </div>
+  );
+}
+
+/** The editable list of weight readings, bound to the form's `weights`. */
+export function WeightReadingFields({ hiveBoxes = [] }: WeightSectionProps) {
   const { t } = useTranslation('inspection');
   const form = useFormContext<WeightSectionFormValues>();
   const { getWeightUnit } = useUnitFormat();
@@ -61,17 +81,7 @@ export function WeightSection({ hiveBoxes = [] }: WeightSectionProps) {
     });
 
   return (
-    <div className="space-y-4 rounded-md p-3">
-      <div className="flex items-center gap-2">
-        <Scale className="h-5 w-5 text-muted-foreground" />
-        <h2 className="text-lg font-medium">
-          {t('inspection:form.weights.title')}
-        </h2>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {t('inspection:form.weights.description')}
-      </p>
-
+    <div className="space-y-4">
       {fields.length === 0 && (
         <p className="text-sm text-muted-foreground italic">
           {t('inspection:form.weights.empty')}
@@ -192,7 +202,7 @@ export function WeightSection({ hiveBoxes = [] }: WeightSectionProps) {
               onClick={() => remove(index)}
               aria-label={t('inspection:form.weights.remove')}
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="size-4" />
             </Button>
           </div>
         ))}
@@ -202,11 +212,9 @@ export function WeightSection({ hiveBoxes = [] }: WeightSectionProps) {
         type="button"
         variant="outline"
         size="sm"
-        onClick={() =>
-          append({ value: 0, unit: unitLabel, boxId: null, side: null })
-        }
+        onClick={() => append(emptyWeightReading(unitLabel))}
       >
-        <Plus className="h-4 w-4 mr-1" />
+        <Plus className="mr-1 size-4" />
         {t('inspection:form.weights.add')}
       </Button>
     </div>
