@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import {
   useAllFeedback,
@@ -36,7 +36,9 @@ import {
 } from '@/components/ui/dialog';
 import { useTranslation } from 'react-i18next';
 import { useDateFormat } from '@/hooks/use-date-format';
-import { Eye, RefreshCw } from 'lucide-react';
+import { Eye, MessageSquare, RefreshCw } from 'lucide-react';
+import { StatusPill, type StatusTone } from '@/components/common/status-pill';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
 import {
   FeedbackStatus,
   FeedbackType,
@@ -53,10 +55,10 @@ const TYPES = Object.values(FeedbackType);
 
 type BadgeVariant = React.ComponentProps<typeof Badge>['variant'];
 
-const STATUS_VARIANT: Record<FeedbackStatus, BadgeVariant> = {
-  NEW: 'destructive',
-  REVIEWED: 'secondary',
-  RESOLVED: 'default',
+const STATUS_TONE: Record<FeedbackStatus, StatusTone> = {
+  NEW: 'warning',
+  REVIEWED: 'info',
+  RESOLVED: 'success',
 };
 
 const TYPE_VARIANT: Record<FeedbackType, BadgeVariant> = {
@@ -76,15 +78,13 @@ const FeedbackTypeBadge = ({ type }: { type: FeedbackType }) => {
   return <Badge variant={TYPE_VARIANT[type]}>{t(TYPE_LABEL_KEY[type])}</Badge>;
 };
 
-const FeedbackSender = ({ feedback }: { feedback: Feedback }) => {
-  const { t } = useTranslation('admin');
-  return feedback.user?.name || feedback.email || t('feedback.anonymous');
-};
-
 const useSenderName = () => {
   const { t } = useTranslation('admin');
-  return (feedback: Feedback) =>
-    feedback.user?.name || feedback.email || t('feedback.anonymous');
+  return useCallback(
+    (feedback: Feedback) =>
+      feedback.user?.name || feedback.email || t('feedback.anonymous'),
+    [t],
+  );
 };
 
 /** The eye button of a row and the dialog it opens. */
@@ -159,6 +159,7 @@ const useFeedbackColumns = (
 ) => {
   const { t } = useTranslation(['admin', 'common']);
   const { formatDate } = useDateFormat();
+  const senderName = useSenderName();
   return useMemo<DataTableColumn<Feedback>[]>(
     () => [
       {
@@ -172,9 +173,9 @@ const useFeedbackColumns = (
         header: t('table.status'),
         enableSorting: true,
         cell: ({ row }) => (
-          <Badge variant={STATUS_VARIANT[row.status]}>
+          <StatusPill size="sm" tone={STATUS_TONE[row.status]}>
             {t(`feedback.statuses.${row.status}`)}
-          </Badge>
+          </StatusPill>
         ),
       },
       {
@@ -191,7 +192,7 @@ const useFeedbackColumns = (
       {
         id: 'from',
         header: t('table.from'),
-        cell: ({ row }) => <FeedbackSender feedback={row} />,
+        cell: ({ row }) => senderName(row),
       },
       {
         id: 'createdAt',
@@ -212,7 +213,7 @@ const useFeedbackColumns = (
         ),
       },
     ],
-    [t, formatDate, onStatusChange],
+    [t, formatDate, senderName, onStatusChange],
   );
 };
 
@@ -237,8 +238,8 @@ const FeedbackManagementPage: React.FC = () => {
     { enabled: isAdmin },
   );
   const { mutate: updateStatus } = useUpdateFeedbackStatus();
-  const handleStatusChange = useMemo(
-    () => (id: string, status: string) => updateStatus({ id, status }),
+  const handleStatusChange = useCallback(
+    (id: string, status: string) => updateStatus({ id, status }),
     [updateStatus],
   );
 
@@ -273,6 +274,12 @@ const FeedbackManagementPage: React.FC = () => {
     );
   }
 
+  const isFiltered = typeFilter !== ALL || statusFilter !== ALL;
+  const clearFilters = () => {
+    setTypeFilter(ALL);
+    setStatusFilter(ALL);
+    setPage(1);
+  };
   const changeFilter = (setFilter: (value: string) => void) => {
     return (value: string) => {
       setFilter(value);
@@ -305,9 +312,18 @@ const FeedbackManagementPage: React.FC = () => {
             table={table}
             isLoading={isLoading}
             emptyState={
-              <p className="py-8 text-center text-muted-foreground">
-                {t('feedback.empty')}
-              </p>
+              <InlineEmptyState
+                icon={<MessageSquare />}
+                message={
+                  isFiltered ? t('common:table.noMatches') : t('feedback.empty')
+                }
+              >
+                {isFiltered && (
+                  <Button variant="outline" size="sm" onClick={clearFilters}>
+                    {t('common:table.clearFilters')}
+                  </Button>
+                )}
+              </InlineEmptyState>
             }
             footer={
               data &&

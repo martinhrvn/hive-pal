@@ -7,6 +7,8 @@ import {
   type DataTableColumn,
 } from '@/components/data-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
+import { BarChart3 } from 'lucide-react';
 import { useDateFormat } from '@/hooks/use-date-format';
 import { cn } from '@/lib/utils';
 
@@ -39,7 +41,7 @@ const getHealthScoreColor = (score: number | null): string => {
 
 const ScoreCell = ({ score }: { score: number | null }) => (
   <span className={cn('font-medium', getHealthScoreColor(score))}>
-    {score === null ? '-' : score.toFixed(1)}
+    {score === null ? '—' : score.toFixed(1)}
   </span>
 );
 
@@ -147,9 +149,10 @@ export const HiveComparisonTable: React.FC<HiveComparisonTableProps> = ({
           table={table}
           isLoading={isLoading}
           emptyState={
-            <div className="py-8 text-center text-muted-foreground">
-              {t('messages.noData')}
-            </div>
+            <InlineEmptyState
+              icon={<BarChart3 />}
+              message={t('messages.noData')}
+            />
           }
         />
       </CardContent>

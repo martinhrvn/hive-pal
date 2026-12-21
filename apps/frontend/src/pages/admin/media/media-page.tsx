@@ -1,19 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Navigate } from 'react-router';
 import { useIsAdmin } from '@/hooks/use-is-admin';
 import {
   useAdminMediaList,
   useAdminMediaStats,
 } from '@/api/hooks/useAdminMedia';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Metric } from '@/components/common/metric';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import {
   Select,
   SelectContent,
@@ -35,8 +32,7 @@ import {
   FileText,
   Mic,
   Image as ImageIcon,
-  HardDrive,
-  Files,
+  FolderOpen,
   Eye,
 } from 'lucide-react';
 import type {
@@ -59,7 +55,11 @@ const TYPE_ICON: Record<
   'quick-check-photo': ImageIcon,
 };
 
+const MEDIA_TYPES = Object.keys(TYPE_ICON) as AdminMediaType[];
+
 const DEFAULT_SORTING: SortingState = [{ id: 'createdAt', desc: true }];
+
+const StatSkeleton = () => <Skeleton className="inline-block h-7 w-20" />;
 
 const Dash = () => <span className="text-muted-foreground">—</span>;
 
@@ -154,11 +154,11 @@ const useMediaColumns = (onPreview: (item: AdminMediaItem) => void) => {
 const MediaPage: React.FC = () => {
   const { t } = useTranslation(['admin', 'common']);
   const isAdmin = useIsAdmin();
-  const navigate = useNavigate();
 
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
-  const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
+  // The server searches, so wait for a pause in typing before asking it.
+  const search = useDebouncedValue(searchInput.trim());
   const [page, setPage] = useState(1);
   const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
   const [previewItem, setPreviewItem] = useState<AdminMediaItem | null>(null);
@@ -174,17 +174,26 @@ const MediaPage: React.FC = () => {
     pageSize,
   });
 
-  // The server sorts and paginates; the table reflects that state.
+  // The server searches, sorts and paginates; the table reflects that state.
   const columns = useMediaColumns(setPreviewItem);
   const table = useDataTable({
     data: list?.items,
     columns,
     getRowId: item => `${item.type}-${item.id}`,
-    features: { sorting: true, pagination: { pageSize } },
+    features: { sorting: true, filtering: true, pagination: { pageSize } },
     manualSorting: true,
+    manualFiltering: true,
     manualPagination: true,
     rowCount: list?.total,
-    state: { sorting, pagination: { pageIndex: page - 1, pageSize } },
+    state: {
+      sorting,
+      globalFilter: searchInput,
+      pagination: { pageIndex: page - 1, pageSize },
+    },
+    onGlobalFilterChange: next => {
+      setSearchInput(next);
+      setPage(1);
+    },
     onSortingChange: next => {
       setSorting(next);
       setPage(1);
@@ -192,17 +201,12 @@ const MediaPage: React.FC = () => {
     onPaginationChange: ({ pageIndex }) => setPage(pageIndex + 1),
   });
 
-  React.useEffect(() => {
-    if (!isAdmin) navigate('/');
-  }, [isAdmin, navigate]);
+  if (!isAdmin) return <Navigate to="/" replace />;
 
-  if (!isAdmin) return null;
-
-  const totalPages = list ? Math.max(1, Math.ceil(list.total / pageSize)) : 1;
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSearch(searchInput.trim());
+  const isFiltered = typeFilter !== 'all' || searchInput !== '';
+  const clearFilters = () => {
+    setTypeFilter('all');
+    setSearchInput('');
     setPage(1);
   };
 
@@ -214,28 +218,22 @@ const MediaPage: React.FC = () => {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              {t('media.totalFiles')}
-            </CardTitle>
-            <Files className="size-4 text-muted-foreground" />
-          </CardHeader>
+        <Card className="@container py-5">
           <CardContent>
-            <div className="text-2xl font-bold">{stats?.totalCount ?? '-'}</div>
+            <Metric
+              size="lg"
+              label={t('media.totalFiles')}
+              value={stats ? stats.totalCount : <StatSkeleton />}
+            />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              {t('media.spaceUsed')}
-            </CardTitle>
-            <HardDrive className="size-4 text-muted-foreground" />
-          </CardHeader>
+        <Card className="@container py-5">
           <CardContent>
-            <div className="text-2xl font-bold">
-              {stats ? formatBytes(stats.totalSize) : '-'}
-            </div>
+            <Metric
+              size="lg"
+              label={t('media.spaceUsed')}
+              value={stats ? formatBytes(stats.totalSize) : <StatSkeleton />}
+            />
           </CardContent>
         </Card>
         <Card>
@@ -266,28 +264,14 @@ const MediaPage: React.FC = () => {
 
       <Card>
         <CardHeader>
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div>
-              <CardTitle>{t('media.files')}</CardTitle>
-              <CardDescription>
-                {list
-                  ? t('media.listSummary', {
-                      total: list.total,
-                      page,
-                      pages: totalPages,
-                    })
-                  : ' '}
-              </CardDescription>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <form onSubmit={handleSearchSubmit}>
-                <Input
-                  placeholder={t('media.searchPlaceholder')}
-                  value={searchInput}
-                  onChange={e => setSearchInput(e.target.value)}
-                  className="w-full sm:w-64"
-                />
-              </form>
+          <CardTitle>{t('media.files')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DataTable
+            table={table}
+            isLoading={isLoading}
+            searchPlaceholder={t('media.searchPlaceholder')}
+            toolbar={
               <Select
                 value={typeFilter}
                 onValueChange={v => {
@@ -295,36 +279,35 @@ const MediaPage: React.FC = () => {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger
+                  className="w-full sm:w-[200px]"
+                  aria-label={t('table.type')}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">{t('media.filters.all')}</SelectItem>
-                  <SelectItem value="photo">
-                    {t('media.filters.photo')}
-                  </SelectItem>
-                  <SelectItem value="document">
-                    {t('media.filters.document')}
-                  </SelectItem>
-                  <SelectItem value="inspection-audio">
-                    {t('media.filters.inspection-audio')}
-                  </SelectItem>
-                  <SelectItem value="quick-check-photo">
-                    {t('media.filters.quick-check-photo')}
-                  </SelectItem>
+                  {MEDIA_TYPES.map(type => (
+                    <SelectItem key={type} value={type}>
+                      {t(`media.filters.${type}`)}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <DataTable
-            table={table}
-            isLoading={isLoading}
+            }
             emptyState={
-              <p className="py-8 text-center text-muted-foreground">
-                {t('media.empty')}
-              </p>
+              <InlineEmptyState
+                icon={<FolderOpen />}
+                message={
+                  isFiltered ? t('common:table.noMatches') : t('media.empty')
+                }
+              >
+                {isFiltered && (
+                  <Button variant="outline" size="sm" onClick={clearFilters}>
+                    {t('common:table.clearFilters')}
+                  </Button>
+                )}
+              </InlineEmptyState>
             }
           />
         </CardContent>

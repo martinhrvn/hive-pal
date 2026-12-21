@@ -63,3 +63,26 @@ export function EmptyState({
     </Card>
   );
 }
+
+/**
+ * The empty state for inside a card or a table area: icon, one line of text,
+ * then actions, without a card of its own.
+ */
+export function InlineEmptyState({
+  icon,
+  message,
+  children,
+}: {
+  icon: React.ReactNode;
+  message: string;
+  /** Call-to-action(s), under the message. */
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-3 py-8 text-center">
+      <IconBadge>{icon}</IconBadge>
+      <p className="max-w-md text-muted-foreground">{message}</p>
+      {children}
+    </div>
+  );
+}

@@ -8,7 +8,7 @@ import { useAuth } from '@/context/auth-context';
 import { Metric } from '@/components/common/metric';
 import { StatusPill } from '@/components/common/status-pill';
 import { CountryLabel } from '@/components/common/country-label';
-import { IconBadge } from '@/components/dashboard/empty-state';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -313,14 +313,10 @@ function ApiaryBreakdownCard({
         <DataTable
           table={table}
           emptyState={
-            <div className="flex flex-col items-center gap-3 py-6 text-center">
-              <IconBadge>
-                <MapPin />
-              </IconBadge>
-              <p className="text-muted-foreground">
-                {t('userDetail.apiaryBreakdown.noApiaries')}
-              </p>
-            </div>
+            <InlineEmptyState
+              icon={<MapPin />}
+              message={t('userDetail.apiaryBreakdown.noApiaries')}
+            />
           }
         />
       </CardContent>

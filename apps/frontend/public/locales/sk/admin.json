@@ -152,7 +152,9 @@
       "rejectFailed": "Rozmer rámika sa nepodarilo zamietnuť",
       "deleted": "Rozmer rámika bol vymazaný",
       "deleteFailed": "Rozmer rámika sa nepodarilo vymazať"
-    }
+    },
+    "deleteTitle": "Odstrániť rozmer rámika?",
+    "deleteDescription": "„{{name}}“ sa odstráni zo zoznamu rozmerov rámikov."
   },
   "media": {
     "title": "Médiá",
@@ -277,7 +279,9 @@
       "createFailed": "Token workera sa nepodarilo vytvoriť",
       "revoked": "Token workera bol zrušený",
       "revokeFailed": "Token workera sa nepodarilo zrušiť"
-    }
+    },
+    "revokeTitle": "Zrušiť platnosť tokenu?",
+    "revokeDescription": "Workery používajúce „{{name}}“ už nebudú môcť preberať úlohy. Túto akciu nie je možné vrátiť."
   },
   "users": {
     "registrationClosed": "Verejná registrácia je na tomto serveri vypnutá, nové účty sa vytvárajú tu.",

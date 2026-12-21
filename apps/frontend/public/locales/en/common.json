@@ -397,7 +397,8 @@
         "importFailed": "Failed to start import",
         "jobDeleted": "Job deleted",
         "deleteFailed": "Failed to delete job"
-      }
+      },
+      "deleteTitle": "Delete job?"
     }
   },
   "feedback": {
@@ -2679,7 +2680,9 @@
     "clearSearch": "Clear search",
     "sortAscending": "Sort ascending",
     "sortDescending": "Sort descending",
-    "clearSort": "Clear sorting"
+    "clearSort": "Clear sorting",
+    "noMatches": "Nothing matches these filters",
+    "clearFilters": "Clear filters"
   },
   "treatmentProducts": {
     "title": "Treatment products",

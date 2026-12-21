@@ -159,20 +159,25 @@ export const getInspectionPhotoDownloadUrl = async (
   return response.data.downloadUrl;
 };
 
+/** Query for a photo's signed download URL; also usable with `fetchQuery`. */
+export const standalonePhotoDownloadUrlQuery = (id: string) => ({
+  queryKey: PHOTO_KEYS.downloadUrl(id),
+  queryFn: async () => {
+    const response = await apiClient.get<{
+      downloadUrl: string;
+      expiresIn: number;
+    }>(`/api/photos/${id}/download-url`);
+    return response.data;
+  },
+  staleTime: 1000 * 60 * 50,
+});
+
 export const useStandalonePhotoDownloadUrl = (
   id: string,
   options?: { enabled?: boolean },
 ) => {
-  return useQuery<{ downloadUrl: string; expiresIn: number }>({
-    queryKey: PHOTO_KEYS.downloadUrl(id),
-    queryFn: async () => {
-      const response = await apiClient.get<{
-        downloadUrl: string;
-        expiresIn: number;
-      }>(`/api/photos/${id}/download-url`);
-      return response.data;
-    },
+  return useQuery({
+    ...standalonePhotoDownloadUrlQuery(id),
     enabled: options?.enabled !== false && !!id,
-    staleTime: 1000 * 60 * 50,
   });
 };

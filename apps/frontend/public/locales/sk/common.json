@@ -332,7 +332,8 @@
         "importFailed": "Import sa nepodarilo spustiť",
         "jobDeleted": "Úloha bola vymazaná",
         "deleteFailed": "Úlohu sa nepodarilo vymazať"
-      }
+      },
+      "deleteTitle": "Odstrániť úlohu?"
     }
   },
   "feedback": {
@@ -1621,7 +1622,9 @@
     "clearSearch": "Zrušiť hľadanie",
     "sortAscending": "Zoradiť vzostupne",
     "sortDescending": "Zoradiť zostupne",
-    "clearSort": "Zrušiť zoradenie"
+    "clearSort": "Zrušiť zoradenie",
+    "noMatches": "Týmto filtrom nič nezodpovedá",
+    "clearFilters": "Zrušiť filtre"
   },
   "treatmentProducts": {
     "toasts": {

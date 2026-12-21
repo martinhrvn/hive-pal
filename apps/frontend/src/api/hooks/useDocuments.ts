@@ -70,20 +70,25 @@ export const useDeleteDocument = () => {
   });
 };
 
+/** Query for a document's signed download URL; also usable with `fetchQuery`. */
+export const documentDownloadUrlQuery = (id: string) => ({
+  queryKey: DOCUMENT_KEYS.downloadUrl(id),
+  queryFn: async () => {
+    const response = await apiClient.get<{
+      downloadUrl: string;
+      expiresIn: number;
+    }>(`/api/documents/${id}/download-url`);
+    return response.data;
+  },
+  staleTime: 1000 * 60 * 50,
+});
+
 export const useDocumentDownloadUrl = (
   id: string,
   options?: { enabled?: boolean },
 ) => {
-  return useQuery<{ downloadUrl: string; expiresIn: number }>({
-    queryKey: DOCUMENT_KEYS.downloadUrl(id),
-    queryFn: async () => {
-      const response = await apiClient.get<{
-        downloadUrl: string;
-        expiresIn: number;
-      }>(`/api/documents/${id}/download-url`);
-      return response.data;
-    },
+  return useQuery({
+    ...documentDownloadUrlQuery(id),
     enabled: options?.enabled !== false && !!id,
-    staleTime: 1000 * 60 * 50,
   });
 };

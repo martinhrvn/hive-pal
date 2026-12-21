@@ -15,24 +15,19 @@ import {
   type DataTableColumn,
 } from '@/components/data-table';
 import { StatusPill, type StatusTone } from '@/components/common/status-pill';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { DeleteConfirmDialog } from '@/components/common/delete-confirm-dialog';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
 import {
   Camera,
   FileText,
+  FolderOpen,
   Mic,
   Sparkles,
   Download,
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 import { PageGrid, MainContent } from '@/components/layout/page-grid-layout';
 import { Section } from '@/components/common/section';
 import {
@@ -40,8 +35,8 @@ import {
   useDocuments,
   useDeletePhoto,
   useDeleteDocument,
-  useStandalonePhotoDownloadUrl,
-  useDocumentDownloadUrl,
+  standalonePhotoDownloadUrlQuery,
+  documentDownloadUrlQuery,
   useHives,
   useApiaryAudio,
   useDeleteApiaryAudio,
@@ -63,29 +58,50 @@ type DeletingItem =
   | { type: 'audio'; item: ApiaryAudioResponse }
   | null;
 
+/**
+ * Opens a photo or document in a new tab. The signed URL is requested on
+ * click, not per row, so a page of files does not cost a request each.
+ */
 function DownloadButton({
   type,
   id,
 }: {
-  type: 'photo' | 'document';
-  id: string;
+  readonly type: 'photo' | 'document';
+  readonly id: string;
 }) {
-  const photoUrl = useStandalonePhotoDownloadUrl(id, {
-    enabled: type === 'photo',
-  });
-  const docUrl = useDocumentDownloadUrl(id, { enabled: type === 'document' });
-  const url =
-    type === 'photo' ? photoUrl.data?.downloadUrl : docUrl.data?.downloadUrl;
+  const { t } = useTranslation('common');
+  const queryClient = useQueryClient();
+  const [isOpening, setIsOpening] = useState(false);
+
+  const handleClick = async () => {
+    // Open the tab while the click is still the active user gesture; after
+    // the request the browser would treat it as a pop-up.
+    const tab = window.open('', '_blank');
+    setIsOpening(true);
+    try {
+      const { downloadUrl } =
+        type === 'photo'
+          ? await queryClient.fetchQuery(standalonePhotoDownloadUrlQuery(id))
+          : await queryClient.fetchQuery(documentDownloadUrlQuery(id));
+      if (tab) tab.location.href = downloadUrl;
+      else window.location.assign(downloadUrl);
+    } catch {
+      tab?.close();
+      toast.error(t('messages.errorOccurred'));
+    } finally {
+      setIsOpening(false);
+    }
+  };
 
   return (
     <Button
       variant="ghost"
       size="icon"
       className="size-7"
-      disabled={!url}
-      onClick={() => {
-        if (url) window.open(url, '_blank');
-      }}
+      aria-label={t('files.download')}
+      title={t('files.download')}
+      disabled={isOpening}
+      onClick={handleClick}
     >
       <Download className="size-3.5" />
     </Button>
@@ -109,6 +125,7 @@ function SendToAiButton({
       variant="ghost"
       size="icon"
       className="size-7 text-honey-foreground hover:text-honey-foreground"
+      aria-label={label}
       title={label}
       disabled={disabled || mutation.isPending}
       onClick={() => mutation.mutate()}
@@ -244,6 +261,8 @@ function FileRowActions({
 
 const MD_ONLY = 'hidden md:table-cell';
 
+const Dash = () => <span className="text-muted-foreground">—</span>;
+
 const useFileColumns = ({
   showApiary,
   showStatus,
@@ -299,14 +318,14 @@ const useFileColumns = ({
         header: t('files.hive'),
         accessorFn: row => row.hiveName,
         meta: mdOnly,
-        cell: ({ row }) => row.hiveName ?? '-',
+        cell: ({ row }) => row.hiveName ?? <Dash />,
       },
       showApiary && {
         id: 'apiary',
         header: t('files.apiary'),
         accessorFn: row => row.apiaryName,
         meta: mdOnly,
-        cell: ({ row }) => row.apiaryName ?? '-',
+        cell: ({ row }) => row.apiaryName ?? <Dash />,
       },
       {
         id: 'date',
@@ -329,7 +348,7 @@ const useFileColumns = ({
               {status.label}
             </StatusPill>
           ) : (
-            <span className="text-muted-foreground">–</span>
+            <Dash />
           );
         },
       },
@@ -499,6 +518,15 @@ export function FilesPage() {
   };
 
   const isLoading = photosLoading || documentsLoading || audioLoading;
+  // "Nothing matches" only when the filters hide files that do exist.
+  const hasAnyFiles =
+    (photos?.length ?? 0) + (documents?.length ?? 0) + (audio?.length ?? 0) > 0;
+  const isFiltered =
+    hasAnyFiles && (fileType !== 'all' || hiveFilter !== 'all');
+  const clearFilters = () => {
+    setFileType('all');
+    setHiveFilter('all');
+  };
   const isDeleting =
     deletePhotoMutation.isPending ||
     deleteDocumentMutation.isPending ||
@@ -513,9 +541,21 @@ export function FilesPage() {
             isLoading={isLoading}
             searchPlaceholder={t('files.search')}
             emptyState={
-              <div className="py-12 text-center text-muted-foreground">
-                {t('files.noFiles')}
-              </div>
+              isFiltered ? (
+                <InlineEmptyState
+                  icon={<FolderOpen />}
+                  message={t('table.noMatches')}
+                >
+                  <Button variant="outline" size="sm" onClick={clearFilters}>
+                    {t('table.clearFilters')}
+                  </Button>
+                </InlineEmptyState>
+              ) : (
+                <InlineEmptyState
+                  icon={<FolderOpen />}
+                  message={t('files.noFiles')}
+                />
+              )
             }
             toolbar={
               <>
@@ -575,32 +615,14 @@ export function FilesPage() {
         </Section>
       </MainContent>
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog
+      <DeleteConfirmDialog
         open={!!deletingItem}
         onOpenChange={open => !open && setDeletingItem(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {t(DELETE_TITLE_KEY[deletingItem?.type ?? 'audio'])}
-            </DialogTitle>
-            <DialogDescription>{t('messages.confirmDelete')}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">{t('actions.cancel')}</Button>
-            </DialogClose>
-            <Button
-              variant="destructive"
-              onClick={handleDeleteConfirm}
-              disabled={isDeleting}
-            >
-              {isDeleting ? t('status.loading') : t('actions.delete')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        onConfirm={handleDeleteConfirm}
+        isPending={isDeleting}
+        title={t(DELETE_TITLE_KEY[deletingItem?.type ?? 'audio'])}
+        description={t('messages.confirmDelete')}
+      />
     </PageGrid>
   );
 }

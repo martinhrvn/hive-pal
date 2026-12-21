@@ -23,7 +23,18 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from 'react-i18next';
 import { useDateFormat } from '@/hooks/use-date-format';
-import { Check, X, Trash2, RefreshCw, Pencil } from 'lucide-react';
+import {
+  Check,
+  X,
+  Trash2,
+  RefreshCw,
+  Pencil,
+  Inbox,
+  Ruler,
+} from 'lucide-react';
+import { DeleteConfirmDialog } from '@/components/common/delete-confirm-dialog';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
+import { cn } from '@/lib/utils';
 import { FrameSize, FrameSizeStatus, UpdateFrameSizeDto } from 'shared-schemas';
 import { FrameSizeEditDialog } from '@/components/frame-size-edit-dialog';
 import { FrameSizeStatusBadge } from '@/components/common/frame-size-status-badge';
@@ -139,9 +150,10 @@ const PendingFrameSizesTable = ({
       table={table}
       isLoading={isLoading}
       emptyState={
-        <p className="py-8 text-center text-muted-foreground">
-          {t('frameSizes.noPending')}
-        </p>
+        <InlineEmptyState
+          icon={<Inbox />}
+          message={t('frameSizes.noPending')}
+        />
       }
     />
   );
@@ -151,14 +163,12 @@ interface AllFrameSizesTableProps {
   sizes: FrameSize[];
   isLoading: boolean;
   onEdit: (frameSize: FrameSize) => void;
-  onDelete: (id: string) => void;
-  deletingId?: string;
+  onDelete: (frameSize: FrameSize) => void;
 }
 
 const useAllColumns = ({
   onEdit,
   onDelete,
-  deletingId,
 }: Omit<AllFrameSizesTableProps, 'sizes' | 'isLoading'>) => {
   const { t } = useTranslation(['admin', 'common']);
   return useMemo<DataTableColumn<FrameSize>[]>(
@@ -217,8 +227,7 @@ const useAllColumns = ({
                 size="sm"
                 className="text-destructive"
                 aria-label={t('common:actions.delete')}
-                onClick={() => onDelete(row.id)}
-                disabled={deletingId === row.id}
+                onClick={() => onDelete(row)}
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -226,7 +235,7 @@ const useAllColumns = ({
           ),
       },
     ],
-    [t, onEdit, onDelete, deletingId],
+    [t, onEdit, onDelete],
   );
 };
 
@@ -248,9 +257,7 @@ const AllFrameSizesTable = ({
       table={table}
       isLoading={isLoading}
       emptyState={
-        <p className="py-8 text-center text-muted-foreground">
-          {t('frameSizes.empty')}
-        </p>
+        <InlineEmptyState icon={<Ruler />} message={t('frameSizes.empty')} />
       }
     />
   );
@@ -260,7 +267,7 @@ const FrameSizeReviewPage: React.FC = () => {
   const { t } = useTranslation(['admin', 'common']);
   const isAdmin = useIsAdmin();
   const {
-    data: frameSizes = [],
+    data: frameSizes,
     isLoading,
     isFetching,
     refetch,
@@ -270,6 +277,19 @@ const FrameSizeReviewPage: React.FC = () => {
   const deleteMutation = useDeleteFrameSize();
   const updateMutation = useUpdateFrameSize();
   const [editing, setEditing] = useState<FrameSize | null>(null);
+  const [sizeToDelete, setSizeToDelete] = useState<FrameSize | null>(null);
+  // Stable arrays, so the tables only re-sort when the list itself changes.
+  const { pendingSizes, otherSizes } = useMemo(
+    () => ({
+      pendingSizes: (frameSizes ?? []).filter(
+        size => size.status === FrameSizeStatus.PENDING,
+      ),
+      otherSizes: (frameSizes ?? []).filter(
+        size => size.status !== FrameSizeStatus.PENDING,
+      ),
+    }),
+    [frameSizes],
+  );
 
   const handleSave = async (id: string, data: UpdateFrameSizeDto) => {
     await updateMutation.mutateAsync({ id, data });
@@ -285,20 +305,18 @@ const FrameSizeReviewPage: React.FC = () => {
     );
   }
 
-  const pendingSizes = frameSizes.filter(
-    (fs: FrameSize) => fs.status === FrameSizeStatus.PENDING,
-  );
-  const otherSizes = frameSizes.filter(
-    (fs: FrameSize) => fs.status !== FrameSizeStatus.PENDING,
-  );
+  const handleDeleteConfirm = () => {
+    if (!sizeToDelete) return;
+    deleteMutation.mutate(sizeToDelete.id, {
+      onSuccess: () => setSizeToDelete(null),
+    });
+  };
+
   const approvingId = approveMutation.isPending
     ? approveMutation.variables
     : undefined;
   const rejectingId = rejectMutation.isPending
     ? rejectMutation.variables
-    : undefined;
-  const deletingId = deleteMutation.isPending
-    ? deleteMutation.variables
     : undefined;
 
   return (
@@ -315,7 +333,7 @@ const FrameSizeReviewPage: React.FC = () => {
               disabled={isFetching}
             >
               <RefreshCw
-                className={`mr-2 size-4 ${isFetching ? 'animate-spin' : ''}`}
+                className={cn('mr-2 size-4', isFetching && 'animate-spin')}
               />
               {t('common:actions.refresh')}
             </Button>
@@ -347,11 +365,21 @@ const FrameSizeReviewPage: React.FC = () => {
             sizes={otherSizes}
             isLoading={isLoading}
             onEdit={setEditing}
-            onDelete={deleteMutation.mutate}
-            deletingId={deletingId}
+            onDelete={setSizeToDelete}
           />
         </CardContent>
       </Card>
+
+      <DeleteConfirmDialog
+        open={sizeToDelete !== null}
+        onOpenChange={open => !open && setSizeToDelete(null)}
+        onConfirm={handleDeleteConfirm}
+        isPending={deleteMutation.isPending}
+        title={t('frameSizes.deleteTitle')}
+        description={t('frameSizes.deleteDescription', {
+          name: sizeToDelete?.name,
+        })}
+      />
 
       {editing ? (
         <FrameSizeEditDialog

@@ -148,7 +148,9 @@
       "rejectFailed": "Failed to reject frame size",
       "deleted": "Frame size deleted",
       "deleteFailed": "Failed to delete frame size"
-    }
+    },
+    "deleteTitle": "Delete frame size?",
+    "deleteDescription": "\"{{name}}\" will be removed from the list of frame sizes."
   },
   "media": {
     "title": "Media",
@@ -267,7 +269,9 @@
       "createFailed": "Failed to create worker token",
       "revoked": "Worker token revoked",
       "revokeFailed": "Failed to revoke worker token"
-    }
+    },
+    "revokeTitle": "Revoke token?",
+    "revokeDescription": "Workers using \"{{name}}\" will stop being able to claim jobs. This cannot be undone."
   },
   "users": {
     "registrationClosed": "Public sign-up is turned off on this server, so new accounts are created here.",
