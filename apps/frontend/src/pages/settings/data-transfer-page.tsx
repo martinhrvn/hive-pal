@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
 import {
@@ -9,7 +9,9 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { StatusPill, type StatusTone } from '@/components/common/status-pill';
+import { DeleteConfirmDialog } from '@/components/common/delete-confirm-dialog';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
 import {
   DataTable,
   useDataTable,
@@ -23,7 +25,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Download, Upload, Loader2, AlertTriangle } from 'lucide-react';
+import {
+  AlertTriangle,
+  Archive,
+  Download,
+  Loader2,
+  Upload,
+} from 'lucide-react';
 import type { AccountTransferJob } from 'shared-schemas';
 import {
   useAccountTransferJobs,
@@ -33,14 +41,11 @@ import {
 } from '@/api/hooks/useAccountTransfer';
 import { useDateFormat } from '@/hooks/use-date-format';
 
-const statusVariant: Record<
-  AccountTransferJob['status'],
-  'default' | 'secondary' | 'destructive' | 'outline'
-> = {
-  PENDING: 'outline',
-  RUNNING: 'secondary',
-  COMPLETED: 'default',
-  FAILED: 'destructive',
+const STATUS_TONE: Record<AccountTransferJob['status'], StatusTone> = {
+  PENDING: 'neutral',
+  RUNNING: 'info',
+  COMPLETED: 'success',
+  FAILED: 'danger',
 };
 
 type TFn = ReturnType<typeof useTranslation<'common'>>['t'];
@@ -118,7 +123,9 @@ const useJobColumns = (
         header: t('settings.dataTransfer.columns.status'),
         accessorFn: job => t(`settings.dataTransfer.statuses.${job.status}`),
         cell: ({ row, value }) => (
-          <Badge variant={statusVariant[row.status]}>{value as string}</Badge>
+          <StatusPill size="sm" tone={STATUS_TONE[row.status]}>
+            {value as string}
+          </StatusPill>
         ),
       },
       {
@@ -158,6 +165,9 @@ export const DataTransferPage = () => {
 
   const [confirmImport, setConfirmImport] = useState<File | null>(null);
   const [selectedJob, setSelectedJob] = useState<AccountTransferJob | null>(
+    null,
+  );
+  const [jobToDelete, setJobToDelete] = useState<AccountTransferJob | null>(
     null,
   );
 
@@ -206,23 +216,20 @@ export const DataTransferPage = () => {
     }
   };
 
-  const { mutateAsync: deleteJobAsync } = deleteJob;
-  const handleDelete = useCallback(
-    async (job: AccountTransferJob) => {
-      if (!confirm(t('settings.dataTransfer.deleteConfirm'))) return;
-      try {
-        await deleteJobAsync(job.id);
-        toast.success(t('settings.dataTransfer.toasts.jobDeleted'));
-      } catch (err) {
-        toast.error(t('settings.dataTransfer.toasts.deleteFailed'), {
-          description: (err as Error).message,
-        });
-      }
-    },
-    [deleteJobAsync, t],
-  );
+  const handleDeleteConfirm = async () => {
+    if (!jobToDelete) return;
+    try {
+      await deleteJob.mutateAsync(jobToDelete.id);
+      toast.success(t('settings.dataTransfer.toasts.jobDeleted'));
+      setJobToDelete(null);
+    } catch (err) {
+      toast.error(t('settings.dataTransfer.toasts.deleteFailed'), {
+        description: (err as Error).message,
+      });
+    }
+  };
 
-  const columns = useJobColumns(setSelectedJob, handleDelete);
+  const columns = useJobColumns(setSelectedJob, setJobToDelete);
   const table = useDataTable({
     data: jobs,
     columns,
@@ -318,9 +325,10 @@ export const DataTransferPage = () => {
               table={table}
               isLoading={jobsQuery.isLoading}
               emptyState={
-                <p className="text-sm text-muted-foreground">
-                  {t('settings.dataTransfer.noJobs')}
-                </p>
+                <InlineEmptyState
+                  icon={<Archive />}
+                  message={t('settings.dataTransfer.noJobs')}
+                />
               }
             />
           </CardContent>
@@ -357,6 +365,15 @@ export const DataTransferPage = () => {
         </DialogContent>
       </Dialog>
 
+      <DeleteConfirmDialog
+        open={jobToDelete !== null}
+        onOpenChange={open => !open && setJobToDelete(null)}
+        onConfirm={handleDeleteConfirm}
+        isPending={deleteJob.isPending}
+        title={t('settings.dataTransfer.deleteTitle')}
+        description={t('settings.dataTransfer.deleteConfirm')}
+      />
+
       <Dialog
         open={selectedJob !== null}
         onOpenChange={open => !open && setSelectedJob(null)}
@@ -372,7 +389,7 @@ export const DataTransferPage = () => {
           {selectedJob?.status === 'FAILED' ? (
             <p className="text-sm">{selectedJob.errorMessage}</p>
           ) : (
-            <pre className="text-xs bg-muted p-3 rounded overflow-auto max-h-96">
+            <pre className="max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs">
               {JSON.stringify(selectedJob?.summary, null, 2)}
             </pre>
           )}
