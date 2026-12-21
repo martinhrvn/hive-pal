@@ -422,7 +422,17 @@
         "RIGHT": "V pravo"
       },
       "chartTitle": "Váha",
-      "chartDescription": "Zaznamenané hmotnosti úľov v čase ({{unit}}), zoskupené podľa pozície a strany"
+      "chartDescription": "Zaznamenané hmotnosti úľov v čase ({{unit}}), zoskupené podľa pozície a strany",
+      "dialog": {
+        "title": "Zaznamenať váženie",
+        "description": "Zadajte jedno alebo viac meraní hmotnosti. Pridajú sa do grafu hmotnosti úľa bez vytvorenia prehliadky.",
+        "date": "Dátum váženia",
+        "noReadings": "Pred uložením pridajte aspoň jedno meranie hmotnosti.",
+        "saving": "Ukladá sa...",
+        "save": "Uložiť váženie",
+        "saved": "Váženie uložené",
+        "saveFailed": "Váženie sa nepodarilo uložiť"
+      }
     }
   },
   "detailSidebar": {

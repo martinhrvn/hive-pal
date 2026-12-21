@@ -314,7 +314,17 @@
         "RIGHT": "Right"
       },
       "chartTitle": "Weight",
-      "chartDescription": "Recorded hive weights over time ({{unit}}), grouped by position and side"
+      "chartDescription": "Recorded hive weights over time ({{unit}}), grouped by position and side",
+      "dialog": {
+        "title": "Record weighing",
+        "description": "Enter one or more weight readings. They will be added to the hive's weight chart without creating an inspection.",
+        "date": "Weighing date",
+        "noReadings": "Add at least one weight reading before saving.",
+        "saving": "Saving...",
+        "save": "Save weighing",
+        "saved": "Weighing saved",
+        "saveFailed": "Could not save the weighing"
+      }
     },
     "actions": {
       "title": "Actions",

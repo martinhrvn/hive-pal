@@ -18,6 +18,8 @@ import { CustomLoggerService } from '../logger/logger.service';
 import { MeasurementsService } from './measurements.service';
 import { ZodValidation } from '../common';
 import {
+  CreateManualWeights,
+  createManualWeightsSchema,
   CreateMeasurementBatch,
   CreateMeasurementBatchResponse,
   createMeasurementBatchSchema,
@@ -51,6 +53,31 @@ export class MeasurementsController {
       count: dto.measurements.length,
     });
     return this.measurementsService.createBatch(hiveId, req.apiaryId, dto);
+  }
+
+  @Post('hives/:id/measurements/manual')
+  @UseGuards(JwtAuthGuard, ApiaryContextGuard, ApiaryPermissionGuard)
+  @ApiaryOptional()
+  @ZodValidation(createManualWeightsSchema)
+  async createManualWeights(
+    @Param('id') hiveId: string,
+    @Body() dto: CreateManualWeights,
+    @Req() req: RequestWithApiaryScope,
+  ): Promise<CreateMeasurementBatchResponse> {
+    this.logger.log({
+      message: 'Recording manual weights',
+      hiveId,
+      userId: req.user.id,
+      count: dto.weights.length,
+    });
+    return this.measurementsService.createManualWeights(
+      hiveId,
+      {
+        apiaryId: req.apiaryId,
+        userId: req.user.id,
+      },
+      dto,
+    );
   }
 
   @Get('hives/:id/measurements')

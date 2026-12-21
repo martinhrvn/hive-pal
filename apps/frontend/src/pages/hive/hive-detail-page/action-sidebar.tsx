@@ -11,6 +11,7 @@ import {
   Mic,
   Split,
   Merge,
+  Scale,
 } from 'lucide-react';
 import { bee } from '@lucide/lab';
 import { useTranslation } from 'react-i18next';
@@ -33,6 +34,7 @@ import { useApiaryPermission } from '@/hooks/useApiaryPermission';
 import { SplitWizard } from './split/split-wizard';
 import { CombineWizard } from './combine/combine-wizard';
 import { DeleteHivePermanently } from './delete-hive-permanently';
+import { RecordWeighingDialog } from './record-weighing-dialog';
 
 type ActionSideBarProps = {
   hiveId?: string;
@@ -52,6 +54,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
   const [splitOpen, setSplitOpen] = useState(false);
   const [combineOpen, setCombineOpen] = useState(false);
   const canCombine = hive?.status === 'ACTIVE' || hive?.status === 'INACTIVE';
+  const [weighingOpen, setWeighingOpen] = useState(false);
 
   const deleteDialog = useDeleteDialog(
     () => {
@@ -111,6 +114,15 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
                 defaultValue: 'Add Inspection',
               })}
               disabled={!hiveId}
+            />
+          )}
+          {canEdit && (
+            <MenuItemButton
+              icon={<Scale className="size-4" />}
+              label={t('hive:actions.recordWeighing')}
+              onClick={() => setWeighingOpen(true)}
+              tooltip={t('hive:actions.recordWeighing')}
+              disabled={!hive}
             />
           )}
           {canEdit && (
@@ -286,6 +298,15 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           hive={hive}
           open={combineOpen}
           onOpenChange={setCombineOpen}
+        />
+      )}
+      {hiveId && hive && (
+        <RecordWeighingDialog
+          hiveId={hiveId}
+          apiaryId={hive.apiaryId}
+          hiveBoxes={hive.boxes ?? []}
+          open={weighingOpen}
+          onOpenChange={setWeighingOpen}
         />
       )}
     </div>

@@ -10,6 +10,7 @@ export * from './useFrameSizes';
 export * from './useHarvests';
 export * from './useHives';
 export * from './useInspections';
+export * from './useMeasurements';
 export * from './useInspectionAudio';
 export * from './useQueens';
 export * from './useWeather';
