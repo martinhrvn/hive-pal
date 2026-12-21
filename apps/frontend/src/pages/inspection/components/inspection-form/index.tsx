@@ -40,6 +40,7 @@ import {
   useHive,
   useWeatherForDate,
   useUpsertInspection,
+  varroaCountFormData,
 } from '@/api/hooks';
 import { ActionType, InspectionStatus } from 'shared-schemas';
 import { mapWeatherConditionToForm } from '@/utils/weather-mapping';
@@ -174,6 +175,10 @@ export const InspectionForm: React.FC<InspectionFormProps> = ({
             miteCountAfter: details.miteCountAfter ?? null,
             miteSampleSize: details.miteSampleSize ?? null,
           };
+        }
+
+        if (action.details.type === ActionType.VARROA_COUNT) {
+          return varroaCountFormData(action.details, action.notes);
         }
 
         if (action.details.type === ActionType.FRAME) {

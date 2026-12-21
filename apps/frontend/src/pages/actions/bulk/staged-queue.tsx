@@ -29,6 +29,8 @@ import {
   NoteForm,
   type NoteActionType,
 } from '@/pages/inspection/components/inspection-form/actions/note';
+import { VarroaCountForm } from '@/pages/inspection/components/inspection-form/actions/varroa-count';
+import { formatVarroaLoad, varroaMethodLabel } from '@/lib/varroa';
 import type {
   ActionData,
   FeedingActionData,
@@ -36,7 +38,8 @@ import type {
   FramesActionData,
   NoteActionData,
 } from '@/pages/inspection/components/inspection-form/schema';
-import { ActionType } from 'shared-schemas';
+import { ActionType, varroaLoad } from 'shared-schemas';
+import type { TFunction } from 'i18next';
 import type {
   BulkInspectionPayload,
   BulkQueenPayload,
@@ -60,7 +63,7 @@ const kindBadgeVariant = (kind: StagedItem['kind']) => {
   }
 };
 
-const formatActionDetails = (action: ActionData): string => {
+const formatActionDetails = (action: ActionData, t: TFunction): string => {
   const parts: string[] = [];
   switch (action.type) {
     case 'FEEDING': {
@@ -90,6 +93,16 @@ const formatActionDetails = (action: ActionData): string => {
     case 'MAINTENANCE':
       parts.push(`${action.component} — ${action.status}`);
       break;
+    case 'VARROA_COUNT': {
+      const load = varroaLoad(action);
+      parts.push(varroaMethodLabel(action.method, t));
+      parts.push(
+        load
+          ? formatVarroaLoad(load, t)
+          : t('common:varroa.mitesCount', { count: action.mites }),
+      );
+      break;
+    }
   }
   return parts.filter(Boolean).join(' · ');
 };
@@ -114,8 +127,8 @@ const formatQueenSummary = (q: BulkQueenPayload): string => {
   return parts.join(' · ');
 };
 
-const renderItemSummary = (item: StagedItem): string => {
-  if (item.kind === 'action') return formatActionDetails(item.action);
+const renderItemSummary = (item: StagedItem, t: TFunction): string => {
+  if (item.kind === 'action') return formatActionDetails(item.action, t);
   if (item.kind === 'inspection')
     return formatInspectionSummary(item.inspection);
   return formatQueenSummary(item.queen);
@@ -247,6 +260,18 @@ export const StagedQueue: React.FC<StagedQueueProps> = ({
           />
         );
       }
+      case 'VARROA_COUNT':
+        return (
+          <VarroaCountForm
+            action={action}
+            onSave={updated =>
+              editMethods.setValue('actions', [
+                { ...updated, type: ActionType.VARROA_COUNT },
+              ])
+            }
+            onRemove={noOpRemove}
+          />
+        );
       case 'NOTE': {
         const handleSave = (updated: NoteActionType) => {
           editMethods.setValue('actions', [
@@ -282,7 +307,7 @@ export const StagedQueue: React.FC<StagedQueueProps> = ({
                 </Badge>
               </div>
               <div className="truncate text-xs text-muted-foreground">
-                {renderItemSummary(item)}
+                {renderItemSummary(item, t)}
               </div>
               {item.kind === 'action' &&
                 'notes' in item.action &&

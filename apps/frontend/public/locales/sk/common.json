@@ -481,7 +481,8 @@
       "cleaned": "Vyčistené: {{component}}",
       "replaced": "Vymenené: {{component}}",
       "combineSurvivor": "Spojenie včelstiev: pripojený úľ",
-      "combineAbsorbed": "Spojenie včelstiev: pripojený k úľu"
+      "combineAbsorbed": "Spojenie včelstiev: pripojený k úľu",
+      "varroaCount": "Počítanie klieštika: {{result}} ({{method}})"
     }
   },
   "reports": {
@@ -1562,7 +1563,8 @@
     "note": "Poznámka",
     "other": "Iné",
     "weighing": "Váženie",
-    "combine": "Spojenie"
+    "combine": "Spojenie",
+    "varroaCount": "Klieštik"
   },
   "breadcrumbs": {
     "queen": "Matka",
@@ -1720,5 +1722,68 @@
   "pagination": {
     "label": "Stránkovanie",
     "pageOf": "Strana {{page}} z {{pages}}"
+  },
+  "varroa": {
+    "title": "Počítanie klieštika",
+    "method": "Metóda",
+    "methods": {
+      "NATURAL_DROP": "Prirodzený spad",
+      "SUGAR_ROLL": "Cukrový test",
+      "ALCOHOL_WASH": "Alkoholový test",
+      "CO2": "CO₂",
+      "OTHER": "Iná"
+    },
+    "mites": "Počet klieštikov",
+    "sampleSize": "Včiel vo vzorke",
+    "sampleSizeHint": "½ hrnčeka včiel je asi 300 včiel.",
+    "days": "Počet dní podložky v úli",
+    "daysHint": "Hive Pal vydelí počet dňami a dostane klieštiky za deň.",
+    "percent": "{{value}} % napadnutie",
+    "perDay": "{{value}} klieštikov/deň",
+    "mitesCount_one": "{{count}} klieštik",
+    "mitesCount_few": "{{count}} klieštiky",
+    "mitesCount_other": "{{count}} klieštikov",
+    "aboveThreshold": "Na hranici liečenia {{threshold}} % alebo nad ňou",
+    "notesOptional": "Poznámky (nepovinné)",
+    "notesPlaceholder": "Pridajte poznámky k počítaniu",
+    "guide": {
+      "title": "Ako na to: {{method}}",
+      "NATURAL_DROP": {
+        "steps": [
+          "Zasuňte lepiacu podložku pod sieťkové dno. Najprv odstráňte zúženie česna.",
+          "Nechajte ju v úli 3 dni.",
+          "Spočítajte klieštiky na podložke a zadajte počet a počet dní."
+        ],
+        "note": "Klieštiky za deň sa nedajú priamo porovnať s percentom napadnutia zo vzorky včiel."
+      },
+      "SUGAR_ROLL": {
+        "steps": [
+          "Vyberte plást s otvoreným plodom a overte, že na ňom nie je matka.",
+          "Dajte ½ hrnčeka včiel (asi 300) do pohára so sieťkovým vekom a pridajte 2 polievkové lyžice práškového cukru.",
+          "Minútu pohárom otáčajte, aby sa včely obalili, a potom ho nechajte 2 minúty v tieni.",
+          "Vytraste cukor cez sieťku na biely povrch, navlhčite ho vodou a spočítajte klieštiky.",
+          "Klieštiky ÷ včely × 100 = % napadnutia. 9 klieštikov v 300 včelách je 3 %."
+        ],
+        "note": "Včely prežijú a vrátia sa do úľa. Vo vlhkom počasí sa cukor zlepí a časť klieštikov sa prehliadne."
+      },
+      "ALCOHOL_WASH": {
+        "steps": [
+          "Vyberte plást s otvoreným plodom a overte, že na ňom nie je matka.",
+          "Zmeťte alebo naberte ½ hrnčeka včiel (asi 300) do pohára so sieťkovým vekom.",
+          "Zalejte včely 70 % alkoholom (alebo zmesou do ostrekovačov) a asi minútu pretrepávajte.",
+          "Vylejte cez sieťku na bielu misku a spočítajte klieštiky.",
+          "Klieštiky ÷ včely × 100 = % napadnutia. 9 klieštikov v 300 včelách je 3 %, bežná hranica na liečenie."
+        ],
+        "note": "Včely vo vzorke uhynú, ale je to najspoľahlivejšie počítanie."
+      },
+      "CO2": {
+        "steps": [
+          "Vyberte plást s otvoreným plodom a overte, že na ňom nie je matka.",
+          "Naberte ½ hrnčeka včiel (asi 300) do testera klieštika na CO₂.",
+          "Pustite krátku dávku CO₂ a asi minútu pretrepávajte, aby klieštiky odpadli.",
+          "Spočítajte klieštiky a včely vráťte do úľa."
+        ]
+      }
+    }
   }
 }

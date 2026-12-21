@@ -287,6 +287,7 @@ export class AccountTransferExportRunner {
             maintenanceAction: true,
             statusChangeAction: true,
             splitAction: true,
+            varroaCountAction: true,
           },
         },
         measurements: true,
@@ -569,6 +570,7 @@ export class AccountTransferExportRunner {
     harvestAction: unknown;
     boxConfigurationAction: unknown;
     maintenanceAction: unknown;
+    varroaCountAction?: unknown;
   }): { kind: string; data: Record<string, unknown> } | null {
     if (a.feedingAction) {
       const {
@@ -638,6 +640,17 @@ export class AccountTransferExportRunner {
         actionId: string;
       };
       return { kind: 'MAINTENANCE', data: rest };
+    }
+    if (a.varroaCountAction) {
+      const {
+        id: _id,
+        actionId: _a,
+        ...rest
+      } = a.varroaCountAction as {
+        id: string;
+        actionId: string;
+      };
+      return { kind: 'VARROA_COUNT', data: rest };
     }
     return null;
   }

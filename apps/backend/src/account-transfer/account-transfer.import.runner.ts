@@ -10,6 +10,7 @@ import {
   exportEnvelopeSchema,
   ExportEnvelope,
   ImportSummary,
+  miteCountMethodSchema,
 } from 'shared-schemas';
 import { PrismaService } from '../prisma/prisma.service';
 import { CustomLoggerService } from '../logger/logger.service';
@@ -813,6 +814,20 @@ export class AccountTransferImportRunner {
             actionId,
             component: str(d.component),
             status: str(d.status),
+          },
+        });
+        break;
+      case 'VARROA_COUNT':
+        await tx.varroaCountAction.create({
+          data: {
+            actionId,
+            method: miteCountMethodSchema.catch('OTHER').parse(d.method),
+            mites: num(d.mites),
+            sampleSize:
+              numOrNull(d.sampleSize) === null
+                ? null
+                : Math.round(num(d.sampleSize)),
+            days: numOrNull(d.days),
           },
         });
         break;

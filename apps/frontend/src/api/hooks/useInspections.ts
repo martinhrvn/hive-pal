@@ -14,12 +14,14 @@ import {
   UpdateInspection,
   UpdateInspectionResponse,
   TreatmentActionDetails,
+  VarroaCountActionDetails,
 } from 'shared-schemas';
 import { useApiaryStore } from '@/hooks/use-apiary';
 import type {
   InspectionFormData,
   ActionData,
   TreatmentActionData,
+  VarroaCountActionData,
 } from '@/pages/inspection/components/inspection-form/schema.ts';
 import { useNavigate } from 'react-router';
 import { useUnitFormat } from '@/hooks/use-unit-format';
@@ -164,6 +166,30 @@ export const treatmentDetails = (
   miteSampleSize: action.miteSampleSize ?? null,
 });
 
+/** A varroa count form entry as API details (same shape, nulls normalised). */
+export const varroaCountDetails = (
+  action: VarroaCountActionData,
+): VarroaCountActionDetails => ({
+  type: ActionType.VARROA_COUNT,
+  method: action.method,
+  mites: action.mites,
+  sampleSize: action.sampleSize ?? null,
+  days: action.days ?? null,
+});
+
+/** API varroa count details as a form entry (inverse of varroaCountDetails). */
+export const varroaCountFormData = (
+  details: VarroaCountActionDetails,
+  notes: string | null | undefined,
+): VarroaCountActionData => ({
+  type: ActionType.VARROA_COUNT,
+  method: details.method,
+  mites: details.mites,
+  sampleSize: details.sampleSize ?? null,
+  days: details.days ?? null,
+  notes: notes ?? undefined,
+});
+
 // Transform form-shape actions into API CreateAction[]. Shared between the
 // single-inspection upsert flow and the bulk-add flow.
 export const transformActionsForApi = (
@@ -198,6 +224,12 @@ export const transformActionsForApi = (
             type: action.type,
             notes: action.notes,
             details: treatmentDetails(action),
+          };
+        case 'VARROA_COUNT':
+          return {
+            type: ActionType.VARROA_COUNT,
+            notes: action.notes,
+            details: varroaCountDetails(action),
           };
         case 'FRAME':
           return {

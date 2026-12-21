@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowLeftRight,
   Box,
+  Bug,
   ClipboardCheck,
   Droplet,
   Grid,
@@ -26,7 +27,11 @@ import {
   SplitActionDetails,
   CombineActionDetails,
   TreatmentActionDetails,
+  VARROA_TREATMENT_THRESHOLD_PERCENT,
+  VarroaCountActionDetails,
+  varroaLoad,
 } from 'shared-schemas';
+import { formatVarroaLoad, varroaMethodLabel } from '@/lib/varroa';
 import { cn } from '@/lib/utils';
 import { getFeedingAmountLabel } from '@/utils/feed-type-label';
 
@@ -43,6 +48,10 @@ const ACTION_VISUAL: Record<
   [ActionType.TREATMENT]: {
     Icon: Pill,
     tone: 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300',
+  },
+  [ActionType.VARROA_COUNT]: {
+    Icon: Bug,
+    tone: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
   },
   [ActionType.FRAME]: {
     Icon: Grid,
@@ -248,6 +257,35 @@ const BoxConfigurationDetails = ({
   );
 };
 
+const VarroaCountDetails = ({
+  details,
+}: {
+  details: VarroaCountActionDetails;
+}) => {
+  const { t } = useTranslation('common');
+  const load = varroaLoad(details);
+  const high =
+    load?.unit === 'PERCENT' &&
+    load.value >= VARROA_TREATMENT_THRESHOLD_PERCENT;
+  return (
+    <div className="flex gap-2 flex-wrap items-center">
+      <Badge className="bg-rose-100 text-rose-800 hover:bg-rose-200 font-normal">
+        {varroaMethodLabel(details.method, t)}
+      </Badge>
+      {load && (
+        <span
+          className={cn('font-medium tabular-nums', high && 'text-destructive')}
+        >
+          {formatVarroaLoad(load, t)}
+        </span>
+      )}
+      <span className="text-stone-500 dark:text-stone-400">
+        · {t('varroa.mitesCount', { count: details.mites })}
+      </span>
+    </div>
+  );
+};
+
 const MaintenanceDetails = ({
   details,
 }: {
@@ -390,6 +428,8 @@ const ActionItem = ({
         return <BoxConfigurationDetails details={details} />;
       case 'MAINTENANCE':
         return <MaintenanceDetails details={details} />;
+      case 'VARROA_COUNT':
+        return <VarroaCountDetails details={details} />;
       case 'NOTE':
         return <NoteDetails details={details} />;
       case 'STATUS_CHANGE':

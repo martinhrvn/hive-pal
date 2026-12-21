@@ -16,6 +16,11 @@ import { ActionDateTimeField } from './action-date-time-field';
 import { Link } from 'react-router';
 import { ActionsSection } from '@/pages/inspection/components/inspection-form/actions';
 import { useUpdateAction } from '@/api/hooks/useActions';
+import {
+  treatmentDetails,
+  varroaCountDetails,
+  varroaCountFormData,
+} from '@/api/hooks/useInspections';
 import { ActionResponse, ActionType, UpdateAction } from 'shared-schemas';
 import { toast } from 'sonner';
 import { useForm, FormProvider, Controller } from 'react-hook-form';
@@ -27,6 +32,7 @@ import type {
   FramesActionData,
   MaintenanceActionData,
   NoteActionData,
+  VarroaCountActionData,
 } from '@/pages/inspection/components/inspection-form/schema';
 
 interface EditActionDialogProps {
@@ -106,10 +112,18 @@ const convertResponseToFormData = (action: ActionResponse): ActionData => {
       return {
         type: ActionType.TREATMENT,
         treatmentType: action.details.product,
-        amount: action.details.quantity,
+        productId: action.details.productId ?? null,
+        amount: action.details.quantity ?? null,
         unit: action.details.unit,
         notes: action.notes,
-      } as TreatmentActionData;
+        miteCountMethod: action.details.miteCountMethod ?? null,
+        miteCountBefore: action.details.miteCountBefore ?? null,
+        miteCountAfter: action.details.miteCountAfter ?? null,
+        miteSampleSize: action.details.miteSampleSize ?? null,
+      };
+
+    case ActionType.VARROA_COUNT:
+      return varroaCountFormData(action.details, action.notes);
 
     case ActionType.FRAME:
       return {
@@ -174,13 +188,10 @@ const convertFormDataToUpdate = (
       waterAddedMl: feedingAction.waterAddedMl,
     };
   } else if (formAction.type === ActionType.TREATMENT) {
-    const treatmentAction = formAction as TreatmentActionData;
-    details = {
-      type: ActionType.TREATMENT,
-      product: treatmentAction.treatmentType,
-      quantity: treatmentAction.amount,
-      unit: treatmentAction.unit,
-    };
+    // Keeps the catalog product and mite counts, which editing used to drop.
+    details = treatmentDetails(formAction as TreatmentActionData);
+  } else if (formAction.type === ActionType.VARROA_COUNT) {
+    details = varroaCountDetails(formAction as VarroaCountActionData);
   } else if (formAction.type === ActionType.FRAME) {
     const frameAction = formAction as FramesActionData;
     details = {

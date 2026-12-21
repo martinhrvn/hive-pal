@@ -632,7 +632,8 @@
       "cleaned": "Cleaned {{component}}",
       "replaced": "Replaced {{component}}",
       "combineSurvivor": "Colony combine: absorbed",
-      "combineAbsorbed": "Colony combine: merged into"
+      "combineAbsorbed": "Colony combine: merged into",
+      "varroaCount": "Varroa count: {{result}} ({{method}})"
     }
   },
   "syrupCalculator": {
@@ -2669,7 +2670,8 @@
     "note": "Note",
     "other": "Other",
     "weighing": "Weighing",
-    "combine": "Combine"
+    "combine": "Combine",
+    "varroaCount": "Varroa count"
   },
   "table": {
     "columns": "Columns",
@@ -2850,5 +2852,67 @@
   "pagination": {
     "label": "Pagination",
     "pageOf": "Page {{page}} of {{pages}}"
+  },
+  "varroa": {
+    "title": "Varroa count",
+    "method": "Method",
+    "methods": {
+      "NATURAL_DROP": "Natural drop",
+      "SUGAR_ROLL": "Sugar roll",
+      "ALCOHOL_WASH": "Alcohol wash",
+      "CO2": "CO₂",
+      "OTHER": "Other"
+    },
+    "mites": "Mites counted",
+    "sampleSize": "Bees in the sample",
+    "sampleSizeHint": "½ cup of bees is about 300 bees.",
+    "days": "Days the board was in",
+    "daysHint": "Hive Pal divides the count by the days to get mites per day.",
+    "percent": "{{value}}% infestation",
+    "perDay": "{{value}} mites/day",
+    "mitesCount_one": "{{count}} mite",
+    "mitesCount_other": "{{count}} mites",
+    "aboveThreshold": "At or above the {{threshold}}% treatment threshold",
+    "notesOptional": "Notes (optional)",
+    "notesPlaceholder": "Add any notes about this count",
+    "guide": {
+      "title": "How it's done: {{method}}",
+      "NATURAL_DROP": {
+        "steps": [
+          "Slide a sticky board under the screened floor. Remove entrance reducers first.",
+          "Leave it in for 3 days.",
+          "Count the mites on the board and enter the count and the days."
+        ],
+        "note": "Mites per day can't be compared directly with % infestation from a bee sample."
+      },
+      "SUGAR_ROLL": {
+        "steps": [
+          "Take a frame of open brood and make sure the queen is not on it.",
+          "Put ½ cup of bees (about 300) in a jar with a mesh lid and add 2 tablespoons of powdered sugar.",
+          "Roll the jar for a minute to coat the bees, then let it rest for 2 minutes in the shade.",
+          "Shake the sugar out through the mesh onto a white surface, mist it with water and count the mites.",
+          "Mites ÷ bees × 100 = % infestation. 9 mites in 300 bees is 3%."
+        ],
+        "note": "The bees survive and go back to the hive. In damp weather the sugar clumps and misses mites."
+      },
+      "ALCOHOL_WASH": {
+        "steps": [
+          "Take a frame of open brood and make sure the queen is not on it.",
+          "Shake or scoop ½ cup of bees (about 300) into a jar with a mesh lid.",
+          "Cover the bees with 70% alcohol (or windscreen washer fluid) and shake for about a minute.",
+          "Pour through the mesh onto a white tray and count the mites.",
+          "Mites ÷ bees × 100 = % infestation. 9 mites in 300 bees is 3%, a common treatment threshold."
+        ],
+        "note": "The bees in the sample die, but it is the most reliable count."
+      },
+      "CO2": {
+        "steps": [
+          "Take a frame of open brood and make sure the queen is not on it.",
+          "Collect ½ cup of bees (about 300) in a CO₂ mite tester.",
+          "Give a short burst of CO₂ and shake for about a minute so the mites drop off.",
+          "Count the mites, then let the bees go back to the hive."
+        ]
+      }
+    }
   }
 }

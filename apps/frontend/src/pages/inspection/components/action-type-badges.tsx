@@ -3,6 +3,7 @@
 // a ×count. Used in the inspections table's "Actions" column.
 import {
   Box,
+  Bug,
   ClipboardCheck,
   Droplet,
   Grid,
@@ -39,6 +40,10 @@ const ACTION_TYPE_VISUAL: Partial<Record<ActionType, ActionVisual>> = {
     Icon: Pill,
     tone: 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300',
   },
+  [ActionType.VARROA_COUNT]: {
+    Icon: Bug,
+    tone: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
+  },
   [ActionType.FRAME]: {
     Icon: Grid,
     tone: 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
@@ -68,6 +73,7 @@ const ACTION_TYPE_VISUAL: Partial<Record<ActionType, ActionVisual>> = {
 const ACTION_TYPE_LABEL_KEY: Partial<Record<ActionType, string>> = {
   [ActionType.FEEDING]: 'actionTypes.feeding',
   [ActionType.TREATMENT]: 'actionTypes.treatment',
+  [ActionType.VARROA_COUNT]: 'actionTypes.varroaCount',
   [ActionType.FRAME]: 'actionTypes.frame',
   [ActionType.HARVEST]: 'actionTypes.harvest',
   [ActionType.BOX_CONFIGURATION]: 'actionTypes.boxConfiguration',

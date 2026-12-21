@@ -9,6 +9,7 @@ import { BooleanEventsChart } from './boolean-events-chart';
 import { InspectionCharts } from './inspection-charts';
 import { HealthScoreChart } from './health-score-chart';
 import { WeightChart } from './weight-chart';
+import { VarroaChart } from './varroa-chart';
 import {
   Select,
   SelectContent,
@@ -67,6 +68,7 @@ export const HiveCharts: React.FC<HiveChartsProps> = ({
 
       {isSubjective ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <VarroaChart hiveId={hiveId} period={period} />
           <InspectionCharts hiveId={hiveId} period={period} />
           <HealthScoreChart hiveScore={hiveScore} />
           <FeedingChart hiveId={hiveId} period={period} />
@@ -74,6 +76,9 @@ export const HiveCharts: React.FC<HiveChartsProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Varroa load with treatments — full width */}
+          <VarroaChart hiveId={hiveId} period={period} />
+
           {/* Frame composition — full width, toggle + field selector */}
           <FrameBreakdownChart hiveId={hiveId} period={period} />
 

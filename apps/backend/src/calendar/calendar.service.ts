@@ -74,6 +74,7 @@ export class CalendarService {
               statusChangeAction: true,
               splitAction: true,
               combineAction: true,
+              varroaCountAction: true,
               createdByUser: { select: { name: true, email: true } },
             },
           },
@@ -107,6 +108,7 @@ export class CalendarService {
           statusChangeAction: true,
           splitAction: true,
           combineAction: true,
+          varroaCountAction: true,
           createdByUser: { select: { name: true, email: true } },
           hive: {
             select: {

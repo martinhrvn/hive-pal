@@ -6,6 +6,7 @@ import {
   feedEntryUnitSchema,
   observationBaseSchema,
   measurementSideSchema,
+  miteCountMethodSchema,
 } from 'shared-schemas';
 import type { Box } from 'shared-schemas';
 
@@ -105,6 +106,17 @@ export const statusChangeActionSchema = z.object({
   notes: z.string().optional(),
 });
 
+// Varroa count (mite monitoring outside a treatment). Same shape as the API
+// details; see varroaLoad() in shared-schemas for the normalised load.
+export const varroaCountActionSchema = z.object({
+  type: z.literal(ActionType.VARROA_COUNT),
+  method: miteCountMethodSchema,
+  mites: z.number().nonnegative(),
+  sampleSize: z.number().nullish(),
+  days: z.number().nullish(),
+  notes: z.string().optional(),
+});
+
 // Other action
 export const otherActionSchema = z.object({
   type: z.literal(ActionType.OTHER),
@@ -140,6 +152,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   maintenanceActionSchema,
   noteActionSchema,
   statusChangeActionSchema,
+  varroaCountActionSchema,
   otherActionSchema,
   boxConfigurationActionSchema,
 ]);
@@ -179,6 +192,7 @@ export type FramesActionData = z.infer<typeof framesActionSchema>;
 export type MaintenanceActionData = z.infer<typeof maintenanceActionSchema>;
 export type NoteActionData = z.infer<typeof noteActionSchema>;
 export type StatusChangeActionData = z.infer<typeof statusChangeActionSchema>;
+export type VarroaCountActionData = z.infer<typeof varroaCountActionSchema>;
 export type BoxConfigurationActionData = z.infer<
   typeof boxConfigurationActionSchema
 >;

@@ -9,6 +9,7 @@ import type {
 import {
   transformActionsForApi,
   treatmentDetails,
+  varroaCountDetails,
 } from '@/api/hooks/useInspections';
 import type {
   ActionData,
@@ -61,6 +62,9 @@ const buildActionPayload = (
     }
     case 'TREATMENT':
       details = treatmentDetails(action as TreatmentActionData);
+      break;
+    case 'VARROA_COUNT':
+      details = varroaCountDetails(action);
       break;
     case 'FRAME': {
       const a = action as FramesActionData;

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { format, subMonths, isToday, isYesterday, startOfDay } from 'date-fns';
 import {
+  Bug,
   CalendarIcon,
   ActivityIcon,
   DropletsIcon,
@@ -48,7 +49,9 @@ import {
   DocumentResponse,
   type ActionDetails,
   reminderObservationSchema,
+  varroaLoad,
 } from 'shared-schemas';
+import { formatVarroaLoad, varroaMethodLabel } from '@/lib/varroa';
 import {
   getFeedingAmountLabel,
   getFeedTypeLabel,
@@ -323,6 +326,8 @@ const getActionIcon = (action: ActionResponse) => {
       return <Droplet />;
     case 'TREATMENT':
       return <Pill />;
+    case 'VARROA_COUNT':
+      return <Bug />;
     case 'FRAME':
       return <Frame />;
     case 'HARVEST':
@@ -346,6 +351,7 @@ const getActionIcon = (action: ActionResponse) => {
 const FALLBACK_ACTION_LABEL_KEYS: Partial<Record<ActionType, string>> = {
   [ActionType.FEEDING]: 'common:timeline.actionLabel.feeding',
   [ActionType.TREATMENT]: 'common:timeline.actionLabel.treatment',
+  [ActionType.VARROA_COUNT]: 'common:varroa.title',
   [ActionType.FRAME]: 'common:timeline.actionLabel.frameManagement',
   [ActionType.HARVEST]: 'common:timeline.actionLabel.harvest',
   [ActionType.NOTE]: 'common:timeline.actionLabel.note',
@@ -402,6 +408,15 @@ const getDetailsLabel = (
         quantity: details.quantity,
         unit: details.unit,
       });
+    case 'VARROA_COUNT': {
+      const load = varroaLoad(details);
+      return t('common:timeline.actionLabel.varroaCount', {
+        result: load
+          ? formatVarroaLoad(load, t)
+          : t('common:varroa.mitesCount', { count: details.mites }),
+        method: varroaMethodLabel(details.method, t),
+      });
+    }
     case 'FRAME':
       return t('common:timeline.actionLabel.addedFrames', {
         count: details.quantity,
@@ -465,6 +480,7 @@ const getEventTone = (event: DecoratedEvent): MarkerTone => {
       case 'FEEDING':
         return 'orange';
       case 'TREATMENT':
+      case 'VARROA_COUNT':
         return 'rose';
       case 'HARVEST':
         return 'yellow';
@@ -516,7 +532,7 @@ const matchesActionFilter = (
     case 'feeding':
       return type === 'FEEDING';
     case 'treatment':
-      return type === 'TREATMENT';
+      return type === 'TREATMENT' || type === 'VARROA_COUNT';
     case 'harvest':
       return type === 'HARVEST';
     case 'notes':

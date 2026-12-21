@@ -14,6 +14,7 @@ import {
   type Season,
   type BaseIntervalSource,
   type SeasonSource,
+  varroaLoad,
 } from 'shared-schemas';
 import { HiveService } from '../hives/hive.service';
 import { InspectionsService } from '../inspections/inspections.service';
@@ -501,6 +502,8 @@ export class ContextBuilderService {
         return 'Box configuration';
       case ActionType.MAINTENANCE:
         return this.formatMaintenanceLabel(action);
+      case ActionType.VARROA_COUNT:
+        return this.formatVarroaCountLabel(action);
       case ActionType.COMBINE:
         return action.details?.type === ActionType.COMBINE &&
           action.details.role === 'ABSORBED'
@@ -549,6 +552,17 @@ export class ContextBuilderService {
       return `${stat} ${comp}`;
     }
     return 'Maintenance';
+  }
+
+  private formatVarroaCountLabel(action: ActionResponse): string {
+    if (action.details?.type !== ActionType.VARROA_COUNT) return 'Varroa count';
+    const method = action.details.method.replace('_', ' ').toLowerCase();
+    const load = varroaLoad(action.details);
+    if (!load) return `Varroa count: ${action.details.mites} mites (${method})`;
+    const value = Math.round(load.value * 10) / 10;
+    return load.unit === 'PERCENT'
+      ? `Varroa count: ${value}% infestation (${method})`
+      : `Varroa count: ${value} mites/day (${method})`;
   }
 
   private formatDate(date: string | Date): string {

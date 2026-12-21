@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeftRight,
+  Bug,
   Droplet,
   Grid,
   Pill,
@@ -38,6 +39,11 @@ import {
   StatusChangeForm,
   StatusChangeView,
 } from '@/pages/inspection/components/inspection-form/actions/status-change.tsx';
+import {
+  VarroaCountActionType,
+  VarroaCountForm,
+  VarroaCountView,
+} from '@/pages/inspection/components/inspection-form/actions/varroa-count.tsx';
 import { BoxConfigurationAction } from '@/pages/inspection/components/inspection-form/actions/box-configuration.tsx';
 import { Button } from '@/components/ui/button';
 import { TEST_SELECTORS } from '@/utils/test-selectors.ts';
@@ -64,6 +70,7 @@ import type { Box } from 'shared-schemas';
 const actionTypes = [
   { id: 'FEEDING', Icon: Droplet },
   { id: 'TREATMENT', Icon: Pill },
+  { id: 'VARROA_COUNT', Icon: Bug },
   { id: 'FRAME', Icon: Grid },
   { id: 'MAINTENANCE', Icon: Wrench },
   { id: 'NOTE', Icon: StickyNote },
@@ -81,6 +88,7 @@ export type ActionType =
   | MaintenanceActionType
   | NoteActionType
   | StatusChangeActionType
+  | VarroaCountActionType
   | OtherActionType
   | BoxConfigurationActionData;
 
@@ -117,6 +125,8 @@ const formatActionTypeLabel = (
       return t('inspection:form.actions.feeding');
     case 'TREATMENT':
       return t('inspection:form.actions.treatment');
+    case 'VARROA_COUNT':
+      return t('common:varroa.title');
     case 'FRAME':
       return t('inspection:form.actions.frames');
     case 'MAINTENANCE':
@@ -248,6 +258,7 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
   const actionLabels: Record<string, string> = {
     FEEDING: t('inspection:form.actions.feeding'),
     TREATMENT: t('inspection:form.actions.treatment'),
+    VARROA_COUNT: t('common:varroa.title'),
     FRAME: t('inspection:form.actions.frames'),
     MAINTENANCE: t('inspection:form.actions.maintenance'),
     NOTE: t('inspection:form.actions.note'),
@@ -328,6 +339,8 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
         return <FeedingForm onSave={handleSave} onRemove={handleRemove} />;
       case 'TREATMENT':
         return <TreatmentForm onSave={handleSave} onRemove={handleRemove} />;
+      case 'VARROA_COUNT':
+        return <VarroaCountForm onSave={handleSave} onRemove={handleRemove} />;
       case 'FRAME':
         return (
           <FramesForm
@@ -376,6 +389,15 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
         return (
           <TreatmentView
             key="treatment"
+            onSave={handleSave}
+            action={action}
+            onRemove={handleRemove}
+          />
+        );
+      case 'VARROA_COUNT':
+        return (
+          <VarroaCountView
+            key="varroa-count"
             onSave={handleSave}
             action={action}
             onRemove={handleRemove}

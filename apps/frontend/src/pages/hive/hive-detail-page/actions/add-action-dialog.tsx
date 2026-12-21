@@ -12,7 +12,10 @@ import { Plus } from 'lucide-react';
 import { ActionDateTimeField } from './action-date-time-field';
 import { ActionsSection } from '@/pages/inspection/components/inspection-form/actions';
 import { useCreateAction } from '@/api/hooks/useActions';
-import { treatmentDetails } from '@/api/hooks/useInspections';
+import {
+  treatmentDetails,
+  varroaCountDetails,
+} from '@/api/hooks/useInspections';
 import { CreateStandaloneAction } from 'shared-schemas';
 import { toast } from 'sonner';
 import { useForm, FormProvider, Controller } from 'react-hook-form';
@@ -23,6 +26,7 @@ import type {
   FramesActionData,
   MaintenanceActionData,
   NoteActionData,
+  VarroaCountActionData,
 } from '@/pages/inspection/components/inspection-form/schema';
 
 interface AddActionDialogProps {
@@ -97,6 +101,8 @@ export const AddActionDialog = ({
           };
         } else if (action.type === 'TREATMENT') {
           details = treatmentDetails(action as TreatmentActionData);
+        } else if (action.type === 'VARROA_COUNT') {
+          details = varroaCountDetails(action as VarroaCountActionData);
         } else if (action.type === 'FRAME') {
           // Frame: frames -> quantity
           const frameAction = action as FramesActionData;
