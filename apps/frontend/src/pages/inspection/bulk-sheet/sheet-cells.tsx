@@ -93,14 +93,14 @@ export const BooleanCell = ({
     <button
       {...position}
       type="button"
-      aria-label={`${label}: ${stateLabel}`}
+      aria-label={t('bulk.cellState', { label, state: stateLabel })}
       title={stateLabel}
       disabled={disabled}
       onClick={() => onChange(nextBooleanState(value))}
       onKeyDown={handleKeyDown}
       className={cn(
         'inline-flex size-8 items-center justify-center rounded-md border border-input text-sm shadow-xs outline-none transition-colors',
-        'hover:bg-accent focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        'hover:bg-accent active:scale-95 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
         'disabled:pointer-events-none disabled:opacity-50',
         value === true && 'border-success/40 bg-success-muted',
       )}

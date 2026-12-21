@@ -1,52 +1,37 @@
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import {
-  AlertCircle,
-  CalendarIcon,
-  CheckCircle2,
-  Eraser,
-  Save,
-  X,
-} from 'lucide-react';
+import { HomeIcon } from 'lucide-react';
 import type { HiveWithBoxesResponse } from 'shared-schemas';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
-  TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { InspectionDateTimePicker } from '@/components/inspection-date-time-picker';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import { useHivesWithBoxes } from '@/api/hooks/useHives';
 import { useCreateInspection } from '@/api/hooks/useInspections';
 import { useWeatherForDate } from '@/api/hooks/useWeather';
-import { useDateFormat } from '@/hooks/use-date-format';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { trackEvent } from '@/lib/analytics';
-import { cn } from '@/lib/utils';
 import { mapWeatherConditionToForm } from '@/utils/weather-mapping';
 import {
   columnsForMode,
   type InspectionMode,
-  type SheetColumn,
   type SheetColumnKey,
   type SheetRow,
 } from './columns';
 import { buildSheetInspectionPayload, isRowFilled } from './build-payload';
-import { SheetField } from './sheet-field';
 import { SheetColumnPicker } from './sheet-column-picker';
+import { SheetFooter } from './sheet-footer';
+import { SheetCard, SheetTableRow, type RowStatus } from './sheet-row';
+import { SheetRowsSkeleton } from './sheet-skeleton';
+import { SheetToolbar } from './sheet-toolbar';
 import { SheetWeather } from './sheet-weather';
 import {
   emptyDraft,
@@ -78,6 +63,13 @@ const withRowValue = (
     ...current,
     observations: { ...current.observations, [key]: value },
   };
+};
+
+const withoutId = (ids: Set<string>, id: string): Set<string> => {
+  if (!ids.has(id)) return ids;
+  const next = new Set(ids);
+  next.delete(id);
+  return next;
 };
 
 interface SavedRow {
@@ -126,7 +118,6 @@ export const BulkInspectionSheet = ({
   mode,
 }: BulkInspectionSheetProps) => {
   const { t } = useTranslation(['inspection', 'common']);
-  const { formatDate, weekStartsOn } = useDateFormat();
   const isMobile = useIsMobile();
 
   const [draft, setDraft] = useSheetDraft(apiaryId);
@@ -157,49 +148,42 @@ export const BulkInspectionSheet = ({
   const weather = draft.weatherOverride ?? autoWeather ?? NO_WEATHER;
 
   const modeColumns = useMemo(() => columnsForMode(mode), [mode]);
-  const columns = modeColumns.filter(column =>
-    visibleKeys.includes(column.key),
+  // Stable between keystrokes so the memoised rows can skip re-rendering.
+  const columns = useMemo(
+    () => modeColumns.filter(column => visibleKeys.includes(column.key)),
+    [modeColumns, visibleKeys],
   );
 
   const pendingHives = hives.filter(
     hive => !savedRows[hive.id] && isRowFilled(draft.rows[hive.id]),
   );
 
-  const setCell = (hiveId: string, key: SheetColumnKey, value: unknown) => {
-    setDraft(prev => {
-      const nextRow = withRowValue(prev.rows[hiveId], key, value);
-      const rows = { ...prev.rows };
-      if (isRowFilled(nextRow)) rows[hiveId] = nextRow;
-      else delete rows[hiveId];
-      return { ...prev, rows };
-    });
-    if (failedIds.has(hiveId)) {
-      setFailedIds(prev => {
-        const next = new Set(prev);
-        next.delete(hiveId);
-        return next;
+  // Stable handlers (functional updates only) keep the rows memoised.
+  const setCell = useCallback(
+    (hiveId: string, key: SheetColumnKey, value: unknown) => {
+      setDraft(prev => {
+        const nextRow = withRowValue(prev.rows[hiveId], key, value);
+        const rows = { ...prev.rows };
+        if (isRowFilled(nextRow)) rows[hiveId] = nextRow;
+        else delete rows[hiveId];
+        return { ...prev, rows };
       });
-    }
-  };
+      setFailedIds(prev => withoutId(prev, hiveId));
+    },
+    [setDraft],
+  );
 
-  const clearRow = (hiveId: string) => {
-    setDraft(prev => {
-      const rows = { ...prev.rows };
-      delete rows[hiveId];
-      return { ...prev, rows };
-    });
-  };
-
-  const setDate = (next: Date) =>
-    setDraft(prev => ({ ...prev, date: next.toISOString() }));
-
-  // Picking a day keeps the time already set.
-  const handleDaySelect = (day: Date | undefined) => {
-    if (!day) return;
-    const next = new Date(day);
-    next.setHours(date.getHours(), date.getMinutes(), 0, 0);
-    setDate(next);
-  };
+  const clearRow = useCallback(
+    (hiveId: string) => {
+      setDraft(prev => {
+        const rows = { ...prev.rows };
+        delete rows[hiveId];
+        return { ...prev, rows };
+      });
+      setFailedIds(prev => withoutId(prev, hiveId));
+    },
+    [setDraft],
+  );
 
   const handleClearSheet = () => {
     const previous = draft;
@@ -279,193 +263,33 @@ export const BulkInspectionSheet = ({
     }
   };
 
-  const columnLabel = (column: SheetColumn) =>
-    t(`inspection:${column.labelKey}`);
-
-  const renderStatus = (hive: HiveWithBoxesResponse) => {
-    const saved = savedRows[hive.id];
-    if (saved) {
-      return (
-        <Link
-          to={`/inspections/${saved.inspectionId}`}
-          className="inline-flex items-center gap-1 text-xs text-success-foreground hover:underline"
-        >
-          <CheckCircle2 className="size-4" />
-          {t('inspection:bulk.row.saved')}
-        </Link>
-      );
-    }
-    if (failedIds.has(hive.id)) {
-      return (
-        <span className="inline-flex items-center gap-1 text-xs text-destructive">
-          <AlertCircle className="size-4" />
-          {t('inspection:bulk.row.failed')}
-        </span>
-      );
-    }
-    if (isRowFilled(draft.rows[hive.id])) {
-      return (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-7"
-          onClick={() => clearRow(hive.id)}
-          aria-label={t('inspection:bulk.row.clear', { hive: hive.name })}
-          title={t('inspection:bulk.row.clear', { hive: hive.name })}
-        >
-          <X className="size-4" />
-        </Button>
-      );
-    }
-    return null;
+  const rowStatus = (hiveId: string): RowStatus => {
+    if (savedRows[hiveId]) return 'saved';
+    if (failedIds.has(hiveId)) return 'failed';
+    return isRowFilled(draft.rows[hiveId]) ? 'filled' : 'idle';
   };
 
-  const renderHiveName = (hive: HiveWithBoxesResponse) => (
-    <div className="min-w-0">
-      <div className="truncate font-medium">{hive.name}</div>
-      {hive.lastInspectionDate && (
-        <div className="text-xs text-muted-foreground">
-          {t('inspection:bulk.row.lastInspected', {
-            date: formatDate(hive.lastInspectionDate),
-          })}
-        </div>
-      )}
-    </div>
-  );
-
-  const renderField = (
-    hive: HiveWithBoxesResponse,
-    column: SheetColumn,
-    rowIndex: number,
-  ) => {
-    const saved = savedRows[hive.id];
-    return (
-      <SheetField
-        column={column}
-        mode={mode}
-        row={saved?.row ?? draft.rows[hive.id]}
-        label={`${hive.name}: ${columnLabel(column)}`}
-        position={{ 'data-row': rowIndex, 'data-col': column.key }}
-        disabled={!!saved || isSaving}
-        placeholder={
-          column.key === 'strength' && hive.lastInspectionStrength != null
-            ? String(hive.lastInspectionStrength)
-            : undefined
-        }
-        onChange={value => setCell(hive.id, column.key, value)}
-      />
-    );
-  };
-
-  const toolbar = (
-    <div className="flex flex-col gap-4 rounded-md border bg-card p-4 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="justify-start font-normal">
-              <CalendarIcon className="mr-2 size-4" />
-              {formatDate(date)}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={date}
-              onSelect={handleDaySelect}
-              weekStartsOn={weekStartsOn}
-              autoFocus
-            />
-          </PopoverContent>
-        </Popover>
-        <InspectionDateTimePicker
-          date={date}
-          isAllDay={draft.isAllDay}
-          onDateChange={setDate}
-          onIsAllDayChange={isAllDay =>
-            setDraft(prev => ({ ...prev, isAllDay }))
-          }
-          switchId="bulk-inspection-all-day"
-        />
-      </div>
-      <SheetWeather
-        value={weather}
-        onChange={weatherOverride =>
-          setDraft(prev => ({ ...prev, weatherOverride }))
-        }
-      >
-        {autoWeather ? (
-          draft.weatherOverride ? (
-            <button
-              type="button"
-              onClick={() =>
-                setDraft(prev => ({ ...prev, weatherOverride: null }))
-              }
-              className="text-xs text-muted-foreground hover:text-foreground hover:underline"
-            >
-              {t('inspection:bulk.weather.reset')}
-            </button>
-          ) : (
-            <span className="text-xs text-muted-foreground">
-              {t('inspection:bulk.weather.auto')}
-            </span>
-          )
-        ) : null}
-      </SheetWeather>
-      <div className="lg:ml-auto">
-        <SheetColumnPicker
-          columns={modeColumns}
-          visible={visibleKeys}
-          onToggle={toggleColumn}
-        />
-      </div>
-    </div>
-  );
+  const rowProps = (hive: HiveWithBoxesResponse, rowIndex: number) => ({
+    hive,
+    rowIndex,
+    values: savedRows[hive.id]?.row ?? draft.rows[hive.id],
+    status: rowStatus(hive.id),
+    savedInspectionId: savedRows[hive.id]?.inspectionId,
+    columns,
+    mode,
+    isSaving,
+    onCellChange: setCell,
+    onClearRow: clearRow,
+  });
 
   const renderBody = () => {
-    if (isLoading) return <Skeleton className="h-64 w-full" />;
-    if (hives.length === 0) {
-      return (
-        <div className="rounded-md border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-          {t('inspection:bulk.noHives')}
-        </div>
-      );
-    }
-
+    if (isLoading) return <SheetRowsSkeleton />;
     // Phones get one card per hive; the table is built for a desktop keyboard.
     if (isMobile) {
       return (
         <div className="space-y-3">
           {hives.map((hive, rowIndex) => (
-            <section
-              key={hive.id}
-              aria-label={hive.name}
-              className={cn(
-                'rounded-md border bg-card p-3',
-                savedRows[hive.id] && 'opacity-70',
-              )}
-            >
-              <div className="mb-3 flex items-start justify-between gap-2">
-                {renderHiveName(hive)}
-                {renderStatus(hive)}
-              </div>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                {columns.map(column => (
-                  <div
-                    key={column.key}
-                    className={cn(
-                      'flex items-center justify-between gap-2',
-                      column.kind === 'text' &&
-                        'col-span-2 flex-col items-stretch',
-                    )}
-                  >
-                    <span className="text-xs text-muted-foreground">
-                      {columnLabel(column)}
-                    </span>
-                    {renderField(hive, column, rowIndex)}
-                  </div>
-                ))}
-              </div>
-            </section>
+            <SheetCard key={hive.id} {...rowProps(hive, rowIndex)} />
           ))}
         </div>
       );
@@ -476,7 +300,7 @@ export const BulkInspectionSheet = ({
       // the page; it scrolls inside its own container instead.
       <div
         onKeyDown={handleGridKeyDown}
-        className="rounded-md border bg-card [contain:inline-size]"
+        className="rounded-xl border bg-card shadow-sm [contain:inline-size]"
       >
         <Table>
           <TableHeader>
@@ -487,12 +311,11 @@ export const BulkInspectionSheet = ({
               {columns.map(column => (
                 <TableHead
                   key={column.key}
-                  className={cn(
-                    'text-xs',
-                    column.kind !== 'text' && 'text-center',
-                  )}
+                  className={
+                    column.kind === 'text' ? 'text-xs' : 'text-center text-xs'
+                  }
                 >
-                  {columnLabel(column)}
+                  {t(`inspection:${column.labelKey}`)}
                 </TableHead>
               ))}
               <TableHead className="w-20">
@@ -502,28 +325,7 @@ export const BulkInspectionSheet = ({
           </TableHeader>
           <TableBody>
             {hives.map((hive, rowIndex) => (
-              <TableRow
-                key={hive.id}
-                className={cn(savedRows[hive.id] && 'opacity-70')}
-              >
-                <TableCell className="sticky left-0 z-10 max-w-56 bg-card">
-                  {renderHiveName(hive)}
-                </TableCell>
-                {columns.map(column => (
-                  <TableCell
-                    key={column.key}
-                    className={cn(
-                      'py-1.5',
-                      column.kind !== 'text' && 'text-center',
-                    )}
-                  >
-                    {renderField(hive, column, rowIndex)}
-                  </TableCell>
-                ))}
-                <TableCell className="whitespace-nowrap py-1.5">
-                  {renderStatus(hive)}
-                </TableCell>
-              </TableRow>
+              <SheetTableRow key={hive.id} {...rowProps(hive, rowIndex)} />
             ))}
           </TableBody>
         </Table>
@@ -531,45 +333,94 @@ export const BulkInspectionSheet = ({
     );
   };
 
-  const hasAnything =
-    Object.keys(draft.rows).length > 0 ||
-    Object.keys(savedRows).length > 0 ||
-    draft.weatherOverride !== null;
+  // Nothing to fill in: skip the toolbar and footer, just offer a way out.
+  if (!isLoading && hives.length === 0) {
+    return (
+      <EmptyState
+        icon={<HomeIcon />}
+        title={t('inspection:bulk.noHivesTitle')}
+        description={t('inspection:bulk.noHives')}
+      >
+        <Button asChild>
+          <Link to="/hives/create">{t('common:actions.newHive')}</Link>
+        </Button>
+      </EmptyState>
+    );
+  }
 
   return (
     <div className="min-w-0 space-y-4">
-      {toolbar}
+      <SheetToolbar
+        date={date}
+        isAllDay={draft.isAllDay}
+        onDateChange={next =>
+          setDraft(prev => ({ ...prev, date: next.toISOString() }))
+        }
+        onIsAllDayChange={isAllDay => setDraft(prev => ({ ...prev, isAllDay }))}
+      >
+        <SheetWeather
+          value={weather}
+          onChange={weatherOverride =>
+            setDraft(prev => ({ ...prev, weatherOverride }))
+          }
+        >
+          {autoWeather ? (
+            <WeatherSourceHint
+              isOverridden={draft.weatherOverride !== null}
+              onReset={() =>
+                setDraft(prev => ({ ...prev, weatherOverride: null }))
+              }
+            />
+          ) : null}
+        </SheetWeather>
+        <div className="lg:ml-auto">
+          <SheetColumnPicker
+            columns={modeColumns}
+            visible={visibleKeys}
+            onToggle={toggleColumn}
+          />
+        </div>
+      </SheetToolbar>
       {renderBody()}
-      <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-md border bg-background/95 p-3 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <div className="w-full text-xs text-muted-foreground sm:w-auto">
-          {t('inspection:bulk.summary', {
-            count: pendingHives.length,
-            total: hives.length,
-          })}
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleClearSheet}
-            disabled={!hasAnything || isSaving}
-          >
-            <Eraser className="mr-2 size-4" />
-            {t('inspection:bulk.clear')}
-          </Button>
-          <Button
-            onClick={handleSave}
-            disabled={pendingHives.length === 0 || isSaving}
-          >
-            <Save className="mr-2 size-4" />
-            {isSaving
-              ? t('inspection:bulk.saving')
-              : pendingHives.length === 0
-                ? t('inspection:bulk.saveNone')
-                : t('inspection:bulk.save', { count: pendingHives.length })}
-          </Button>
-        </div>
-      </div>
+      <SheetFooter
+        pendingCount={pendingHives.length}
+        totalCount={hives.length}
+        canClear={
+          Object.keys(draft.rows).length > 0 ||
+          Object.keys(savedRows).length > 0 ||
+          draft.weatherOverride !== null
+        }
+        isSaving={isSaving}
+        onClear={handleClearSheet}
+        onSave={handleSave}
+      />
     </div>
+  );
+};
+
+/** Says the weather came from the weather data, or offers to go back to it. */
+const WeatherSourceHint = ({
+  isOverridden,
+  onReset,
+}: {
+  isOverridden: boolean;
+  onReset: () => void;
+}) => {
+  const { t } = useTranslation('inspection');
+  if (!isOverridden) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        {t('bulk.weather.auto')}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onReset}
+      className="rounded-md text-xs text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {t('bulk.weather.reset')}
+    </button>
   );
 };

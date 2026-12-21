@@ -90,7 +90,7 @@ export const InspectionBuilder = forwardRef<BuilderHandle>((_, ref) => {
             {t('bulkAdd.inspectionTableHint')}{' '}
             <Link
               to="/inspections/bulk"
-              className="font-medium text-foreground hover:underline"
+              className="rounded-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t('bulkAdd.inspectionTableLink')}
             </Link>

@@ -15,6 +15,7 @@ import {
   ActionSidebarGroup,
   DataOptionsSection,
   MenuItemButton,
+  MenuItemLink,
 } from '@/components/sidebar';
 import { RefreshButton } from '@/components/sidebar/refresh-button';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
@@ -61,11 +62,10 @@ export const InspectionActionSidebar: React.FC<
           />
         )}
         {canEdit && (
-          <MenuItemButton
-            icon={<Table2 className="h-4 w-4" />}
+          <MenuItemLink
+            to="/inspections/bulk"
+            icon={<Table2 className="size-4" />}
             label={t('inspection:actions.bulkInspection')}
-            onClick={() => navigate('/inspections/bulk')}
-            tooltip={t('inspection:actions.bulkInspection')}
           />
         )}
         <RefreshButton

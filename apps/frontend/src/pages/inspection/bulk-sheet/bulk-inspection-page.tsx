@@ -1,5 +1,8 @@
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Skeleton } from '@/components/ui/skeleton';
+import { MapPin } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/dashboard/empty-state';
 import {
   Select,
   SelectContent,
@@ -10,9 +13,10 @@ import {
 import { useApiary } from '@/hooks/use-apiary';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
 import { BulkInspectionSheet } from './bulk-inspection-sheet';
+import { SheetSkeleton } from './sheet-skeleton';
 
 export const BulkInspectionPage = () => {
-  const { t } = useTranslation('inspection');
+  const { t } = useTranslation(['inspection', 'common']);
   const { apiaries, activeApiaryId, setActiveApiaryId } = useApiary();
   const { canEditApiary } = useApiaryPermission();
 
@@ -28,17 +32,17 @@ export const BulkInspectionPage = () => {
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {t('bulk.title')}
+            {t('inspection:bulk.title')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {t('bulk.subtitle')}
+            {t('inspection:bulk.subtitle')}
           </p>
         </div>
         {editableApiaries.length > 1 && apiary && (
           <Select value={apiary.id} onValueChange={setActiveApiaryId}>
             <SelectTrigger
               className="w-full sm:w-64"
-              aria-label={t('bulk.apiary')}
+              aria-label={t('inspection:bulk.apiary')}
             >
               <SelectValue />
             </SelectTrigger>
@@ -54,7 +58,7 @@ export const BulkInspectionPage = () => {
       </header>
 
       {!apiaries ? (
-        <Skeleton className="h-96 w-full" />
+        <SheetSkeleton />
       ) : apiary ? (
         <BulkInspectionSheet
           key={apiary.id}
@@ -62,9 +66,17 @@ export const BulkInspectionPage = () => {
           mode={apiary.settings?.inspectionType ?? 'data_driven'}
         />
       ) : (
-        <div className="rounded-md border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-          {t('bulk.noApiary')}
-        </div>
+        <EmptyState
+          icon={<MapPin />}
+          title={t('inspection:bulk.noApiaryTitle')}
+          description={t('inspection:bulk.noApiary')}
+        >
+          <Button asChild>
+            <Link to="/apiaries/create">
+              {t('common:navigation.createApiary')}
+            </Link>
+          </Button>
+        </EmptyState>
       )}
     </div>
   );

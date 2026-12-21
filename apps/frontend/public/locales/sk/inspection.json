@@ -767,10 +767,14 @@
     "title": "Tabuľka prehliadok",
     "subtitle": "Jeden riadok na úľ. Dátum, čas a počasie platia pre všetky prehliadky; uložia sa len vyplnené riadky.",
     "apiary": "Včelnica",
+    "noApiaryTitle": "Žiadna včelnica na zápis",
     "noApiary": "Nemáte žiadnu včelnicu, do ktorej môžete zapisovať prehliadky.",
+    "noHivesTitle": "Žiadne aktívne úle",
     "noHives": "Táto včelnica nemá žiadne aktívne úle.",
     "columns": "Stĺpce",
     "columnsLabel": "Zobraziť stĺpce",
+    "cellLabel": "{{hive}}: {{column}}",
+    "cellState": "{{label}}: {{state}}",
     "weather": {
       "auto": "Podľa údajov o počasí",
       "reset": "Použiť údaje o počasí"

@@ -799,10 +799,14 @@
     "title": "Bulk inspection",
     "subtitle": "One row per hive. Date, time and weather apply to every inspection; only the rows you fill in are saved.",
     "apiary": "Apiary",
+    "noApiaryTitle": "No apiary to record in",
     "noApiary": "You have no apiary you can record inspections in.",
+    "noHivesTitle": "No active hives",
     "noHives": "This apiary has no active hives.",
     "columns": "Columns",
     "columnsLabel": "Show columns",
+    "cellLabel": "{{hive}}: {{column}}",
+    "cellState": "{{label}}: {{state}}",
     "weather": {
       "auto": "From weather data",
       "reset": "Use weather data"

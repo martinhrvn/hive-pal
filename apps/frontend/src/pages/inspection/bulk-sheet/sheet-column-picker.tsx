@@ -27,7 +27,7 @@ export const SheetColumnPicker = ({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm">
-          <Columns3 className="mr-2 size-4" />
+          <Columns3 className="size-4" />
           {t('bulk.columns')}
         </Button>
       </DropdownMenuTrigger>

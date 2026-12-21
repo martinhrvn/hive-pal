@@ -57,8 +57,8 @@ export const SheetWeather = ({
               }
               className={cn(
                 'inline-flex size-9 items-center justify-center rounded-md border text-muted-foreground transition-colors',
-                'hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                active && 'border-primary bg-accent text-foreground',
+                'hover:bg-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                active && 'border-honey bg-honey-muted text-honey-foreground',
               )}
             >
               <Icon className="size-4" />
