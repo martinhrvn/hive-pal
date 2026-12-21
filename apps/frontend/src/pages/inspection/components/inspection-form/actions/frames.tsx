@@ -109,6 +109,7 @@ export const FramesForm: React.FC<FramesActionProps> = ({
       <div className="col-span-2 flex justify-end">
         {frames !== null && (
           <Button
+            type="button"
             disabled={isInvalid}
             onClick={() => {
               if (isInvalid) return;

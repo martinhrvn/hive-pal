@@ -90,6 +90,11 @@ const isVarroaOrTreatment = (action: ActionResponse) =>
   action.type === ActionType.VARROA_COUNT ||
   action.type === ActionType.TREATMENT;
 
+const isVarroaCount = (action: ActionResponse) =>
+  action.type === ActionType.VARROA_COUNT;
+
+const countActions = (actions: ActionResponse[]) => actions.length;
+
 const toSeries = (actions: ActionResponse[]): VarroaSeries => {
   const points: VarroaPoint[] = [];
   const treatments: TreatmentSpan[] = [];
@@ -161,13 +166,34 @@ export const VarroaChart: React.FC<VarroaChartProps> = ({ hiveId, period }) => {
     isVarroaOrTreatment,
     toSeries,
   );
+  // All-time count, to tell "no counts yet" (hide) from "none in this period".
+  const countsEver = useActionChartData(
+    hiveId,
+    'all',
+    isVarroaCount,
+    countActions,
+  );
   const [chosenUnit, setChosenUnit] = useState<VarroaLoadUnit | null>(null);
   const formatTick = useCallback(
     (value: number) => formatDate(new Date(value)),
     [formatDate],
   );
 
-  if (!hiveId || points.length === 0) return null;
+  if (!hiveId || countsEver === 0) return null;
+
+  if (points.length === 0) {
+    return (
+      <ChartCard
+        className="lg:col-span-2"
+        title={t('hive:charts.varroa.title')}
+        description={t('hive:charts.varroa.description')}
+      >
+        <p className="text-sm text-muted-foreground">
+          {t('hive:charts.varroa.noCountsInPeriod')}
+        </p>
+      </ChartCard>
+    );
+  }
 
   const units = new Set(points.map(p => p.unit));
   // Default to the unit of the latest count; keep the user's pick while it

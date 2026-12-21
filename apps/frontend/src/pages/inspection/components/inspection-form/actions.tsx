@@ -1,14 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeftRight,
-  Bug,
-  Droplet,
-  Grid,
-  Pill,
-  StickyNote,
-  Wrench,
-} from 'lucide-react';
-import { ReactNode, useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   FeedingActionType,
   FeedingForm,
@@ -63,17 +54,18 @@ import type {
   AiMergeState,
 } from '@/pages/inspection/lib/inspection-ai-merge';
 import { cn } from '@/lib/utils';
+import { getActionMeta } from '@/lib/action-meta';
 import { isAiActionField } from '@/pages/inspection/lib/inspection-ai-draft';
 import type { Box } from 'shared-schemas';
 
-// Labels come from `actionLabels` in ActionsSection (translated at render).
-const actionTypes = [
-  { id: 'FEEDING', Icon: Droplet },
-  { id: 'TREATMENT', Icon: Pill },
-  { id: 'VARROA_COUNT', Icon: Bug },
-  { id: 'FRAME', Icon: Grid },
-  { id: 'MAINTENANCE', Icon: Wrench },
-  { id: 'NOTE', Icon: StickyNote },
+// Action types offered as buttons; icon and label come from the shared map.
+const ACTION_BUTTON_TYPES = [
+  ActionTypeEnum.FEEDING,
+  ActionTypeEnum.TREATMENT,
+  ActionTypeEnum.VARROA_COUNT,
+  ActionTypeEnum.FRAME,
+  ActionTypeEnum.MAINTENANCE,
+  ActionTypeEnum.NOTE,
 ];
 
 export type OtherActionType = {
@@ -114,35 +106,9 @@ interface ActionsSectionProps {
   enableStatusChange?: boolean;
   /** The hive's current status — used to seed and label the status change. */
   hiveStatus?: HiveStatusEnum;
+  /** Open this action's form on mount (e.g. "Record varroa count"). */
+  initialSelectedAction?: ActionType['type'];
 }
-
-const formatActionTypeLabel = (
-  type: string,
-  t: ReturnType<typeof useTranslation>['t'],
-) => {
-  switch (type) {
-    case 'FEEDING':
-      return t('inspection:form.actions.feeding');
-    case 'TREATMENT':
-      return t('inspection:form.actions.treatment');
-    case 'VARROA_COUNT':
-      return t('common:varroa.title');
-    case 'FRAME':
-      return t('inspection:form.actions.frames');
-    case 'MAINTENANCE':
-      return t('inspection:form.actions.maintenance');
-    case 'NOTE':
-      return t('inspection:form.actions.note');
-    case 'STATUS_CHANGE':
-      return t('inspection:form.actions.statusChange', 'Change Status');
-    case 'BOX_CONFIGURATION':
-      return t('hive:boxConfigurator.title');
-    case 'OTHER':
-      return t('inspection:form.actions.other', 'Other');
-    default:
-      return type;
-  }
-};
 
 const getActionRecord = (action: unknown): Record<string, unknown> | null => {
   return action && typeof action === 'object'
@@ -169,15 +135,14 @@ const formatActionDetails = (action: Record<string, unknown>): string => {
 
 const AiActionSuggestionCard = ({
   suggestion,
-  t,
   onAccept,
   onDismiss,
 }: {
   suggestion: AiFieldSuggestion;
-  t: ReturnType<typeof useTranslation>['t'];
   onAccept?: (field: string) => void;
   onDismiss?: (field: string) => void;
 }) => {
+  const { t } = useTranslation(['inspection', 'ai', 'common']);
   const action = getActionRecord(suggestion.aiValue);
 
   if (!action) return null;
@@ -188,11 +153,11 @@ const AiActionSuggestionCard = ({
   return (
     <div
       data-ai-field={suggestion.field}
-      className="rounded-md border border-blue-200 bg-blue-50/40 p-3 dark:border-blue-900 dark:bg-blue-950/20"
+      className="rounded-md border border-info/30 bg-info-muted/40 p-3"
     >
       <div className="mb-2 flex items-center gap-2">
         <span className="font-medium">
-          {formatActionTypeLabel(actionType, t)}
+          {t(getActionMeta(actionType).labelKey)}
         </span>
         <AiBadge />
       </div>
@@ -205,11 +170,12 @@ const AiActionSuggestionCard = ({
 
       <div className="mt-3 flex items-center gap-2">
         <span
-          className={
+          className={cn(
+            'text-xs',
             suggestion.hasConflict
-              ? 'text-xs text-amber-600'
-              : 'text-xs text-blue-600'
-          }
+              ? 'text-warning-foreground'
+              : 'text-info-foreground',
+          )}
         >
           {suggestion.hasConflict
             ? t('ai:suggestion.conflict')
@@ -237,6 +203,120 @@ const AiActionSuggestionCard = ({
   );
 };
 
+type SaveAction = (action: ActionType) => void;
+type RemoveAction = (type: ActionType['type']) => void;
+
+interface ActionEditorContext {
+  onSave: SaveAction;
+  onRemove: RemoveAction;
+  baseBroodFrames?: number | null;
+  broodFrameCapacity?: number | null;
+  hiveStatus?: HiveStatusEnum;
+}
+
+/** Form for a new action of the selected type. */
+const NewActionForm = ({
+  type,
+  onSave,
+  onRemove,
+  baseBroodFrames,
+  broodFrameCapacity,
+  hiveStatus,
+}: ActionEditorContext & { type: string }) => {
+  switch (type) {
+    case 'FEEDING':
+      return <FeedingForm onSave={onSave} onRemove={onRemove} />;
+    case 'TREATMENT':
+      return <TreatmentForm onSave={onSave} onRemove={onRemove} />;
+    case 'VARROA_COUNT':
+      return <VarroaCountForm onSave={onSave} onRemove={onRemove} />;
+    case 'FRAME':
+      return (
+        <FramesForm
+          onSave={onSave}
+          onRemove={onRemove}
+          baseBroodFrames={baseBroodFrames}
+          broodFrameCapacity={broodFrameCapacity}
+        />
+      );
+    case 'MAINTENANCE':
+      return <MaintenanceForm onSave={onSave} onRemove={onRemove} />;
+    case 'NOTE':
+      return <NoteForm onSave={onSave} onRemove={onRemove} />;
+    case 'STATUS_CHANGE':
+      return (
+        <StatusChangeForm
+          onSave={onSave}
+          onRemove={onRemove}
+          currentStatus={hiveStatus}
+        />
+      );
+    default:
+      return null;
+  }
+};
+
+/** Saved action with its own edit/remove controls. */
+const SavedActionView = ({
+  action,
+  onSave,
+  onRemove,
+  baseBroodFrames,
+  broodFrameCapacity,
+  hiveStatus,
+}: ActionEditorContext & { action: ActionType }) => {
+  switch (action.type) {
+    case 'FEEDING':
+      return (
+        <FeedingView action={action} onSave={onSave} onRemove={onRemove} />
+      );
+    case 'TREATMENT':
+      return (
+        <TreatmentView action={action} onSave={onSave} onRemove={onRemove} />
+      );
+    case 'VARROA_COUNT':
+      return (
+        <VarroaCountView action={action} onSave={onSave} onRemove={onRemove} />
+      );
+    case 'FRAME':
+      return (
+        <FramesView
+          action={action}
+          onSave={onSave}
+          onRemove={onRemove}
+          baseBroodFrames={baseBroodFrames}
+          broodFrameCapacity={broodFrameCapacity}
+        />
+      );
+    case 'MAINTENANCE':
+      return (
+        <MaintenanceView action={action} onSave={onSave} onRemove={onRemove} />
+      );
+    case 'NOTE':
+      return <NoteView action={action} onSave={onSave} onRemove={onRemove} />;
+    case 'STATUS_CHANGE':
+      return (
+        <StatusChangeView
+          action={action}
+          onSave={onSave}
+          onRemove={onRemove}
+          currentStatus={hiveStatus}
+        />
+      );
+    case 'OTHER':
+      // Shown with the note editor, but saved back as OTHER.
+      return (
+        <NoteView
+          action={{ type: 'NOTE', notes: action.notes }}
+          onSave={note => onSave({ type: 'OTHER', notes: note.notes })}
+          onRemove={() => onRemove('OTHER')}
+        />
+      );
+    default:
+      return null;
+  }
+};
+
 export const ActionsSection: React.FC<ActionsSectionProps> = ({
   editMode = false,
   isAiSuggested,
@@ -250,27 +330,19 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
   disableBoxConfig = false,
   enableStatusChange = false,
   hiveStatus,
+  initialSelectedAction,
 }) => {
   const { t } = useTranslation('inspection');
   const { setValue, getValues, watch, formState } =
     useFormContext<InspectionFormData>();
 
-  const actionLabels: Record<string, string> = {
-    FEEDING: t('inspection:form.actions.feeding'),
-    TREATMENT: t('inspection:form.actions.treatment'),
-    VARROA_COUNT: t('common:varroa.title'),
-    FRAME: t('inspection:form.actions.frames'),
-    MAINTENANCE: t('inspection:form.actions.maintenance'),
-    NOTE: t('inspection:form.actions.note'),
-    STATUS_CHANGE: t('inspection:form.actions.statusChange', 'Change Status'),
-    BOX_CONFIGURATION: t('hive:boxConfigurator.title'),
-  };
+  const availableActionTypes: string[] = enableStatusChange
+    ? [...ACTION_BUTTON_TYPES, ActionTypeEnum.STATUS_CHANGE]
+    : ACTION_BUTTON_TYPES;
 
-  const availableActionTypes = enableStatusChange
-    ? [...actionTypes, { id: 'STATUS_CHANGE', Icon: ArrowLeftRight }]
-    : actionTypes;
-
-  const [selectedAction, setSelectedAction] = useState<string | null>(null);
+  const [selectedAction, setSelectedAction] = useState<string | null>(
+    initialSelectedAction ?? null,
+  );
 
   const formActions = watch('actions') || [];
 
@@ -331,137 +403,19 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
     a => a.type === 'BOX_CONFIGURATION',
   );
 
-  const renderActionForm = useMemo(() => {
-    if (!selectedAction) return null;
-
-    switch (selectedAction) {
-      case 'FEEDING':
-        return <FeedingForm onSave={handleSave} onRemove={handleRemove} />;
-      case 'TREATMENT':
-        return <TreatmentForm onSave={handleSave} onRemove={handleRemove} />;
-      case 'VARROA_COUNT':
-        return <VarroaCountForm onSave={handleSave} onRemove={handleRemove} />;
-      case 'FRAME':
-        return (
-          <FramesForm
-            onSave={handleSave}
-            onRemove={handleRemove}
-            baseBroodFrames={baseBroodFrames}
-            broodFrameCapacity={broodFrameCapacity}
-          />
-        );
-      case 'MAINTENANCE':
-        return <MaintenanceForm onSave={handleSave} onRemove={handleRemove} />;
-      case 'NOTE':
-        return <NoteForm onSave={handleSave} onRemove={handleRemove} />;
-      case 'STATUS_CHANGE':
-        return (
-          <StatusChangeForm
-            onSave={handleSave}
-            onRemove={handleRemove}
-            currentStatus={hiveStatus}
-          />
-        );
-      default:
-        return null;
-    }
-  }, [
-    selectedAction,
-    handleSave,
-    handleRemove,
+  const editorContext: ActionEditorContext = {
+    onSave: handleSave,
+    onRemove: handleRemove,
     baseBroodFrames,
     broodFrameCapacity,
     hiveStatus,
-  ]);
-
-  const renderActionView = (action: ActionType): ReactNode => {
-    switch (action.type) {
-      case 'FEEDING':
-        return (
-          <FeedingView
-            key="feeding"
-            onSave={handleSave}
-            action={action}
-            onRemove={handleRemove}
-          />
-        );
-      case 'TREATMENT':
-        return (
-          <TreatmentView
-            key="treatment"
-            onSave={handleSave}
-            action={action}
-            onRemove={handleRemove}
-          />
-        );
-      case 'VARROA_COUNT':
-        return (
-          <VarroaCountView
-            key="varroa-count"
-            onSave={handleSave}
-            action={action}
-            onRemove={handleRemove}
-          />
-        );
-      case 'FRAME':
-        return (
-          <FramesView
-            key="frames"
-            onSave={handleSave}
-            action={action}
-            onRemove={handleRemove}
-            baseBroodFrames={baseBroodFrames}
-            broodFrameCapacity={broodFrameCapacity}
-          />
-        );
-      case 'MAINTENANCE':
-        return (
-          <MaintenanceView
-            key="maintenance"
-            onSave={handleSave}
-            action={action}
-            onRemove={handleRemove}
-          />
-        );
-      case 'NOTE':
-        return (
-          <NoteView
-            key="note"
-            onSave={handleSave}
-            action={action}
-            onRemove={handleRemove}
-          />
-        );
-      case 'STATUS_CHANGE':
-        return (
-          <StatusChangeView
-            key="status-change"
-            onSave={handleSave}
-            action={action}
-            onRemove={handleRemove}
-            currentStatus={hiveStatus}
-          />
-        );
-      case 'OTHER':
-        return (
-          <NoteView
-            key="other"
-            onSave={handleSave}
-            action={{ type: 'NOTE', notes: action.notes }}
-            onRemove={() => handleRemove('OTHER')}
-          />
-        );
-      default:
-        return null;
-    }
   };
 
   return (
     <div
       className={cn(
         'rounded-md p-3 transition-colors',
-        isPending &&
-          'border border-blue-200 bg-blue-50/40 dark:border-blue-900 dark:bg-blue-950/20',
+        isPending && 'border border-info/30 bg-info-muted/40',
       )}
     >
       <h3 className="my-4 flex items-center gap-2 text-lg font-medium">
@@ -479,7 +433,6 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
             <AiActionSuggestionCard
               key={suggestion.field}
               suggestion={suggestion}
-              t={t}
               onAccept={onAcceptSuggestion}
               onDismiss={onDismissSuggestion}
             />
@@ -492,21 +445,19 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
           data-test={TEST_SELECTORS.ACTION_BUTTONS}
           className="flex flex-wrap gap-2"
         >
-          {availableActionTypes.map(({ id, Icon }) => {
-            if (visibleActionTypes.has(id)) return null;
+          {availableActionTypes.map(type => {
+            if (visibleActionTypes.has(type)) return null;
+            const { Icon, labelKey } = getActionMeta(type);
 
             return (
               <Button
                 size="sm"
                 type="button"
-                onClick={e => {
-                  e.preventDefault();
-                  setSelectedAction(id);
-                }}
-                key={id}
+                onClick={() => setSelectedAction(type)}
+                key={type}
               >
-                <Icon size={16} />
-                {actionLabels[id] ?? id}
+                <Icon className="size-4" />
+                {t(labelKey)}
               </Button>
             );
           })}
@@ -523,10 +474,14 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
         </div>
       )}
 
-      {renderActionForm && <div>{renderActionForm}</div>}
+      {selectedAction && (
+        <NewActionForm type={selectedAction} {...editorContext} />
+      )}
 
       {formState.errors.actions && (
-        <div className="text-red-500">{formState.errors.actions.message}</div>
+        <div className="text-destructive">
+          {formState.errors.actions.message}
+        </div>
       )}
 
       <div
@@ -537,7 +492,10 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
           .filter(a => a.type !== 'BOX_CONFIGURATION') // rendered via BoxConfigurationAction above
           .map((action, index) => (
             <div key={`${action.type}-${index}`}>
-              {renderActionView(action as ActionType)}
+              <SavedActionView
+                action={action as ActionType}
+                {...editorContext}
+              />
             </div>
           ))}
       </div>

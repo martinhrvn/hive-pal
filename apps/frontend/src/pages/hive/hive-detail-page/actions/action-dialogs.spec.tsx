@@ -70,6 +70,20 @@ test.describe('Add action dialog (#230)', () => {
     await expect.poll(() => saved).toEqual(['2026-06-08T17:45:00.000Z']);
   });
 
+  test('offers no box configuration (that belongs to the configurator)', async ({
+    page,
+    mount,
+  }) => {
+    await mount('pages/hive/hive-detail-page/actions/action-dialogs/AddAction');
+
+    await expect(
+      new ActionsSectionPageObject(page).getAction('Note'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Box Configuration' }),
+    ).toHaveCount(0);
+  });
+
   test('the time can be set explicitly', async ({ page, mount }) => {
     const saved = await captureSavedDate(page, 'POST');
     await mount('pages/hive/hive-detail-page/actions/action-dialogs/AddAction');
@@ -149,5 +163,37 @@ test.describe('Varroa count (#349)', () => {
           },
         }),
       ]);
+  });
+
+  test('Save stays disabled until the count can be worked out', async ({
+    page,
+    mount,
+  }) => {
+    // Opened straight on the varroa form, as from the hive sidebar.
+    await mount(
+      'pages/hive/hive-detail-page/actions/action-dialogs/AddVarroaCount',
+    );
+
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(save).toBeDisabled();
+    await page.getByRole('checkbox', { name: 'Natural drop' }).click();
+    await expect(save).toBeDisabled();
+    await page.getByLabel('Mites counted').fill('12');
+    // Board days prefill to 3: 12 mites → 4/day.
+    await expect(page.getByTestId('varroa-load')).toContainText('4');
+    await expect(save).toBeEnabled();
+  });
+
+  test('Other gets no prefill', async ({ page, mount }) => {
+    await mount(
+      'pages/hive/hive-detail-page/actions/action-dialogs/AddVarroaCount',
+    );
+
+    await page.getByRole('checkbox', { name: 'Other' }).click();
+    await expect(page.getByLabel('Bees in the sample')).toHaveValue('');
+    await page.getByLabel('Mites counted').fill('5');
+    await expect(
+      page.getByRole('button', { name: 'Save', exact: true }),
+    ).toBeDisabled();
   });
 });

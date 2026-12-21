@@ -118,6 +118,7 @@ export const StatusChangeForm: React.FC<StatusChangeActionProps> = ({
       <div className="flex justify-end">
         {toStatus && (
           <Button
+            type="button"
             onClick={e => {
               e.preventDefault();
               onSave({

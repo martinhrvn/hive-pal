@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AlertTriangle } from 'lucide-react';
 import {
   DEFAULT_VARROA_SAMPLE_SIZE,
   type MiteCountMethod,
@@ -38,6 +39,15 @@ type VarroaCountActionProps = {
   onRemove: (action: 'VARROA_COUNT') => void;
 };
 
+// OTHER has no typical sample or board, so it gets no prefill.
+const defaultSampleSize = (method: MiteCountMethod | null): number | null =>
+  method && method !== 'NATURAL_DROP' && method !== 'OTHER'
+    ? DEFAULT_VARROA_SAMPLE_SIZE
+    : null;
+
+const defaultDays = (method: MiteCountMethod | null): number | null =>
+  method === 'NATURAL_DROP' ? DEFAULT_BOARD_DAYS : null;
+
 const isAboveThreshold = (load: ReturnType<typeof varroaLoad>): boolean =>
   load?.unit === 'PERCENT' && load.value >= VARROA_TREATMENT_THRESHOLD_PERCENT;
 
@@ -51,22 +61,28 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
     action?.method ?? null,
   );
   const [mites, setMites] = useState<number | null>(action?.mites ?? null);
-  const [sampleSize, setSampleSize] = useState<number | null>(
-    action?.sampleSize ?? DEFAULT_VARROA_SAMPLE_SIZE,
+  // undefined = not touched yet, so the method's default applies; null = the
+  // user cleared the field.
+  const [sampleSize, setSampleSize] = useState<number | null | undefined>(
+    action?.sampleSize ?? undefined,
   );
-  const [days, setDays] = useState<number | null>(
-    action?.days ?? DEFAULT_BOARD_DAYS,
+  const [days, setDays] = useState<number | null | undefined>(
+    action?.days ?? undefined,
   );
   const [notes, setNotes] = useState<string>(action?.notes ?? '');
 
+  const isOther = method === 'OTHER';
   const usesSample = method !== null && method !== 'NATURAL_DROP';
-  const usesDays = method === 'NATURAL_DROP' || method === 'OTHER';
-  // OTHER takes whichever of sample size or days applies; send only the one
-  // the count is normalised by.
-  const payloadSampleSize = usesSample ? sampleSize : null;
+  const usesDays = method === 'NATURAL_DROP' || isOther;
+  const effectiveSample =
+    sampleSize === undefined ? defaultSampleSize(method) : sampleSize;
+  const effectiveDays = days === undefined ? defaultDays(method) : days;
+  // OTHER uses the sample size when given, else the days; only the one the
+  // count is normalised by is sent.
+  const payloadSampleSize = usesSample ? effectiveSample : null;
   const payloadDays =
-    method === 'NATURAL_DROP' || (method === 'OTHER' && !sampleSize)
-      ? days
+    method === 'NATURAL_DROP' || (isOther && !effectiveSample)
+      ? effectiveDays
       : null;
 
   const load =
@@ -86,8 +102,13 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
       </h3>
 
       <div className="flex flex-col gap-3 md:col-span-2">
-        <span>{t('common:varroa.method')}</span>
-        <div className="flex flex-wrap gap-3" data-test="varroa-method">
+        <span id={`${id}-method`}>{t('common:varroa.method')}</span>
+        <div
+          role="group"
+          aria-labelledby={`${id}-method`}
+          className="flex flex-wrap gap-3"
+          data-test="varroa-method"
+        >
           {MITE_COUNT_METHODS.map(m => (
             <Pill
               key={m}
@@ -128,11 +149,13 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
                 id={`${id}-sample`}
                 name="varroa-sample-size"
                 min={1}
-                value={sampleSize}
+                value={effectiveSample}
                 onChange={setSampleSize}
               />
               <span className="text-xs text-muted-foreground">
-                {t('common:varroa.sampleSizeHint')}
+                {isOther
+                  ? t('common:varroa.otherHint')
+                  : t('common:varroa.sampleSizeHint')}
               </span>
             </div>
           )}
@@ -144,12 +167,14 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
                 id={`${id}-days`}
                 name="varroa-days"
                 min={1}
-                value={days}
+                value={effectiveDays}
                 onChange={setDays}
               />
-              <span className="text-xs text-muted-foreground">
-                {t('common:varroa.daysHint')}
-              </span>
+              {!isOther && (
+                <span className="text-xs text-muted-foreground">
+                  {t('common:varroa.daysHint')}
+                </span>
+              )}
             </div>
           )}
 
@@ -157,20 +182,25 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
             <div
               data-test="varroa-load"
               className={cn(
-                'rounded-md border px-3 py-2 text-sm md:col-span-2',
+                'flex items-start gap-2 rounded-md border px-3 py-2 text-sm md:col-span-2',
                 isAboveThreshold(load)
-                  ? 'border-destructive/40 bg-destructive/10 text-destructive'
+                  ? 'border-destructive/40 bg-destructive/10 text-destructive-foreground'
                   : 'bg-muted/40',
               )}
             >
-              <span className="font-medium">{formatVarroaLoad(load, t)}</span>
               {isAboveThreshold(load) && (
-                <span className="ml-2">
-                  {t('common:varroa.aboveThreshold', {
-                    threshold: VARROA_TREATMENT_THRESHOLD_PERCENT,
-                  })}
-                </span>
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
               )}
+              <span>
+                <span className="font-medium">{formatVarroaLoad(load, t)}</span>
+                {isAboveThreshold(load) && (
+                  <span className="ml-2">
+                    {t('common:varroa.aboveThreshold', {
+                      threshold: VARROA_TREATMENT_THRESHOLD_PERCENT,
+                    })}
+                  </span>
+                )}
+              </span>
             </div>
           )}
         </>
@@ -189,23 +219,23 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
       </div>
 
       <div className="flex justify-end md:col-span-2">
-        {method && mites !== null && load && (
-          <Button
-            onClick={e => {
-              e.preventDefault();
-              onSave({
-                type: 'VARROA_COUNT',
-                method,
-                mites,
-                sampleSize: payloadSampleSize,
-                days: payloadDays,
-                notes: notes.trim() || undefined,
-              });
-            }}
-          >
-            {t('inspection:form.actions.save')}
-          </Button>
-        )}
+        <Button
+          type="button"
+          disabled={!method || mites === null || !load}
+          onClick={() => {
+            if (!method || mites === null || !load) return;
+            onSave({
+              type: 'VARROA_COUNT',
+              method,
+              mites,
+              sampleSize: payloadSampleSize,
+              days: payloadDays,
+              notes: notes.trim() || undefined,
+            });
+          }}
+        >
+          {t('inspection:form.actions.save')}
+        </Button>
       </div>
     </div>
   );

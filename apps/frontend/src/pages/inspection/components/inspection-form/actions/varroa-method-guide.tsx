@@ -39,7 +39,7 @@ export const VarroaMethodGuide = ({ method }: { method: MiteCountMethod }) => {
       className="rounded-md border bg-muted/30 text-sm md:col-span-2"
       data-test="varroa-method-guide"
     >
-      <CollapsibleTrigger className="group flex w-full items-center gap-2 px-3 py-2 text-left font-medium">
+      <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-md px-3 py-2 text-left font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Info className="size-4 shrink-0 text-muted-foreground" />
         <span className="flex-1">
           {t('varroa.guide.title', { method: varroaMethodLabel(method, t) })}

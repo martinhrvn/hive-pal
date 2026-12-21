@@ -40,7 +40,7 @@ import {
   useHive,
   useWeatherForDate,
   useUpsertInspection,
-  varroaCountFormData,
+  actionResponseToFormData,
 } from '@/api/hooks';
 import { ActionType, InspectionStatus } from 'shared-schemas';
 import { mapWeatherConditionToForm } from '@/utils/weather-mapping';
@@ -139,103 +139,9 @@ export const InspectionForm: React.FC<InspectionFormProps> = ({
       isAllDay: inspection?.isAllDay ?? newInspectionDefaults?.isAllDay ?? true,
       // Cast: RHF types defaultValues as DeepPartial, which makes the action
       // discriminant (`type`) optional and breaks discriminated-union narrowing.
-      // The mapping below produces correctly-shaped action objects at runtime.
-      actions: (inspection?.actions?.map(action => {
-        if (action.details.type === ActionType.FEEDING) {
-          const details = action.details;
-          return {
-            type: ActionType.FEEDING,
-            notes: action.notes ?? '',
-            feedType: details.feedType,
-            quantity: details.amount,
-            unit: details.unit,
-            concentration: details.concentration ?? '',
-            feedTypeId: details.feedTypeId,
-            enteredAmount: details.enteredAmount,
-            enteredUnit: details.enteredUnit,
-            amountG: details.amountG,
-            density: details.density,
-            sugarContent: details.sugarContent,
-            sugarG: details.sugarG,
-            waterAddedMl: details.waterAddedMl,
-          };
-        }
-
-        if (action.details.type === ActionType.TREATMENT) {
-          const details = action.details;
-          return {
-            type: ActionType.TREATMENT,
-            notes: action.notes ?? '',
-            amount: details.quantity,
-            treatmentType: details.product,
-            productId: details.productId ?? null,
-            unit: details.unit,
-            miteCountMethod: details.miteCountMethod ?? null,
-            miteCountBefore: details.miteCountBefore ?? null,
-            miteCountAfter: details.miteCountAfter ?? null,
-            miteSampleSize: details.miteSampleSize ?? null,
-          };
-        }
-
-        if (action.details.type === ActionType.VARROA_COUNT) {
-          return varroaCountFormData(action.details, action.notes);
-        }
-
-        if (action.details.type === ActionType.FRAME) {
-          const details = action.details;
-          return {
-            type: ActionType.FRAME,
-            notes: action.notes ?? '',
-            frames: details.quantity,
-          };
-        }
-
-        if (action.details.type === ActionType.MAINTENANCE) {
-          const details = action.details;
-          return {
-            type: ActionType.MAINTENANCE,
-            notes: action.notes ?? '',
-            component: details.component,
-            status: details.status,
-          };
-        }
-
-        if (action.details.type === ActionType.NOTE) {
-          const details = action.details;
-          return {
-            type: ActionType.NOTE,
-            notes: details.content || action.notes || '',
-          };
-        }
-
-        if (action.details.type === ActionType.STATUS_CHANGE) {
-          const details = action.details;
-          return {
-            type: ActionType.STATUS_CHANGE,
-            notes: action.notes ?? '',
-            toStatus: details.toStatus,
-          };
-        }
-
-        if (action.details.type === ActionType.BOX_CONFIGURATION) {
-          const details = action.details;
-          return {
-            type: ActionType.BOX_CONFIGURATION,
-            boxesAdded: details.boxesAdded,
-            boxesRemoved: details.boxesRemoved,
-            framesAdded: details.framesAdded,
-            framesRemoved: details.framesRemoved,
-            totalBoxes: details.totalBoxes,
-            totalFrames: details.totalFrames,
-            boxesSummary: details.boxes,
-          };
-        }
-
-        return {
-          type: ActionType.OTHER,
-          notes: action.notes || '',
-        };
-      }) || []) as InspectionFormData['actions'],
+      // actionResponseToFormData produces correctly-shaped actions at runtime.
+      actions: (inspection?.actions?.map(actionResponseToFormData) ??
+        []) as InspectionFormData['actions'],
       weights: (inspection?.weights?.map(w => {
         const display = formatWeightDisplay(w.value);
         return {

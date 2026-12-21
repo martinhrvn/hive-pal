@@ -1,91 +1,18 @@
 // Renders an inspection's beekeeping actions (feeding, treatment, frames, …) as
-// compact, colour-coded chips — one per distinct action type, deduplicated with
-// a ×count. Used in the inspections table's "Actions" column.
-import {
-  Box,
-  Bug,
-  ClipboardCheck,
-  Droplet,
-  Grid,
-  MessageSquare,
-  Pill,
-  Scale,
-  Wrench,
-} from 'lucide-react';
+// compact chips in the shared action colours (lib/action-meta), one per
+// distinct action type with a ×count. Used in the inspections table.
+import { Scale } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ActionResponse, ActionType } from 'shared-schemas';
 import { cn } from '@/lib/utils';
+import {
+  actionChipClass,
+  getActionMeta,
+  toneChipClass,
+} from '@/lib/action-meta';
 
-type ActionVisual = {
-  Icon: React.ComponentType<{ className?: string }>;
-  tone: string;
-};
-
-const FALLBACK_VISUAL: ActionVisual = {
-  Icon: ClipboardCheck,
-  tone: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
-};
-
-const FALLBACK_LABEL_KEY = 'actionTypes.other';
-
-// Icon + colour tone per action type (mirrors the inspection detail actions
-// card). Partial so action types added to the enum later fall back gracefully
-// instead of breaking the build.
-const ACTION_TYPE_VISUAL: Partial<Record<ActionType, ActionVisual>> = {
-  [ActionType.FEEDING]: {
-    Icon: Droplet,
-    tone: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300',
-  },
-  [ActionType.TREATMENT]: {
-    Icon: Pill,
-    tone: 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300',
-  },
-  [ActionType.VARROA_COUNT]: {
-    Icon: Bug,
-    tone: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
-  },
-  [ActionType.FRAME]: {
-    Icon: Grid,
-    tone: 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
-  },
-  [ActionType.HARVEST]: {
-    Icon: ClipboardCheck,
-    tone: 'bg-yellow-50 text-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-300',
-  },
-  [ActionType.BOX_CONFIGURATION]: {
-    Icon: Box,
-    tone: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
-  },
-  [ActionType.MAINTENANCE]: {
-    Icon: Wrench,
-    tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
-  },
-  [ActionType.NOTE]: {
-    Icon: MessageSquare,
-    tone: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
-  },
-  [ActionType.OTHER]: {
-    Icon: ClipboardCheck,
-    tone: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
-  },
-};
-
-const ACTION_TYPE_LABEL_KEY: Partial<Record<ActionType, string>> = {
-  [ActionType.FEEDING]: 'actionTypes.feeding',
-  [ActionType.TREATMENT]: 'actionTypes.treatment',
-  [ActionType.VARROA_COUNT]: 'actionTypes.varroaCount',
-  [ActionType.FRAME]: 'actionTypes.frame',
-  [ActionType.HARVEST]: 'actionTypes.harvest',
-  [ActionType.BOX_CONFIGURATION]: 'actionTypes.boxConfiguration',
-  [ActionType.MAINTENANCE]: 'actionTypes.maintenance',
-  [ActionType.NOTE]: 'actionTypes.note',
-  [ActionType.OTHER]: 'actionTypes.other',
-};
-
-// Weighings are captured as measurements (not actions), but are shown in the
-// same column so a recorded weighing is visible at a glance next to the actions.
-const WEIGHING_TONE =
-  'bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300';
+const CHIP_CLASS =
+  'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs whitespace-nowrap';
 
 /**
  * Renders the actions recorded in an inspection as compact chips, one per
@@ -116,31 +43,18 @@ export const ActionTypeBadges = ({
   return (
     <div className="flex flex-wrap gap-1">
       {[...counts.entries()].map(([type, count]) => {
-        const visual = ACTION_TYPE_VISUAL[type] ?? FALLBACK_VISUAL;
-        const { Icon } = visual;
-        const labelKey = ACTION_TYPE_LABEL_KEY[type] ?? FALLBACK_LABEL_KEY;
+        const { Icon, labelKey } = getActionMeta(type);
         return (
-          <span
-            key={type}
-            className={cn(
-              'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs whitespace-nowrap',
-              visual.tone,
-            )}
-          >
-            <Icon className="h-3 w-3 shrink-0" />
+          <span key={type} className={cn(CHIP_CLASS, actionChipClass(type))}>
+            <Icon className="size-3 shrink-0" aria-hidden />
             {t(labelKey)}
             {count > 1 && <span className="tabular-nums">×{count}</span>}
           </span>
         );
       })}
       {weightCount > 0 && (
-        <span
-          className={cn(
-            'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs whitespace-nowrap',
-            WEIGHING_TONE,
-          )}
-        >
-          <Scale className="h-3 w-3 shrink-0" />
+        <span className={cn(CHIP_CLASS, toneChipClass('neutral'))}>
+          <Scale className="size-3 shrink-0" aria-hidden />
           {t('actionTypes.weighing')}
           {weightCount > 1 && (
             <span className="tabular-nums">×{weightCount}</span>

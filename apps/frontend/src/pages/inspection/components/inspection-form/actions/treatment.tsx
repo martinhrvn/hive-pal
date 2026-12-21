@@ -338,7 +338,7 @@ export const TreatmentForm: React.FC<TreatmentActionProps> = ({
 
       <div className="col-span-2 flex justify-end">
         {isValid && (
-          <Button onClick={handleSave} data-test="treatment-save">
+          <Button type="button" onClick={handleSave} data-test="treatment-save">
             {t('inspection:form.actions.save')}
           </Button>
         )}

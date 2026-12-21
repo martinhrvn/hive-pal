@@ -615,9 +615,12 @@
       "sugarEquivalent": " (≈ {{kg}} kg sugar)",
       "treatment": "Treatment",
       "treatedWith": "Treated with {{product}} ({{quantity}} {{unit}})",
+      "treatedWithProduct": "Treated with {{product}}",
       "frameManagement": "Frame management",
       "addedFrames_one": "Added {{count}} frame",
       "addedFrames_other": "Added {{count}} frames",
+      "removedFrames_one": "Removed {{count}} frame",
+      "removedFrames_other": "Removed {{count}} frames",
       "harvest": "Harvest",
       "harvested": "Harvested {{amount}} {{unit}}",
       "note": "Note",
@@ -2267,6 +2270,15 @@
       "cancel": "Cancel",
       "save": "Save Changes"
     },
+    "summary": {
+      "strength": "Strength {{value}}",
+      "queenSeen": "Queen seen",
+      "actions_one": "{{count}} action",
+      "actions_other": "{{count}} actions",
+      "inspection": "Inspection",
+      "year": "Year {{year}}",
+      "marking": "Mark \"{{marking}}\""
+    },
     "errors": {
       "noHives": "Please select at least one hive",
       "emptyAction": "Add at least one action to send to the queue",
@@ -2669,6 +2681,8 @@
     "maintenance": "Maintenance",
     "note": "Note",
     "other": "Other",
+    "statusChange": "Status change",
+    "split": "Split",
     "weighing": "Weighing",
     "combine": "Combine",
     "varroaCount": "Varroa count"
@@ -2868,6 +2882,7 @@
     "sampleSizeHint": "½ cup of bees is about 300 bees.",
     "days": "Days the board was in",
     "daysHint": "Hive Pal divides the count by the days to get mites per day.",
+    "otherHint": "Uses the sample size if given, otherwise the days.",
     "percent": "{{value}}% infestation",
     "perDay": "{{value}} mites/day",
     "mitesCount_one": "{{count}} mite",
