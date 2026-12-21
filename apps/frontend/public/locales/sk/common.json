@@ -32,6 +32,7 @@
     "actions": "Hromadné pridanie",
     "hivehub": "HiveHub",
     "batchInspections": "Hromadné prehliadky",
+    "bulkInspection": "Tabuľka prehliadok",
     "frameSizes": "Rozmery rámikov",
     "media": "Médiá",
     "workerTokens": "Tokeny workerov",
@@ -1378,7 +1379,9 @@
         "queenOne": "{{count}} matka",
         "queenMany": "{{count}} matiek"
       }
-    }
+    },
+    "inspectionTableHint": "Potrebujete pre každý úľ iné hodnoty?",
+    "inspectionTableLink": "Otvoriť tabuľku prehliadok"
   },
   "marketing": {
     "toolsIndex": {

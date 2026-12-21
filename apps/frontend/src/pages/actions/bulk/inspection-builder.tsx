@@ -1,4 +1,7 @@
 import { forwardRef, useImperativeHandle } from 'react';
+import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { Table2 } from 'lucide-react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { Separator } from '@/components/ui/separator';
 import { ObservationsSection } from '@/pages/inspection/components/inspection-form/observations';
@@ -32,6 +35,7 @@ const isPayloadEmpty = (payload: BulkInspectionPayload): boolean => {
 };
 
 export const InspectionBuilder = forwardRef<BuilderHandle>((_, ref) => {
+  const { t } = useTranslation('common');
   const methods = useForm<InspectionFormData>({
     defaultValues: defaultValues as InspectionFormData,
   });
@@ -80,6 +84,18 @@ export const InspectionBuilder = forwardRef<BuilderHandle>((_, ref) => {
   return (
     <FormProvider {...methods}>
       <form onSubmit={e => e.preventDefault()} className="space-y-4">
+        <p className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <Table2 className="size-4 shrink-0" />
+          <span>
+            {t('bulkAdd.inspectionTableHint')}{' '}
+            <Link
+              to="/inspections/bulk"
+              className="font-medium text-foreground hover:underline"
+            >
+              {t('bulkAdd.inspectionTableLink')}
+            </Link>
+          </span>
+        </p>
         <WeatherSection />
         <Separator />
         {/* Subjective mode: exposes cappedBrood/uncappedBrood/honeyStores/

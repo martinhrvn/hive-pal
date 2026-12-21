@@ -147,6 +147,7 @@
     "mobileInspection": "Mobile Inspection",
     "audioInspection": "Audio Inspection",
     "scheduleInspection": "Schedule Inspection",
+    "bulkInspection": "Bulk Inspection",
     "refreshData": "Refresh Data",
     "exportCSV": "Export to CSV",
     "printList": "Print List",
@@ -792,6 +793,38 @@
       "saveAndFinish": "Save and Finish",
       "skipTitle": "Skip this hive?",
       "skipDescription": "This hive will be moved to the end of the queue. You can inspect it later in this batch."
+    }
+  },
+  "bulk": {
+    "title": "Bulk inspection",
+    "subtitle": "One row per hive. Date, time and weather apply to every inspection; only the rows you fill in are saved.",
+    "apiary": "Apiary",
+    "noApiary": "You have no apiary you can record inspections in.",
+    "noHives": "This apiary has no active hives.",
+    "columns": "Columns",
+    "columnsLabel": "Show columns",
+    "weather": {
+      "auto": "From weather data",
+      "reset": "Use weather data"
+    },
+    "row": {
+      "saved": "Saved",
+      "failed": "Not saved",
+      "clear": "Clear the row for {{hive}}",
+      "lastInspected": "Last: {{date}}"
+    },
+    "summary": "Filled in: {{count}} of {{total}} hives",
+    "clear": "Clear sheet",
+    "undo": "Undo",
+    "save_one": "Save {{count}} inspection",
+    "save_other": "Save {{count}} inspections",
+    "saveNone": "Save inspections",
+    "saving": "Saving…",
+    "toast": {
+      "saved_one": "Saved {{count}} inspection",
+      "saved_other": "Saved {{count}} inspections",
+      "partial": "Saved {{saved}}, {{failed}} failed. Failed rows stay in the table.",
+      "cleared": "Sheet cleared"
     }
   }
 }

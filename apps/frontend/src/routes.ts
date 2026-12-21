@@ -108,6 +108,7 @@ export default [
         'inspections/schedule',
         'route-modules/app/inspections/schedule.tsx',
       ),
+      route('inspections/bulk', 'route-modules/app/inspections/bulk.tsx'),
       route('inspections/:id/edit', 'route-modules/app/inspections/edit.tsx'),
     ]),
 

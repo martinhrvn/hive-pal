@@ -66,6 +66,7 @@
     "hivehub": "HiveHub",
     "treatmentProducts": "Treatment products",
     "batchInspections": "Batch Inspections",
+    "bulkInspection": "Bulk Inspection",
     "frameSizes": "Frame Sizes",
     "media": "Media",
     "workerTokens": "Worker Tokens",
@@ -2301,7 +2302,9 @@
         "queenOne": "{{count}} queen",
         "queenMany": "{{count}} queens"
       }
-    }
+    },
+    "inspectionTableHint": "Need different values for each hive?",
+    "inspectionTableLink": "Open bulk inspection"
   },
   "marketing": {
     "nav": {

@@ -7,6 +7,7 @@ import {
   CalendarPlus,
   HistoryIcon,
   ClipboardCheckIcon,
+  Table2,
 } from 'lucide-react';
 
 import {
@@ -57,6 +58,14 @@ export const InspectionActionSidebar: React.FC<
             label={t('inspection:actions.scheduleInspection')}
             onClick={() => navigate('/inspections/schedule')}
             tooltip={t('inspection:actions.scheduleInspection')}
+          />
+        )}
+        {canEdit && (
+          <MenuItemButton
+            icon={<Table2 className="h-4 w-4" />}
+            label={t('inspection:actions.bulkInspection')}
+            onClick={() => navigate('/inspections/bulk')}
+            tooltip={t('inspection:actions.bulkInspection')}
           />
         )}
         <RefreshButton
