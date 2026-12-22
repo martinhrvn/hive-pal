@@ -70,6 +70,20 @@ test.describe('Add action dialog (#230)', () => {
     await expect.poll(() => saved).toEqual(['2026-06-08T17:45:00.000Z']);
   });
 
+  test('offers no box configuration (that belongs to the configurator)', async ({
+    page,
+    mount,
+  }) => {
+    await mount('pages/hive/hive-detail-page/actions/action-dialogs/AddAction');
+
+    await expect(
+      new ActionsSectionPageObject(page).getAction('Note'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Box Configuration' }),
+    ).toHaveCount(0);
+  });
+
   test('the time can be set explicitly', async ({ page, mount }) => {
     const saved = await captureSavedDate(page, 'POST');
     await mount('pages/hive/hive-detail-page/actions/action-dialogs/AddAction');
@@ -104,4 +118,82 @@ test('a split saves only its date and edited notes', async ({
     .toEqual([
       { date: '2026-06-10T09:00:00.000Z', notes: 'Moved 4 brood frames' },
     ]);
+});
+
+test.describe('Varroa count (#349)', () => {
+  test('records an alcohol wash as % infestation', async ({ page, mount }) => {
+    const saved: unknown[] = [];
+    await page.route('**/api/actions**', async route => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      saved.push(body);
+      await route.fulfill({ json: { id: 'action-1', ...body } });
+    });
+    await mount('pages/hive/hive-detail-page/actions/action-dialogs/AddAction');
+
+    await new ActionsSectionPageObject(page).selectAction('Varroa count');
+    await page.getByRole('checkbox', { name: 'Alcohol wash' }).click();
+
+    // The how-to is folded until asked for.
+    const guide = page.getByTestId('varroa-method-guide');
+    await expect(guide.getByText(/70% alcohol/)).toBeHidden();
+    await guide.getByRole('button', { name: /How it's done/ }).click();
+    await expect(guide.getByText(/70% alcohol/)).toBeVisible();
+
+    await expect(page.getByLabel('Bees in the sample')).toHaveValue('300');
+    await page.getByLabel('Mites counted').fill('9');
+    await expect(page.getByTestId('varroa-load')).toContainText(
+      '3% infestation',
+    );
+    await page.screenshot({ path: 'test-results/varroa-count-form.png' });
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('button', { name: 'Save Actions' }).click();
+
+    await expect
+      .poll(() => saved)
+      .toEqual([
+        expect.objectContaining({
+          type: 'VARROA_COUNT',
+          details: {
+            type: 'VARROA_COUNT',
+            method: 'ALCOHOL_WASH',
+            mites: 9,
+            sampleSize: 300,
+            days: null,
+          },
+        }),
+      ]);
+  });
+
+  test('Save stays disabled until the count can be worked out', async ({
+    page,
+    mount,
+  }) => {
+    // Opened straight on the varroa form, as from the hive sidebar.
+    await mount(
+      'pages/hive/hive-detail-page/actions/action-dialogs/AddVarroaCount',
+    );
+
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(save).toBeDisabled();
+    await page.getByRole('checkbox', { name: 'Natural drop' }).click();
+    await expect(save).toBeDisabled();
+    await page.getByLabel('Mites counted').fill('12');
+    // Board days prefill to 3: 12 mites → 4/day.
+    await expect(page.getByTestId('varroa-load')).toContainText('4');
+    await expect(save).toBeEnabled();
+  });
+
+  test('Other gets no prefill', async ({ page, mount }) => {
+    await mount(
+      'pages/hive/hive-detail-page/actions/action-dialogs/AddVarroaCount',
+    );
+
+    await page.getByRole('checkbox', { name: 'Other' }).click();
+    await expect(page.getByLabel('Bees in the sample')).toHaveValue('');
+    await page.getByLabel('Mites counted').fill('5');
+    await expect(
+      page.getByRole('button', { name: 'Save', exact: true }),
+    ).toBeDisabled();
+  });
 });

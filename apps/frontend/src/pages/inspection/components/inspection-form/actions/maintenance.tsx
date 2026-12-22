@@ -143,6 +143,7 @@ export const MaintenanceForm: React.FC<MaintenanceActionProps> = ({
       <div className="lg:col-span-2 flex justify-end">
         {component && status && (
           <Button
+            type="button"
             onClick={e => {
               e.preventDefault();
               onSave({

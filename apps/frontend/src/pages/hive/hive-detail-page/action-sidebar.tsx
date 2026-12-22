@@ -12,8 +12,10 @@ import {
   Split,
   Merge,
   Scale,
+  Bug,
 } from 'lucide-react';
 import { bee } from '@lucide/lab';
+import { ActionType } from 'shared-schemas';
 import { useTranslation } from 'react-i18next';
 
 import { SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
@@ -35,6 +37,7 @@ import { SplitWizard } from './split/split-wizard';
 import { CombineWizard } from './combine/combine-wizard';
 import { DeleteHivePermanently } from './delete-hive-permanently';
 import { RecordWeighingDialog } from './record-weighing-dialog';
+import { AddActionDialog } from './actions/add-action-dialog';
 
 type ActionSideBarProps = {
   hiveId?: string;
@@ -55,6 +58,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
   const [combineOpen, setCombineOpen] = useState(false);
   const canCombine = hive?.status === 'ACTIVE' || hive?.status === 'INACTIVE';
   const [weighingOpen, setWeighingOpen] = useState(false);
+  const [varroaOpen, setVarroaOpen] = useState(false);
 
   const deleteDialog = useDeleteDialog(
     () => {
@@ -103,7 +107,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
         >
           {canEdit && (
             <MenuItemButton
-              icon={<PlusCircle className="h-4 w-4" />}
+              icon={<PlusCircle className="size-4" />}
               label={t('inspection:actions.addInspection', {
                 defaultValue: 'Add Inspection',
               })}
@@ -127,7 +131,16 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           )}
           {canEdit && (
             <MenuItemButton
-              icon={<Smartphone className="h-4 w-4" />}
+              icon={<Bug className="size-4" />}
+              label={t('hive:actions.recordVarroaCount')}
+              onClick={() => setVarroaOpen(true)}
+              tooltip={t('hive:actions.recordVarroaCount')}
+              disabled={!hiveId}
+            />
+          )}
+          {canEdit && (
+            <MenuItemButton
+              icon={<Smartphone className="size-4" />}
               label={t('inspection:actions.mobileInspection', {
                 defaultValue: 'Mobile Inspection',
               })}
@@ -142,7 +155,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           )}
           {canEdit && (
             <MenuItemButton
-              icon={<Mic className="h-4 w-4" />}
+              icon={<Mic className="size-4" />}
               label={t('inspection:actions.audioInspection', {
                 defaultValue: 'Audio Inspection',
               })}
@@ -157,7 +170,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           )}
           {canEdit && (
             <MenuItemButton
-              icon={<CalendarPlus className="h-4 w-4" />}
+              icon={<CalendarPlus className="size-4" />}
               label={t('inspection:actions.scheduleInspection', {
                 defaultValue: 'Schedule Inspection',
               })}
@@ -169,7 +182,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           )}
           {canEdit && (
             <MenuItemButton
-              icon={<Icon iconNode={bee} className="h-4 w-4" />}
+              icon={<Icon iconNode={bee} className="size-4" />}
               label={t('hive:actions.addQueen', {
                 defaultValue: 'Add Queen',
               })}
@@ -184,7 +197,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           )}
           {canEdit && (
             <MenuItemButton
-              icon={<Split className="h-4 w-4" />}
+              icon={<Split className="size-4" />}
               label={t('hive:actions.splitColony', {
                 defaultValue: 'Split colony',
               })}
@@ -197,7 +210,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           )}
           {canEdit && (
             <MenuItemButton
-              icon={<Merge className="h-4 w-4" />}
+              icon={<Merge className="size-4" />}
               label={t('hive:actions.combineColony')}
               onClick={() => setCombineOpen(true)}
               tooltip={t('hive:actions.combineColony')}
@@ -218,7 +231,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
             title={t('hive:manage.title', { defaultValue: 'Manage Hive' })}
           >
             <MenuItemButton
-              icon={<EditIcon className="h-4 w-4" />}
+              icon={<EditIcon className="size-4" />}
               label={t('hive:edit.title', { defaultValue: 'Edit Hive' })}
               onClick={() => hiveId && navigate(`/hives/${hiveId}/edit`)}
               tooltip={t('hive:edit.title', { defaultValue: 'Edit Hive' })}
@@ -255,7 +268,7 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
               )}
             </SidebarMenuItem>
             <MenuItemButton
-              icon={<TrashIcon className="h-4 w-4" />}
+              icon={<TrashIcon className="size-4" />}
               label={t('hive:manage.removeHive', {
                 defaultValue: 'Remove Hive',
               })}
@@ -307,6 +320,14 @@ export const ActionSideBar: React.FC<ActionSideBarProps> = ({
           hiveBoxes={hive.boxes ?? []}
           open={weighingOpen}
           onOpenChange={setWeighingOpen}
+        />
+      )}
+      {hiveId && (
+        <AddActionDialog
+          hiveId={hiveId}
+          open={varroaOpen}
+          onOpenChange={setVarroaOpen}
+          initialActionType={ActionType.VARROA_COUNT}
         />
       )}
     </div>

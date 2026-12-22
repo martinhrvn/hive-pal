@@ -170,7 +170,8 @@
     "qr": "QR Code",
     "splitColony": "Split colony",
     "combineColony": "Combine colonies",
-    "recordWeighing": "Record weighing"
+    "recordWeighing": "Record weighing",
+    "recordVarroaCount": "Record varroa count"
   },
   "split": {
     "titlePrefix": "Split colony",
@@ -540,6 +541,7 @@
     "createSuccess_one": "Saved {{count}} action.",
     "createSuccess_other": "Saved {{count}} actions.",
     "createError": "There was an error saving the actions. Please try again.",
+    "createPartial": "Saved {{saved}} of {{total}} actions. The rest could not be saved.",
     "updateSuccess": "Action updated successfully",
     "splitUpdateSuccess": "Split updated — both timeline entries were re-dated",
     "updateError": "Failed to update action. Please try again.",
@@ -635,6 +637,17 @@
     "scoreDetails": {
       "title": "Score Details",
       "description": "Individual score components over time"
+    },
+    "varroa": {
+      "title": "Varroa load",
+      "description": "Mite counts over time, with treatments shaded across their duration.",
+      "percentAxis": "% infestation",
+      "perDayAxis": "Mites per day",
+      "percentTab": "% infestation",
+      "perDayTab": "Mites/day",
+      "threshold": "{{threshold}}% treatment threshold",
+      "treatmentLegend": "Purple marks treatments, labelled with the product: a band across the treatment's duration, or a line on the day it started when no duration was recorded.",
+      "noCountsInPeriod": "No varroa counts in this period. Pick a longer period to see earlier counts."
     }
   },
   "feeding": {

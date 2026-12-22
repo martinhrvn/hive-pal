@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -12,18 +13,11 @@ import { Plus } from 'lucide-react';
 import { ActionDateTimeField } from './action-date-time-field';
 import { ActionsSection } from '@/pages/inspection/components/inspection-form/actions';
 import { useCreateAction } from '@/api/hooks/useActions';
-import { treatmentDetails } from '@/api/hooks/useInspections';
-import { CreateStandaloneAction } from 'shared-schemas';
+import { actionDataToCreate } from '@/api/hooks/useInspections';
+import type { CreateAction, CreateStandaloneAction } from 'shared-schemas';
 import { toast } from 'sonner';
 import { useForm, FormProvider, Controller } from 'react-hook-form';
-import type {
-  ActionData,
-  FeedingActionData,
-  TreatmentActionData,
-  FramesActionData,
-  MaintenanceActionData,
-  NoteActionData,
-} from '@/pages/inspection/components/inspection-form/schema';
+import type { ActionData } from '@/pages/inspection/components/inspection-form/schema';
 
 interface AddActionDialogProps {
   hiveId: string;
@@ -31,6 +25,8 @@ interface AddActionDialogProps {
   open?: boolean;
   /** Called when the dialog open state changes (controlled mode) */
   onOpenChange?: (open: boolean) => void;
+  /** Opens with this action type's form already showing. */
+  initialActionType?: ActionData['type'];
 }
 
 interface ActionFormData {
@@ -38,13 +34,106 @@ interface ActionFormData {
   actions: ActionData[];
 }
 
-// A fresh "now" each time, so a reopened dialog doesn't keep a stale time.
-const emptyForm = (): ActionFormData => ({ date: new Date(), actions: [] });
+interface AddActionFormProps {
+  hiveId: string;
+  initialActionType?: ActionData['type'];
+  onDone: () => void;
+}
+
+/**
+ * The dialog body. Mounted per opening, so closing the dialog any way (Esc,
+ * the X, the overlay, Cancel) discards staged actions and a fresh "now" is
+ * used next time.
+ */
+const AddActionForm = ({
+  hiveId,
+  initialActionType,
+  onDone,
+}: AddActionFormProps) => {
+  const { t } = useTranslation(['hive', 'common']);
+  const createAction = useCreateAction();
+  const methods = useForm<ActionFormData>({
+    defaultValues: { date: new Date(), actions: [] },
+  });
+
+  const save = async ({ date, actions }: ActionFormData) => {
+    const payloads = actions
+      .map(actionDataToCreate)
+      .filter((a): a is CreateAction => a !== null)
+      .map((action): CreateStandaloneAction => ({
+        ...action,
+        hiveId,
+        date: date.toISOString(),
+      }));
+
+    if (payloads.length === 0) {
+      toast.error(t('hive:actionDialog.noActions'));
+      return;
+    }
+
+    // Actions are independent records: create them in parallel, and report a
+    // partial failure without discarding the ones that were saved.
+    const results = await Promise.allSettled(
+      payloads.map(data => createAction.mutateAsync(data)),
+    );
+    const failed = results.filter(r => r.status === 'rejected').length;
+    if (failed === 0) {
+      toast.success(
+        t('hive:actionDialog.createSuccess', { count: payloads.length }),
+      );
+      onDone();
+    } else if (failed < payloads.length) {
+      toast.error(
+        t('hive:actionDialog.createPartial', {
+          saved: payloads.length - failed,
+          total: payloads.length,
+        }),
+      );
+      onDone();
+    } else {
+      toast.error(t('hive:actionDialog.createError'));
+    }
+  };
+
+  const isSubmitting = methods.formState.isSubmitting;
+
+  return (
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(save)} className="space-y-6">
+        <Controller
+          name="date"
+          control={methods.control}
+          render={({ field }) => (
+            <ActionDateTimeField
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+        <ActionsSection
+          disableBoxConfig
+          initialSelectedAction={initialActionType}
+        />
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onDone}>
+            {t('common:actions.cancel')}
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting
+              ? t('hive:actionDialog.saving')
+              : t('hive:actionDialog.saveActions')}
+          </Button>
+        </DialogFooter>
+      </form>
+    </FormProvider>
+  );
+};
 
 export const AddActionDialog = ({
   hiveId,
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
+  initialActionType,
 }: AddActionDialogProps) => {
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = controlledOpen !== undefined;
@@ -52,107 +141,14 @@ export const AddActionDialog = ({
   const setOpen = isControlled
     ? (v: boolean) => controlledOnOpenChange?.(v)
     : setInternalOpen;
-  const { t } = useTranslation(['hive', 'common']);
-  const createAction = useCreateAction();
-
-  const methods = useForm<ActionFormData>({ defaultValues: emptyForm() });
-
-  const close = () => {
-    methods.reset(emptyForm());
-    setOpen(false);
-  };
-
-  const handleSave = async () => {
-    const values = methods.getValues();
-    const actions = values.actions || [];
-    const selectedDate = values.date;
-
-    if (actions.length === 0) {
-      toast.error(t('hive:actionDialog.noActions'));
-      return;
-    }
-
-    try {
-      const payloads = actions.map(action => {
-        // Map the action data from the form to the API structure
-        let details: Record<string, unknown>;
-
-        if (action.type === 'FEEDING') {
-          // Feeding: quantity -> amount
-          const feedingAction = action as FeedingActionData;
-          details = {
-            type: 'FEEDING',
-            feedType: feedingAction.feedType,
-            amount: feedingAction.quantity,
-            unit: feedingAction.unit,
-            concentration: feedingAction.concentration,
-            feedTypeId: feedingAction.feedTypeId,
-            enteredAmount: feedingAction.enteredAmount,
-            enteredUnit: feedingAction.enteredUnit,
-            amountG: feedingAction.amountG,
-            density: feedingAction.density,
-            sugarContent: feedingAction.sugarContent,
-            sugarG: feedingAction.sugarG,
-            waterAddedMl: feedingAction.waterAddedMl,
-          };
-        } else if (action.type === 'TREATMENT') {
-          details = treatmentDetails(action as TreatmentActionData);
-        } else if (action.type === 'FRAME') {
-          // Frame: frames -> quantity
-          const frameAction = action as FramesActionData;
-          details = {
-            type: 'FRAME',
-            quantity: frameAction.frames,
-          };
-        } else if (action.type === 'MAINTENANCE') {
-          const maintenanceAction = action as MaintenanceActionData;
-          details = {
-            type: 'MAINTENANCE',
-            component: maintenanceAction.component,
-            status: maintenanceAction.status,
-          };
-        } else if (action.type === 'NOTE') {
-          // Note: store content in notes field
-          const noteAction = action as NoteActionData;
-          details = {
-            type: 'NOTE',
-            content: noteAction.notes,
-          };
-        } else {
-          details = {
-            type: 'OTHER',
-          };
-        }
-
-        const data: CreateStandaloneAction = {
-          hiveId,
-          type: action.type,
-          details: details as CreateStandaloneAction['details'],
-          notes: 'notes' in action ? action.notes : undefined,
-          date: selectedDate.toISOString(),
-        };
-
-        return data;
-      });
-
-      // Actions are independent records, so create them in parallel.
-      await Promise.all(payloads.map(data => createAction.mutateAsync(data)));
-
-      toast.success(
-        t('hive:actionDialog.createSuccess', { count: actions.length }),
-      );
-      close();
-    } catch {
-      toast.error(t('hive:actionDialog.createError'));
-    }
-  };
+  const { t } = useTranslation('hive');
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {!isControlled && (
         <DialogTrigger asChild>
           <Button size="sm">
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus />
             {t('hive:actionDialog.addTrigger')}
           </Button>
         </DialogTrigger>
@@ -161,35 +157,13 @@ export const AddActionDialog = ({
         <DialogHeader>
           <DialogTitle>{t('hive:actionDialog.addTitle')}</DialogTitle>
         </DialogHeader>
-        <FormProvider {...methods}>
-          <form onSubmit={e => e.preventDefault()}>
-            <Controller
-              name="date"
-              control={methods.control}
-              render={({ field }) => (
-                <ActionDateTimeField
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-            <ActionsSection />
-            <div className="flex justify-end gap-2 mt-6">
-              <Button type="button" variant="outline" onClick={close}>
-                {t('common:actions.cancel')}
-              </Button>
-              <Button
-                type="button"
-                onClick={handleSave}
-                disabled={createAction.isPending}
-              >
-                {createAction.isPending
-                  ? t('hive:actionDialog.saving')
-                  : t('hive:actionDialog.saveActions')}
-              </Button>
-            </div>
-          </form>
-        </FormProvider>
+        {open && (
+          <AddActionForm
+            hiveId={hiveId}
+            initialActionType={initialActionType}
+            onDone={() => setOpen(false)}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

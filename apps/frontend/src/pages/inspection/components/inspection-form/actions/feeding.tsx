@@ -394,7 +394,7 @@ export const FeedingForm: React.FC<FeedingActionProps> = ({
 
       <div className="lg:col-span-2 flex justify-end">
         {canSave && (
-          <Button onClick={handleSave}>
+          <Button type="button" onClick={handleSave}>
             {t('inspection:form.actions.save')}
           </Button>
         )}

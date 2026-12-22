@@ -7,6 +7,7 @@ import {
 } from '../hives/box.schema';
 import { hiveStatusSchema } from '../hives/status';
 import { feedEntryUnitSchema, feedTypeIdSchema } from './feeding';
+import { miteCountMethodSchema } from '../treatments/treatment-product.schema';
 
 // Treatment product configuration with default units and quantity requirements
 export const TREATMENT_PRODUCTS = {
@@ -202,6 +203,18 @@ export const combineActionDetailsSchema = z.object({
   boxesMoved: z.int().min(0).optional(),
 });
 
+// Varroa monitoring count outside a treatment. `mites` is the raw count:
+// for NATURAL_DROP the mites on the board after `days`; for a bee sample
+// (SUGAR_ROLL / ALCOHOL_WASH / CO2) the mites in `sampleSize` bees. See
+// varroaLoad() for the normalised % infestation or mites/day.
+export const varroaCountActionDetailsSchema = z.object({
+  type: z.literal(ActionType.VARROA_COUNT),
+  method: miteCountMethodSchema,
+  mites: z.number().nonnegative(),
+  sampleSize: z.int().positive().nullish(),
+  days: z.number().positive().nullish(),
+});
+
 export const otherActionDetailsSchema = z.object({
   type: z.literal(ActionType.OTHER),
 });
@@ -218,6 +231,7 @@ export const actionDetailsSchema = z.discriminatedUnion('type', [
   statusChangeActionDetailsSchema,
   splitActionDetailsSchema,
   combineActionDetailsSchema,
+  varroaCountActionDetailsSchema,
   otherActionDetailsSchema,
 ]);
 
@@ -245,5 +259,8 @@ export type SplitActionDetails = z.infer<typeof splitActionDetailsSchema>;
 export type CombineRole = z.infer<typeof combineRoleSchema>;
 export type OtherQueenFate = z.infer<typeof otherQueenFateSchema>;
 export type CombineActionDetails = z.infer<typeof combineActionDetailsSchema>;
+export type VarroaCountActionDetails = z.infer<
+  typeof varroaCountActionDetailsSchema
+>;
 export type OtherActionDetails = z.infer<typeof otherActionDetailsSchema>;
 export type ActionDetails = z.infer<typeof actionDetailsSchema>;

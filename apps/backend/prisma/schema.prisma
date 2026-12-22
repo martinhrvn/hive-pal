@@ -682,6 +682,7 @@ model Action {
   statusChangeAction StatusChangeAction?
   splitAction     SplitAction?
   combineAction   CombineAction?
+  varroaCountAction VarroaCountAction?
   createdByUserId String?
   createdByUser   User?      @relation("ActionCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
 
@@ -758,6 +759,20 @@ model TreatmentAction {
   miteSampleSize  Int?
 
   @@index([productId])
+}
+
+// Varroa monitoring count, recorded on its own (outside a treatment).
+// NATURAL_DROP: `mites` fallen on the board over `days` -> mites/day.
+// SUGAR_ROLL / ALCOHOL_WASH / CO2: `mites` in a sample of `sampleSize` bees
+// -> % infestation.
+model VarroaCountAction {
+  id         String          @id @default(uuid())
+  actionId   String          @unique
+  action     Action          @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  method     MiteCountMethod
+  mites      Float
+  sampleSize Int?
+  days       Float?
 }
 
 // Physical form of a treatment product (drives how it is applied / how amount is measured).
@@ -1021,6 +1036,7 @@ enum ActionType {
   STATUS_CHANGE
   SPLIT
   COMBINE
+  VARROA_COUNT
   OTHER
 }
 

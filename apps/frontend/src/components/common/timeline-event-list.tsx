@@ -8,25 +8,16 @@ import {
   DropletsIcon,
   ChevronDownIcon,
   FileTextIcon,
-  Package,
-  Pill,
-  Frame,
-  Droplet,
   Crown,
   X,
-  StickyNote,
   AlertCircle,
   Pencil,
   Trash2,
   ClipboardCheck,
   Camera,
-  Wrench,
   MoreVertical,
   CheckCircle,
-  ArrowLeftRight,
   Undo2,
-  Split,
-  Merge,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -48,7 +39,15 @@ import {
   DocumentResponse,
   type ActionDetails,
   reminderObservationSchema,
+  varroaLoad,
 } from 'shared-schemas';
+import { formatVarroaLoad, varroaMethodLabel } from '@/lib/varroa';
+import {
+  type ActionTone,
+  actionTextClass,
+  getActionMeta,
+  maintenanceComponentLabel,
+} from '@/lib/action-meta';
 import {
   getFeedingAmountLabel,
   getFeedTypeLabel,
@@ -203,9 +202,10 @@ const HEXAGON_CLIP =
 // Categorical marker palette: each event kind keeps a recognisable hue.
 type MarkerTone =
   | 'amber'
-  | 'emerald'
+  | 'success'
   | 'rose'
-  | 'sky'
+  | 'info'
+  | 'teal'
   | 'violet'
   | 'orange'
   | 'yellow'
@@ -222,20 +222,25 @@ const markerToneClasses: Record<
     ring: 'bg-honey/25',
     dot: 'bg-honey-muted',
   },
-  emerald: {
-    fill: 'bg-emerald-500 dark:bg-emerald-400',
-    ring: 'bg-emerald-200/60 dark:bg-emerald-500/20',
-    dot: 'bg-emerald-50 dark:bg-emerald-950',
+  success: {
+    fill: 'bg-success',
+    ring: 'bg-success/25',
+    dot: 'bg-success-muted',
   },
   rose: {
     fill: 'bg-rose-500 dark:bg-rose-400',
     ring: 'bg-rose-200/60 dark:bg-rose-500/20',
     dot: 'bg-rose-50 dark:bg-rose-950',
   },
-  sky: {
-    fill: 'bg-sky-600 dark:bg-sky-400',
-    ring: 'bg-sky-200/60 dark:bg-sky-500/20',
-    dot: 'bg-sky-50 dark:bg-sky-950',
+  info: {
+    fill: 'bg-info',
+    ring: 'bg-info/25',
+    dot: 'bg-info-muted',
+  },
+  teal: {
+    fill: 'bg-teal-500 dark:bg-teal-400',
+    ring: 'bg-teal-200/60 dark:bg-teal-500/20',
+    dot: 'bg-teal-50 dark:bg-teal-950',
   },
   violet: {
     fill: 'bg-violet-500 dark:bg-violet-400',
@@ -317,35 +322,16 @@ const pillIconClass = (active: boolean) =>
 const rowActionClass =
   'size-6 text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
 
-const getActionIcon = (action: ActionResponse) => {
-  switch (action.type) {
-    case 'FEEDING':
-      return <Droplet />;
-    case 'TREATMENT':
-      return <Pill />;
-    case 'FRAME':
-      return <Frame />;
-    case 'HARVEST':
-      return <Package />;
-    case 'NOTE':
-      return <StickyNote />;
-    case 'MAINTENANCE':
-      return <Wrench />;
-    case 'STATUS_CHANGE':
-      return <ArrowLeftRight />;
-    case 'SPLIT':
-      return <Split />;
-    case 'COMBINE':
-      return <Merge />;
-    default:
-      return <ActivityIcon />;
-  }
-};
+// Row click is a mouse shortcut only: each row's own Edit button / Open
+// inspection link is the keyboard path, so the row is not made a button
+// (that would nest those controls inside one).
+const clickableRowClass = 'cursor-pointer';
 
 // Label when an action has no (matching) details, e.g. legacy records.
 const FALLBACK_ACTION_LABEL_KEYS: Partial<Record<ActionType, string>> = {
   [ActionType.FEEDING]: 'common:timeline.actionLabel.feeding',
   [ActionType.TREATMENT]: 'common:timeline.actionLabel.treatment',
+  [ActionType.VARROA_COUNT]: 'common:varroa.title',
   [ActionType.FRAME]: 'common:timeline.actionLabel.frameManagement',
   [ActionType.HARVEST]: 'common:timeline.actionLabel.harvest',
   [ActionType.NOTE]: 'common:timeline.actionLabel.note',
@@ -397,15 +383,32 @@ const getDetailsLabel = (
     case 'FEEDING':
       return getFeedingLabel(details, t);
     case 'TREATMENT':
-      return t('common:timeline.actionLabel.treatedWith', {
-        product: details.product,
-        quantity: details.quantity,
-        unit: details.unit,
+      return details.quantity == null
+        ? t('common:timeline.actionLabel.treatedWithProduct', {
+            product: details.product,
+          })
+        : t('common:timeline.actionLabel.treatedWith', {
+            product: details.product,
+            quantity: details.quantity,
+            unit: details.unit,
+          });
+    case 'VARROA_COUNT': {
+      const load = varroaLoad(details);
+      return t('common:timeline.actionLabel.varroaCount', {
+        result: load
+          ? formatVarroaLoad(load, t)
+          : t('common:varroa.mitesCount', { count: details.mites }),
+        method: varroaMethodLabel(details.method, t),
       });
+    }
     case 'FRAME':
-      return t('common:timeline.actionLabel.addedFrames', {
-        count: details.quantity,
-      });
+      return details.quantity < 0
+        ? t('common:timeline.actionLabel.removedFrames', {
+            count: Math.abs(details.quantity),
+          })
+        : t('common:timeline.actionLabel.addedFrames', {
+            count: details.quantity,
+          });
     case 'HARVEST':
       return t('common:timeline.actionLabel.harvested', {
         amount: details.amount,
@@ -431,7 +434,7 @@ const getDetailsLabel = (
         details.status.toLowerCase() === 'cleaned'
           ? 'common:timeline.actionLabel.cleaned'
           : 'common:timeline.actionLabel.replaced',
-        { component: details.component.replace('_', ' ').toLowerCase() },
+        { component: maintenanceComponentLabel(details.component, t) },
       );
     default:
       return null;
@@ -456,33 +459,25 @@ const getEventTone = (event: DecoratedEvent): MarkerTone => {
     if (ins.status === InspectionStatus.CANCELLED) return 'stone';
     return 'amber';
   }
-  if (event.type === 'quick-check') return 'emerald';
+  if (event.type === 'quick-check') return 'success';
   if (event.type === 'photo') return 'violet';
-  if (event.type === 'document') return 'sky';
+  if (event.type === 'document') return 'info';
   if (event.type === 'action') {
     const a = event.data as ActionResponse;
-    switch (a.type) {
-      case 'FEEDING':
-        return 'orange';
-      case 'TREATMENT':
-        return 'rose';
-      case 'HARVEST':
-        return 'yellow';
-      case 'STATUS_CHANGE':
-        return 'sky';
-      default:
-        return 'stone';
-    }
+    return ACTION_MARKER_TONE[getActionMeta(a.type).tone];
   }
   return 'stone';
 };
 
-const actionIconTone: Partial<Record<MarkerTone, string>> = {
-  orange: 'text-orange-600 dark:text-orange-400',
-  rose: 'text-rose-600 dark:text-rose-400',
-  yellow: 'text-yellow-700 dark:text-yellow-400',
-  sky: 'text-sky-600 dark:text-sky-400',
-  stone: 'text-muted-foreground',
+// Action markers follow the shared action colours.
+const ACTION_MARKER_TONE: Record<ActionTone, MarkerTone> = {
+  orange: 'orange',
+  rose: 'rose',
+  yellow: 'yellow',
+  teal: 'teal',
+  success: 'success',
+  info: 'info',
+  neutral: 'stone',
 };
 
 type DayGroup = {
@@ -516,7 +511,7 @@ const matchesActionFilter = (
     case 'feeding':
       return type === 'FEEDING';
     case 'treatment':
-      return type === 'TREATMENT';
+      return type === 'TREATMENT' || type === 'VARROA_COUNT';
     case 'harvest':
       return type === 'HARVEST';
     case 'notes':
@@ -526,7 +521,10 @@ const matchesActionFilter = (
         type === 'FRAME' ||
         type === 'OTHER' ||
         type === 'BOX_CONFIGURATION' ||
-        type === 'MAINTENANCE'
+        type === 'MAINTENANCE' ||
+        type === 'STATUS_CHANGE' ||
+        type === 'SPLIT' ||
+        type === 'COMBINE'
       );
     default:
       return false;
@@ -616,7 +614,7 @@ const InspectionEntry: React.FC<{ event: DecoratedEvent }> = ({ event }) => {
       <div
         className={cn(
           'rounded-md -mx-2 px-2 py-1.5 transition-colors',
-          clickable && 'cursor-pointer',
+          clickable && clickableRowClass,
           isOverdue
             ? 'bg-destructive/5 hover:bg-destructive/10 ring-1 ring-inset ring-destructive/20'
             : !isScheduled && 'hover:bg-accent/70',
@@ -886,29 +884,28 @@ const DocumentEntry: React.FC<{ document: DocumentResponse }> = ({
   );
 };
 
-const ActionEntry: React.FC<{ action: ActionResponse; tone: MarkerTone }> = ({
-  action,
-  tone,
-}) => {
+const ActionEntry: React.FC<{ action: ActionResponse }> = ({ action }) => {
   const { t } = useTranslation(['common', 'hive']);
   const { onActionClick, onEditAction, onDeleteAction, onUndoSplit } =
     useTimelineRow();
-  const clickable = !!(action.harvestId || onActionClick);
+  const { Icon } = getActionMeta(action.type);
 
   return (
     <div
       className={cn(
         'flex items-start gap-2',
-        clickable &&
-          'cursor-pointer rounded-md -mx-2 px-2 py-1 -mt-1 hover:bg-accent/70 transition-colors',
+        onActionClick &&
+          cn(
+            clickableRowClass,
+            'rounded-md -mx-2 px-2 py-1 -mt-1 hover:bg-accent/70 transition-colors',
+          ),
       )}
       onClick={onActionClick ? () => onActionClick(action) : undefined}
     >
-      <span
-        className={cn('mt-0.5 shrink-0 [&>svg]:size-4', actionIconTone[tone])}
-      >
-        {getActionIcon(action)}
-      </span>
+      <Icon
+        className={cn('mt-0.5 size-4 shrink-0', actionTextClass(action.type))}
+        aria-hidden
+      />
       <div className="flex-1 min-w-0">
         <div className="text-sm text-foreground/90">
           {getActionLabel(action, t)}
@@ -999,7 +996,7 @@ const TimelineEventRow = memo(function TimelineEventRow({
       entry = <DocumentEntry document={data as DocumentResponse} />;
       break;
     default:
-      entry = <ActionEntry action={data as ActionResponse} tone={tone} />;
+      entry = <ActionEntry action={data as ActionResponse} />;
   }
 
   return (

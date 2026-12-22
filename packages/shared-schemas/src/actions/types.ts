@@ -11,6 +11,7 @@ export enum ActionType {
   STATUS_CHANGE = 'STATUS_CHANGE',
   SPLIT = 'SPLIT',
   COMBINE = 'COMBINE',
+  VARROA_COUNT = 'VARROA_COUNT',
   OTHER = 'OTHER',
 }
 

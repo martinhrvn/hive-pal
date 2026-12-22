@@ -171,7 +171,8 @@
     "qr": "QR kód",
     "splitColony": "Rozdeliť včelstvo",
     "combineColony": "Spojiť včelstvá",
-    "recordWeighing": "Zaznamenať váženie"
+    "recordWeighing": "Zaznamenať váženie",
+    "recordVarroaCount": "Zaznamenať počet klieštikov"
   },
   "manage": {
     "title": "Spravovať úľ",
@@ -488,6 +489,7 @@
     "createSuccess_many": "Uložených {{count}} úkonov.",
     "createSuccess_other": "Uložených {{count}} úkonov.",
     "createError": "Pri ukladaní úkonov nastala chyba. Skúste to znova.",
+    "createPartial": "Uložené {{saved}} z {{total}} úkonov. Ostatné sa nepodarilo uložiť.",
     "updateSuccess": "Úkon bol upravený",
     "splitUpdateSuccess": "Delenie upravené — oba záznamy na časovej osi majú nový dátum",
     "updateError": "Úkon sa nepodarilo upraviť. Skúste to znova.",
@@ -583,6 +585,17 @@
     "scoreDetails": {
       "title": "Podrobnosti skóre",
       "description": "Jednotlivé zložky skóre v čase"
+    },
+    "varroa": {
+      "title": "Napadnutie klieštikom",
+      "description": "Počty klieštikov v čase, liečenia sú vyznačené po dobu ich trvania.",
+      "percentAxis": "% napadnutia",
+      "perDayAxis": "Klieštiky za deň",
+      "percentTab": "% napadnutia",
+      "perDayTab": "Klieštiky/deň",
+      "threshold": "Hranica liečenia {{threshold}} %",
+      "treatmentLegend": "Fialovou sú vyznačené liečenia s názvom prípravku: pás po dobu trvania liečenia, alebo čiara v deň začatia, ak dĺžka nebola zadaná.",
+      "noCountsInPeriod": "V tomto období nie sú žiadne počty klieštikov. Staršie počty uvidíte pri dlhšom období."
     }
   },
   "split": {

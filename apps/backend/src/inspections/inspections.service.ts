@@ -51,6 +51,7 @@ type InspectionWithIncludes = Prisma.InspectionGetPayload<{
         statusChangeAction: true;
         splitAction: true;
         combineAction: true;
+        varroaCountAction: true;
         createdByUser: { select: { name: true; email: true } };
       };
     };
@@ -104,6 +105,7 @@ const ACTION_INCLUDE = {
   statusChangeAction: true,
   splitAction: true,
   combineAction: true,
+  varroaCountAction: true,
   createdByUser: { select: { name: true, email: true } },
 };
 

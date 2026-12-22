@@ -40,3 +40,15 @@ export const EditSplitAction = () => (
     <EditActionDialog action={splitAction} open onOpenChange={() => {}} />
   </MemoryRouter>
 );
+
+// Opened from the hive sidebar's "Record varroa count".
+export const AddVarroaCount = () => (
+  <MemoryRouter>
+    <AddActionDialog
+      hiveId="hive-1"
+      open
+      onOpenChange={() => {}}
+      initialActionType={ActionType.VARROA_COUNT}
+    />
+  </MemoryRouter>
+);

@@ -557,7 +557,8 @@
       "SPLIT": "Delenie včelstva",
       "HARVEST": "Zber",
       "OTHER": "Iné",
-      "COMBINE": "Spojenie včelstiev"
+      "COMBINE": "Spojenie včelstiev",
+      "VARROA_COUNT": "Počítanie klieštika"
     },
     "frameQuantity_one": "{{value}} rámik",
     "frameQuantity_few": "{{value}} rámiky",

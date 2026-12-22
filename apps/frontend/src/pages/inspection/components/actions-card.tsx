@@ -1,16 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeftRight,
-  Box,
-  ClipboardCheck,
-  Droplet,
-  Grid,
-  MessageSquare,
-  Pill,
-  Split,
-  Merge,
-  Wrench,
-} from 'lucide-react';
+import { ClipboardCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { InspectionSection } from './inspection-section';
 
@@ -26,61 +15,43 @@ import {
   SplitActionDetails,
   CombineActionDetails,
   TreatmentActionDetails,
+  VARROA_TREATMENT_THRESHOLD_PERCENT,
+  VarroaCountActionDetails,
+  varroaLoad,
 } from 'shared-schemas';
+import { formatVarroaLoad, varroaMethodLabel } from '@/lib/varroa';
 import { cn } from '@/lib/utils';
-import { getFeedingAmountLabel } from '@/utils/feed-type-label';
+import {
+  type ActionTone,
+  actionChipClass,
+  getActionMeta,
+  maintenanceComponentLabel,
+  maintenanceStatusLabel,
+  toneChipClass,
+} from '@/lib/action-meta';
+import {
+  getFeedingAmountLabel,
+  getFeedTypeLabel,
+} from '@/utils/feed-type-label';
+import { hiveStatusLabelKey } from '@/utils/status-colors';
 
-// ─── Icon palette per action type ─────────────────────────────────────────────
+// ─── Chips ────────────────────────────────────────────────────────────────────
 
-const ACTION_VISUAL: Record<
-  ActionType,
-  { Icon: React.ComponentType<{ className?: string }>; tone: string }
-> = {
-  [ActionType.FEEDING]: {
-    Icon: Droplet,
-    tone: 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300',
-  },
-  [ActionType.TREATMENT]: {
-    Icon: Pill,
-    tone: 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300',
-  },
-  [ActionType.FRAME]: {
-    Icon: Grid,
-    tone: 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300',
-  },
-  [ActionType.BOX_CONFIGURATION]: {
-    Icon: Box,
-    tone: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
-  },
-  [ActionType.MAINTENANCE]: {
-    Icon: Wrench,
-    tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
-  },
-  [ActionType.NOTE]: {
-    Icon: MessageSquare,
-    tone: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
-  },
-  [ActionType.STATUS_CHANGE]: {
-    Icon: ArrowLeftRight,
-    tone: 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300',
-  },
-  [ActionType.SPLIT]: {
-    Icon: Split,
-    tone: 'bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300',
-  },
-  [ActionType.COMBINE]: {
-    Icon: Merge,
-    tone: 'bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300',
-  },
-  [ActionType.HARVEST]: {
-    Icon: ClipboardCheck,
-    tone: 'bg-yellow-50 text-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-300',
-  },
-  [ActionType.OTHER]: {
-    Icon: ClipboardCheck,
-    tone: 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300',
-  },
-};
+/** A detail value as a tinted chip in one of the shared action tones. */
+const DetailChip = ({
+  tone,
+  children,
+}: {
+  tone: ActionTone;
+  children: React.ReactNode;
+}) => (
+  <Badge
+    variant="secondary"
+    className={cn('font-normal tabular-nums', toneChipClass(tone))}
+  >
+    {children}
+  </Badge>
+);
 
 // ─── Detail renderers ─────────────────────────────────────────────────────────
 
@@ -93,14 +64,14 @@ const FeedingDetails = ({ details }: { details: FeedingActionDetails }) => {
   const { t } = useTranslation('inspection');
   return (
     <div className="flex gap-2 flex-wrap items-center">
-      <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-200 font-normal">
-        {details.feedType}
-      </Badge>
+      <DetailChip tone="orange">
+        {getFeedTypeLabel(details.feedType)}
+      </DetailChip>
       <span className="font-medium tabular-nums">
         {getFeedingAmountLabel(details)}
       </span>
       {details.sugarG != null && (
-        <span className="text-stone-500 dark:text-stone-400">
+        <span className="text-muted-foreground">
           ·{' '}
           {t('form.actions.feeding_section.sugarShort', {
             amount: formatSugar(details.sugarG),
@@ -108,7 +79,7 @@ const FeedingDetails = ({ details }: { details: FeedingActionDetails }) => {
         </span>
       )}
       {details.waterAddedMl != null && details.waterAddedMl > 0 && (
-        <span className="text-stone-500 dark:text-stone-400">
+        <span className="text-muted-foreground">
           ·{' '}
           {t('form.actions.feeding_section.waterShort', {
             amount: details.waterAddedMl,
@@ -116,9 +87,7 @@ const FeedingDetails = ({ details }: { details: FeedingActionDetails }) => {
         </span>
       )}
       {details.sugarG == null && details.concentration && (
-        <span className="text-stone-500 dark:text-stone-400">
-          · {details.concentration}
-        </span>
+        <span className="text-muted-foreground">· {details.concentration}</span>
       )}
     </div>
   );
@@ -126,18 +95,14 @@ const FeedingDetails = ({ details }: { details: FeedingActionDetails }) => {
 
 const TreatmentDetails = ({ details }: { details: TreatmentActionDetails }) => (
   <div className="flex gap-2 flex-wrap items-center">
-    <Badge className="bg-purple-100 text-purple-800 hover:bg-purple-200 font-normal">
-      {details.product}
-    </Badge>
+    <DetailChip tone="rose">{details.product}</DetailChip>
     {details.quantity != null && (
       <span className="font-medium tabular-nums">
         {details.quantity} {details.unit}
       </span>
     )}
     {details.duration && (
-      <span className="text-stone-500 dark:text-stone-400">
-        · {details.duration}
-      </span>
+      <span className="text-muted-foreground">· {details.duration}</span>
     )}
   </div>
 );
@@ -146,12 +111,12 @@ const FrameDetails = ({ details }: { details: FrameActionDetails }) => {
   const { t } = useTranslation('inspection');
   const q = details.quantity;
   return (
-    <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-200 font-normal tabular-nums">
+    <DetailChip tone="neutral">
       {t('actionsCard.frameQuantity', {
         count: Math.abs(q),
         value: q > 0 ? `+${q}` : q,
       })}
-    </Badge>
+    </DetailChip>
   );
 };
 
@@ -194,18 +159,15 @@ const BoxConfigurationDetails = ({
       {changes.length > 0 && (
         <div className="flex gap-2 flex-wrap">
           {changes.map(c => (
-            <Badge
-              key={c}
-              className="bg-stone-100 text-stone-800 hover:bg-stone-200 font-normal tabular-nums"
-            >
+            <DetailChip key={c} tone="neutral">
               {c}
-            </Badge>
+            </DetailChip>
           ))}
         </div>
       )}
       {boxes.length > 0 ? (
         <div className="space-y-0.5">
-          <p className="font-overline text-stone-500 dark:text-stone-400">
+          <p className="font-overline text-muted-foreground">
             {t('actionsCard.result')}
           </p>
           {Object.entries(grouped).map(([type, { count, frames }]) => {
@@ -228,7 +190,7 @@ const BoxConfigurationDetails = ({
                 <span className="font-medium tabular-nums">{count}</span>{' '}
                 {label}
                 {frameSummary && (
-                  <span className="text-stone-500 dark:text-stone-400">
+                  <span className="text-muted-foreground">
                     {' '}
                     · {frameSummary}
                   </span>
@@ -239,11 +201,43 @@ const BoxConfigurationDetails = ({
         </div>
       ) : (
         changes.length === 0 && (
-          <span className="text-sm italic text-stone-500 dark:text-stone-400">
+          <span className="text-sm italic text-muted-foreground">
             {t('actionsCard.noChanges')}
           </span>
         )
       )}
+    </div>
+  );
+};
+
+const VarroaCountDetails = ({
+  details,
+}: {
+  details: VarroaCountActionDetails;
+}) => {
+  const { t } = useTranslation('common');
+  const load = varroaLoad(details);
+  const high =
+    load?.unit === 'PERCENT' &&
+    load.value >= VARROA_TREATMENT_THRESHOLD_PERCENT;
+  return (
+    <div className="flex gap-2 flex-wrap items-center">
+      <DetailChip tone="rose">
+        {varroaMethodLabel(details.method, t)}
+      </DetailChip>
+      {load && (
+        <span
+          className={cn(
+            'font-medium tabular-nums',
+            high && 'text-destructive-foreground',
+          )}
+        >
+          {formatVarroaLoad(load, t)}
+        </span>
+      )}
+      <span className="text-muted-foreground">
+        · {t('varroa.mitesCount', { count: details.mites })}
+      </span>
     </div>
   );
 };
@@ -254,41 +248,21 @@ const MaintenanceDetails = ({
   details: MaintenanceActionDetails;
 }) => {
   const { t } = useTranslation('inspection');
-  const componentLabel: Record<string, string> = {
-    BOX: t('form.actions.maintenance_section.box'),
-    BOTTOM_BOARD: t('form.actions.maintenance_section.bottomBoard'),
-    COVER: t('form.actions.maintenance_section.cover'),
-  };
-  const statusLabel: Record<string, string> = {
-    CLEANED: t('form.actions.maintenance_section.cleaned'),
-    REPLACED: t('form.actions.maintenance_section.replaced'),
-  };
   return (
     <div className="flex gap-2 flex-wrap items-center">
-      <Badge className="bg-stone-100 text-stone-800 hover:bg-stone-200 font-normal">
-        {componentLabel[details.component] ?? details.component}
-      </Badge>
-      <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-normal">
-        {statusLabel[details.status] ?? details.status}
-      </Badge>
+      <DetailChip tone="neutral">
+        {maintenanceComponentLabel(details.component, t)}
+      </DetailChip>
+      <DetailChip tone="success">
+        {maintenanceStatusLabel(details.status, t)}
+      </DetailChip>
     </div>
   );
 };
 
 const NoteDetails = ({ details }: { details: NoteActionDetails }) => (
-  <p className="text-sm text-stone-700 dark:text-stone-300 italic">
-    “{details.content}”
-  </p>
+  <p className="text-sm text-foreground/80 italic">“{details.content}”</p>
 );
-
-const HIVE_STATUS_LABEL_KEY: Record<string, string> = {
-  ACTIVE: 'hive:status.active',
-  INACTIVE: 'hive:status.inactive',
-  DEAD: 'hive:status.dead',
-  SOLD: 'hive:status.sold',
-  UNKNOWN: 'hive:status.unknown',
-  ARCHIVED: 'hive:status.archived',
-};
 
 const StatusChangeDetails = ({
   details,
@@ -297,20 +271,20 @@ const StatusChangeDetails = ({
 }) => {
   const { t } = useTranslation('inspection');
   const statusLabel = (status: string) =>
-    HIVE_STATUS_LABEL_KEY[status] ? t(HIVE_STATUS_LABEL_KEY[status]) : status;
+    t(`hive:${hiveStatusLabelKey(status)}`, { defaultValue: status });
   return (
     <div className="flex gap-2 flex-wrap items-center">
       {details.fromStatus && (
         <>
-          <Badge className="bg-stone-100 text-stone-800 hover:bg-stone-200 font-normal">
+          <DetailChip tone="neutral">
             {statusLabel(details.fromStatus)}
-          </Badge>
-          <span className="text-stone-500 dark:text-stone-400">→</span>
+          </DetailChip>
+          <span className="text-muted-foreground" aria-hidden>
+            →
+          </span>
         </>
       )}
-      <Badge className="bg-sky-100 text-sky-800 hover:bg-sky-200 font-normal">
-        {statusLabel(details.toStatus)}
-      </Badge>
+      <DetailChip tone="info">{statusLabel(details.toStatus)}</DetailChip>
     </div>
   );
 };
@@ -325,13 +299,13 @@ const SplitDetails = ({ details }: { details: SplitActionDetails }) => {
   const { t } = useTranslation('inspection');
   return (
     <div className="flex gap-2 flex-wrap items-center">
-      <Badge className="bg-teal-100 text-teal-800 hover:bg-teal-200 font-normal tabular-nums">
+      <DetailChip tone="teal">
         {t('actionsCard.splitFrames', {
           sign: details.role === 'NEW' ? '+' : '−',
           count: details.framesMoved,
         })}
-      </Badge>
-      <span className="text-stone-500 dark:text-stone-400">
+      </DetailChip>
+      <span className="text-muted-foreground">
         {KNOWN_QUEEN_DISPOSITIONS.has(details.queenDisposition)
           ? t(`actionsCard.queenDisposition.${details.queenDisposition}`)
           : details.queenDisposition}
@@ -344,93 +318,86 @@ const CombineDetails = ({ details }: { details: CombineActionDetails }) => {
   const { t } = useTranslation('inspection');
   return (
     <div className="flex gap-2 flex-wrap items-center">
-      <span className="text-stone-500 dark:text-stone-400">
+      <span className="text-muted-foreground">
         {details.role === 'ABSORBED'
           ? t('actionsCard.combine.absorbed')
           : t('actionsCard.combine.survivor')}
       </span>
       {(details.boxesMoved ?? 0) > 0 && (
-        <Badge className="bg-teal-100 text-teal-800 hover:bg-teal-200 font-normal tabular-nums">
+        <DetailChip tone="teal">
           {t('actionsCard.combine.boxesMoved', {
             count: details.boxesMoved,
           })}
-        </Badge>
+        </DetailChip>
       )}
     </div>
   );
 };
 
-// ─── Action label ─────────────────────────────────────────────────────────────
+// ─── Single action row ────────────────────────────────────────────────────────
+
+const ActionDetailsView = ({
+  details,
+}: {
+  details: ActionResponse['details'];
+}) => {
+  switch (details.type) {
+    case 'FEEDING':
+      return <FeedingDetails details={details} />;
+    case 'TREATMENT':
+      return <TreatmentDetails details={details} />;
+    case 'FRAME':
+      return <FrameDetails details={details} />;
+    case 'BOX_CONFIGURATION':
+      return <BoxConfigurationDetails details={details} />;
+    case 'MAINTENANCE':
+      return <MaintenanceDetails details={details} />;
+    case 'VARROA_COUNT':
+      return <VarroaCountDetails details={details} />;
+    case 'NOTE':
+      return <NoteDetails details={details} />;
+    case 'STATUS_CHANGE':
+      return <StatusChangeDetails details={details} />;
+    case 'SPLIT':
+      return <SplitDetails details={details} />;
+    case 'COMBINE':
+      return <CombineDetails details={details} />;
+    default:
+      return null;
+  }
+};
 
 const KNOWN_ACTION_LABELS = new Set<string>(Object.values(ActionType));
 
-// ─── Single action row ────────────────────────────────────────────────────────
-
-const ActionItem = ({
-  action,
-  isLast,
-}: {
-  action: ActionResponse;
-  isLast: boolean;
-}) => {
+const ActionItem = ({ action }: { action: ActionResponse }) => {
   const { t } = useTranslation('inspection');
-  const { details } = action;
-  const visual = ACTION_VISUAL[action.type] ?? ACTION_VISUAL[ActionType.OTHER];
-  const { Icon } = visual;
-
-  const renderDetails = () => {
-    switch (details.type) {
-      case 'FEEDING':
-        return <FeedingDetails details={details} />;
-      case 'TREATMENT':
-        return <TreatmentDetails details={details} />;
-      case 'FRAME':
-        return <FrameDetails details={details} />;
-      case 'BOX_CONFIGURATION':
-        return <BoxConfigurationDetails details={details} />;
-      case 'MAINTENANCE':
-        return <MaintenanceDetails details={details} />;
-      case 'NOTE':
-        return <NoteDetails details={details} />;
-      case 'STATUS_CHANGE':
-        return <StatusChangeDetails details={details} />;
-      case 'SPLIT':
-        return <SplitDetails details={details} />;
-      case 'COMBINE':
-        return <CombineDetails details={details} />;
-      default:
-        return null;
-    }
-  };
+  const { Icon } = getActionMeta(action.type);
 
   return (
-    <div className="relative grid grid-cols-[2rem_1fr] @sm/sec:grid-cols-[2.25rem_1fr] gap-x-3 gap-y-1 pt-4 pb-5">
+    <div className="grid grid-cols-[2rem_1fr] @sm/sec:grid-cols-[2.25rem_1fr] gap-x-3 gap-y-1 pt-4 pb-5">
       <span
         className={cn(
-          'inline-flex h-7 w-7 items-center justify-center rounded-full self-start mt-0.5',
-          visual.tone,
+          'inline-flex size-7 items-center justify-center rounded-full self-start mt-0.5',
+          actionChipClass(action.type),
         )}
       >
-        <Icon className="h-3.5 w-3.5" />
+        <Icon className="size-3.5" aria-hidden />
       </span>
       <div className="min-w-0">
-        <h3 className="font-display text-base text-stone-900 dark:text-stone-50 leading-tight">
+        <h3 className="text-sm font-medium text-foreground leading-tight">
           {KNOWN_ACTION_LABELS.has(action.type)
             ? t(`actionsCard.actionLabels.${action.type}`)
             : action.type}
         </h3>
-        <div className="mt-1.5 text-sm text-stone-700 dark:text-stone-300">
-          {renderDetails()}
+        <div className="mt-1.5 text-sm text-foreground/80">
+          <ActionDetailsView details={action.details} />
         </div>
         {action.notes && (
-          <p className="mt-2 text-sm text-stone-500 dark:text-stone-400 leading-relaxed border-l-2 border-stone-200 dark:border-stone-800 pl-3">
+          <p className="mt-2 text-sm text-muted-foreground leading-relaxed border-l-2 border-border pl-3">
             {action.notes}
           </p>
         )}
       </div>
-      {!isLast && (
-        <div className="col-span-2 absolute left-0 right-0 bottom-0 border-t border-stone-200/70 dark:border-stone-800/70" />
-      )}
     </div>
   );
 };
@@ -448,15 +415,11 @@ export const ActionsCard = ({ actions }: ActionsCardProps) => {
   return (
     <InspectionSection
       title={t('form.actions.title', { defaultValue: 'Actions' })}
-      icon={<ClipboardCheck className="h-4 w-4" />}
+      icon={<ClipboardCheck className="size-4" />}
     >
-      <div className="-mt-4">
-        {actions.map((action, i) => (
-          <ActionItem
-            key={action.id}
-            action={action}
-            isLast={i === actions.length - 1}
-          />
+      <div className="-mt-4 divide-y divide-border/70">
+        {actions.map(action => (
+          <ActionItem key={action.id} action={action} />
         ))}
       </div>
     </InspectionSection>

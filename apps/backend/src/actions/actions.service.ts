@@ -60,6 +60,7 @@ const ACTION_INCLUDE = {
   statusChangeAction: true,
   splitAction: true,
   combineAction: true,
+  varroaCountAction: true,
   createdByUser: { select: { name: true, email: true } },
 } satisfies Prisma.ActionInclude;
 
@@ -212,6 +213,17 @@ export class ActionsService {
             actionId,
             component: details.component,
             status: details.status,
+          },
+        });
+        break;
+      case ActionType.VARROA_COUNT:
+        await tx.varroaCountAction.create({
+          data: {
+            actionId,
+            method: details.method,
+            mites: details.mites,
+            sampleSize: details.sampleSize ?? null,
+            days: details.days ?? null,
           },
         });
         break;
@@ -462,6 +474,7 @@ export class ActionsService {
     await tx.statusChangeAction.deleteMany({ where });
     await tx.splitAction.deleteMany({ where });
     await tx.combineAction.deleteMany({ where });
+    await tx.varroaCountAction.deleteMany({ where });
 
     // Delete all actions
     await tx.action.deleteMany({
@@ -972,6 +985,7 @@ export class ActionsService {
     await tx.statusChangeAction.deleteMany({ where: { actionId } });
     await tx.splitAction.deleteMany({ where: { actionId } });
     await tx.combineAction.deleteMany({ where: { actionId } });
+    await tx.varroaCountAction.deleteMany({ where: { actionId } });
   }
 
   // Prisma-to-Domain Transformation Function
@@ -1203,6 +1217,29 @@ export class ActionsService {
               'BOX' | 'BOTTOM_BOARD' | 'COVER',
             status: prismaAction.maintenanceAction.status as
               'CLEANED' | 'REPLACED',
+          },
+        };
+
+      case ActionType.VARROA_COUNT:
+        if (!prismaAction.varroaCountAction) {
+          this.logger.warn(
+            `Varroa count action details missing for action ${prismaAction.id}`,
+          );
+          return {
+            ...base,
+            type: ActionType.OTHER,
+            details: { type: ActionType.OTHER },
+          };
+        }
+        return {
+          ...base,
+          type: ActionType.VARROA_COUNT,
+          details: {
+            type: ActionType.VARROA_COUNT,
+            method: prismaAction.varroaCountAction.method,
+            mites: prismaAction.varroaCountAction.mites,
+            sampleSize: prismaAction.varroaCountAction.sampleSize,
+            days: prismaAction.varroaCountAction.days,
           },
         };
 

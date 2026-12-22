@@ -7,16 +7,10 @@ import type {
   QueenResponse,
 } from 'shared-schemas';
 import {
+  actionDataToCreate,
   transformActionsForApi,
-  treatmentDetails,
 } from '@/api/hooks/useInspections';
-import type {
-  ActionData,
-  FeedingActionData,
-  FramesActionData,
-  NoteActionData,
-  TreatmentActionData,
-} from '@/pages/inspection/components/inspection-form/schema';
+import type { ActionData } from '@/pages/inspection/components/inspection-form/schema';
 import type { StagedItem } from './types';
 
 interface Mutations {
@@ -36,64 +30,11 @@ export interface SubmitResult {
 const buildActionPayload = (
   item: Extract<StagedItem, { kind: 'action' }>,
 ): CreateStandaloneAction => {
-  const action = item.action;
-  let details: CreateStandaloneAction['details'];
-
-  switch (action.type) {
-    case 'FEEDING': {
-      const a = action as FeedingActionData;
-      details = {
-        type: 'FEEDING',
-        feedType: a.feedType,
-        amount: a.quantity,
-        unit: a.unit,
-        concentration: a.concentration,
-        feedTypeId: a.feedTypeId,
-        enteredAmount: a.enteredAmount,
-        enteredUnit: a.enteredUnit,
-        amountG: a.amountG,
-        density: a.density,
-        sugarContent: a.sugarContent,
-        sugarG: a.sugarG,
-        waterAddedMl: a.waterAddedMl,
-      } as CreateStandaloneAction['details'];
-      break;
-    }
-    case 'TREATMENT':
-      details = treatmentDetails(action as TreatmentActionData);
-      break;
-    case 'FRAME': {
-      const a = action as FramesActionData;
-      details = {
-        type: 'FRAME',
-        quantity: a.frames,
-      } as CreateStandaloneAction['details'];
-      break;
-    }
-    case 'NOTE': {
-      const a = action as NoteActionData;
-      details = {
-        type: 'NOTE',
-        content: a.notes,
-      } as CreateStandaloneAction['details'];
-      break;
-    }
-    case 'MAINTENANCE':
-      details = {
-        type: 'MAINTENANCE',
-        component: action.component,
-        status: action.status,
-      } as CreateStandaloneAction['details'];
-      break;
-    default:
-      details = { type: 'OTHER' } as CreateStandaloneAction['details'];
-  }
-
+  const create = actionDataToCreate(item.action);
+  if (!create) throw new Error(`Unsupported action type ${item.action.type}`);
   return {
+    ...create,
     hiveId: item.hiveId,
-    type: action.type as CreateStandaloneAction['type'],
-    details,
-    notes: (action as { notes?: string }).notes,
     date: item.date.toISOString(),
   };
 };

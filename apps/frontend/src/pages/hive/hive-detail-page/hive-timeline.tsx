@@ -282,6 +282,7 @@ export const HiveTimeline: React.FC<HiveTimelineProps> = ({
       {/* Edit Action Dialog */}
       {editingAction && (
         <EditActionDialog
+          key={editingAction.id}
           action={editingAction}
           open={!!editingAction}
           onOpenChange={open => !open && setEditingAction(null)}

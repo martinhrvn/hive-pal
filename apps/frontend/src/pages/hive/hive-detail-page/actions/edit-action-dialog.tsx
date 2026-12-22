@@ -1,9 +1,10 @@
-import { useEffect, useId } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -16,18 +17,15 @@ import { ActionDateTimeField } from './action-date-time-field';
 import { Link } from 'react-router';
 import { ActionsSection } from '@/pages/inspection/components/inspection-form/actions';
 import { useUpdateAction } from '@/api/hooks/useActions';
+import {
+  actionDataToCreate,
+  actionResponseToFormData,
+} from '@/api/hooks/useInspections';
 import { ActionResponse, ActionType, UpdateAction } from 'shared-schemas';
 import { toast } from 'sonner';
 import { useForm, FormProvider, Controller } from 'react-hook-form';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import type {
-  ActionData,
-  FeedingActionData,
-  TreatmentActionData,
-  FramesActionData,
-  MaintenanceActionData,
-  NoteActionData,
-} from '@/pages/inspection/components/inspection-form/schema';
+import type { ActionData } from '@/pages/inspection/components/inspection-form/schema';
 
 interface EditActionDialogProps {
   action: ActionResponse;
@@ -42,9 +40,12 @@ interface ActionFormData {
   notes: string;
 }
 
-const toFormValues = (action: ActionResponse): ActionFormData => ({
+const toFormValues = (
+  action: ActionResponse,
+  t: TFunction,
+): ActionFormData => ({
   date: parseISO(action.date),
-  actions: [convertResponseToFormData(action)],
+  actions: [toEditableAction(action, t)],
   notes: action.notes ?? '',
 });
 
@@ -81,140 +82,28 @@ const getWarning = (
   return null;
 };
 
-// Convert API ActionResponse to form ActionData
-const convertResponseToFormData = (action: ActionResponse): ActionData => {
-  switch (action.details.type) {
-    case ActionType.FEEDING:
-      return {
-        type: ActionType.FEEDING,
-        feedType: action.details.feedType,
-        quantity: action.details.amount,
-        unit: action.details.unit,
-        concentration: action.details.concentration,
-        notes: action.notes,
-        feedTypeId: action.details.feedTypeId,
-        enteredAmount: action.details.enteredAmount,
-        enteredUnit: action.details.enteredUnit,
-        amountG: action.details.amountG,
-        density: action.details.density,
-        sugarContent: action.details.sugarContent,
-        sugarG: action.details.sugarG,
-        waterAddedMl: action.details.waterAddedMl,
-      } as FeedingActionData;
-
-    case ActionType.TREATMENT:
-      return {
-        type: ActionType.TREATMENT,
-        treatmentType: action.details.product,
-        amount: action.details.quantity,
-        unit: action.details.unit,
-        notes: action.notes,
-      } as TreatmentActionData;
-
-    case ActionType.FRAME:
-      return {
-        type: ActionType.FRAME,
-        frames: action.details.quantity,
-        notes: action.notes,
-      } as FramesActionData;
-
-    case ActionType.MAINTENANCE:
-      return {
-        type: ActionType.MAINTENANCE,
-        component: action.details.component,
-        status: action.details.status,
-        notes: action.notes,
-      } as MaintenanceActionData;
-
-    case ActionType.NOTE:
-      return {
-        type: ActionType.NOTE,
-        notes: action.details.content || action.notes || '',
-      } as NoteActionData;
-
-    case ActionType.HARVEST:
-      // Harvest actions are displayed but we'll show them as OTHER for editing
-      return {
-        type: ActionType.OTHER,
-        notes:
-          action.notes ||
-          `Harvest: ${action.details.amount} ${action.details.unit}`,
-      };
-
-    default:
-      return {
-        type: ActionType.OTHER,
-        notes: action.notes || '',
-      };
-  }
-};
-
-// Convert form ActionData to API UpdateAction format
-const convertFormDataToUpdate = (
-  formAction: ActionData,
-  date: Date,
-): UpdateAction => {
-  let details: UpdateAction['details'];
-
-  if (formAction.type === ActionType.FEEDING) {
-    const feedingAction = formAction as FeedingActionData;
-    details = {
-      type: ActionType.FEEDING,
-      feedType: feedingAction.feedType,
-      amount: feedingAction.quantity,
-      unit: feedingAction.unit,
-      concentration: feedingAction.concentration,
-      feedTypeId: feedingAction.feedTypeId,
-      enteredAmount: feedingAction.enteredAmount,
-      enteredUnit: feedingAction.enteredUnit,
-      amountG: feedingAction.amountG,
-      density: feedingAction.density,
-      sugarContent: feedingAction.sugarContent,
-      sugarG: feedingAction.sugarG,
-      waterAddedMl: feedingAction.waterAddedMl,
-    };
-  } else if (formAction.type === ActionType.TREATMENT) {
-    const treatmentAction = formAction as TreatmentActionData;
-    details = {
-      type: ActionType.TREATMENT,
-      product: treatmentAction.treatmentType,
-      quantity: treatmentAction.amount,
-      unit: treatmentAction.unit,
-    };
-  } else if (formAction.type === ActionType.FRAME) {
-    const frameAction = formAction as FramesActionData;
-    details = {
-      type: ActionType.FRAME,
-      quantity: frameAction.frames,
-    };
-  } else if (formAction.type === ActionType.MAINTENANCE) {
-    const maintenanceAction = formAction as MaintenanceActionData;
-    details = {
-      type: ActionType.MAINTENANCE,
-      component: maintenanceAction.component as
-        'BOX' | 'BOTTOM_BOARD' | 'COVER',
-      status: maintenanceAction.status as 'REPLACED' | 'CLEANED',
-    };
-  } else if (formAction.type === ActionType.NOTE) {
-    const noteAction = formAction as NoteActionData;
-    details = {
-      type: ActionType.NOTE,
-      content: noteAction.notes,
-    };
-  } else {
-    details = {
+// Harvests have no form: they are edited as OTHER, prefilled with a summary.
+const toEditableAction = (action: ActionResponse, t: TFunction): ActionData => {
+  if (action.details.type === ActionType.HARVEST && !action.notes) {
+    return {
       type: ActionType.OTHER,
+      notes: t('common:timeline.actionLabel.harvested', {
+        amount: action.details.amount,
+        unit: action.details.unit,
+      }),
     };
   }
-
-  return {
-    type: formAction.type,
-    details,
-    notes: 'notes' in formAction ? formAction.notes : undefined,
-    date: date.toISOString(),
-  };
+  return actionResponseToFormData(action);
 };
 
+const toUpdate = (formAction: ActionData, date: Date): UpdateAction | null => {
+  const create = actionDataToCreate(formAction);
+  return create && { ...create, date: date.toISOString() };
+};
+
+/**
+ * Mount with `key={action.id}`: the form is seeded from `action` once.
+ */
 export const EditActionDialog = ({
   action,
   open,
@@ -229,17 +118,11 @@ export const EditActionDialog = ({
   const isPaired = isSplit || action.type === ActionType.COMBINE;
 
   const methods = useForm<ActionFormData>({
-    defaultValues: toFormValues(action),
+    defaultValues: toFormValues(action, t),
   });
   const notesField = methods.register('notes');
 
-  // Reset form when action changes
-  useEffect(() => {
-    methods.reset(toFormValues(action));
-  }, [action, methods]);
-
-  const handleSave = async () => {
-    const values = methods.getValues();
+  const handleSave = async (values: ActionFormData) => {
     const actions = values.actions || [];
     const selectedDate = values.date;
 
@@ -250,7 +133,8 @@ export const EditActionDialog = ({
           actionId: action.id,
           data: {
             date: selectedDate.toISOString(),
-            notes: values.notes.trim() || undefined,
+            // '' clears the notes; undefined would leave them unchanged.
+            notes: values.notes.trim(),
           },
         });
         toast.success(
@@ -265,16 +149,14 @@ export const EditActionDialog = ({
       return;
     }
 
-    if (actions.length === 0) {
+    // We only edit one action at a time
+    const updateData = actions[0] && toUpdate(actions[0], selectedDate);
+    if (!updateData) {
       toast.error(t('hive:actionDialog.noActions'));
       return;
     }
 
     try {
-      // We only edit one action at a time
-      const formAction = actions[0];
-      const updateData = convertFormDataToUpdate(formAction, selectedDate);
-
       await updateAction.mutateAsync({
         actionId: action.id,
         data: updateData,
@@ -297,16 +179,16 @@ export const EditActionDialog = ({
         </DialogHeader>
 
         {warning && (
-          <Alert className="mb-4 border-amber-200 bg-amber-50">
-            <AlertTriangle className="h-4 w-4 text-amber-600" />
-            <AlertDescription className="text-amber-800">
+          <Alert className="border-warning/40 bg-warning-muted text-warning-foreground">
+            <AlertTriangle className="size-4" />
+            <AlertDescription className="text-warning-foreground">
               {warning.message}
               {warning.linkTo && (
                 <>
                   {' '}
                   <Link
                     to={warning.linkTo}
-                    className="underline font-medium hover:text-amber-900"
+                    className="font-medium underline hover:no-underline"
                   >
                     {warning.linkText}
                   </Link>
@@ -317,7 +199,10 @@ export const EditActionDialog = ({
         )}
 
         <FormProvider {...methods}>
-          <form onSubmit={e => e.preventDefault()}>
+          <form
+            onSubmit={methods.handleSubmit(handleSave)}
+            className="space-y-4"
+          >
             <Controller
               name="date"
               control={methods.control}
@@ -329,7 +214,7 @@ export const EditActionDialog = ({
               )}
             />
             {isPaired ? (
-              <div className="mb-4">
+              <div>
                 <Label htmlFor={notesId} className="mb-2">
                   {t('hive:actionDialog.notes')}
                 </Label>
@@ -347,7 +232,7 @@ export const EditActionDialog = ({
             ) : (
               <ActionsSection editMode />
             )}
-            <div className="flex justify-end gap-2 mt-6">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -355,16 +240,12 @@ export const EditActionDialog = ({
               >
                 {t('common:actions.cancel')}
               </Button>
-              <Button
-                type="button"
-                onClick={handleSave}
-                disabled={updateAction.isPending}
-              >
+              <Button type="submit" disabled={updateAction.isPending}>
                 {updateAction.isPending
                   ? t('hive:actionDialog.saving')
                   : t('hive:actionDialog.saveChanges')}
               </Button>
-            </div>
+            </DialogFooter>
           </form>
         </FormProvider>
       </DialogContent>

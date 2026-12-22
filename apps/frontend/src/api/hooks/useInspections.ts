@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { apiClient } from '../client';
 import {
+  ActionResponse,
   ActionType,
   BoxTypeEnum,
   CreateAction,
@@ -14,12 +15,14 @@ import {
   UpdateInspection,
   UpdateInspectionResponse,
   TreatmentActionDetails,
+  VarroaCountActionDetails,
 } from 'shared-schemas';
 import { useApiaryStore } from '@/hooks/use-apiary';
 import type {
   InspectionFormData,
   ActionData,
   TreatmentActionData,
+  VarroaCountActionData,
 } from '@/pages/inspection/components/inspection-form/schema.ts';
 import { useNavigate } from 'react-router';
 import { useUnitFormat } from '@/hooks/use-unit-format';
@@ -164,102 +167,231 @@ export const treatmentDetails = (
   miteSampleSize: action.miteSampleSize ?? null,
 });
 
+/** A varroa count form entry as API details (same shape, nulls normalised). */
+export const varroaCountDetails = (
+  action: VarroaCountActionData,
+): VarroaCountActionDetails => ({
+  type: ActionType.VARROA_COUNT,
+  method: action.method,
+  mites: action.mites,
+  sampleSize: action.sampleSize ?? null,
+  days: action.days ?? null,
+});
+
+/** API varroa count details as a form entry (inverse of varroaCountDetails). */
+export const varroaCountFormData = (
+  details: VarroaCountActionDetails,
+  notes: string | null | undefined,
+): VarroaCountActionData => ({
+  type: ActionType.VARROA_COUNT,
+  method: details.method,
+  mites: details.mites,
+  sampleSize: details.sampleSize ?? null,
+  days: details.days ?? null,
+  notes: notes ?? undefined,
+});
+
+/** API treatment details as a form entry (inverse of treatmentDetails). */
+export const treatmentFormData = (
+  details: TreatmentActionDetails,
+  notes: string | null | undefined,
+): TreatmentActionData => ({
+  type: ActionType.TREATMENT,
+  treatmentType: details.product,
+  productId: details.productId ?? null,
+  amount: details.quantity ?? null,
+  unit: details.unit,
+  notes: notes ?? undefined,
+  miteCountMethod: details.miteCountMethod ?? null,
+  miteCountBefore: details.miteCountBefore ?? null,
+  miteCountAfter: details.miteCountAfter ?? null,
+  miteSampleSize: details.miteSampleSize ?? null,
+});
+
+/**
+ * An API action as a form entry: the inverse of actionDataToCreate, used by
+ * the inspection form and the hive's Edit action dialog. Types without a form
+ * (harvest, split, combine) come back as OTHER with their notes.
+ */
+export const actionResponseToFormData = (
+  action: ActionResponse,
+): ActionData => {
+  const notes = action.notes ?? '';
+  const { details } = action;
+  switch (details.type) {
+    case ActionType.FEEDING:
+      return {
+        type: ActionType.FEEDING,
+        notes,
+        feedType: details.feedType,
+        quantity: details.amount,
+        unit: details.unit,
+        concentration: details.concentration ?? '',
+        feedTypeId: details.feedTypeId,
+        enteredAmount: details.enteredAmount,
+        enteredUnit: details.enteredUnit,
+        amountG: details.amountG,
+        density: details.density,
+        sugarContent: details.sugarContent,
+        sugarG: details.sugarG,
+        waterAddedMl: details.waterAddedMl,
+      };
+    case ActionType.TREATMENT:
+      return treatmentFormData(details, action.notes);
+    case ActionType.VARROA_COUNT:
+      return varroaCountFormData(details, action.notes);
+    case ActionType.FRAME:
+      return { type: ActionType.FRAME, notes, frames: details.quantity };
+    case ActionType.MAINTENANCE:
+      return {
+        type: ActionType.MAINTENANCE,
+        notes,
+        component: details.component,
+        status: details.status,
+      };
+    case ActionType.NOTE:
+      return { type: ActionType.NOTE, notes: details.content || notes };
+    case ActionType.STATUS_CHANGE:
+      return {
+        type: ActionType.STATUS_CHANGE,
+        notes,
+        toStatus: details.toStatus,
+      };
+    case ActionType.BOX_CONFIGURATION:
+      return {
+        type: ActionType.BOX_CONFIGURATION,
+        boxesAdded: details.boxesAdded,
+        boxesRemoved: details.boxesRemoved,
+        framesAdded: details.framesAdded,
+        framesRemoved: details.framesRemoved,
+        totalBoxes: details.totalBoxes,
+        totalFrames: details.totalFrames,
+        boxesSummary: details.boxes,
+      };
+    default:
+      return { type: ActionType.OTHER, notes };
+  }
+};
+
+/**
+ * One form-shape action as an API CreateAction. The single mapping used by
+ * inspections, the hive's Add/Edit action dialogs and Bulk Add, so no flow
+ * drops fields or saves a type as OTHER. Null for a type with no API shape.
+ */
+export const actionDataToCreate = (action: ActionData): CreateAction | null => {
+  switch (action.type) {
+    case 'FEEDING':
+      return {
+        type: action.type,
+        notes: action.notes,
+        details: {
+          type: action.type,
+          feedType: action.feedType,
+          amount: action.quantity,
+          unit: action.unit,
+          concentration: action.concentration,
+          feedTypeId: action.feedTypeId,
+          enteredAmount: action.enteredAmount,
+          enteredUnit: action.enteredUnit,
+          amountG: action.amountG,
+          density: action.density,
+          sugarContent: action.sugarContent,
+          sugarG: action.sugarG,
+          waterAddedMl: action.waterAddedMl,
+        },
+      };
+    case 'TREATMENT':
+      return {
+        type: action.type,
+        notes: action.notes,
+        details: treatmentDetails(action),
+      };
+    case 'VARROA_COUNT':
+      return {
+        type: ActionType.VARROA_COUNT,
+        notes: action.notes,
+        details: varroaCountDetails(action),
+      };
+    case 'FRAME':
+      return {
+        type: ActionType.FRAME,
+        notes: action.notes,
+        details: {
+          type: ActionType.FRAME,
+          quantity: action.frames,
+        },
+      };
+    case 'MAINTENANCE':
+      return {
+        type: ActionType.MAINTENANCE,
+        notes: action.notes,
+        details: {
+          type: ActionType.MAINTENANCE,
+          component: action.component as 'BOX' | 'BOTTOM_BOARD' | 'COVER',
+          status: action.status as 'REPLACED' | 'CLEANED',
+        },
+      };
+    case 'STATUS_CHANGE':
+      return {
+        type: ActionType.STATUS_CHANGE,
+        notes: action.notes,
+        details: {
+          type: ActionType.STATUS_CHANGE,
+          toStatus: action.toStatus,
+        },
+      };
+    case 'BOX_CONFIGURATION':
+      // updatedBoxes is only set when the configurator was confirmed in
+      // this session; it goes out as the layout for the backend to apply
+      // (it recomputes the counts). Without it, a box change saved earlier
+      // is kept as is.
+      return {
+        type: ActionType.BOX_CONFIGURATION,
+        details: {
+          type: ActionType.BOX_CONFIGURATION,
+          boxesAdded: action.boxesAdded,
+          boxesRemoved: action.boxesRemoved,
+          framesAdded: action.framesAdded,
+          framesRemoved: action.framesRemoved,
+          totalBoxes: action.totalBoxes,
+          totalFrames: action.totalFrames,
+          boxes: (action.updatedBoxes?.map(b => ({
+            type: b.type,
+            frameCount: b.frameCount,
+          })) ?? action.boxesSummary) as
+            { type: BoxTypeEnum; frameCount: number }[] | undefined,
+          layout: action.updatedBoxes?.map(box => ({
+            ...box,
+            // Boxes added in the configurator only have a temporary id
+            id: box.id?.startsWith('temp-') ? undefined : box.id,
+          })),
+        },
+      };
+    case 'NOTE':
+      return {
+        type: ActionType.NOTE,
+        notes: action.notes,
+        details: { type: ActionType.NOTE, content: action.notes },
+      };
+    case 'OTHER':
+      return {
+        type: ActionType.OTHER,
+        notes: action.notes,
+        details: { type: ActionType.OTHER },
+      };
+    default:
+      return null;
+  }
+};
+
 // Transform form-shape actions into API CreateAction[]. Shared between the
 // single-inspection upsert flow and the bulk-add flow.
 export const transformActionsForApi = (
   actions: ActionData[] | undefined,
-): CreateAction[] => {
-  if (!actions) return [];
-  return actions
-    .map((action): CreateAction | null => {
-      switch (action.type) {
-        case 'FEEDING':
-          return {
-            type: action.type,
-            notes: action.notes,
-            details: {
-              type: action.type,
-              feedType: action.feedType,
-              amount: action.quantity,
-              unit: action.unit,
-              concentration: action.concentration,
-              feedTypeId: action.feedTypeId,
-              enteredAmount: action.enteredAmount,
-              enteredUnit: action.enteredUnit,
-              amountG: action.amountG,
-              density: action.density,
-              sugarContent: action.sugarContent,
-              sugarG: action.sugarG,
-              waterAddedMl: action.waterAddedMl,
-            },
-          };
-        case 'TREATMENT':
-          return {
-            type: action.type,
-            notes: action.notes,
-            details: treatmentDetails(action),
-          };
-        case 'FRAME':
-          return {
-            type: ActionType.FRAME,
-            notes: action.notes,
-            details: {
-              type: ActionType.FRAME,
-              quantity: action.frames,
-            },
-          };
-        case 'MAINTENANCE':
-          return {
-            type: ActionType.MAINTENANCE,
-            notes: action.notes,
-            details: {
-              type: ActionType.MAINTENANCE,
-              component: action.component as 'BOX' | 'BOTTOM_BOARD' | 'COVER',
-              status: action.status as 'REPLACED' | 'CLEANED',
-            },
-          };
-        case 'STATUS_CHANGE':
-          return {
-            type: ActionType.STATUS_CHANGE,
-            notes: action.notes,
-            details: {
-              type: ActionType.STATUS_CHANGE,
-              toStatus: action.toStatus,
-            },
-          };
-        case 'BOX_CONFIGURATION':
-          // updatedBoxes is only set when the configurator was confirmed in
-          // this session; it goes out as the layout for the backend to apply
-          // (it recomputes the counts). Without it, a box change saved earlier
-          // is kept as is.
-          return {
-            type: ActionType.BOX_CONFIGURATION,
-            details: {
-              type: ActionType.BOX_CONFIGURATION,
-              boxesAdded: action.boxesAdded,
-              boxesRemoved: action.boxesRemoved,
-              framesAdded: action.framesAdded,
-              framesRemoved: action.framesRemoved,
-              totalBoxes: action.totalBoxes,
-              totalFrames: action.totalFrames,
-              boxes: (action.updatedBoxes?.map(b => ({
-                type: b.type,
-                frameCount: b.frameCount,
-              })) ?? action.boxesSummary) as
-                { type: BoxTypeEnum; frameCount: number }[] | undefined,
-              layout: action.updatedBoxes?.map(box => ({
-                ...box,
-                // Boxes added in the configurator only have a temporary id
-                id: box.id?.startsWith('temp-') ? undefined : box.id,
-              })),
-            },
-          };
-        default:
-          return null;
-      }
-    })
-    .filter((a): a is CreateAction => Boolean(a));
-};
+): CreateAction[] =>
+  (actions ?? [])
+    .map(actionDataToCreate)
+    .filter((a): a is CreateAction => a !== null);
 
 // Create a new inspection. Accepts either a bare CreateInspection payload or an
 // object with an explicit target apiaryId (for cross-apiary writes in view-all

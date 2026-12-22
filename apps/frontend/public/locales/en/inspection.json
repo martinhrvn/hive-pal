@@ -629,7 +629,8 @@
       "SPLIT": "Colony Split",
       "HARVEST": "Harvest",
       "OTHER": "Other",
-      "COMBINE": "Colony Combine"
+      "COMBINE": "Colony Combine",
+      "VARROA_COUNT": "Varroa Count"
     },
     "frameQuantity_one": "{{value}} frame",
     "frameQuantity_other": "{{value}} frames",
