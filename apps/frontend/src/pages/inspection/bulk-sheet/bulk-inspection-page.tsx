@@ -27,6 +27,32 @@ export const BulkInspectionPage = () => {
   const apiary =
     editableApiaries.find(a => a.id === activeApiaryId) ?? editableApiaries[0];
 
+  const renderContent = () => {
+    if (!apiaries) return <SheetSkeleton />;
+    if (!apiary) {
+      return (
+        <EmptyState
+          icon={<MapPin />}
+          title={t('inspection:bulk.noApiaryTitle')}
+          description={t('inspection:bulk.noApiary')}
+        >
+          <Button asChild>
+            <Link to="/apiaries/create">
+              {t('common:navigation.createApiary')}
+            </Link>
+          </Button>
+        </EmptyState>
+      );
+    }
+    return (
+      <BulkInspectionSheet
+        key={apiary.id}
+        apiaryId={apiary.id}
+        mode={apiary.settings?.inspectionType ?? 'data_driven'}
+      />
+    );
+  };
+
   return (
     <div className="w-full min-w-0 px-4 py-6 lg:px-8">
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -57,27 +83,7 @@ export const BulkInspectionPage = () => {
         )}
       </header>
 
-      {!apiaries ? (
-        <SheetSkeleton />
-      ) : apiary ? (
-        <BulkInspectionSheet
-          key={apiary.id}
-          apiaryId={apiary.id}
-          mode={apiary.settings?.inspectionType ?? 'data_driven'}
-        />
-      ) : (
-        <EmptyState
-          icon={<MapPin />}
-          title={t('inspection:bulk.noApiaryTitle')}
-          description={t('inspection:bulk.noApiary')}
-        >
-          <Button asChild>
-            <Link to="/apiaries/create">
-              {t('common:navigation.createApiary')}
-            </Link>
-          </Button>
-        </EmptyState>
-      )}
+      {renderContent()}
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, X } from 'lucide-react';
 import { broodPatternSchema } from 'shared-schemas';
@@ -64,6 +64,25 @@ const nextBooleanState = (value: boolean | null | undefined) => {
   return value ? false : null;
 };
 
+type BooleanState = 'unset' | 'yes' | 'no';
+
+const booleanState = (value: boolean | null | undefined): BooleanState => {
+  if (value == null) return 'unset';
+  return value ? 'yes' : 'no';
+};
+
+const BOOLEAN_STATE_KEYS = {
+  unset: 'fields.notRecorded',
+  yes: 'fields.yes',
+  no: 'fields.no',
+} as const;
+
+const BOOLEAN_STATE_ICONS: Record<BooleanState, ReactNode> = {
+  unset: <span className="text-muted-foreground/50">–</span>,
+  yes: <Check className="size-4 text-success-foreground" />,
+  no: <X className="size-4 text-muted-foreground" />,
+};
+
 export const BooleanCell = ({
   value,
   onChange,
@@ -72,12 +91,7 @@ export const BooleanCell = ({
   position,
 }: CellProps<boolean>) => {
   const { t } = useTranslation('inspection');
-  const stateLabel =
-    value == null
-      ? t('fields.notRecorded')
-      : value
-        ? t('fields.yes')
-        : t('fields.no');
+  const stateLabel = t(BOOLEAN_STATE_KEYS[booleanState(value)]);
 
   // y/n and 1/0 set the value directly; Backspace/Delete clear it.
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -105,13 +119,7 @@ export const BooleanCell = ({
         value === true && 'border-success/40 bg-success-muted',
       )}
     >
-      {value == null ? (
-        <span className="text-muted-foreground/50">–</span>
-      ) : value ? (
-        <Check className="size-4 text-success-foreground" />
-      ) : (
-        <X className="size-4 text-muted-foreground" />
-      )}
+      {BOOLEAN_STATE_ICONS[booleanState(value)]}
     </button>
   );
 };

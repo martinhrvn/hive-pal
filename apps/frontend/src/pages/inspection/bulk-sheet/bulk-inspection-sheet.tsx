@@ -298,11 +298,8 @@ export const BulkInspectionSheet = ({
     return (
       // contain: inline-size stops the table's natural width from widening
       // the page; it scrolls inside its own container instead.
-      <div
-        onKeyDown={handleGridKeyDown}
-        className="rounded-xl border bg-card shadow-sm [contain:inline-size]"
-      >
-        <Table>
+      <div className="rounded-xl border bg-card shadow-sm [contain:inline-size]">
+        <Table onKeyDown={handleGridKeyDown}>
           <TableHeader>
             <TableRow>
               <TableHead className="sticky left-0 z-10 min-w-40 bg-card">

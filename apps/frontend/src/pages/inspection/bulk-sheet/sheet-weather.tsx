@@ -38,11 +38,8 @@ export const SheetWeather = ({
           onChange={temperature => onChange({ ...value, temperature })}
         />
       </div>
-      <div
-        role="group"
-        aria-label={t('form.weather.condition')}
-        className="flex gap-1"
-      >
+      <fieldset className="flex gap-1">
+        <legend className="sr-only">{t('form.weather.condition')}</legend>
         {CONDITIONS.map(({ id, icon: Icon, labelKey }) => {
           const active = value.weatherConditions === id;
           return (
@@ -65,7 +62,7 @@ export const SheetWeather = ({
             </button>
           );
         })}
-      </div>
+      </fieldset>
       {children}
     </div>
   );
