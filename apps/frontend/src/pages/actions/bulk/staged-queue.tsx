@@ -90,8 +90,8 @@ const formatActionDetails = (action: ActionData, t: TFunction): string => {
       break;
     case 'VARROA_COUNT': {
       const load = varroaLoad(action);
-      parts.push(varroaMethodLabel(action.method, t));
       parts.push(
+        varroaMethodLabel(action.method, t),
         load
           ? formatVarroaLoad(load, t)
           : t('common:varroa.mitesCount', { count: action.mites }),

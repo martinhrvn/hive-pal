@@ -101,14 +101,9 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
         {t('common:varroa.title')}
       </h3>
 
-      <div className="flex flex-col gap-3 md:col-span-2">
-        <span id={`${id}-method`}>{t('common:varroa.method')}</span>
-        <div
-          role="group"
-          aria-labelledby={`${id}-method`}
-          className="flex flex-wrap gap-3"
-          data-test="varroa-method"
-        >
+      <fieldset className="min-w-0 md:col-span-2">
+        <legend className="mb-3">{t('common:varroa.method')}</legend>
+        <div className="flex flex-wrap gap-3" data-test="varroa-method">
           {MITE_COUNT_METHODS.map(m => (
             <Pill
               key={m}
@@ -123,7 +118,7 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
             </Pill>
           ))}
         </div>
-      </div>
+      </fieldset>
 
       {method && (
         <>
