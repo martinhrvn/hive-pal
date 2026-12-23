@@ -195,5 +195,33 @@
     "reminderDaysHint": "Pripomenie, keď úľ takto dlho nemá počítanie klieštika. V sezónach bez prehliadok je pozastavené.",
     "saveSuccess": "Nastavenia upozornení na klieštika boli uložené",
     "saveError": "Nastavenia upozornení na klieštika sa nepodarilo uložiť"
+  },
+  "varroaOverview": {
+    "title": "Prehľad klieštika",
+    "description": "Posledné počítanie v každom aktívnom úli, najnaliehavejšie najprv. Prerušovaná čiara je vaša hranica liečenia.",
+    "empty": "Za posledný rok nie sú žiadne počítania klieštika. Zaznamenajte ho na stránke úľa, pri prehliadke alebo hromadne.",
+    "loadError": "Počítania klieštika sa nepodarilo načítať.",
+    "uncounted": "Bez počítania za posledný rok:",
+    "yearAverage_one": "Tento rok: priemer {{value}}, {{count}} počítanie",
+    "yearAverage_few": "Tento rok: priemer {{value}}, {{count}} počítania",
+    "yearAverage_many": "Tento rok: priemer {{value}}, {{count}} počítania",
+    "yearAverage_other": "Tento rok: priemer {{value}}, {{count}} počítaní",
+    "unit": {
+      "PERCENT": "% napadnutie",
+      "MITES_PER_DAY": "klieštikov/deň"
+    },
+    "trend": {
+      "up": "Stúpa",
+      "down": "Klesá",
+      "flat": "Bez zmeny"
+    },
+    "status": {
+      "high": "Nad hranicou",
+      "watch": "Sledovať",
+      "low": "Nízke",
+      "handled": "Odvtedy ošetrené",
+      "afterTreatment": "Spad po liečení",
+      "outdated": "Spočítať znova"
+    }
   }
 }
