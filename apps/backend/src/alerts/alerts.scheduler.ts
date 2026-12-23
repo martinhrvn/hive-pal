@@ -88,6 +88,8 @@ const toVarroaContext = (
     lastControlDate:
       actions.find((a) => a.type === 'TREATMENT' || a.type === 'VARROA_CONTROL')
         ?.date ?? null,
+    lastTreatmentDate:
+      actions.find((a) => a.type === 'TREATMENT')?.date ?? null,
   };
 };
 

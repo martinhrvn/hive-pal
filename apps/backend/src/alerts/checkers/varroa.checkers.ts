@@ -3,10 +3,12 @@ import {
   getEffectiveSchedule,
   isAboveVarroaThreshold,
   isInspectionPausedOn,
+  isTreatmentDrop,
   resolveVarroaSettings,
   varroaLoad,
   varroaSettingsSchema,
   varroaThreshold,
+  VARROA_COUNT_RELEVANT_DAYS,
   type ApiarySeasonSettings,
   type HiveSeasonSettings,
   type ResolvedVarroaSettings,
@@ -20,9 +22,6 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** An older count no longer describes the colony, so it raises no alert. */
-const COUNT_RELEVANT_DAYS = 60;
-
 const daysBetween = (from: Date, to: Date): number =>
   Math.floor((to.getTime() - from.getTime()) / DAY_MS);
 
@@ -35,7 +34,8 @@ const varroaSettings = (hive: HiveContext): ResolvedVarroaSettings => {
 /**
  * The latest varroa count reached the apiary's threshold and nothing was done
  * about it yet. A treatment or a non-chemical measure on or after the count
- * clears the alert, as does a newer, lower count.
+ * clears the alert, as does a newer, lower count. A natural drop right after a
+ * treatment is the treatment at work and raises none.
  */
 @Injectable()
 export class VarroaThresholdChecker extends HiveChecker {
@@ -50,7 +50,9 @@ export class VarroaThresholdChecker extends HiveChecker {
   checkHive(hive: HiveContext, context: CheckerContext): AlertIssue[] {
     const count = hive.varroa?.latestCount;
     if (hive.status !== 'ACTIVE' || !count) return [];
-    if (daysBetween(count.date, context.currentTime) > COUNT_RELEVANT_DAYS) {
+    if (
+      daysBetween(count.date, context.currentTime) > VARROA_COUNT_RELEVANT_DAYS
+    ) {
       return [];
     }
     const controlledAt = hive.varroa?.lastControlDate;
@@ -59,6 +61,9 @@ export class VarroaThresholdChecker extends HiveChecker {
     const settings = varroaSettings(hive);
     const load = varroaLoad(count);
     if (!load || !isAboveVarroaThreshold(load, settings)) return [];
+    if (isTreatmentDrop(load, count.date, hive.varroa?.lastTreatmentDate)) {
+      return [];
+    }
 
     const threshold = varroaThreshold(load.unit, settings);
     const value = Math.round(load.value * 10) / 10;

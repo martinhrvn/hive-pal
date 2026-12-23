@@ -30,6 +30,8 @@ export interface HiveContext {
     lastCountDate: Date | null;
     /** Last treatment or non-chemical measure. */
     lastControlDate: Date | null;
+    /** Last treatment only. */
+    lastTreatmentDate: Date | null;
   };
   // The hive's current (active or virgin) queen, if any
   currentQueen?: {

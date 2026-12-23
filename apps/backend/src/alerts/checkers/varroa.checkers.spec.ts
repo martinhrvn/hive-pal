@@ -27,6 +27,7 @@ const hive = (
     latestCount: null,
     lastCountDate: null,
     lastControlDate: null,
+    lastTreatmentDate: null,
     ...varroa,
   },
   ...extra,
@@ -89,6 +90,23 @@ describe('VarroaThresholdChecker', () => {
 
   it('ignores counts too old to describe the colony', () => {
     expect(check(hive({ latestCount: wash(12, 61) }))).toEqual([]);
+  });
+
+  it('does not alert for the natural drop a treatment causes', () => {
+    const treatedAt = (days: number) => ({
+      lastControlDate: daysAgo(days),
+      lastTreatmentDate: daysAgo(days),
+    });
+    expect(check(hive({ latestCount: drop(120), ...treatedAt(5) }))).toEqual(
+      [],
+    );
+    expect(
+      check(hive({ latestCount: drop(120), ...treatedAt(20) })),
+    ).toHaveLength(1);
+    // A bee sample still counts the mites that survived
+    expect(
+      check(hive({ latestCount: wash(12), ...treatedAt(5) })),
+    ).toHaveLength(1);
   });
 
   it('gives each count its own occurrence', () => {

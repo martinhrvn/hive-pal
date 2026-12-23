@@ -159,3 +159,24 @@ export const isAboveVarroaThreshold = (
   const threshold = varroaThreshold(load.unit, settings);
   return threshold !== null && load.value >= threshold;
 };
+
+/** An older count no longer describes the colony: it raises no alert. */
+export const VARROA_COUNT_RELEVANT_DAYS = 60;
+
+/** How long mites killed by a treatment keep falling onto the board. */
+export const TREATMENT_DROP_DAYS = 14;
+
+/**
+ * Whether a natural drop was counted while a treatment was killing mites. The
+ * drop then shows the treatment working, not how infested the colony is, so it
+ * must not be held against the threshold. Bee samples are not affected.
+ */
+export const isTreatmentDrop = (
+  load: VarroaLoad,
+  countDate: Date,
+  treatmentDate: Date | null | undefined,
+): boolean => {
+  if (load.unit !== 'MITES_PER_DAY' || !treatmentDate) return false;
+  const days = (countDate.getTime() - treatmentDate.getTime()) / 86_400_000;
+  return days >= 0 && days <= TREATMENT_DROP_DAYS;
+};

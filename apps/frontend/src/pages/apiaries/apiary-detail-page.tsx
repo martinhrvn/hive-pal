@@ -43,7 +43,7 @@ export const ApiaryDetailPage = () => {
     'overview',
     'hives',
     'location',
-    ...(isOwner ? ['seasons', 'sharing'] : []),
+    ...(isOwner ? ['seasons', 'varroa', 'sharing'] : []),
   ];
   const currentTab = validTabs.includes(tabParam ?? '')
     ? tabParam!
