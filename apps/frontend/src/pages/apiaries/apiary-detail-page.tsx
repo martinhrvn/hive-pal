@@ -5,6 +5,7 @@ import { Section } from '@/components/common/section';
 import { ApiaryActionSidebar, HivesLayout } from './components';
 import { SharingTab } from './components/sharing-tab';
 import { ApiarySeasons } from './components/apiary-seasons';
+import { ApiaryVarroaSettings } from './components/apiary-varroa-settings';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
 import { CalendarSubscriptionCard } from './components/calendar-subscription-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -99,6 +100,9 @@ export const ApiaryDetailPage = () => {
                 <TabsTrigger value="seasons">
                   {t('apiary:detail.tabs.seasons')}
                 </TabsTrigger>
+                <TabsTrigger value="varroa">
+                  {t('apiary:detail.tabs.varroa')}
+                </TabsTrigger>
                 <TabsTrigger value="sharing">
                   {t('apiary:detail.tabs.sharing')}
                 </TabsTrigger>
@@ -181,6 +185,12 @@ export const ApiaryDetailPage = () => {
           {isOwner && (
             <TabsContent value="seasons">
               <ApiarySeasons apiary={apiary} />
+            </TabsContent>
+          )}
+
+          {isOwner && (
+            <TabsContent value="varroa">
+              <ApiaryVarroaSettings apiary={apiary} />
             </TabsContent>
           )}
 

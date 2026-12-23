@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { MiteCountMethod } from '../treatments/treatment-product.schema';
 
 /**
@@ -60,4 +61,101 @@ export const varroaLoad = ({
   if (method === 'NATURAL_DROP') return perDay;
   if (isVarroaSampleMethod(method)) return perSample;
   return perSample ?? perDay;
+};
+
+/**
+ * Treatment efficacy (%): how far the mite count dropped from before to after,
+ * both counted with the same method. Negative when the count went up; null
+ * when either count is missing or there were no mites to begin with.
+ */
+export const treatmentEfficacy = ({
+  miteCountBefore: before,
+  miteCountAfter: after,
+}: {
+  miteCountBefore?: number | null;
+  miteCountAfter?: number | null;
+}): number | null =>
+  before != null && after != null && before > 0
+    ? Math.round(((before - after) / before) * 100)
+    : null;
+
+/** Non-chemical (biotechnical) varroa control methods. */
+export const varroaControlMethodSchema = z.enum([
+  'DRONE_BROOD_REMOVAL',
+  'BROOD_BREAK', // queen caging or another brood interruption
+  'BROOD_REMOVAL', // removal of all capped brood
+  'TRAPPING_COMB',
+  'HEAT_TREATMENT',
+  'OTHER',
+]);
+export type VarroaControlMethod = z.infer<typeof varroaControlMethodSchema>;
+
+/** The optional measurements that make sense for each control method. */
+export const VARROA_CONTROL_FIELDS: Record<
+  VarroaControlMethod,
+  { frames: boolean; days: boolean }
+> = {
+  DRONE_BROOD_REMOVAL: { frames: true, days: false },
+  BROOD_BREAK: { frames: false, days: true },
+  BROOD_REMOVAL: { frames: true, days: false },
+  TRAPPING_COMB: { frames: true, days: true },
+  HEAT_TREATMENT: { frames: false, days: false },
+  OTHER: { frames: true, days: true },
+};
+
+/**
+ * Natural drop (mites/day) at which treatment is commonly advised in summer.
+ * It varies a lot over the season, so apiaries can set their own.
+ */
+export const VARROA_TREATMENT_THRESHOLD_PER_DAY = 10;
+
+/** Longest reminder interval; also how far back the alert check looks. */
+export const MAX_VARROA_REMINDER_DAYS = 365;
+
+/**
+ * An apiary's varroa alert settings. A missing key uses the default (see
+ * resolveVarroaSettings); null turns that alert off.
+ */
+export const varroaSettingsSchema = z.object({
+  /** Alert at or above this infestation rate (%). */
+  thresholdPercent: z.number().positive().max(100).nullish(),
+  /** Alert at or above this natural drop (mites/day). */
+  thresholdPerDay: z.number().positive().max(10000).nullish(),
+  /** Remind when no count was logged for this many days. Off by default. */
+  reminderDays: z.int().positive().max(MAX_VARROA_REMINDER_DAYS).nullish(),
+});
+export type VarroaSettings = z.infer<typeof varroaSettingsSchema>;
+
+export interface ResolvedVarroaSettings {
+  thresholdPercent: number | null;
+  thresholdPerDay: number | null;
+  reminderDays: number | null;
+}
+
+/** Fills in the defaults: only `undefined` is replaced, null stays "off". */
+export const resolveVarroaSettings = (
+  settings?: VarroaSettings | null,
+): ResolvedVarroaSettings => {
+  const {
+    thresholdPercent = VARROA_TREATMENT_THRESHOLD_PERCENT,
+    thresholdPerDay = VARROA_TREATMENT_THRESHOLD_PER_DAY,
+    reminderDays = null,
+  } = settings ?? {};
+  return { thresholdPercent, thresholdPerDay, reminderDays };
+};
+
+/** The threshold in the load's own unit; null when that alert is off. */
+export const varroaThreshold = (
+  unit: VarroaLoadUnit,
+  settings: ResolvedVarroaSettings,
+): number | null =>
+  unit === 'PERCENT' ? settings.thresholdPercent : settings.thresholdPerDay;
+
+export const isAboveVarroaThreshold = (
+  load: VarroaLoad | null,
+  settings: ResolvedVarroaSettings,
+): boolean => {
+  if (!load) return false;
+  const threshold = varroaThreshold(load.unit, settings);
+  return threshold !== null && load.value >= threshold;
 };

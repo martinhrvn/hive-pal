@@ -3,38 +3,93 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
 import { AlertsService } from './alerts.service';
 import { HiveChecker, HiveContext, CheckerContext } from './interfaces';
-import { InspectionOverdueChecker, VirginQueenChecker } from './checkers';
+import {
+  InspectionOverdueChecker,
+  VarroaCountOverdueChecker,
+  VarroaThresholdChecker,
+  VirginQueenChecker,
+} from './checkers';
 import { Prisma } from '@/prisma/client';
-import { CURRENT_QUEEN_STATUSES } from 'shared-schemas';
+import { addDays, subDays } from 'date-fns';
+import {
+  CURRENT_QUEEN_STATUSES,
+  MAX_VARROA_REMINDER_DAYS,
+} from 'shared-schemas';
 
 // What the checkers need to know about a hive
-const hiveCheckInclude = {
-  apiary: { select: { settings: true } },
-  inspections: {
-    select: { date: true },
-    orderBy: { date: 'desc' },
-    take: 1,
-  },
-  queens: {
-    where: { status: { in: [...CURRENT_QUEEN_STATUSES] } },
-    select: {
-      id: true,
-      name: true,
-      marking: true,
-      year: true,
-      status: true,
-      statusChangedAt: true,
-      cellCappedAt: true,
-      emergedAt: true,
+const hiveCheckInclude = (now: Date) =>
+  ({
+    apiary: { select: { settings: true } },
+    inspections: {
+      select: { date: true },
+      orderBy: { date: 'desc' },
+      take: 1,
     },
-    orderBy: { installedAt: 'desc' },
-    take: 1,
-  },
-} satisfies Prisma.HiveInclude;
+    queens: {
+      where: { status: { in: [...CURRENT_QUEEN_STATUSES] } },
+      select: {
+        id: true,
+        name: true,
+        marking: true,
+        year: true,
+        status: true,
+        statusChangedAt: true,
+        cellCappedAt: true,
+        emergedAt: true,
+      },
+      orderBy: { installedAt: 'desc' },
+      take: 1,
+    },
+    // Varroa counts and everything done about them, newest first. No reminder
+    // looks further back than the window; its end leaves room for inspections
+    // dated later today, but not for scheduled ones.
+    actions: {
+      where: {
+        type: { in: ['VARROA_COUNT', 'VARROA_CONTROL', 'TREATMENT'] },
+        date: {
+          gte: subDays(now, MAX_VARROA_REMINDER_DAYS + 1),
+          lte: addDays(now, 1),
+        },
+      },
+      select: {
+        id: true,
+        type: true,
+        date: true,
+        varroaCountAction: {
+          select: { method: true, mites: true, sampleSize: true, days: true },
+        },
+        treatmentAction: {
+          select: { miteCountBefore: true, miteCountAfter: true },
+        },
+      },
+      orderBy: [{ date: 'desc' }, { id: 'desc' }],
+    },
+  }) satisfies Prisma.HiveInclude;
 
 type HiveForChecking = Prisma.HiveGetPayload<{
-  include: typeof hiveCheckInclude;
+  include: ReturnType<typeof hiveCheckInclude>;
 }>;
+
+const toVarroaContext = (
+  actions: HiveForChecking['actions'],
+): NonNullable<HiveContext['varroa']> => {
+  const count = actions.find((a) => a.varroaCountAction);
+  return {
+    latestCount: count?.varroaCountAction
+      ? { ...count.varroaCountAction, actionId: count.id, date: count.date }
+      : null,
+    lastCountDate:
+      actions.find(
+        (a) =>
+          a.varroaCountAction ||
+          a.treatmentAction?.miteCountBefore != null ||
+          a.treatmentAction?.miteCountAfter != null,
+      )?.date ?? null,
+    lastControlDate:
+      actions.find((a) => a.type === 'TREATMENT' || a.type === 'VARROA_CONTROL')
+        ?.date ?? null,
+  };
+};
 
 const toHiveContext = (hive: HiveForChecking): HiveContext => ({
   hiveId: hive.id,
@@ -44,6 +99,8 @@ const toHiveContext = (hive: HiveForChecking): HiveContext => ({
   lastInspectionDate: hive.inspections[0]?.date,
   status: hive.status,
   apiaryId: hive.apiaryId || undefined,
+  createdAt: hive.createdAt,
+  varroa: toVarroaContext(hive.actions),
   currentQueen: hive.queens[0] ?? null,
 });
 
@@ -51,16 +108,22 @@ const toHiveContext = (hive: HiveForChecking): HiveContext => ({
 export class AlertsScheduler {
   private readonly logger = new Logger(AlertsScheduler.name);
   private readonly checkers: HiveChecker[] = [];
+  /** The last queued check of each hive; see checkSingleHive. */
+  private readonly runningChecks = new Map<string, Promise<void>>();
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly alertsService: AlertsService,
     private readonly inspectionOverdueChecker: InspectionOverdueChecker,
     private readonly virginQueenChecker: VirginQueenChecker,
+    private readonly varroaThresholdChecker: VarroaThresholdChecker,
+    private readonly varroaCountOverdueChecker: VarroaCountOverdueChecker,
   ) {
     // Register all available checkers
     this.registerChecker(this.inspectionOverdueChecker);
     this.registerChecker(this.virginQueenChecker);
+    this.registerChecker(this.varroaThresholdChecker);
+    this.registerChecker(this.varroaCountOverdueChecker);
   }
 
   /**
@@ -90,13 +153,31 @@ export class AlertsScheduler {
    * Check a single hive for alerts (used by event handlers)
    */
   async checkSingleHive(hiveId: string): Promise<void> {
+    // One check at a time per hive: actions saved in parallel (a count and its
+    // treatment) would otherwise race, and a check that read the older state
+    // could write its alert last.
+    const previous = this.runningChecks.get(hiveId) ?? Promise.resolve();
+    const current = previous
+      .catch(() => undefined)
+      .then(() => this.runSingleHiveCheck(hiveId));
+    this.runningChecks.set(hiveId, current);
+    try {
+      await current;
+    } finally {
+      if (this.runningChecks.get(hiveId) === current) {
+        this.runningChecks.delete(hiveId);
+      }
+    }
+  }
+
+  private async runSingleHiveCheck(hiveId: string): Promise<void> {
     const startTime = new Date();
     this.logger.log(`Checking alerts for single hive ${hiveId}`);
 
     try {
       const hive = await this.prisma.hive.findFirst({
         where: { id: hiveId, status: 'ACTIVE' },
-        include: hiveCheckInclude,
+        include: hiveCheckInclude(startTime),
       });
 
       if (!hive) {
@@ -150,7 +231,7 @@ export class AlertsScheduler {
     // Get all active hives with their necessary data
     const hives = await this.prisma.hive.findMany({
       where: { status: 'ACTIVE' },
-      include: hiveCheckInclude,
+      include: hiveCheckInclude(startTime),
     });
     this.logger.log(`Found ${hives.length} active hives to check`);
 

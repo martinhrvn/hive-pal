@@ -10,6 +10,7 @@ import {
   Merge,
   Package,
   Pill,
+  ShieldCheck,
   Split,
   StickyNote,
   Wrench,
@@ -81,6 +82,11 @@ export const ACTION_META: Record<ActionType, ActionMeta> = {
   [ActionType.VARROA_COUNT]: {
     Icon: Bug,
     labelKey: 'common:actionTypes.varroaCount',
+    tone: 'rose',
+  },
+  [ActionType.VARROA_CONTROL]: {
+    Icon: ShieldCheck,
+    labelKey: 'common:actionTypes.varroaControl',
     tone: 'rose',
   },
   [ActionType.FRAME]: {

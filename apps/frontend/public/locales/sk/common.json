@@ -487,7 +487,8 @@
       "replaced": "Vymenené: {{component}}",
       "combineSurvivor": "Spojenie včelstiev: pripojený úľ",
       "combineAbsorbed": "Spojenie včelstiev: pripojený k úľu",
-      "varroaCount": "Počítanie klieštika: {{result}} ({{method}})"
+      "varroaCount": "Počítanie klieštika: {{result}} ({{method}})",
+      "varroaControl": "Zásah proti klieštikovi: {{summary}}"
     }
   },
   "reports": {
@@ -1571,7 +1572,8 @@
     "split": "Delenie",
     "weighing": "Váženie",
     "combine": "Spojenie",
-    "varroaCount": "Klieštik"
+    "varroaCount": "Klieštik",
+    "varroaControl": "Zásah proti klieštikovi"
   },
   "breadcrumbs": {
     "queen": "Matka",
@@ -1791,6 +1793,39 @@
           "Pustite krátku dávku CO₂ a asi minútu pretrepávajte, aby klieštiky odpadli.",
           "Spočítajte klieštiky a včely vráťte do úľa."
         ]
+      }
+    },
+    "aboveThresholdPerDay": "Na hranici liečenia {{threshold}} klieštikov/deň alebo nad ňou",
+    "efficacy": "{{value}} % účinnosť",
+    "control": {
+      "title": "Nechemický zásah proti klieštikovi",
+      "frames": "Plodové rámiky",
+      "days": "Trvanie (dni)",
+      "daysHint": "V grafe klieštika sa zobrazí ako pás.",
+      "notesPlaceholder": "Pridajte poznámky k zásahu",
+      "framesCount_one": "{{count}} rámik",
+      "framesCount_few": "{{count}} rámiky",
+      "framesCount_many": "{{count}} rámika",
+      "framesCount_other": "{{count}} rámikov",
+      "daysCount_one": "{{count}} deň",
+      "daysCount_few": "{{count}} dni",
+      "daysCount_many": "{{count}} dňa",
+      "daysCount_other": "{{count}} dní",
+      "methods": {
+        "DRONE_BROOD_REMOVAL": "Odstránenie trúdieho plodu",
+        "BROOD_BREAK": "Prerušenie plodovania / klietkovanie matky",
+        "BROOD_REMOVAL": "Odobratie všetkého plodu",
+        "TRAPPING_COMB": "Lapací plást",
+        "HEAT_TREATMENT": "Tepelné ošetrenie",
+        "OTHER": "Iné"
+      },
+      "hints": {
+        "DRONE_BROOD_REMOVAL": "Zaviečkovaný trúdí plod bol vyrezaný alebo odobratý aj s klieštikmi v ňom.",
+        "BROOD_BREAK": "Matka bola v klietke alebo bolo kladenie prerušené, takže sa klieštiky nemajú v čom množiť.",
+        "BROOD_REMOVAL": "Všetok zaviečkovaný plod bol zo včelstva odobratý.",
+        "TRAPPING_COMB": "Matka bola obmedzená na jeden plást, ktorý sa po zaviečkovaní odoberie.",
+        "HEAT_TREATMENT": "Plod alebo včely boli zahriate v hypertermickom zariadení.",
+        "OTHER": "Opíšte zásah v poznámkach."
       }
     }
   }

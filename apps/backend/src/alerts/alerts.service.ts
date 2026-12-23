@@ -196,9 +196,30 @@ export class AlertsService {
       },
     });
 
+    const { occurrence } = issue;
+    const isSameOccurrence = (alert: Alert) =>
+      (alert.metadata as { occurrence?: string } | null)?.occurrence ===
+      occurrence;
+
+    // The user already dismissed an alert about exactly this
+    if (
+      occurrence &&
+      existingAlerts.some(
+        (alert) =>
+          alert.status === 'DISMISSED' &&
+          alert.severity === issue.severity &&
+          isSameOccurrence(alert),
+      )
+    ) {
+      return;
+    }
+
     // Check if we have an active alert with the same severity
     const activeAlertWithSameSeverity = existingAlerts.find(
-      (alert) => alert.status === 'ACTIVE' && alert.severity === issue.severity,
+      (alert) =>
+        alert.status === 'ACTIVE' &&
+        alert.severity === issue.severity &&
+        (!occurrence || isSameOccurrence(alert)),
     );
 
     if (activeAlertWithSameSeverity) {
@@ -215,17 +236,14 @@ export class AlertsService {
     );
     existingAlerts.find((alert) => alert.status === 'DISMISSED');
 
-    // If there's an active alert with different severity, supersede it
-    if (
-      existingActiveAlert &&
-      existingActiveAlert.severity !== issue.severity
-    ) {
+    // The active alert has a different severity or occurrence: supersede it
+    if (existingActiveAlert) {
       await this.prisma.alert.update({
         where: { id: existingActiveAlert.id },
         data: { status: 'SUPERSEDED' },
       });
       this.logger.log(
-        `Superseded existing alert ${existingActiveAlert.id} due to severity change`,
+        `Superseded existing alert ${existingActiveAlert.id} due to a severity or occurrence change`,
       );
     }
 
@@ -239,7 +257,9 @@ export class AlertsService {
           type: issue.type,
           message: issue.message,
           severity: issue.severity,
-          metadata: issue.metadata,
+          metadata: occurrence
+            ? { ...issue.metadata, occurrence }
+            : issue.metadata,
           status: 'ACTIVE',
         },
       });

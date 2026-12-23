@@ -34,7 +34,8 @@
       "hives": "Úle",
       "location": "Poloha",
       "seasons": "Sezóny",
-      "sharing": "Zdieľanie"
+      "sharing": "Zdieľanie",
+      "varroa": "Klieštik"
     },
     "apiaryInformation": "Informácie o včelnici",
     "locationMap": "Mapa polohy",
@@ -181,5 +182,18 @@
       "approve": "Schváliť",
       "reject": "Zamietnuť"
     }
+  },
+  "varroa": {
+    "title": "Upozornenia na klieštika",
+    "description": "Platí pre všetky úle v tejto včelnici. Prázdne pole upozornenie vypne.",
+    "off": "Vypnuté",
+    "thresholdPercent": "Hranica napadnutia (%)",
+    "thresholdPercentHint": "Upozorní, keď cukrový, alkoholový alebo CO₂ test dosiahne túto hodnotu. Bežná letná hranica je 3 %.",
+    "thresholdPerDay": "Hranica prirodzeného spadu (klieštiky/deň)",
+    "thresholdPerDayHint": "Upozorní, keď prirodzený spad dosiahne túto hodnotu. Hranica sa počas sezóny mení, v lete je bežných asi 10 za deň, pri mladých včelstvách 5.",
+    "reminderDays": "Pripomenúť počítanie po (dňoch)",
+    "reminderDaysHint": "Pripomenie, keď úľ takto dlho nemá počítanie klieštika. V sezónach bez prehliadok je pozastavené.",
+    "saveSuccess": "Nastavenia upozornení na klieštika boli uložené",
+    "saveError": "Nastavenia upozornení na klieštika sa nepodarilo uložiť"
   }
 }

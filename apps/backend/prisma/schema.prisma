@@ -683,6 +683,7 @@ model Action {
   splitAction     SplitAction?
   combineAction   CombineAction?
   varroaCountAction VarroaCountAction?
+  varroaControlAction VarroaControlAction?
   createdByUserId String?
   createdByUser   User?      @relation("ActionCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
 
@@ -773,6 +774,26 @@ model VarroaCountAction {
   mites      Float
   sampleSize Int?
   days       Float?
+}
+
+// Non-chemical varroa measure. `frames`: brood frames removed or trapped;
+// `days`: how long the measure lasts (e.g. how long the queen is caged).
+model VarroaControlAction {
+  id       String              @id @default(uuid())
+  actionId String              @unique
+  action   Action              @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  method   VarroaControlMethod
+  frames   Int?
+  days     Int?
+}
+
+enum VarroaControlMethod {
+  DRONE_BROOD_REMOVAL
+  BROOD_BREAK
+  BROOD_REMOVAL
+  TRAPPING_COMB
+  HEAT_TREATMENT
+  OTHER
 }
 
 // Physical form of a treatment product (drives how it is applied / how amount is measured).
@@ -1037,6 +1058,7 @@ enum ActionType {
   SPLIT
   COMBINE
   VARROA_COUNT
+  VARROA_CONTROL
   OTHER
 }
 

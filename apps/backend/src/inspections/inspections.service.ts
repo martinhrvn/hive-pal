@@ -19,7 +19,10 @@ import {
 } from '../common';
 import { ActionsService } from '../actions/actions.service';
 import { CustomLoggerService } from '../logger/logger.service';
-import { InspectionCreatedEvent } from '../events/hive.events';
+import {
+  HiveUpdatedEvent,
+  InspectionCreatedEvent,
+} from '../events/hive.events';
 import { InspectionStatusUpdaterService } from './inspection-status-updater.service';
 import { InspectionAudioService } from '../inspection-audio/inspection-audio.service';
 import { PhotosService } from '../photos/photos.service';
@@ -52,6 +55,7 @@ type InspectionWithIncludes = Prisma.InspectionGetPayload<{
         splitAction: true;
         combineAction: true;
         varroaCountAction: true;
+        varroaControlAction: true;
         createdByUser: { select: { name: true; email: true } };
       };
     };
@@ -106,6 +110,7 @@ const ACTION_INCLUDE = {
   splitAction: true,
   combineAction: true,
   varroaCountAction: true,
+  varroaControlAction: true,
   createdByUser: { select: { name: true, email: true } },
 };
 
@@ -239,6 +244,25 @@ export class InspectionsService {
     }
   }
 
+  /**
+   * Re-runs the hive's alert checks after an inspection was edited or removed:
+   * its date and its varroa counts and treatments feed them.
+   */
+  private async recheckHiveAlerts(
+    hiveId: string,
+    filter: ApiaryScopeFilter,
+  ): Promise<void> {
+    await this.eventEmitter.emitAsync(
+      'hive.updated',
+      new HiveUpdatedEvent(
+        hiveId,
+        filter.apiaryId ?? '',
+        filter.userId,
+        'general',
+      ),
+    );
+  }
+
   async create(
     createInspectionDto: CreateInspection,
     filter: ApiaryScopeFilter,
@@ -360,18 +384,6 @@ export class InspectionsService {
           }
         }
 
-        // Emit event for new inspection
-        this.eventEmitter.emit(
-          'inspection.created',
-          new InspectionCreatedEvent(
-            inspection.hiveId,
-            hiveApiaryId,
-            filter.userId,
-            inspection.id,
-            inspection.date,
-          ),
-        );
-
         return {
           date: inspection.date.toISOString(),
           id: inspection.id,
@@ -379,6 +391,19 @@ export class InspectionsService {
           status: inspection.status as InspectionStatus,
         };
       },
+    );
+
+    // After the commit, so the alert checks see the new inspection's actions;
+    // awaited, so the client's refetch gets the updated alerts.
+    await this.eventEmitter.emitAsync(
+      'inspection.created',
+      new InspectionCreatedEvent(
+        created.hiveId,
+        hiveApiaryId,
+        filter.userId,
+        created.id,
+        new Date(created.date),
+      ),
     );
 
     this.prometheus.incrementInspectionsCreated();
@@ -492,7 +517,7 @@ export class InspectionsService {
       }
     }
 
-    return this.prisma.$transaction(
+    const result = await this.prisma.$transaction(
       async (tx): Promise<UpdateInspectionResponse> => {
         if (observations !== undefined) {
           await tx.observation.deleteMany({
@@ -615,6 +640,8 @@ export class InspectionsService {
         };
       },
     );
+    await this.recheckHiveAlerts(inspection.hiveId, filter);
+    return result;
   }
 
   /**
@@ -647,7 +674,7 @@ export class InspectionsService {
     await this.audioService.deleteAllForInspection(id);
     await this.photosService.deleteAllForInspection(id);
 
-    return this.prisma.$transaction(async (tx) => {
+    const message = await this.prisma.$transaction(async (tx) => {
       // Undo this inspection's hive changes before its actions are deleted.
       const boxesRestored =
         revertHiveChanges &&
@@ -684,6 +711,8 @@ export class InspectionsService {
 
       return `Inspection #${id} has been successfully removed`;
     });
+    await this.recheckHiveAlerts(inspection.hiveId, filter);
+    return message;
   }
 
   async findOverdueInspections(

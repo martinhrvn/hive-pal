@@ -4,8 +4,9 @@ import { AlertTriangle } from 'lucide-react';
 import {
   DEFAULT_VARROA_SAMPLE_SIZE,
   type MiteCountMethod,
-  VARROA_TREATMENT_THRESHOLD_PERCENT,
+  isAboveVarroaThreshold,
   varroaLoad,
+  varroaThreshold,
 } from 'shared-schemas';
 import { Pill } from '@/components/common';
 import NumericInputField from '@/components/common/numeric-input-field.tsx';
@@ -18,6 +19,7 @@ import {
   MITE_COUNT_METHODS,
   varroaMethodLabel,
 } from '@/lib/varroa';
+import { useVarroaSettings } from '@/hooks/use-varroa-settings';
 import { ActionViewRenderer } from './action-view-container';
 import { VarroaMethodGuide } from './varroa-method-guide';
 
@@ -37,6 +39,8 @@ type VarroaCountActionProps = {
   action?: VarroaCountActionType;
   onSave: (action: VarroaCountActionType) => void;
   onRemove: (action: 'VARROA_COUNT') => void;
+  /** The hive whose apiary sets the alert threshold. */
+  hiveId?: string;
 };
 
 // OTHER has no typical sample or board, so it gets no prefill.
@@ -48,15 +52,14 @@ const defaultSampleSize = (method: MiteCountMethod | null): number | null =>
 const defaultDays = (method: MiteCountMethod | null): number | null =>
   method === 'NATURAL_DROP' ? DEFAULT_BOARD_DAYS : null;
 
-const isAboveThreshold = (load: ReturnType<typeof varroaLoad>): boolean =>
-  load?.unit === 'PERCENT' && load.value >= VARROA_TREATMENT_THRESHOLD_PERCENT;
-
 export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
   action,
   onSave,
+  hiveId,
 }) => {
   const { t } = useTranslation(['common', 'inspection']);
   const id = useId();
+  const settings = useVarroaSettings(hiveId);
   const [method, setMethod] = useState<MiteCountMethod | null>(
     action?.method ?? null,
   );
@@ -94,6 +97,7 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
           days: payloadDays,
         })
       : null;
+  const isHigh = isAboveVarroaThreshold(load, settings);
 
   return (
     <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -178,21 +182,24 @@ export const VarroaCountForm: React.FC<VarroaCountActionProps> = ({
               data-test="varroa-load"
               className={cn(
                 'flex items-start gap-2 rounded-md border px-3 py-2 text-sm md:col-span-2',
-                isAboveThreshold(load)
+                isHigh
                   ? 'border-destructive/40 bg-destructive/10 text-destructive-foreground'
                   : 'bg-muted/40',
               )}
             >
-              {isAboveThreshold(load) && (
+              {isHigh && (
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
               )}
               <span>
                 <span className="font-medium">{formatVarroaLoad(load, t)}</span>
-                {isAboveThreshold(load) && (
+                {isHigh && (
                   <span className="ml-2">
-                    {t('common:varroa.aboveThreshold', {
-                      threshold: VARROA_TREATMENT_THRESHOLD_PERCENT,
-                    })}
+                    {t(
+                      load.unit === 'PERCENT'
+                        ? 'common:varroa.aboveThreshold'
+                        : 'common:varroa.aboveThresholdPerDay',
+                      { threshold: varroaThreshold(load.unit, settings) },
+                    )}
                   </span>
                 )}
               </span>
@@ -240,9 +247,11 @@ export const VarroaCountView: React.FC<VarroaCountActionProps> = ({
   action,
   onSave,
   onRemove,
+  hiveId,
 }) => {
   const { t } = useTranslation('common');
   const [isEditing, setIsEditing] = useState(false);
+  const settings = useVarroaSettings(hiveId);
 
   if (!action) return null;
 
@@ -255,6 +264,7 @@ export const VarroaCountView: React.FC<VarroaCountActionProps> = ({
           setIsEditing(false);
         }}
         onRemove={onRemove}
+        hiveId={hiveId}
       />
     );
   }
@@ -272,7 +282,11 @@ export const VarroaCountView: React.FC<VarroaCountActionProps> = ({
           </Badge>
           {load && (
             <Badge
-              variant={isAboveThreshold(load) ? 'destructive' : 'secondary'}
+              variant={
+                isAboveVarroaThreshold(load, settings)
+                  ? 'destructive'
+                  : 'secondary'
+              }
               data-test="varroa-load"
             >
               {formatVarroaLoad(load, t)}

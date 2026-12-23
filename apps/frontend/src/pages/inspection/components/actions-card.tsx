@@ -15,11 +15,18 @@ import {
   SplitActionDetails,
   CombineActionDetails,
   TreatmentActionDetails,
-  VARROA_TREATMENT_THRESHOLD_PERCENT,
+  isAboveVarroaThreshold,
+  VarroaControlActionDetails,
   VarroaCountActionDetails,
   varroaLoad,
 } from 'shared-schemas';
-import { formatVarroaLoad, varroaMethodLabel } from '@/lib/varroa';
+import { useVarroaSettings } from '@/hooks/use-varroa-settings';
+import {
+  formatVarroaLoad,
+  treatmentEfficacyLabel,
+  varroaControlSummary,
+  varroaMethodLabel,
+} from '@/lib/varroa';
 import { cn } from '@/lib/utils';
 import {
   type ActionTone,
@@ -93,19 +100,24 @@ const FeedingDetails = ({ details }: { details: FeedingActionDetails }) => {
   );
 };
 
-const TreatmentDetails = ({ details }: { details: TreatmentActionDetails }) => (
-  <div className="flex gap-2 flex-wrap items-center">
-    <DetailChip tone="rose">{details.product}</DetailChip>
-    {details.quantity != null && (
-      <span className="font-medium tabular-nums">
-        {details.quantity} {details.unit}
-      </span>
-    )}
-    {details.duration && (
-      <span className="text-muted-foreground">· {details.duration}</span>
-    )}
-  </div>
-);
+const TreatmentDetails = ({ details }: { details: TreatmentActionDetails }) => {
+  const { t } = useTranslation('common');
+  const efficacy = treatmentEfficacyLabel(details, t);
+  return (
+    <div className="flex gap-2 flex-wrap items-center">
+      <DetailChip tone="rose">{details.product}</DetailChip>
+      {details.quantity != null && (
+        <span className="font-medium tabular-nums">
+          {details.quantity} {details.unit}
+        </span>
+      )}
+      {details.duration && (
+        <span className="text-muted-foreground">· {details.duration}</span>
+      )}
+      {efficacy && <DetailChip tone="success">{efficacy}</DetailChip>}
+    </div>
+  );
+};
 
 const FrameDetails = ({ details }: { details: FrameActionDetails }) => {
   const { t } = useTranslation('inspection');
@@ -212,14 +224,15 @@ const BoxConfigurationDetails = ({
 
 const VarroaCountDetails = ({
   details,
+  hiveId,
 }: {
   details: VarroaCountActionDetails;
+  hiveId?: string | null;
 }) => {
   const { t } = useTranslation('common');
+  const settings = useVarroaSettings(hiveId);
   const load = varroaLoad(details);
-  const high =
-    load?.unit === 'PERCENT' &&
-    load.value >= VARROA_TREATMENT_THRESHOLD_PERCENT;
+  const high = isAboveVarroaThreshold(load, settings);
   return (
     <div className="flex gap-2 flex-wrap items-center">
       <DetailChip tone="rose">
@@ -239,6 +252,17 @@ const VarroaCountDetails = ({
         · {t('varroa.mitesCount', { count: details.mites })}
       </span>
     </div>
+  );
+};
+
+const VarroaControlDetails = ({
+  details,
+}: {
+  details: VarroaControlActionDetails;
+}) => {
+  const { t } = useTranslation('common');
+  return (
+    <DetailChip tone="rose">{varroaControlSummary(details, t)}</DetailChip>
   );
 };
 
@@ -338,9 +362,8 @@ const CombineDetails = ({ details }: { details: CombineActionDetails }) => {
 
 const ActionDetailsView = ({
   details,
-}: {
-  details: ActionResponse['details'];
-}) => {
+  hiveId,
+}: Pick<ActionResponse, 'details' | 'hiveId'>) => {
   switch (details.type) {
     case 'FEEDING':
       return <FeedingDetails details={details} />;
@@ -353,7 +376,9 @@ const ActionDetailsView = ({
     case 'MAINTENANCE':
       return <MaintenanceDetails details={details} />;
     case 'VARROA_COUNT':
-      return <VarroaCountDetails details={details} />;
+      return <VarroaCountDetails details={details} hiveId={hiveId} />;
+    case 'VARROA_CONTROL':
+      return <VarroaControlDetails details={details} />;
     case 'NOTE':
       return <NoteDetails details={details} />;
     case 'STATUS_CHANGE':
@@ -390,7 +415,7 @@ const ActionItem = ({ action }: { action: ActionResponse }) => {
             : action.type}
         </h3>
         <div className="mt-1.5 text-sm text-foreground/80">
-          <ActionDetailsView details={action.details} />
+          <ActionDetailsView details={action.details} hiveId={action.hiveId} />
         </div>
         {action.notes && (
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed border-l-2 border-border pl-3">

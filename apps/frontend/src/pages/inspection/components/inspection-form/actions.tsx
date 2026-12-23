@@ -48,6 +48,11 @@ import {
   ActionType as ActionTypeEnum,
   HiveStatus as HiveStatusEnum,
 } from 'shared-schemas';
+import {
+  VarroaControlActionType,
+  VarroaControlForm,
+  VarroaControlView,
+} from './actions/varroa-control';
 import { AiBadge } from './ai-badge';
 import type {
   AiFieldSuggestion,
@@ -63,6 +68,7 @@ const ACTION_BUTTON_TYPES = [
   ActionTypeEnum.FEEDING,
   ActionTypeEnum.TREATMENT,
   ActionTypeEnum.VARROA_COUNT,
+  ActionTypeEnum.VARROA_CONTROL,
   ActionTypeEnum.FRAME,
   ActionTypeEnum.MAINTENANCE,
   ActionTypeEnum.NOTE,
@@ -81,6 +87,7 @@ export type ActionType =
   | NoteActionType
   | StatusChangeActionType
   | VarroaCountActionType
+  | VarroaControlActionType
   | OtherActionType
   | BoxConfigurationActionData;
 
@@ -92,7 +99,7 @@ interface ActionsSectionProps {
   onDismissSuggestion?: (field: string) => void;
   /** Current hive boxes — needed to seed the box configurator */
   hiveBoxes?: Box[];
-  /** The hive's id — passed through to the box configurator */
+  /** The hive's id — for the box configurator and its varroa thresholds */
   hiveId?: string;
   /** Brood-box frame count excluding this inspection's frame action */
   baseBroodFrames?: number | null;
@@ -212,6 +219,7 @@ interface ActionEditorContext {
   baseBroodFrames?: number | null;
   broodFrameCapacity?: number | null;
   hiveStatus?: HiveStatusEnum;
+  hiveId?: string;
 }
 
 /** Form for a new action of the selected type. */
@@ -222,6 +230,7 @@ const NewActionForm = ({
   baseBroodFrames,
   broodFrameCapacity,
   hiveStatus,
+  hiveId,
 }: ActionEditorContext & { type: string }) => {
   switch (type) {
     case 'FEEDING':
@@ -229,7 +238,11 @@ const NewActionForm = ({
     case 'TREATMENT':
       return <TreatmentForm onSave={onSave} onRemove={onRemove} />;
     case 'VARROA_COUNT':
-      return <VarroaCountForm onSave={onSave} onRemove={onRemove} />;
+      return (
+        <VarroaCountForm onSave={onSave} onRemove={onRemove} hiveId={hiveId} />
+      );
+    case 'VARROA_CONTROL':
+      return <VarroaControlForm onSave={onSave} onRemove={onRemove} />;
     case 'FRAME':
       return (
         <FramesForm
@@ -264,6 +277,7 @@ const SavedActionView = ({
   baseBroodFrames,
   broodFrameCapacity,
   hiveStatus,
+  hiveId,
 }: ActionEditorContext & { action: ActionType }) => {
   switch (action.type) {
     case 'FEEDING':
@@ -276,7 +290,20 @@ const SavedActionView = ({
       );
     case 'VARROA_COUNT':
       return (
-        <VarroaCountView action={action} onSave={onSave} onRemove={onRemove} />
+        <VarroaCountView
+          action={action}
+          onSave={onSave}
+          onRemove={onRemove}
+          hiveId={hiveId}
+        />
+      );
+    case 'VARROA_CONTROL':
+      return (
+        <VarroaControlView
+          action={action}
+          onSave={onSave}
+          onRemove={onRemove}
+        />
       );
     case 'FRAME':
       return (
@@ -409,6 +436,7 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
     baseBroodFrames,
     broodFrameCapacity,
     hiveStatus,
+    hiveId,
   };
 
   return (

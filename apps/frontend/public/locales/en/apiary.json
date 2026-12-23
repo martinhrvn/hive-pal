@@ -34,7 +34,8 @@
       "hives": "Hives",
       "location": "Location",
       "seasons": "Seasons",
-      "sharing": "Sharing"
+      "sharing": "Sharing",
+      "varroa": "Varroa"
     },
     "apiaryInformation": "Apiary Information",
     "locationMap": "Location Map",
@@ -179,5 +180,18 @@
       "approve": "Approve",
       "reject": "Reject"
     }
+  },
+  "varroa": {
+    "title": "Varroa alerts",
+    "description": "Applies to every hive in this apiary. Leave a field empty to turn that alert off.",
+    "off": "Off",
+    "thresholdPercent": "Infestation threshold (%)",
+    "thresholdPercentHint": "Alerts when a sugar roll, alcohol wash or CO₂ count reaches this. 3% is a common summer threshold.",
+    "thresholdPerDay": "Natural drop threshold (mites/day)",
+    "thresholdPerDayHint": "Alerts when a natural drop count reaches this. Thresholds vary over the season; about 10 a day is common in summer, 5 for young colonies.",
+    "reminderDays": "Remind me to count after (days)",
+    "reminderDaysHint": "Reminds you when a hive has no varroa count for this long. Paused in seasons without inspections.",
+    "saveSuccess": "Varroa alert settings saved",
+    "saveError": "Failed to save the varroa alert settings"
   }
 }

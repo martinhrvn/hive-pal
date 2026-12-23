@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiClient } from '../client';
 import { apiaryHeaderConfig } from './useHives';
 import { invalidateTreatmentTotals } from './useTreatmentProducts';
@@ -23,6 +28,14 @@ const ACTIONS_KEYS = {
   details: () => [...ACTIONS_KEYS.all, 'detail'] as const,
   detail: (id: string) => [...ACTIONS_KEYS.details(), id] as const,
 };
+
+// Varroa counts and treatments raise and clear alerts, which are also part of
+// the hive responses.
+const invalidateAlerts = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['alerts'] }),
+    queryClient.invalidateQueries({ queryKey: ['hives'] }),
+  ]);
 
 // Get all actions with optional filtering
 export const useActions = (
@@ -68,12 +81,13 @@ export const useCreateAction = () => {
       );
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       // Invalidate every actions query (all scopes and hive filters)
-      queryClient.invalidateQueries({
-        queryKey: ACTIONS_KEYS.all,
-      });
-      invalidateTreatmentTotals(queryClient);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ACTIONS_KEYS.all }),
+        invalidateTreatmentTotals(queryClient),
+        invalidateAlerts(queryClient),
+      ]);
     },
   });
 };
@@ -94,12 +108,13 @@ export const useUpdateAction = () => {
       );
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       // Invalidate all actions queries
-      queryClient.invalidateQueries({
-        queryKey: ACTIONS_KEYS.all,
-      });
-      invalidateTreatmentTotals(queryClient);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ACTIONS_KEYS.all }),
+        invalidateTreatmentTotals(queryClient),
+        invalidateAlerts(queryClient),
+      ]);
     },
   });
 };
@@ -112,12 +127,13 @@ export const useDeleteAction = () => {
     mutationFn: async ({ actionId }) => {
       await apiClient.delete(`/api/actions/${actionId}`);
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       // Invalidate all actions queries
-      queryClient.invalidateQueries({
-        queryKey: ACTIONS_KEYS.all,
-      });
-      invalidateTreatmentTotals(queryClient);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ACTIONS_KEYS.all }),
+        invalidateTreatmentTotals(queryClient),
+        invalidateAlerts(queryClient),
+      ]);
     },
   });
 };

@@ -504,6 +504,8 @@ export class ContextBuilderService {
         return this.formatMaintenanceLabel(action);
       case ActionType.VARROA_COUNT:
         return this.formatVarroaCountLabel(action);
+      case ActionType.VARROA_CONTROL:
+        return this.formatVarroaControlLabel(action);
       case ActionType.COMBINE:
         return action.details?.type === ActionType.COMBINE &&
           action.details.role === 'ABSORBED'
@@ -563,6 +565,18 @@ export class ContextBuilderService {
     return load.unit === 'PERCENT'
       ? `Varroa count: ${value}% infestation (${method})`
       : `Varroa count: ${value} mites/day (${method})`;
+  }
+
+  private formatVarroaControlLabel(action: ActionResponse): string {
+    if (action.details?.type !== ActionType.VARROA_CONTROL)
+      return 'Varroa control';
+    const { method, frames, days } = action.details;
+    const extra = [
+      frames ? `${frames} frames` : null,
+      days ? `${days} days` : null,
+    ].filter(Boolean);
+    const suffix = extra.length > 0 ? ` (${extra.join(', ')})` : '';
+    return `Non-chemical varroa control: ${method.replaceAll('_', ' ').toLowerCase()}${suffix}`;
   }
 
   private formatDate(date: string | Date): string {

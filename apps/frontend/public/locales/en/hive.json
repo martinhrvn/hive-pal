@@ -640,14 +640,15 @@
     },
     "varroa": {
       "title": "Varroa load",
-      "description": "Mite counts over time, with treatments shaded across their duration.",
+      "description": "Mite counts over time, with treatments and non-chemical measures marked.",
       "percentAxis": "% infestation",
       "perDayAxis": "Mites per day",
       "percentTab": "% infestation",
       "perDayTab": "Mites/day",
       "threshold": "{{threshold}}% treatment threshold",
-      "treatmentLegend": "Purple marks treatments, labelled with the product: a band across the treatment's duration, or a line on the day it started when no duration was recorded.",
-      "noCountsInPeriod": "No varroa counts in this period. Pick a longer period to see earlier counts."
+      "treatmentLegend": "Purple marks treatments and non-chemical measures, labelled with the product or method: a band across the duration, or a line on the day it started when no duration was recorded.",
+      "noCountsInPeriod": "No varroa counts in this period. Pick a longer period to see earlier counts.",
+      "thresholdPerDay": "{{threshold}} mites/day treatment threshold"
     }
   },
   "feeding": {

@@ -20,7 +20,12 @@ import { FramesForm } from '@/pages/inspection/components/inspection-form/action
 import { MaintenanceForm } from '@/pages/inspection/components/inspection-form/actions/maintenance';
 import { NoteForm } from '@/pages/inspection/components/inspection-form/actions/note';
 import { VarroaCountForm } from '@/pages/inspection/components/inspection-form/actions/varroa-count';
-import { formatVarroaLoad, varroaMethodLabel } from '@/lib/varroa';
+import { VarroaControlForm } from '@/pages/inspection/components/inspection-form/actions/varroa-control';
+import {
+  formatVarroaLoad,
+  varroaControlSummary,
+  varroaMethodLabel,
+} from '@/lib/varroa';
 import { getActionMeta, maintenanceComponentLabel } from '@/lib/action-meta';
 import { getFeedTypeLabel } from '@/utils/feed-type-label';
 import type { ActionData } from '@/pages/inspection/components/inspection-form/schema';
@@ -82,6 +87,9 @@ const formatActionDetails = (action: ActionData, t: TFunction): string => {
         ),
       );
       break;
+    case 'VARROA_CONTROL':
+      parts.push(varroaControlSummary(action, t));
+      break;
     case 'VARROA_COUNT': {
       const load = varroaLoad(action);
       parts.push(
@@ -120,6 +128,7 @@ const EDITABLE_TYPES = new Set<string>([
   ActionType.FEEDING,
   ActionType.TREATMENT,
   ActionType.VARROA_COUNT,
+  ActionType.VARROA_CONTROL,
   ActionType.FRAME,
   ActionType.MAINTENANCE,
   ActionType.NOTE,
@@ -184,6 +193,16 @@ const StagedActionEditor = ({
     case 'VARROA_COUNT':
       return (
         <VarroaCountForm
+          action={action}
+          onSave={updated =>
+            onChange({ ...action, ...updated, type: action.type })
+          }
+          onRemove={noOpRemove}
+        />
+      );
+    case 'VARROA_CONTROL':
+      return (
+        <VarroaControlForm
           action={action}
           onSave={updated =>
             onChange({ ...action, ...updated, type: action.type })

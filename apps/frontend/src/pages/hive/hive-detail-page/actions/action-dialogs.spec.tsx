@@ -197,3 +197,43 @@ test.describe('Varroa count (#349)', () => {
     ).toBeDisabled();
   });
 });
+
+test('records a non-chemical varroa measure', async ({ page, mount }) => {
+  const saved: unknown[] = [];
+  await page.route('**/api/actions**', async route => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    saved.push(body);
+    await route.fulfill({ json: { id: 'action-1', ...body } });
+  });
+  await mount('pages/hive/hive-detail-page/actions/action-dialogs/AddAction');
+
+  await new ActionsSectionPageObject(page).selectAction('Varroa control');
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  await expect(save).toBeDisabled();
+
+  // Only the measurements that fit the method are offered, and sent.
+  await page.getByRole('checkbox', { name: /Brood break/ }).click();
+  await expect(page.getByLabel('Brood frames')).toHaveCount(0);
+  await page.getByLabel('Duration (days)').fill('25');
+  await page.getByRole('checkbox', { name: 'Drone brood removal' }).click();
+  await expect(page.getByLabel('Duration (days)')).toHaveCount(0);
+  await page.getByLabel('Brood frames').fill('2');
+  await page.screenshot({ path: 'test-results/varroa-control-form.png' });
+  await save.click();
+  await page.getByRole('button', { name: 'Save Actions' }).click();
+
+  await expect
+    .poll(() => saved)
+    .toEqual([
+      expect.objectContaining({
+        type: 'VARROA_CONTROL',
+        details: {
+          type: 'VARROA_CONTROL',
+          method: 'DRONE_BROOD_REMOVAL',
+          frames: 2,
+          days: null,
+        },
+      }),
+    ]);
+});

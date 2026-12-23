@@ -11,6 +11,7 @@ import {
   ExportEnvelope,
   ImportSummary,
   miteCountMethodSchema,
+  varroaControlMethodSchema,
 } from 'shared-schemas';
 import { PrismaService } from '../prisma/prisma.service';
 import { CustomLoggerService } from '../logger/logger.service';
@@ -743,6 +744,10 @@ export class AccountTransferImportRunner {
       typeof v === 'string' && v.length > 0 ? v : null;
     const numOrNull = (v: unknown): number | null =>
       typeof v === 'number' && Number.isFinite(v) ? v : null;
+    const intOrNull = (v: unknown): number | null => {
+      const n = numOrNull(v);
+      return n === null ? null : Math.round(n);
+    };
 
     switch (details.kind) {
       case 'FEEDING':
@@ -777,6 +782,14 @@ export class AccountTransferImportRunner {
                 : num(d.quantity),
             unit: str(d.unit),
             duration: strOrNull(d.duration),
+            // Mite counts around the treatment, which its efficacy needs.
+            miteCountMethod: miteCountMethodSchema
+              .nullable()
+              .catch(null)
+              .parse(d.miteCountMethod ?? null),
+            miteCountBefore: numOrNull(d.miteCountBefore),
+            miteCountAfter: numOrNull(d.miteCountAfter),
+            miteSampleSize: intOrNull(d.miteSampleSize),
           },
         });
         break;
@@ -823,11 +836,18 @@ export class AccountTransferImportRunner {
             actionId,
             method: miteCountMethodSchema.catch('OTHER').parse(d.method),
             mites: num(d.mites),
-            sampleSize:
-              numOrNull(d.sampleSize) === null
-                ? null
-                : Math.round(num(d.sampleSize)),
+            sampleSize: intOrNull(d.sampleSize),
             days: numOrNull(d.days),
+          },
+        });
+        break;
+      case 'VARROA_CONTROL':
+        await tx.varroaControlAction.create({
+          data: {
+            actionId,
+            method: varroaControlMethodSchema.catch('OTHER').parse(d.method),
+            frames: intOrNull(d.frames),
+            days: intOrNull(d.days),
           },
         });
         break;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { varroaLoad } from 'shared-schemas';
+import { treatmentEfficacy, varroaLoad } from 'shared-schemas';
 
 describe('varroaLoad', () => {
   it('gives % infestation for a bee sample', () => {
@@ -35,5 +35,23 @@ describe('varroaLoad', () => {
       value: 2,
       unit: 'MITES_PER_DAY',
     });
+  });
+});
+
+describe('treatmentEfficacy', () => {
+  it('is the drop from before to after in percent', () => {
+    expect(treatmentEfficacy({ miteCountBefore: 20, miteCountAfter: 3 })).toBe(
+      85,
+    );
+    expect(treatmentEfficacy({ miteCountBefore: 10, miteCountAfter: 12 })).toBe(
+      -20,
+    );
+  });
+
+  it('is null without both counts or without mites to begin with', () => {
+    expect(treatmentEfficacy({ miteCountBefore: 20 })).toBeNull();
+    expect(
+      treatmentEfficacy({ miteCountBefore: 0, miteCountAfter: 0 }),
+    ).toBeNull();
   });
 });

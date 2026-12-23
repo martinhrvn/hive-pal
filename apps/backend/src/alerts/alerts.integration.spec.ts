@@ -6,7 +6,12 @@ import { AlertsScheduler } from './alerts.scheduler';
 import { AlertsService } from './alerts.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CustomLoggerService } from '../logger/logger.service';
-import { InspectionOverdueChecker, VirginQueenChecker } from './checkers';
+import {
+  InspectionOverdueChecker,
+  VarroaCountOverdueChecker,
+  VarroaThresholdChecker,
+  VirginQueenChecker,
+} from './checkers';
 import {
   HiveUpdatedEvent,
   InspectionCreatedEvent,
@@ -46,6 +51,8 @@ describe('Alerts Event System Integration', () => {
         AlertsService,
         InspectionOverdueChecker,
         VirginQueenChecker,
+        VarroaThresholdChecker,
+        VarroaCountOverdueChecker,
         {
           provide: PrismaService,
           useValue: mockPrismaService,
@@ -84,6 +91,7 @@ describe('Alerts Event System Integration', () => {
         settings: { inspection: { frequencyDays: 7 } },
         inspections: [],
         queens: [],
+        actions: [],
         apiary: { id: 'apiary-id', userId: 'user-id' },
       };
 
@@ -126,6 +134,7 @@ describe('Alerts Event System Integration', () => {
         settings: { inspection: { frequencyDays: 7 } },
         inspections: [{ date: new Date() }],
         queens: [],
+        actions: [],
         apiary: { id: 'apiary-id', userId: 'user-id' },
       };
 
@@ -189,6 +198,7 @@ describe('Alerts Event System Integration', () => {
         settings: { inspection: { frequencyDays: 7 } },
         inspections: [{ date: new Date() }], // Recent inspection
         queens: [],
+        actions: [],
         apiary: { id: 'apiary-id', userId: 'user-id' },
       };
 
