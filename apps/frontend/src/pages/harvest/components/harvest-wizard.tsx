@@ -17,11 +17,13 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
-import { CalendarIcon, Plus } from 'lucide-react';
+import { CalendarIcon, Plus, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { useCreateHarvest } from '@/api/hooks/useHarvests';
 import { useHives } from '@/api/hooks/useHives';
+import { useApiaryWithdrawals } from '@/api/hooks/useTreatmentProducts';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CreateHarvest, HarvestHive } from 'shared-schemas';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router';
@@ -44,6 +46,23 @@ export const HarvestWizard = () => {
   const { data: hives = [] } = useHives({
     apiaryId: activeApiaryId || undefined,
   });
+
+  const { data: withdrawals = [], isError: withdrawalCheckFailed } =
+    useApiaryWithdrawals(activeApiaryId, date, { enabled: open });
+  const withdrawalByHive = new Map(withdrawals.map(w => [w.hiveId, w]));
+  const selectedInWithdrawal = hives.filter(
+    hive => selectedHives.has(hive.id) && withdrawalByHive.has(hive.id),
+  );
+
+  const withdrawalLabel = (hiveId: string) => {
+    const withdrawal = withdrawalByHive.get(hiveId);
+    return withdrawal
+      ? t('harvest:wizard.inWithdrawal', {
+          date: formatDate(withdrawal.until),
+          product: withdrawal.product.name,
+        })
+      : null;
+  };
 
   const handleHiveToggle = (hiveId: string, checked: boolean) => {
     const newSelectedHives = new Map(selectedHives);
@@ -152,9 +171,14 @@ export const HarvestWizard = () => {
                   />
                   <Label
                     htmlFor={hive.id}
-                    className="flex-1 cursor-pointer font-normal"
+                    className="flex-1 cursor-pointer flex-col items-start gap-1 font-normal"
                   >
                     {hive.name}
+                    {withdrawalByHive.has(hive.id) && (
+                      <span className="text-xs text-destructive">
+                        {withdrawalLabel(hive.id)}
+                      </span>
+                    )}
                   </Label>
                   {selectedHives.has(hive.id) && (
                     <div className="flex items-center space-x-2">
@@ -193,6 +217,24 @@ export const HarvestWizard = () => {
                 }),
               })}
             </p>
+            {withdrawalCheckFailed && (
+              <p className="text-sm text-destructive">
+                {t('harvest:wizard.withdrawalCheckFailed')}
+              </p>
+            )}
+            {selectedInWithdrawal.length > 0 && (
+              <Alert variant="destructive" data-test="withdrawal-warning">
+                <ShieldAlert />
+                <AlertTitle>{t('harvest:wizard.withdrawalTitle')}</AlertTitle>
+                <AlertDescription>
+                  {t('harvest:wizard.withdrawalWarning', {
+                    hives: selectedInWithdrawal
+                      .map(hive => hive.name)
+                      .join(', '),
+                  })}
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
 
           {/* Notes */}

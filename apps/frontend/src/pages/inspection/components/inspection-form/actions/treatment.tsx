@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useMemo, useState } from 'react';
+import { endOfDay } from 'date-fns';
 import { Link } from 'react-router';
 import NumericInputField from '@/components/common/numeric-input-field.tsx';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,8 @@ import { Badge } from '@/components/ui/badge';
 import { TEST_SELECTORS } from '@/utils/test-selectors.ts';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
+import { DatePickerPopover } from '@/components/common/date-picker-popover';
+import { useDateFormat } from '@/hooks/use-date-format';
 import { useUnitFormat } from '@/hooks/use-unit-format';
 import { useTreatmentProducts } from '@/api/hooks';
 import {
@@ -23,16 +26,16 @@ import {
   getTreatmentDisplayUnit,
 } from '@/utils/unit-conversion';
 import { TREATMENT_UNITS } from 'shared-schemas';
-import { treatmentEfficacyLabel } from '@/lib/varroa';
+import {
+  MITE_COUNT_METHODS,
+  treatmentEfficacyLabel,
+  varroaMethodLabel,
+} from '@/lib/varroa';
 import { ActionViewRenderer } from './action-view-container';
-
-const MITE_METHODS = [
-  'NATURAL_DROP',
-  'SUGAR_ROLL',
-  'ALCOHOL_WASH',
-  'CO2',
-  'OTHER',
-] as const;
+import {
+  type TreatmentRecord,
+  TreatmentRecordFields,
+} from './treatment-record-fields';
 
 export type TreatmentActionType = {
   type: 'TREATMENT';
@@ -41,6 +44,13 @@ export type TreatmentActionType = {
   amount: number | null;
   unit: string;
   notes?: string;
+  /** Free text of older records; replaced by endDate once that is set. */
+  duration?: string | null;
+  endDate?: string | null;
+  batchNumber?: string | null;
+  supplier?: string | null;
+  prescriptionNumber?: string | null;
+  prescribingVet?: string | null;
   miteCountMethod?: string | null;
   miteCountBefore?: number | null;
   miteCountAfter?: number | null;
@@ -80,6 +90,15 @@ export const TreatmentForm: React.FC<TreatmentActionProps> = ({
   const [unit, setUnit] = useState<string>(action?.unit ?? 'ml');
   const [amount, setAmount] = useState<number | null>(action?.amount ?? 1);
   const [notes, setNotes] = useState<string>(action?.notes ?? '');
+  const [endDate, setEndDate] = useState<Date | undefined>(() =>
+    action?.endDate ? new Date(action.endDate) : undefined,
+  );
+  const [record, setRecord] = useState<TreatmentRecord>({
+    batchNumber: action?.batchNumber ?? '',
+    supplier: action?.supplier ?? '',
+    prescriptionNumber: action?.prescriptionNumber ?? '',
+    prescribingVet: action?.prescribingVet ?? '',
+  });
   const [showEfficacy, setShowEfficacy] = useState<boolean>(
     action?.miteCountBefore != null || action?.miteCountAfter != null,
   );
@@ -129,6 +148,12 @@ export const TreatmentForm: React.FC<TreatmentActionProps> = ({
       amount: apiAmount,
       unit,
       notes: notes.trim() || undefined,
+      duration: endDate ? null : action?.duration,
+      endDate: endDate?.toISOString() ?? null,
+      batchNumber: record.batchNumber.trim() || null,
+      supplier: record.supplier.trim() || null,
+      prescriptionNumber: record.prescriptionNumber.trim() || null,
+      prescribingVet: record.prescribingVet.trim() || null,
       miteCountMethod: showEfficacy && miteMethod ? miteMethod : null,
       miteCountBefore: showEfficacy ? miteBefore : null,
       miteCountAfter: showEfficacy ? miteAfter : null,
@@ -248,6 +273,31 @@ export const TreatmentForm: React.FC<TreatmentActionProps> = ({
         />
       </div>
 
+      {/* End date (optional) */}
+      <div className="col-span-2 lg:col-span-1 flex flex-col gap-4">
+        <label htmlFor="treatment-end-date">
+          {t('inspection:form.actions.treatment_section.endDate')}
+        </label>
+        {/* The picked day counts in full, so withdrawal is never cut short. */}
+        <DatePickerPopover
+          id="treatment-end-date"
+          date={endDate}
+          onDateChange={date => setEndDate(date && endOfDay(date))}
+          placeholder={
+            action?.duration ??
+            t('inspection:form.actions.treatment_section.endDatePlaceholder')
+          }
+        />
+        <p className="text-xs text-muted-foreground">
+          {t('inspection:form.actions.treatment_section.endDateHint')}
+        </p>
+      </div>
+
+      {/* Veterinary record (optional) */}
+      <div className="col-span-2">
+        <TreatmentRecordFields value={record} onChange={setRecord} />
+      </div>
+
       {/* Efficacy (optional) */}
       <div className="col-span-2">
         {!showEfficacy ? (
@@ -273,9 +323,9 @@ export const TreatmentForm: React.FC<TreatmentActionProps> = ({
                   <SelectValue placeholder="—" />
                 </SelectTrigger>
                 <SelectContent>
-                  {MITE_METHODS.map(m => (
+                  {MITE_COUNT_METHODS.map(m => (
                     <SelectItem key={m} value={m}>
-                      {m}
+                      {varroaMethodLabel(m, t)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -355,6 +405,7 @@ export const TreatmentView: React.FC<TreatmentActionProps> = ({
 }) => {
   const { t } = useTranslation('inspection');
   const [isEditing, setIsEditing] = useState(false);
+  const { formatDate } = useDateFormat();
   const { unitPreference } = useUnitFormat();
 
   if (!action) {
@@ -388,6 +439,13 @@ export const TreatmentView: React.FC<TreatmentActionProps> = ({
         <>
           <Badge>{treatmentLabel}</Badge>
           {displayValue && <span>{displayValue}</span>}
+          {action.endDate && (
+            <span data-test="treatment-end">
+              {t('actionsCard.treatmentUntil', {
+                date: formatDate(action.endDate),
+              })}
+            </span>
+          )}
           {efficacy && (
             <Badge variant="secondary" data-test="treatment-efficacy">
               {efficacy}

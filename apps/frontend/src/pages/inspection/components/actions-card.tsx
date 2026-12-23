@@ -20,6 +20,7 @@ import {
   VarroaCountActionDetails,
   varroaLoad,
 } from 'shared-schemas';
+import { useDateFormat } from '@/hooks/use-date-format';
 import { useVarroaSettings } from '@/hooks/use-varroa-settings';
 import {
   formatVarroaLoad,
@@ -100,9 +101,20 @@ const FeedingDetails = ({ details }: { details: FeedingActionDetails }) => {
   );
 };
 
+const TREATMENT_RECORD_FIELDS = [
+  'batchNumber',
+  'supplier',
+  'prescriptionNumber',
+  'prescribingVet',
+] as const;
+
 const TreatmentDetails = ({ details }: { details: TreatmentActionDetails }) => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('inspection');
+  const { formatDate } = useDateFormat();
   const efficacy = treatmentEfficacyLabel(details, t);
+  const until = details.endDate
+    ? t('actionsCard.treatmentUntil', { date: formatDate(details.endDate) })
+    : details.duration;
   return (
     <div className="flex gap-2 flex-wrap items-center">
       <DetailChip tone="rose">{details.product}</DetailChip>
@@ -111,10 +123,15 @@ const TreatmentDetails = ({ details }: { details: TreatmentActionDetails }) => {
           {details.quantity} {details.unit}
         </span>
       )}
-      {details.duration && (
-        <span className="text-muted-foreground">· {details.duration}</span>
-      )}
+      {until && <span className="text-muted-foreground">· {until}</span>}
       {efficacy && <DetailChip tone="success">{efficacy}</DetailChip>}
+      {TREATMENT_RECORD_FIELDS.map(field =>
+        details[field] ? (
+          <span key={field} className="text-muted-foreground">
+            · {t(`form.actions.treatment_section.${field}`)}: {details[field]}
+          </span>
+        ) : null,
+      )}
     </div>
   );
 };

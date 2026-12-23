@@ -744,7 +744,14 @@ model TreatmentAction {
   product  String // Free-text label / uncatalogued fallback (Apivar, Formic Pro, etc.)
   quantity Float? // Numeric quantity (optional for some treatments like fumigation)
   unit     String // pcs, ml, g
-  duration String? // 7 days, 14 days, etc.
+  duration String? // Free text on older records: 7 days, 14 days, etc.
+  endDate  DateTime? // Last administration; the withdrawal period counts from it
+
+  // Veterinary record fields (Regulation (EU) 2019/6, Art. 108)
+  batchNumber        String?
+  supplier           String?
+  prescriptionNumber String?
+  prescribingVet     String?
 
   // Link to the catalog product this treatment used (null = uncatalogued/legacy).
   // Its composition + this quantity/unit drive per-colony active-ingredient totals.

@@ -8,11 +8,13 @@ import { PrismaService } from '../prisma/prisma.service';
 import { apiaryAccessWhere } from '../common';
 import {
   computeTreatmentIngredientMasses,
+  treatmentWithdrawalUntil,
   type ConcentrationUnit,
   type CreateTreatmentProductDto,
   type UpdateTreatmentProductDto,
   type CreateActiveIngredientDto,
   type AppliedIngredientTotal,
+  type HiveWithdrawal,
 } from 'shared-schemas';
 
 const productInclude = {
@@ -180,13 +182,18 @@ export class TreatmentProductsService {
     const treatments = await this.fetchTreatments([hiveId], from, to);
     const allTreatments =
       from || to ? await this.fetchTreatments([hiveId]) : treatments;
+    const withdrawal = this.latestWithdrawal(allTreatments);
 
     return {
       hiveId,
       from: from ?? null,
       to: to ?? null,
       ingredientTotals: this.aggregateIngredientTotals(treatments),
-      withdrawal: this.computeWithdrawal(allTreatments),
+      withdrawal: {
+        inWithdrawal: withdrawal !== null && withdrawal.until > new Date(),
+        until: withdrawal?.until ?? null,
+        product: withdrawal?.product ?? null,
+      },
     };
   }
 
@@ -214,10 +221,58 @@ export class TreatmentProductsService {
     return { apiaryId, from: from ?? null, to: to ?? null, byHive };
   }
 
+  /**
+   * Hives of an apiary in withdrawal at some point between `from` and `to`
+   * (both default to now), e.g. on the day of a harvest. Treatments started
+   * after `to` don't count.
+   */
+  async getApiaryWithdrawals(
+    userId: string,
+    apiaryId: string,
+    from: Date = new Date(),
+    to: Date = new Date(),
+  ): Promise<HiveWithdrawal[]> {
+    const apiary = await this.prisma.apiary.findFirst({
+      where: { id: apiaryId, ...apiaryAccessWhere(userId) },
+      select: { hives: { select: { id: true } } },
+    });
+    if (!apiary) {
+      throw new NotFoundException('Apiary not found or access denied');
+    }
+
+    const hiveIds = apiary.hives.map((hive) => hive.id);
+    const treatments = await this.fetchTreatments(hiveIds, undefined, to);
+    const byHive = new Map<string, typeof treatments>();
+    for (const action of treatments) {
+      if (!action.hiveId) continue;
+      const hiveTreatments = byHive.get(action.hiveId);
+      if (hiveTreatments) hiveTreatments.push(action);
+      else byHive.set(action.hiveId, [action]);
+    }
+
+    const result: HiveWithdrawal[] = [];
+    for (const [hiveId, hiveTreatments] of byHive) {
+      const withdrawal = this.latestWithdrawal(hiveTreatments);
+      if (withdrawal && withdrawal.until > from) {
+        result.push({
+          hiveId,
+          until: withdrawal.until.toISOString(),
+          product: withdrawal.product,
+        });
+      }
+    }
+    return result;
+  }
+
   private fetchTreatments(hiveIds: string[], from?: Date, to?: Date) {
     const dateFilter =
       from || to
-        ? { date: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
+        ? {
+            date: {
+              ...(from ? { gte: from } : {}),
+              ...(to ? { lte: to } : {}),
+            },
+          }
         : {};
     return this.prisma.action.findMany({
       where: { hiveId: { in: hiveIds }, type: 'TREATMENT', ...dateFilter },
@@ -272,34 +327,29 @@ export class TreatmentProductsService {
     return [...totals.values()].sort((a, b) => b.totalMg - a.totalMg);
   }
 
-  private computeWithdrawal(
+  /** The longest-running withdrawal among the treatments, null if none has one. */
+  private latestWithdrawal(
     treatments: Awaited<ReturnType<typeof this.fetchTreatments>>,
   ) {
-    const now = Date.now();
-    let latestUntil = 0;
-    let source: { productName: string; productId: string; until: Date } | null =
+    let latest: { until: Date; product: { id: string; name: string } } | null =
       null;
     for (const action of treatments) {
-      const product = action.treatmentAction?.treatmentProduct;
+      const treatment = action.treatmentAction;
+      const product = treatment?.treatmentProduct;
       if (!product || product.withdrawalPeriodDays == null) continue;
-      const until =
-        action.date.getTime() +
-        product.withdrawalPeriodDays * 24 * 60 * 60 * 1000;
-      if (until > latestUntil) {
-        latestUntil = until;
-        source = {
-          productName: product.name,
-          productId: product.id,
-          until: new Date(until),
-        };
+      const until = treatmentWithdrawalUntil(
+        {
+          date: action.date,
+          endDate: treatment.endDate,
+          duration: treatment.duration,
+        },
+        product.withdrawalPeriodDays,
+      );
+      if (!latest || until > latest.until) {
+        latest = { until, product: { id: product.id, name: product.name } };
       }
     }
-    if (!source) return { inWithdrawal: false, until: null, product: null };
-    return {
-      inWithdrawal: latestUntil > now,
-      until: source.until,
-      product: { id: source.productId, name: source.productName },
-    };
+    return latest;
   }
 
   private async assertNameFree(userId: string, name: string) {

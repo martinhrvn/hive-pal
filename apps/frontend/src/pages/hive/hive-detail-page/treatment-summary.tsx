@@ -7,7 +7,11 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useHiveTreatmentSummary } from '@/api/hooks';
+import {
+  type HiveTreatmentSummary,
+  useHiveTreatmentSummary,
+} from '@/api/hooks';
+import { useDateFormat } from '@/hooks/use-date-format';
 
 interface Props {
   hiveId: string;
@@ -19,6 +23,38 @@ function formatMass(mg: number): string {
   if (mg < 1000) return `${Math.round(mg)} mg`;
   const g = mg / 1000;
   return `${g >= 100 ? g.toFixed(0) : g.toFixed(2)} g`;
+}
+
+function WithdrawalBadge({
+  withdrawal,
+}: {
+  readonly withdrawal: HiveTreatmentSummary['withdrawal'];
+}) {
+  const { t } = useTranslation('hive');
+  const { formatDate } = useDateFormat();
+
+  if (!withdrawal.inWithdrawal) {
+    return (
+      <Badge variant="secondary" className="gap-1" data-test="withdrawal-clear">
+        <ShieldCheck className="h-3.5 w-3.5" />
+        {t('treatmentSummary.safeToHarvest')}
+      </Badge>
+    );
+  }
+
+  return (
+    <Badge
+      variant="destructive"
+      className="gap-1"
+      data-test="withdrawal-active"
+    >
+      <ShieldAlert className="h-3.5 w-3.5" />
+      {t('treatmentSummary.inWithdrawal', {
+        date: withdrawal.until ? formatDate(withdrawal.until) : '',
+        product: withdrawal.product?.name ?? '',
+      })}
+    </Badge>
+  );
 }
 
 export function TreatmentSummary({ hiveId }: Props) {
@@ -39,38 +75,7 @@ export function TreatmentSummary({ hiveId }: Props) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {/* Withdrawal status */}
-        {withdrawal && (
-          <div>
-            {withdrawal.inWithdrawal ? (
-              <Badge
-                variant="destructive"
-                className="gap-1"
-                data-test="withdrawal-active"
-              >
-                <ShieldAlert className="h-3.5 w-3.5" />
-                {t('treatmentSummary.inWithdrawal', {
-                  defaultValue: 'In withdrawal until {{date}} ({{product}})',
-                  date: withdrawal.until
-                    ? new Date(withdrawal.until).toLocaleDateString()
-                    : '',
-                  product: withdrawal.product?.name ?? '',
-                })}
-              </Badge>
-            ) : withdrawal.product ? (
-              <Badge
-                variant="secondary"
-                className="gap-1"
-                data-test="withdrawal-clear"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                {t('treatmentSummary.safeToHarvest', {
-                  defaultValue: 'Withdrawal passed — safe to harvest',
-                })}
-              </Badge>
-            ) : null}
-          </div>
-        )}
+        {withdrawal?.product && <WithdrawalBadge withdrawal={withdrawal} />}
 
         {isLoading && (
           <p className="text-sm text-muted-foreground">

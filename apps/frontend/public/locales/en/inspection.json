@@ -392,7 +392,15 @@
         "miteMethod": "Mite count method",
         "miteBefore": "Mites before",
         "miteAfter": "Mites after",
-        "sampleSize": "Sample size (bees)"
+        "sampleSize": "Sample size (bees)",
+        "endDate": "End of treatment (optional)",
+        "endDatePlaceholder": "Pick the last day",
+        "endDateHint": "The withdrawal period is counted from this day.",
+        "addRecord": "+ Add batch, supplier and prescription",
+        "batchNumber": "Batch number",
+        "supplier": "Supplier",
+        "prescriptionNumber": "Prescription number",
+        "prescribingVet": "Prescribing vet"
       },
       "frames_section": {
         "title": "Frames",
@@ -668,7 +676,8 @@
       "absorbed": "Merged into another hive",
       "boxesMoved_one": "{{count}} box moved",
       "boxesMoved_other": "{{count}} boxes moved"
-    }
+    },
+    "treatmentUntil": "until {{date}}"
   },
   "boxConfigAction": {
     "instruction": "Configure the hive's box stack. Changes will be recorded as an action on this inspection and applied to the hive when the inspection is saved.",

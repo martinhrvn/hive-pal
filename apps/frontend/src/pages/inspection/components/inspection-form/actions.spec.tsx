@@ -349,6 +349,35 @@ test.describe('Treatment', () => {
   });
 });
 
+test('Treatment keeps its end date and record details through an edit', async ({
+  page,
+  mount,
+}) => {
+  await page.route('**/api/treatment-products', route =>
+    route.fulfill({ json: TREATMENT_PRODUCTS_FIXTURE }),
+  );
+  await mount(
+    'pages/inspection/components/inspection-form/actions/ActionsWithForm',
+  );
+  const actionsSection = new ActionsSectionPageObject(page);
+  const treatmentSection = actionsSection.treatmentSection;
+  await actionsSection.selectAction('Treatment');
+
+  await page.getByLabel('End of treatment').click();
+  await page.getByRole('gridcell', { name: '15' }).first().click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '+ Add batch' }).click();
+  await page.getByLabel('Batch number').fill('LOT-42');
+  await treatmentSection.fillTreatmentForm('Thymol', '15');
+
+  await expect(page.getByTestId('treatment-end')).toHaveText(
+    /^until \d{2}\/15\/\d{4}$/,
+  );
+  await treatmentSection.getEditButton().click();
+  await expect(page.getByLabel('Batch number')).toHaveValue('LOT-42');
+  await expect(page.getByLabel('End of treatment')).toContainText('/15/');
+});
+
 test.describe('Frames', () => {
   test('When selecting Frames form should be added to the inspection', async ({
     page,

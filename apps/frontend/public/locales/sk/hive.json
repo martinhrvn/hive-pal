@@ -603,6 +603,11 @@
     "toastDone": "Delenie hotové — vytvorený úľ „{{name}}“"
   },
   "treatmentSummary": {
+    "title": "Aplikované účinné látky",
+    "inWithdrawal": "Ochranná lehota do {{date}} ({{product}})",
+    "safeToHarvest": "Ochranná lehota uplynula — možno zberať",
+    "empty": "Zatiaľ žiadne ošetrenia so známym zložením.",
+    "incompleteHint": "Ošetrenia, ktoré sa nepodarilo prepočítať (chýba hustota / nekompatibilné jednotky): {{n}}",
     "loading": "Načítava sa…"
   },
   "feeding": {

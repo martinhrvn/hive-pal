@@ -58,19 +58,3 @@ export const treatmentEfficacyLabel = (
     ? null
     : t('common:varroa.efficacy', { value: efficacy });
 };
-
-/**
- * Reads a treatment's free-text duration ("14 days", "2 weeks", "21") as a
- * number of days. Returns null when there is no number in it.
- */
-export const parseDurationDays = (
-  duration: string | null | undefined,
-): number | null => {
-  const match = duration?.match(/(\d+(?:[.,]\d+)?)\s*([a-zA-Zá-ž]*)/);
-  if (!match) return null;
-  const amount = Number(match[1].replace(',', '.'));
-  if (!Number.isFinite(amount) || amount <= 0) return null;
-  const unit = match[2].toLowerCase();
-  const isWeeks = unit.startsWith('w') || unit.startsWith('t');
-  return isWeeks ? amount * 7 : amount;
-};

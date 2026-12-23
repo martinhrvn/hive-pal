@@ -62,7 +62,11 @@
     "notesPlaceholder": "Pridajte poznámky k tomuto zberu...",
     "selectAtLeastOne": "Vyberte aspoň jeden úľ",
     "started": "Zber bol úspešne začatý",
-    "startFailed": "Zber sa nepodarilo začať"
+    "startFailed": "Zber sa nepodarilo začať",
+    "inWithdrawal": "Ochranná lehota do {{date}} ({{product}})",
+    "withdrawalTitle": "Ochranná lehota ešte neuplynula",
+    "withdrawalWarning": "Med z týchto úľov by sa v tento deň nemal zberať na konzumáciu: {{hives}}",
+    "withdrawalCheckFailed": "Ochranné lehoty sa nepodarilo overiť. Pred zberom skontrolujte nedávne ošetrenia."
   },
   "detail": {
     "loading": "Načítava sa...",

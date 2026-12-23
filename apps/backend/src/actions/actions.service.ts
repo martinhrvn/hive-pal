@@ -209,6 +209,11 @@ export class ActionsService {
             quantity: details.quantity,
             unit: details.unit,
             duration: details.duration,
+            endDate: details.endDate ? new Date(details.endDate) : null,
+            batchNumber: details.batchNumber ?? null,
+            supplier: details.supplier ?? null,
+            prescriptionNumber: details.prescriptionNumber ?? null,
+            prescribingVet: details.prescribingVet ?? null,
             miteCountMethod: details.miteCountMethod ?? null,
             miteCountBefore: details.miteCountBefore ?? null,
             miteCountAfter: details.miteCountAfter ?? null,
@@ -1179,6 +1184,13 @@ export class ActionsService {
             quantity: convertedQuantity,
             unit: convertedTreatmentUnit,
             duration: prismaAction.treatmentAction.duration ?? undefined,
+            endDate: prismaAction.treatmentAction.endDate?.toISOString(),
+            batchNumber: prismaAction.treatmentAction.batchNumber ?? undefined,
+            supplier: prismaAction.treatmentAction.supplier ?? undefined,
+            prescriptionNumber:
+              prismaAction.treatmentAction.prescriptionNumber ?? undefined,
+            prescribingVet:
+              prismaAction.treatmentAction.prescribingVet ?? undefined,
             miteCountMethod:
               prismaAction.treatmentAction.miteCountMethod ?? undefined,
             miteCountBefore:
