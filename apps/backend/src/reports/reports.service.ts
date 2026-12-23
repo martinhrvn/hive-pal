@@ -925,12 +925,14 @@ export class ReportsService {
       if (value === null || value === undefined) {
         return '';
       }
-      const stringValue = String(value);
-      if (
-        stringValue.includes(',') ||
-        stringValue.includes('"') ||
-        stringValue.includes('\n')
-      ) {
+      let stringValue = String(value);
+      // Spreadsheets evaluate text starting with these characters as a formula,
+      // even inside CSV quotes. A leading ' forces them to treat it as text.
+      if (typeof value === 'string' && /^[=+\-@\t\r\n]/.test(stringValue)) {
+        stringValue = `'${stringValue}`;
+      }
+      // Semicolons and tabs are column separators in some spreadsheet locales.
+      if (/[",;\t\r\n]/.test(stringValue)) {
         return `"${stringValue.replace(/"/g, '""')}"`;
       }
       return stringValue;
@@ -940,10 +942,12 @@ export class ReportsService {
     const lines: string[] = [];
 
     // Header section with apiary info
-    lines.push(`Apiary Report - ${escapeCsv(stats.apiaryName)}`);
-    lines.push(`Period: ${escapeCsv(period)}`);
+    lines.push(escapeCsv(`Apiary Report - ${stats.apiaryName}`));
+    lines.push(escapeCsv(`Period: ${period}`));
     lines.push(
-      `Date Range: ${escapeCsv(stats.period.startDate || 'All time')} to ${escapeCsv(stats.period.endDate)}`,
+      escapeCsv(
+        `Date Range: ${stats.period.startDate || 'All time'} to ${stats.period.endDate}`,
+      ),
     );
     lines.push('');
 
