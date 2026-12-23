@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
+import { resolveVarroaSettings } from 'shared-schemas';
 import { useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Section } from '@/components/common/section';
 import { ApiaryActionSidebar, HivesLayout } from './components';
 import { SharingTab } from './components/sharing-tab';
 import { ApiarySeasons } from './components/apiary-seasons';
+import { ApiaryVarroaOverview } from './components/apiary-varroa-overview';
 import { ApiaryVarroaSettings } from './components/apiary-varroa-settings';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
 import { CalendarSubscriptionCard } from './components/calendar-subscription-card';
@@ -43,7 +45,8 @@ export const ApiaryDetailPage = () => {
     'overview',
     'hives',
     'location',
-    ...(isOwner ? ['seasons', 'varroa', 'sharing'] : []),
+    'varroa',
+    ...(isOwner ? ['seasons', 'sharing'] : []),
   ];
   const currentTab = validTabs.includes(tabParam ?? '')
     ? tabParam!
@@ -51,6 +54,11 @@ export const ApiaryDetailPage = () => {
 
   const { data: apiary, isLoading, refetch } = useApiary(id ?? '');
   const { data: hives = [] } = useHives({ apiaryId: id ?? '' });
+
+  const varroaSettings = useMemo(
+    () => resolveVarroaSettings(apiary?.settings?.varroa),
+    [apiary?.settings?.varroa],
+  );
 
   useEffect(() => {
     if (id) setActiveApiaryId(id);
@@ -95,13 +103,13 @@ export const ApiaryDetailPage = () => {
             <TabsTrigger value="location">
               {t('apiary:detail.tabs.location')}
             </TabsTrigger>
+            <TabsTrigger value="varroa">
+              {t('apiary:detail.tabs.varroa')}
+            </TabsTrigger>
             {isOwner && (
               <>
                 <TabsTrigger value="seasons">
                   {t('apiary:detail.tabs.seasons')}
-                </TabsTrigger>
-                <TabsTrigger value="varroa">
-                  {t('apiary:detail.tabs.varroa')}
                 </TabsTrigger>
                 <TabsTrigger value="sharing">
                   {t('apiary:detail.tabs.sharing')}
@@ -188,11 +196,13 @@ export const ApiaryDetailPage = () => {
             </TabsContent>
           )}
 
-          {isOwner && (
-            <TabsContent value="varroa">
-              <ApiaryVarroaSettings apiary={apiary} />
-            </TabsContent>
-          )}
+          <TabsContent value="varroa" className="space-y-6">
+            <ApiaryVarroaOverview
+              apiaryId={apiary.id}
+              settings={varroaSettings}
+            />
+            {isOwner && <ApiaryVarroaSettings apiary={apiary} />}
+          </TabsContent>
 
           {isOwner && (
             <TabsContent value="sharing">

@@ -193,5 +193,31 @@
     "reminderDaysHint": "Reminds you when a hive has no varroa count for this long. Paused in seasons without inspections.",
     "saveSuccess": "Varroa alert settings saved",
     "saveError": "Failed to save the varroa alert settings"
+  },
+  "varroaOverview": {
+    "title": "Varroa overview",
+    "description": "Latest mite count of each active hive, most urgent first. The dashed line is your treatment threshold.",
+    "empty": "No varroa counts in the past year. Record one from a hive page, an inspection or Bulk Add.",
+    "loadError": "Could not load the varroa counts.",
+    "uncounted": "No count in the past year:",
+    "yearAverage_one": "This year: {{value}} avg, {{count}} count",
+    "yearAverage_other": "This year: {{value}} avg, {{count}} counts",
+    "unit": {
+      "PERCENT": "% infestation",
+      "MITES_PER_DAY": "mites/day"
+    },
+    "trend": {
+      "up": "Rising",
+      "down": "Falling",
+      "flat": "Steady"
+    },
+    "status": {
+      "high": "Above threshold",
+      "watch": "Watch",
+      "low": "Low",
+      "handled": "Treated since",
+      "afterTreatment": "Treatment drop",
+      "outdated": "Count again"
+    }
   }
 }
