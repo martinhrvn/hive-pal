@@ -23,6 +23,7 @@ import {
   getTreatmentDisplayUnit,
 } from '@/utils/unit-conversion';
 import { TREATMENT_UNITS } from 'shared-schemas';
+import { treatmentEfficacyLabel } from '@/lib/varroa';
 import { ActionViewRenderer } from './action-view-container';
 
 const MITE_METHODS = [
@@ -371,16 +372,7 @@ export const TreatmentView: React.FC<TreatmentActionProps> = ({
   };
 
   const displayValue = getDisplayValue();
-  const efficacy =
-    action.miteCountBefore != null &&
-    action.miteCountAfter != null &&
-    action.miteCountBefore > 0
-      ? Math.round(
-          ((action.miteCountBefore - action.miteCountAfter) /
-            action.miteCountBefore) *
-            100,
-        )
-      : null;
+  const efficacy = treatmentEfficacyLabel(action, t);
 
   const handleSave = (updatedAction: TreatmentActionType) => {
     onSave(updatedAction);
@@ -396,12 +388,9 @@ export const TreatmentView: React.FC<TreatmentActionProps> = ({
         <>
           <Badge>{treatmentLabel}</Badge>
           {displayValue && <span>{displayValue}</span>}
-          {efficacy != null && (
+          {efficacy && (
             <Badge variant="secondary" data-test="treatment-efficacy">
-              {t('inspection:form.actions.treatment_section.efficacy', {
-                defaultValue: '{{p}}% efficacy',
-                p: efficacy,
-              })}
+              {efficacy}
             </Badge>
           )}
         </>

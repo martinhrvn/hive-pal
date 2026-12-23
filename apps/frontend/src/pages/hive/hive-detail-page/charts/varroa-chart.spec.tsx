@@ -94,9 +94,61 @@ test.describe('Varroa chart (#349)', () => {
     ).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('tab', { name: 'Mites/day' }).click();
     await expect(page.getByText('3% treatment threshold')).toHaveCount(0);
+    await expect(
+      page.getByText('10 mites/day treatment threshold'),
+    ).toBeVisible();
     await expect(page.getByTestId('varroa-chart')).toContainText(
       'Mites per day',
     );
+  });
+
+  test('marks efficacy, non-chemical measures and the apiary threshold', async ({
+    page,
+    mount,
+  }) => {
+    await page.route('**/api/hives/hive-1', route =>
+      route.fulfill({ json: { id: 'hive-1', apiaryId: 'apiary-1' } }),
+    );
+    await page.route('**/api/apiaries', route =>
+      route.fulfill({
+        json: {
+          apiaries: [
+            {
+              id: 'apiary-1',
+              name: 'Home',
+              settings: { varroa: { thresholdPercent: 2 } },
+            },
+          ],
+        },
+      }),
+    );
+    const formic = treatment('t1', '2026-08-08T10:00:00.000Z', '14 days');
+    await mockActions(page, [
+      count('c1', '2026-06-01T10:00:00.000Z', 'ALCOHOL_WASH', 3, {
+        sampleSize: 300,
+      }),
+      {
+        ...formic,
+        id: 'm1',
+        type: 'VARROA_CONTROL',
+        date: '2026-06-10T10:00:00.000Z',
+        details: { type: 'VARROA_CONTROL', method: 'BROOD_BREAK', days: 25 },
+      },
+      {
+        ...formic,
+        details: { ...formic.details, miteCountBefore: 20, miteCountAfter: 3 },
+      },
+      count('c2', '2026-09-01T10:00:00.000Z', 'ALCOHOL_WASH', 2, {
+        sampleSize: 300,
+      }),
+    ]);
+    await mount('pages/hive/hive-detail-page/charts/varroa-chart/AllTime');
+
+    const chart = page.getByTestId('varroa-chart');
+    await expect(chart.getByText('2% treatment threshold')).toBeVisible();
+    await expect(chart.getByText('Formic Pro · 85% efficacy')).toBeVisible();
+    await expect(chart.getByText('Brood break / queen caging')).toBeVisible();
+    await page.screenshot({ path: 'test-results/varroa-chart-measures.png' });
   });
 
   test('renders nothing without varroa counts', async ({ page, mount }) => {

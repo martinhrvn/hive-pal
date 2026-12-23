@@ -392,8 +392,7 @@
         "miteMethod": "Mite count method",
         "miteBefore": "Mites before",
         "miteAfter": "Mites after",
-        "sampleSize": "Sample size (bees)",
-        "efficacy": "{{p}}% efficacy"
+        "sampleSize": "Sample size (bees)"
       },
       "frames_section": {
         "title": "Frames",
@@ -631,7 +630,8 @@
       "HARVEST": "Harvest",
       "OTHER": "Other",
       "COMBINE": "Colony Combine",
-      "VARROA_COUNT": "Varroa Count"
+      "VARROA_COUNT": "Varroa Count",
+      "VARROA_CONTROL": "Varroa Control"
     },
     "frameQuantity_one": "{{value}} frame",
     "frameQuantity_other": "{{value}} frames",

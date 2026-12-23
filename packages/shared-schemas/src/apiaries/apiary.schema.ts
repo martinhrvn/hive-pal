@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { varroaSettingsSchema } from '../actions/varroa';
 import { countryCodeSchema } from '../common/country.schema';
 import { seasonListSchema, yearRoundScheduleSchema } from '../seasons';
 
@@ -19,6 +20,8 @@ export const apiarySettingsSchema = z
      * days no season covers, for hives that do not own their schedule.
      */
     yearRound: yearRoundScheduleSchema.optional(),
+    /** Varroa alert thresholds and count reminder. */
+    varroa: varroaSettingsSchema.optional(),
   })
   .optional();
 export type ApiarySettings = z.infer<typeof apiarySettingsSchema>;
@@ -41,6 +44,7 @@ export const updateApiarySchema = createApiarySchema.partial().extend({
       inspectionType: inspectionTypeEnum.optional(),
       seasons: seasonListSchema.optional(),
       yearRound: yearRoundScheduleSchema.optional(),
+      varroa: varroaSettingsSchema.optional(),
     })
     .optional(),
 });

@@ -230,7 +230,7 @@ export const EditActionDialog = ({
                 />
               </div>
             ) : (
-              <ActionsSection editMode />
+              <ActionsSection editMode hiveId={action.hiveId ?? undefined} />
             )}
             <DialogFooter>
               <Button

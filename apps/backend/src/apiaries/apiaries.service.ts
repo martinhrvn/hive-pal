@@ -211,7 +211,7 @@ export class ApiariesService {
         rest.longitude !== undefined ? rest.longitude : existing.longitude,
       );
       let data: Prisma.ApiaryUpdateInput = { ...rest, country };
-      let scheduleChanged = false;
+      let alertSettingsChanged = false;
 
       if (settings !== undefined) {
         // Settings is a JSON column holding independent keys (inspection
@@ -220,7 +220,9 @@ export class ApiariesService {
         const current =
           (existing.settings as Record<string, unknown> | null) ?? {};
         const merged = { ...current, ...settings };
-        scheduleChanged = (['seasons', 'yearRound'] as const).some(
+        alertSettingsChanged = (
+          ['seasons', 'yearRound', 'varroa'] as const
+        ).some(
           (key) => JSON.stringify(current[key]) !== JSON.stringify(merged[key]),
         );
         data = { ...rest, country, settings: merged };
@@ -235,8 +237,9 @@ export class ApiariesService {
       });
 
       // Hives inherit the apiary's schedule, so their effective inspection
-      // interval may have changed: re-run the alert checkers for them.
-      if (scheduleChanged) {
+      // interval or varroa thresholds may have changed: re-run the alert
+      // checkers for them.
+      if (alertSettingsChanged) {
         const hives = await this.prisma.hive.findMany({
           where: { apiaryId: id },
           select: { id: true },

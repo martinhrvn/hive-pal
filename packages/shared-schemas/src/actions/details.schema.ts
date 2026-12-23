@@ -7,6 +7,7 @@ import {
 } from '../hives/box.schema';
 import { hiveStatusSchema } from '../hives/status';
 import { feedEntryUnitSchema, feedTypeIdSchema } from './feeding';
+import { varroaControlMethodSchema } from './varroa';
 import { miteCountMethodSchema } from '../treatments/treatment-product.schema';
 
 // Treatment product configuration with default units and quantity requirements
@@ -215,6 +216,16 @@ export const varroaCountActionDetailsSchema = z.object({
   days: z.number().positive().nullish(),
 });
 
+// Non-chemical varroa measure (biotechnical control). `frames` is the number of
+// brood frames removed or trapped; `days` how long the measure lasts, e.g. how
+// long the queen is caged. See VARROA_CONTROL_FIELDS for which method uses which.
+export const varroaControlActionDetailsSchema = z.object({
+  type: z.literal(ActionType.VARROA_CONTROL),
+  method: varroaControlMethodSchema,
+  frames: z.int().positive().nullish(),
+  days: z.int().positive().nullish(),
+});
+
 export const otherActionDetailsSchema = z.object({
   type: z.literal(ActionType.OTHER),
 });
@@ -232,6 +243,7 @@ export const actionDetailsSchema = z.discriminatedUnion('type', [
   splitActionDetailsSchema,
   combineActionDetailsSchema,
   varroaCountActionDetailsSchema,
+  varroaControlActionDetailsSchema,
   otherActionDetailsSchema,
 ]);
 
@@ -261,6 +273,9 @@ export type OtherQueenFate = z.infer<typeof otherQueenFateSchema>;
 export type CombineActionDetails = z.infer<typeof combineActionDetailsSchema>;
 export type VarroaCountActionDetails = z.infer<
   typeof varroaCountActionDetailsSchema
+>;
+export type VarroaControlActionDetails = z.infer<
+  typeof varroaControlActionDetailsSchema
 >;
 export type OtherActionDetails = z.infer<typeof otherActionDetailsSchema>;
 export type ActionDetails = z.infer<typeof actionDetailsSchema>;

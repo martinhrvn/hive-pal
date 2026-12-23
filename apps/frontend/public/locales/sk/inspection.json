@@ -355,8 +355,7 @@
         "miteMethod": "Metódy spočítavania klieštikov",
         "miteBefore": "Klieštikov predtým",
         "miteAfter": "Klištikov potom",
-        "sampleSize": "Veľkosť vzorky (včely)",
-        "efficacy": "{{p}}% účinnosť"
+        "sampleSize": "Veľkosť vzorky (včely)"
       },
       "frames_section": {
         "title": "Rámiky",
@@ -559,7 +558,8 @@
       "HARVEST": "Zber",
       "OTHER": "Iné",
       "COMBINE": "Spojenie včelstiev",
-      "VARROA_COUNT": "Počítanie klieštika"
+      "VARROA_COUNT": "Počítanie klieštika",
+      "VARROA_CONTROL": "Zásah proti klieštikovi"
     },
     "frameQuantity_one": "{{value}} rámik",
     "frameQuantity_few": "{{value}} rámiky",

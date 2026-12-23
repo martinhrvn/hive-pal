@@ -4,6 +4,8 @@ import {
   ForbiddenException,
   Logger,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { HiveUpdatedEvent } from '../events/hive.events';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
 
@@ -61,6 +63,7 @@ const ACTION_INCLUDE = {
   splitAction: true,
   combineAction: true,
   varroaCountAction: true,
+  varroaControlAction: true,
   createdByUser: { select: { name: true, email: true } },
 } satisfies Prisma.ActionInclude;
 
@@ -71,6 +74,13 @@ const ACTION_INCLUDE = {
 const STRUCTURAL_ACTION_TYPES: ReadonlySet<ActionType> = new Set([
   ActionType.SPLIT,
   ActionType.COMBINE,
+]);
+
+/** Action types the varroa alerts depend on: writing one re-checks the hive. */
+const VARROA_ALERT_ACTION_TYPES: ReadonlySet<ActionType> = new Set([
+  ActionType.TREATMENT,
+  ActionType.VARROA_COUNT,
+  ActionType.VARROA_CONTROL,
 ]);
 
 const assertCreatableActionType = (type: ActionType): void => {
@@ -90,7 +100,29 @@ export class ActionsService {
   constructor(
     private prisma: PrismaService,
     private usersService: UsersService,
+    private eventEmitter: EventEmitter2,
   ) {}
+
+  /**
+   * Re-runs the hive's alert checks when a varroa-related action was written.
+   * Call after the transaction commits. Awaited, so the alerts are up to date
+   * by the time the client refetches them.
+   */
+  private async recheckVarroaAlerts(
+    hive: { id: string | null; apiaryId?: string | null },
+    userId: string,
+    ...types: (string | undefined)[]
+  ): Promise<void> {
+    if (!hive.id) return;
+    if (
+      !types.some((type) => VARROA_ALERT_ACTION_TYPES.has(type as ActionType))
+    )
+      return;
+    await this.eventEmitter.emitAsync(
+      'hive.updated',
+      new HiveUpdatedEvent(hive.id, hive.apiaryId ?? '', userId, 'general'),
+    );
+  }
 
   /**
    * The acting user's own feed type a feeding refers to, by feedTypeId or by
@@ -223,6 +255,16 @@ export class ActionsService {
             method: details.method,
             mites: details.mites,
             sampleSize: details.sampleSize ?? null,
+            days: details.days ?? null,
+          },
+        });
+        break;
+      case ActionType.VARROA_CONTROL:
+        await tx.varroaControlAction.create({
+          data: {
+            actionId,
+            method: details.method,
+            frames: details.frames ?? null,
             days: details.days ?? null,
           },
         });
@@ -475,6 +517,7 @@ export class ActionsService {
     await tx.splitAction.deleteMany({ where });
     await tx.combineAction.deleteMany({ where });
     await tx.varroaCountAction.deleteMany({ where });
+    await tx.varroaControlAction.deleteMany({ where });
 
     // Delete all actions
     await tx.action.deleteMany({
@@ -616,6 +659,7 @@ export class ActionsService {
     if (!result) {
       throw new Error('Failed to create action');
     }
+    await this.recheckVarroaAlerts(hive, filter.userId, type);
 
     // Get user preferences for the response
     const userPreferences = await this.getUserPreferencesWithFallback(
@@ -724,6 +768,12 @@ export class ActionsService {
     if (!result) {
       throw new Error('Failed to update action');
     }
+    await this.recheckVarroaAlerts(
+      { id: existingAction.hiveId },
+      filter.userId,
+      existingAction.type,
+      type,
+    );
 
     // Get user preferences for the response
     const userPreferences = await this.getUserPreferencesWithFallback(
@@ -967,6 +1017,12 @@ export class ActionsService {
         await this.recomputeHiveStatusFromChanges(existingAction.hiveId, tx);
       }
     });
+
+    await this.recheckVarroaAlerts(
+      { id: existingAction.hiveId },
+      filter.userId,
+      existingAction.type,
+    );
   }
 
   /**
@@ -986,6 +1042,7 @@ export class ActionsService {
     await tx.splitAction.deleteMany({ where: { actionId } });
     await tx.combineAction.deleteMany({ where: { actionId } });
     await tx.varroaCountAction.deleteMany({ where: { actionId } });
+    await tx.varroaControlAction.deleteMany({ where: { actionId } });
   }
 
   // Prisma-to-Domain Transformation Function
@@ -1240,6 +1297,28 @@ export class ActionsService {
             mites: prismaAction.varroaCountAction.mites,
             sampleSize: prismaAction.varroaCountAction.sampleSize,
             days: prismaAction.varroaCountAction.days,
+          },
+        };
+
+      case ActionType.VARROA_CONTROL:
+        if (!prismaAction.varroaControlAction) {
+          this.logger.warn(
+            `Varroa control action details missing for action ${prismaAction.id}`,
+          );
+          return {
+            ...base,
+            type: ActionType.OTHER,
+            details: { type: ActionType.OTHER },
+          };
+        }
+        return {
+          ...base,
+          type: ActionType.VARROA_CONTROL,
+          details: {
+            type: ActionType.VARROA_CONTROL,
+            method: prismaAction.varroaControlAction.method,
+            frames: prismaAction.varroaControlAction.frames,
+            days: prismaAction.varroaControlAction.days,
           },
         };
 

@@ -16,6 +16,7 @@ import {
   UpdateInspectionResponse,
   TreatmentActionDetails,
   VarroaCountActionDetails,
+  VarroaControlActionDetails,
 } from 'shared-schemas';
 import { useApiaryStore } from '@/hooks/use-apiary';
 import type {
@@ -23,6 +24,7 @@ import type {
   ActionData,
   TreatmentActionData,
   VarroaCountActionData,
+  VarroaControlActionData,
 } from '@/pages/inspection/components/inspection-form/schema.ts';
 import { useNavigate } from 'react-router';
 import { useUnitFormat } from '@/hooks/use-unit-format';
@@ -191,6 +193,16 @@ export const varroaCountFormData = (
   notes: notes ?? undefined,
 });
 
+/** A varroa control form entry as API details. */
+const varroaControlDetails = (
+  action: VarroaControlActionData,
+): VarroaControlActionDetails => ({
+  type: ActionType.VARROA_CONTROL,
+  method: action.method,
+  frames: action.frames ?? null,
+  days: action.days ?? null,
+});
+
 /** API treatment details as a form entry (inverse of treatmentDetails). */
 export const treatmentFormData = (
   details: TreatmentActionDetails,
@@ -240,6 +252,8 @@ export const actionResponseToFormData = (
       return treatmentFormData(details, action.notes);
     case ActionType.VARROA_COUNT:
       return varroaCountFormData(details, action.notes);
+    case ActionType.VARROA_CONTROL:
+      return { ...details, notes: action.notes ?? undefined };
     case ActionType.FRAME:
       return { type: ActionType.FRAME, notes, frames: details.quantity };
     case ActionType.MAINTENANCE:
@@ -311,6 +325,12 @@ export const actionDataToCreate = (action: ActionData): CreateAction | null => {
         type: ActionType.VARROA_COUNT,
         notes: action.notes,
         details: varroaCountDetails(action),
+      };
+    case 'VARROA_CONTROL':
+      return {
+        type: ActionType.VARROA_CONTROL,
+        notes: action.notes,
+        details: varroaControlDetails(action),
       };
     case 'FRAME':
       return {
@@ -424,6 +444,7 @@ export const useCreateInspection = () => {
       // hive's weight chart.
       await queryClient.invalidateQueries({ queryKey: ['measurements'] });
       await invalidateTreatmentTotals(queryClient);
+      await queryClient.invalidateQueries({ queryKey: ['alerts'] });
     },
   });
 };
@@ -463,6 +484,7 @@ export const useUpdateInspection = () => {
       // Inspection weight edits/removals change the stored measurement rows.
       await queryClient.invalidateQueries({ queryKey: ['measurements'] });
       await invalidateTreatmentTotals(queryClient);
+      await queryClient.invalidateQueries({ queryKey: ['alerts'] });
     },
   });
 };
@@ -497,6 +519,7 @@ export const useDeleteInspection = () => {
         // Deleting an inspection cascades to its weight measurements.
         queryClient.invalidateQueries({ queryKey: ['measurements'] }),
         invalidateTreatmentTotals(queryClient),
+        queryClient.invalidateQueries({ queryKey: ['alerts'] }),
       ]);
     },
     onError: () => {

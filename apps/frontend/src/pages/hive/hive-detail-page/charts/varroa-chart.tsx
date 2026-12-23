@@ -9,14 +9,17 @@ import {
   YAxis,
 } from 'recharts';
 import { addDays, parseISO } from 'date-fns';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
   ActionResponse,
   ActionType,
   type MiteCountMethod,
-  VARROA_TREATMENT_THRESHOLD_PERCENT,
+  type TreatmentActionDetails,
+  type VarroaControlMethod,
   type VarroaLoadUnit,
   varroaLoad,
+  varroaThreshold,
 } from 'shared-schemas';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -25,8 +28,11 @@ import {
   formatVarroaLoad,
   parseDurationDays,
   roundVarroaLoad,
+  treatmentEfficacyLabel,
+  varroaControlMethodLabel,
   varroaMethodLabel,
 } from '@/lib/varroa';
+import { useVarroaSettings } from '@/hooks/use-varroa-settings';
 import { ChartCard } from './chart-card';
 import { ChartPeriod } from './index';
 import { useActionChartData } from './useChartData';
@@ -43,9 +49,10 @@ interface VarroaPoint {
   mites: number;
 }
 
+/** A treatment or a non-chemical measure, marked on the chart. */
 interface TreatmentSpan {
   id: string;
-  product: string;
+  source: TreatmentActionDetails | VarroaControlMethod;
   start: number;
   /** null when the duration is unknown: drawn as a line on the start day. */
   end: number | null;
@@ -88,7 +95,8 @@ const evenTicks = (max: number): { yMax: number; yTicks: number[] } => {
 
 const isVarroaOrTreatment = (action: ActionResponse) =>
   action.type === ActionType.VARROA_COUNT ||
-  action.type === ActionType.TREATMENT;
+  action.type === ActionType.TREATMENT ||
+  action.type === ActionType.VARROA_CONTROL;
 
 const isVarroaCount = (action: ActionResponse) =>
   action.type === ActionType.VARROA_COUNT;
@@ -114,7 +122,15 @@ const toSeries = (actions: ActionResponse[]): VarroaSeries => {
       const days = parseDurationDays(action.details.duration);
       treatments.push({
         id: action.id,
-        product: action.details.product,
+        source: action.details,
+        start: t,
+        end: days ? addDays(t, days).getTime() : null,
+      });
+    } else if (action.details.type === ActionType.VARROA_CONTROL) {
+      const { method, days } = action.details;
+      treatments.push({
+        id: action.id,
+        source: method,
         start: t,
         end: days ? addDays(t, days).getTime() : null,
       });
@@ -123,6 +139,14 @@ const toSeries = (actions: ActionResponse[]): VarroaSeries => {
   points.sort((a, b) => a.t - b.t);
   return { points, treatments };
 };
+
+/** "Formic Pro · 85% efficacy" or "Drone brood removal". */
+const spanName = ({ source }: TreatmentSpan, t: TFunction): string =>
+  typeof source === 'string'
+    ? varroaControlMethodLabel(source, t)
+    : [source.product, treatmentEfficacyLabel(source, t)]
+        .filter(Boolean)
+        .join(' · ');
 
 const VarroaTooltip = ({
   active,
@@ -160,6 +184,7 @@ interface VarroaChartProps {
 export const VarroaChart: React.FC<VarroaChartProps> = ({ hiveId, period }) => {
   const { t } = useTranslation(['hive', 'common']);
   const { formatDate } = useDateFormat();
+  const settings = useVarroaSettings(hiveId);
   const { points, treatments } = useActionChartData(
     hiveId,
     period,
@@ -213,18 +238,17 @@ export const VarroaChart: React.FC<VarroaChartProps> = ({ hiveId, period }) => {
     Math.min(...times) - padding,
     Math.max(...times) + padding,
   ];
-  // Headroom above the highest count; the % view always shows the threshold.
+  const threshold = varroaThreshold(unit, settings);
+  // Headroom above the highest count; the threshold is always in view.
   const headroom = Math.max(...shown.map(p => p.value)) * 1.15;
   const { yMax, yTicks } = evenTicks(
-    unit === 'PERCENT'
-      ? Math.max(headroom, VARROA_TREATMENT_THRESHOLD_PERCENT + 1)
-      : Math.max(headroom, 1),
+    Math.max(headroom, threshold === null ? 1 : threshold * 1.3),
   );
   // Treatment labels sit inside the plot: right of the mark in the left half,
   // left of it in the right half, so none is clipped at the edge.
   const midpoint = (domain[0] + domain[1]) / 2;
   const treatmentLabel = (tr: TreatmentSpan) => ({
-    value: tr.product,
+    value: spanName(tr, t),
     position:
       tr.start < midpoint
         ? ('insideTopLeft' as const)
@@ -312,15 +336,18 @@ export const VarroaChart: React.FC<VarroaChartProps> = ({ hiveId, period }) => {
               />
             ),
           )}
-          {unit === 'PERCENT' && (
+          {threshold !== null && (
             <ReferenceLine
-              y={VARROA_TREATMENT_THRESHOLD_PERCENT}
+              y={threshold}
               stroke="var(--muted-foreground)"
               strokeDasharray="6 4"
               label={{
-                value: t('hive:charts.varroa.threshold', {
-                  threshold: VARROA_TREATMENT_THRESHOLD_PERCENT,
-                }),
+                value: t(
+                  unit === 'PERCENT'
+                    ? 'hive:charts.varroa.threshold'
+                    : 'hive:charts.varroa.thresholdPerDay',
+                  { threshold },
+                ),
                 ...THRESHOLD_LABEL,
               }}
             />
@@ -347,6 +374,11 @@ export const VarroaChart: React.FC<VarroaChartProps> = ({ hiveId, period }) => {
       <p className="sr-only">
         {shown
           .map(p => `${formatDate(new Date(p.t))}: ${formatVarroaLoad(p, t)}`)
+          .concat(
+            treatments.map(
+              tr => `${formatDate(new Date(tr.start))}: ${spanName(tr, t)}`,
+            ),
+          )
           .join('; ')}
       </p>
     </ChartCard>

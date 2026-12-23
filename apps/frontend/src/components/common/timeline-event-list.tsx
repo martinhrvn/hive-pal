@@ -41,7 +41,12 @@ import {
   reminderObservationSchema,
   varroaLoad,
 } from 'shared-schemas';
-import { formatVarroaLoad, varroaMethodLabel } from '@/lib/varroa';
+import {
+  formatVarroaLoad,
+  treatmentEfficacyLabel,
+  varroaControlSummary,
+  varroaMethodLabel,
+} from '@/lib/varroa';
 import {
   type ActionTone,
   actionTextClass,
@@ -332,6 +337,7 @@ const FALLBACK_ACTION_LABEL_KEYS: Partial<Record<ActionType, string>> = {
   [ActionType.FEEDING]: 'common:timeline.actionLabel.feeding',
   [ActionType.TREATMENT]: 'common:timeline.actionLabel.treatment',
   [ActionType.VARROA_COUNT]: 'common:varroa.title',
+  [ActionType.VARROA_CONTROL]: 'common:varroa.control.title',
   [ActionType.FRAME]: 'common:timeline.actionLabel.frameManagement',
   [ActionType.HARVEST]: 'common:timeline.actionLabel.harvest',
   [ActionType.NOTE]: 'common:timeline.actionLabel.note',
@@ -361,6 +367,24 @@ const getFeedingLabel = (
   });
 };
 
+const getTreatmentLabel = (
+  details: Extract<ActionDetails, { type: 'TREATMENT' }>,
+  t: TFunction,
+): string => {
+  const label =
+    details.quantity == null
+      ? t('common:timeline.actionLabel.treatedWithProduct', {
+          product: details.product,
+        })
+      : t('common:timeline.actionLabel.treatedWith', {
+          product: details.product,
+          quantity: details.quantity,
+          unit: details.unit,
+        });
+  const efficacy = treatmentEfficacyLabel(details, t);
+  return efficacy ? `${label} · ${efficacy}` : label;
+};
+
 const getStatusChangeLabel = (
   details: Extract<ActionDetails, { type: 'STATUS_CHANGE' }>,
   t: TFunction,
@@ -383,15 +407,11 @@ const getDetailsLabel = (
     case 'FEEDING':
       return getFeedingLabel(details, t);
     case 'TREATMENT':
-      return details.quantity == null
-        ? t('common:timeline.actionLabel.treatedWithProduct', {
-            product: details.product,
-          })
-        : t('common:timeline.actionLabel.treatedWith', {
-            product: details.product,
-            quantity: details.quantity,
-            unit: details.unit,
-          });
+      return getTreatmentLabel(details, t);
+    case 'VARROA_CONTROL':
+      return t('common:timeline.actionLabel.varroaControl', {
+        summary: varroaControlSummary(details, t),
+      });
     case 'VARROA_COUNT': {
       const load = varroaLoad(details);
       return t('common:timeline.actionLabel.varroaCount', {
@@ -511,7 +531,11 @@ const matchesActionFilter = (
     case 'feeding':
       return type === 'FEEDING';
     case 'treatment':
-      return type === 'TREATMENT' || type === 'VARROA_COUNT';
+      return (
+        type === 'TREATMENT' ||
+        type === 'VARROA_COUNT' ||
+        type === 'VARROA_CONTROL'
+      );
     case 'harvest':
       return type === 'HARVEST';
     case 'notes':

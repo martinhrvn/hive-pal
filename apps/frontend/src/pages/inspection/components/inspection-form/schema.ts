@@ -7,6 +7,7 @@ import {
   observationBaseSchema,
   measurementSideSchema,
   miteCountMethodSchema,
+  varroaControlMethodSchema,
 } from 'shared-schemas';
 import type { Box } from 'shared-schemas';
 
@@ -117,6 +118,15 @@ export const varroaCountActionSchema = z.object({
   notes: z.string().optional(),
 });
 
+// Non-chemical varroa measure. Same shape as the API details.
+export const varroaControlActionSchema = z.object({
+  type: z.literal(ActionType.VARROA_CONTROL),
+  method: varroaControlMethodSchema,
+  frames: z.number().nullish(),
+  days: z.number().nullish(),
+  notes: z.string().optional(),
+});
+
 // Other action
 export const otherActionSchema = z.object({
   type: z.literal(ActionType.OTHER),
@@ -153,6 +163,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   noteActionSchema,
   statusChangeActionSchema,
   varroaCountActionSchema,
+  varroaControlActionSchema,
   otherActionSchema,
   boxConfigurationActionSchema,
 ]);
@@ -193,6 +204,7 @@ export type MaintenanceActionData = z.infer<typeof maintenanceActionSchema>;
 export type NoteActionData = z.infer<typeof noteActionSchema>;
 export type StatusChangeActionData = z.infer<typeof statusChangeActionSchema>;
 export type VarroaCountActionData = z.infer<typeof varroaCountActionSchema>;
+export type VarroaControlActionData = z.infer<typeof varroaControlActionSchema>;
 export type BoxConfigurationActionData = z.infer<
   typeof boxConfigurationActionSchema
 >;

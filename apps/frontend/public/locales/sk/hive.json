@@ -588,14 +588,15 @@
     },
     "varroa": {
       "title": "Napadnutie klieštikom",
-      "description": "Počty klieštikov v čase, liečenia sú vyznačené po dobu ich trvania.",
+      "description": "Počty klieštikov v čase s vyznačenými liečeniami a nechemickými zásahmi.",
       "percentAxis": "% napadnutia",
       "perDayAxis": "Klieštiky za deň",
       "percentTab": "% napadnutia",
       "perDayTab": "Klieštiky/deň",
       "threshold": "Hranica liečenia {{threshold}} %",
-      "treatmentLegend": "Fialovou sú vyznačené liečenia s názvom prípravku: pás po dobu trvania liečenia, alebo čiara v deň začatia, ak dĺžka nebola zadaná.",
-      "noCountsInPeriod": "V tomto období nie sú žiadne počty klieštikov. Staršie počty uvidíte pri dlhšom období."
+      "treatmentLegend": "Fialovou sú vyznačené liečenia a nechemické zásahy s názvom prípravku alebo metódy: pás po dobu trvania, alebo čiara v deň začatia, ak dĺžka nebola zadaná.",
+      "noCountsInPeriod": "V tomto období nie sú žiadne počty klieštikov. Staršie počty uvidíte pri dlhšom období.",
+      "thresholdPerDay": "Hranica liečenia {{threshold}} klieštikov/deň"
     }
   },
   "split": {

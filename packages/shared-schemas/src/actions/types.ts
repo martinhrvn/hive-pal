@@ -12,6 +12,7 @@ export enum ActionType {
   SPLIT = 'SPLIT',
   COMBINE = 'COMBINE',
   VARROA_COUNT = 'VARROA_COUNT',
+  VARROA_CONTROL = 'VARROA_CONTROL',
   OTHER = 'OTHER',
 }
 

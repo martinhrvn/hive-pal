@@ -112,6 +112,7 @@ const AddActionForm = ({
         />
         <ActionsSection
           disableBoxConfig
+          hiveId={hiveId}
           initialSelectedAction={initialActionType}
         />
         <DialogFooter>

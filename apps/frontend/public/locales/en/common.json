@@ -636,7 +636,8 @@
       "replaced": "Replaced {{component}}",
       "combineSurvivor": "Colony combine: absorbed",
       "combineAbsorbed": "Colony combine: merged into",
-      "varroaCount": "Varroa count: {{result}} ({{method}})"
+      "varroaCount": "Varroa count: {{result}} ({{method}})",
+      "varroaControl": "Varroa control: {{summary}}"
     }
   },
   "syrupCalculator": {
@@ -2676,7 +2677,8 @@
     "split": "Split",
     "weighing": "Weighing",
     "combine": "Combine",
-    "varroaCount": "Varroa count"
+    "varroaCount": "Varroa count",
+    "varroaControl": "Varroa control"
   },
   "table": {
     "columns": "Columns",
@@ -2918,6 +2920,35 @@
           "Give a short burst of CO₂ and shake for about a minute so the mites drop off.",
           "Count the mites, then let the bees go back to the hive."
         ]
+      }
+    },
+    "aboveThresholdPerDay": "At or above the {{threshold}} mites/day treatment threshold",
+    "efficacy": "{{value}}% efficacy",
+    "control": {
+      "title": "Non-chemical varroa control",
+      "frames": "Brood frames",
+      "days": "Duration (days)",
+      "daysHint": "Shown as a band on the varroa chart.",
+      "notesPlaceholder": "Add any notes about this measure",
+      "framesCount_one": "{{count}} frame",
+      "framesCount_other": "{{count}} frames",
+      "daysCount_one": "{{count}} day",
+      "daysCount_other": "{{count}} days",
+      "methods": {
+        "DRONE_BROOD_REMOVAL": "Drone brood removal",
+        "BROOD_BREAK": "Brood break / queen caging",
+        "BROOD_REMOVAL": "Complete brood removal",
+        "TRAPPING_COMB": "Trapping comb",
+        "HEAT_TREATMENT": "Heat treatment",
+        "OTHER": "Other"
+      },
+      "hints": {
+        "DRONE_BROOD_REMOVAL": "Capped drone brood was cut out or removed, with the mites inside it.",
+        "BROOD_BREAK": "The queen was caged or laying was interrupted, so mites have no brood to reproduce in.",
+        "BROOD_REMOVAL": "All capped brood was taken out of the colony.",
+        "TRAPPING_COMB": "The queen was confined to a comb that is removed once it is capped.",
+        "HEAT_TREATMENT": "Brood or bees were heated in a hyperthermia device.",
+        "OTHER": "Describe the measure in the notes."
       }
     }
   }

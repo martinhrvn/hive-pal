@@ -4,7 +4,12 @@ import { AlertsService } from './alerts.service';
 import { AlertsScheduler } from './alerts.scheduler';
 import { AlertsEventHandler } from './alerts.event-handler';
 import { CustomLoggerService } from '../logger/logger.service';
-import { InspectionOverdueChecker, VirginQueenChecker } from './checkers';
+import {
+  InspectionOverdueChecker,
+  VarroaCountOverdueChecker,
+  VarroaThresholdChecker,
+  VirginQueenChecker,
+} from './checkers';
 
 @Module({
   controllers: [AlertsController],
@@ -15,6 +20,8 @@ import { InspectionOverdueChecker, VirginQueenChecker } from './checkers';
     CustomLoggerService,
     InspectionOverdueChecker,
     VirginQueenChecker,
+    VarroaThresholdChecker,
+    VarroaCountOverdueChecker,
   ],
   exports: [AlertsService, AlertsScheduler],
 })
