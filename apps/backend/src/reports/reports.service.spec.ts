@@ -53,12 +53,7 @@ describe('ReportsService.exportCsv', () => {
     ['\n=1+1', '"\'\n=1+1"'],
     // The marker has to end up inside the CSV quotes.
     ['=WEBSERVICE("http://x/")', '"\'=WEBSERVICE(""http://x/"")"'],
-  ])('neutralizes the formula in hive name %j', async (hive, cell) => {
-    const csv = await exportCsv(statistics({ hive }));
-    expect(csv.endsWith(`\n${cell}${ROW_REST}`)).toBe(true);
-  });
-
-  it.each([
+    // Separators inside a name must not start a new cell.
     ['a,=1+1', '"a,=1+1"'],
     // Spreadsheets in many European locales split on semicolons.
     ['a;=1+1', '"a;=1+1"'],
@@ -66,7 +61,7 @@ describe('ReportsService.exportCsv', () => {
     ['a\r=1+1', '"a\r=1+1"'],
     ['a\n=1+1', '"a\n=1+1"'],
     ['The "A" Hive', '"The ""A"" Hive"'],
-  ])('keeps hive name %j in a single cell', async (hive, cell) => {
+  ])('exports hive name %j as one text cell', async (hive, cell) => {
     const csv = await exportCsv(statistics({ hive }));
     expect(csv.endsWith(`\n${cell}${ROW_REST}`)).toBe(true);
   });
