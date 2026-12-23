@@ -19,10 +19,12 @@ import {
   CreateHarvest,
   UpdateHarvest,
   SetHarvestWeight,
+  UpdateHarvestTraceability,
   HarvestFilter,
   createHarvestSchema,
   updateHarvestSchema,
   setHarvestWeightSchema,
+  updateHarvestTraceabilitySchema,
   harvestFilterSchema,
 } from 'shared-schemas';
 import { RequestWithUser } from '../auth/interface/request-with-user.interface';
@@ -81,6 +83,16 @@ export class HarvestsController {
     @Body() setWeightDto: SetHarvestWeight,
   ) {
     return this.harvestsService.setWeight(id, req.user.id, setWeightDto);
+  }
+
+  @Put(':id/traceability')
+  @ZodValidation(updateHarvestTraceabilitySchema)
+  async updateTraceability(
+    @Request() req: RequestWithUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateHarvestTraceability,
+  ) {
+    return this.harvestsService.updateTraceability(id, req.user.id, dto);
   }
 
   @Post(':id/finalize')

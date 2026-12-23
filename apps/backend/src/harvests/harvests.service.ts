@@ -11,6 +11,7 @@ import {
   CreateHarvest,
   UpdateHarvest,
   SetHarvestWeight,
+  UpdateHarvestTraceability,
   HarvestResponse,
   HarvestListResponse,
   HarvestFilter,
@@ -19,6 +20,7 @@ import {
 } from 'shared-schemas';
 import { Prisma } from '@/prisma/client';
 import { apiaryAccessWhere, apiaryWriteAccessWhere } from '../common';
+import { toTraceabilityData, toTraceabilityJson } from './harvest-traceability';
 
 @Injectable()
 export class HarvestsService {
@@ -185,6 +187,30 @@ export class HarvestsService {
     if (!updatedHarvest) {
       throw new Error('Failed to update harvest');
     }
+
+    return this.mapToResponse(updatedHarvest);
+  }
+
+  /** Unlike `update`, also allowed on a completed harvest. */
+  async updateTraceability(
+    harvestId: string,
+    userId: string,
+    dto: UpdateHarvestTraceability,
+  ): Promise<HarvestResponse> {
+    const harvest = await this.prisma.harvest.findFirst({
+      where: { id: harvestId, apiary: apiaryWriteAccessWhere(userId) },
+      select: { id: true },
+    });
+
+    if (!harvest) {
+      throw new NotFoundException('Harvest not found or access denied');
+    }
+
+    const updatedHarvest = await this.prisma.harvest.update({
+      where: { id: harvestId },
+      data: toTraceabilityData(dto),
+      include: { harvestHives: { include: { hive: true } } },
+    });
 
     return this.mapToResponse(updatedHarvest);
   }
@@ -549,6 +575,7 @@ export class HarvestsService {
       };
     }>,
   ): HarvestResponse {
+    const traceability = toTraceabilityJson(harvest);
     return {
       id: harvest.id,
       apiaryId: harvest.apiaryId,
@@ -557,6 +584,10 @@ export class HarvestsService {
       totalWeight: harvest.totalWeight ?? undefined,
       totalWeightUnit: harvest.totalWeightUnit ?? undefined,
       notes: harvest.notes ?? undefined,
+      lotNumber: traceability.lotNumber ?? undefined,
+      moisture: traceability.moisture ?? undefined,
+      honeyType: traceability.honeyType ?? undefined,
+      bestBefore: traceability.bestBefore ?? undefined,
       harvestHives: harvest.harvestHives.map((hh) => ({
         id: hh.id,
         hiveId: hh.hiveId,
