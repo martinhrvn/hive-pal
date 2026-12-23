@@ -167,7 +167,10 @@ function readDataJson(zip: Buffer): Promise<ArchiveData> {
         if (entry.fileName !== 'data.json') return zipFile.readEntry();
         zipFile.openReadStream(entry, (streamErr, stream) => {
           if (streamErr) return reject(streamErr);
-          text(stream).then((json) => resolve(JSON.parse(json)), reject);
+          text(stream).then(
+            (json) => resolve(JSON.parse(json) as ArchiveData),
+            reject,
+          );
         });
       });
       zipFile.on('end', () => reject(new Error('data.json is missing')));

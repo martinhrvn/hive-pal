@@ -14,6 +14,8 @@ import {
   ObservationSchemaType,
 } from 'shared-schemas';
 import PDFDocument from 'pdfkit';
+import { toTraceabilityJson } from '../harvests/harvest-traceability';
+import { escapeCsv, harvestCsvLines, harvestPdfLines } from './harvest-report';
 
 interface SyrupConcentration {
   sugarPerLiter: number;
@@ -118,9 +120,8 @@ export class ReportsService {
       countStores = 0,
       countQueen = 0;
 
-    // Count total inspections and harvests
     let totalInspections = 0;
-    const harvestCount = await this.prisma.harvest.count({
+    const harvests = await this.prisma.harvest.findMany({
       where: {
         apiaryId,
         status: HarvestStatus.COMPLETED,
@@ -128,6 +129,7 @@ export class ReportsService {
           ? { date: { gte: startDate, lte: endDate } }
           : { date: { lte: endDate } }),
       },
+      orderBy: { date: 'desc' },
     });
 
     for (const hive of hives) {
@@ -240,7 +242,7 @@ export class ReportsService {
         totalHives,
         activeHives,
         totalInspections,
-        totalHarvests: harvestCount,
+        totalHarvests: harvests.length,
       },
       honeyProduction: {
         totalAmount: Math.round(totalHoneyKg * 100) / 100,
@@ -270,6 +272,18 @@ export class ReportsService {
             : null,
         byHive: healthByHive,
       },
+      harvests: harvests.map((harvest) => ({
+        harvestId: harvest.id,
+        date: harvest.date.toISOString(),
+        weightKg:
+          harvest.totalWeight === null
+            ? null
+            : Math.round(
+                this.convertToKg(harvest.totalWeight, harvest.totalWeightUnit) *
+                  100,
+              ) / 100,
+        ...toTraceabilityJson(harvest),
+      })),
     };
   }
 
@@ -920,24 +934,6 @@ export class ReportsService {
 
     const stats = await this.getApiaryStatistics(apiaryId, period);
 
-    // Helper function to escape CSV values
-    const escapeCsv = (value: string | number | null | undefined): string => {
-      if (value === null || value === undefined) {
-        return '';
-      }
-      let stringValue = String(value);
-      // Spreadsheets evaluate text starting with these characters as a formula,
-      // even inside CSV quotes. A leading ' forces them to treat it as text.
-      if (typeof value === 'string' && /^[=+\-@\t\r\n]/.test(stringValue)) {
-        stringValue = `'${stringValue}`;
-      }
-      // Semicolons and tabs are column separators in some spreadsheet locales.
-      if (/[",;\t\r\n]/.test(stringValue)) {
-        return `"${stringValue.replace(/"/g, '""')}"`;
-      }
-      return stringValue;
-    };
-
     // Build CSV content
     const lines: string[] = [];
 
@@ -986,6 +982,10 @@ export class ReportsService {
           escapeCsv(hive.lastInspectionDate ?? 'N/A'),
         ].join(','),
       );
+    }
+
+    if (stats.harvests.length > 0) {
+      lines.push('', ...harvestCsvLines(stats.harvests));
     }
 
     return lines.join('\n');
@@ -1062,6 +1062,21 @@ export class ReportsService {
           : 'N/A';
         doc.text(`  Last Inspection: ${lastInspection}`);
         doc.moveDown(0.5);
+      }
+
+      if (stats.harvests.length > 0) {
+        doc.moveDown(1.5);
+        doc.fontSize(14).text('Harvests', { underline: true });
+        doc.moveDown(0.5);
+
+        for (const harvest of stats.harvests) {
+          doc.fontSize(12).text(harvest.date.slice(0, 10), { underline: true });
+          doc.fontSize(10);
+          for (const line of harvestPdfLines(harvest)) {
+            doc.text(`  ${line}`);
+          }
+          doc.moveDown(0.5);
+        }
       }
 
       // Footer

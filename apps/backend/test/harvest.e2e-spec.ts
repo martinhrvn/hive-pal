@@ -134,3 +134,64 @@ describe('harvest traceability', () => {
     await send('put', `/harvests/${id}`).send({ notes: 'x' }).expect(400);
   });
 });
+
+describe('harvests in reports', () => {
+  const twoYearsAgo = () => {
+    const date = new Date();
+    date.setFullYear(date.getFullYear() - 2);
+    return date;
+  };
+
+  it('lists completed harvests in the period', async () => {
+    const reported = await createHarvest({
+      ...TRACEABILITY,
+      bestBefore: new Date(TRACEABILITY.bestBefore),
+      totalWeightUnit: 'lb',
+    });
+    await createHarvest({ status: 'DRAFT', lotNumber: 'DRAFT-LOT' });
+    await createHarvest({ date: twoYearsAgo(), lotNumber: 'OLD-LOT' });
+
+    const { body } = await send(
+      'get',
+      '/reports/statistics?period=1month',
+    ).expect(200);
+
+    expect(body.summary.totalHarvests).toBe(1);
+    expect(body.harvests).toEqual([
+      {
+        harvestId: reported.id,
+        date: reported.date.toISOString(),
+        weightKg: 4.54,
+        ...TRACEABILITY,
+      },
+    ]);
+  });
+
+  it('puts the newest harvest first', async () => {
+    const older = await createHarvest({ date: twoYearsAgo() });
+    const newer = await createHarvest();
+
+    const { body } = await send('get', '/reports/statistics?period=all').expect(
+      200,
+    );
+
+    expect(
+      body.harvests.map((h: { harvestId: string }) => h.harvestId),
+    ).toEqual([newer.id, older.id]);
+  });
+
+  it('includes harvests in the CSV and PDF exports', async () => {
+    await createHarvest({ lotNumber: 'L-2026-07' });
+
+    const csv = await send('get', '/reports/export/csv?period=all').expect(200);
+    expect(csv.text).toContain('\nHarvests\n');
+    expect(csv.text).toContain(',10,L-2026-07,');
+
+    const pdf = await send('get', '/reports/export/pdf?period=all')
+      .buffer(true)
+      .expect(200);
+    expect(Buffer.from(pdf.body as Buffer).toString('latin1', 0, 4)).toBe(
+      '%PDF',
+    );
+  });
+});
