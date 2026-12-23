@@ -608,7 +608,8 @@
     "safeToHarvest": "Ochranná lehota uplynula — možno zberať",
     "empty": "Zatiaľ žiadne ošetrenia so známym zložením.",
     "incompleteHint": "Ošetrenia, ktoré sa nepodarilo prepočítať (chýba hustota / nekompatibilné jednotky): {{n}}",
-    "loading": "Načítava sa…"
+    "loading": "Načítava sa…",
+    "loadFailed": "Ošetrenia sa nepodarilo načítať."
   },
   "feeding": {
     "yearLabel": "Rok:",

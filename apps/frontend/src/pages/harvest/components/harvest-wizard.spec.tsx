@@ -67,3 +67,20 @@ test('says so when withdrawal periods could not be checked', async ({
     page.getByText('Withdrawal periods could not be checked'),
   ).toBeVisible();
 });
+
+test('offers to add a hive when the apiary has none', async ({
+  page,
+  mount,
+}) => {
+  await page.route('**/api/apiaries', route => route.fulfill({ json: [] }));
+  await page.route('**/api/hives**', route => route.fulfill({ json: [] }));
+  await page.route('**/api/apiaries/apiary-1/withdrawals**', route =>
+    route.fulfill({ json: [] }),
+  );
+  await mount(STORY);
+  await page.getByRole('button', { name: 'Start Harvest' }).click();
+  await expect(page.getByRole('link', { name: 'New Hive' })).toHaveAttribute(
+    'href',
+    '/hives/create',
+  );
+});

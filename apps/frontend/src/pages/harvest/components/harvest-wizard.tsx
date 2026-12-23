@@ -8,33 +8,39 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Calendar } from '@/components/ui/calendar';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { Checkbox } from '@/components/ui/checkbox';
-import { CalendarIcon, Plus, ShieldAlert } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { DatePickerPopover } from '@/components/common/date-picker-popover';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
+import { BeeIcon } from '@/components/common/bee-icon';
+import { Plus, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/lib/utils';
 import { useCreateHarvest } from '@/api/hooks/useHarvests';
 import { useHives } from '@/api/hooks/useHives';
 import { useApiaryWithdrawals } from '@/api/hooks/useTreatmentProducts';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CreateHarvest, HarvestHive } from 'shared-schemas';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useApiary } from '@/hooks/use-apiary';
-import { useDateFormat } from '@/hooks/use-date-format';
+import { HarvestHiveRow } from './harvest-hive-row';
+
+/** Three rows in the shape of the hive list. */
+const HiveListSkeleton = () => (
+  <div className="space-y-3" aria-hidden>
+    {[0, 1, 2].map(row => (
+      <div key={row} className="flex items-center gap-4 py-2">
+        <Skeleton className="size-4" />
+        <Skeleton className="h-4 w-40" />
+      </div>
+    ))}
+  </div>
+);
 
 export const HarvestWizard = () => {
   const { t } = useTranslation(['harvest', 'common']);
-  const { formatDate } = useDateFormat();
   const [open, setOpen] = useState(false);
-  const [date, setDate] = useState<Date>(new Date());
+  const [date, setDate] = useState(() => new Date());
   const [notes, setNotes] = useState('');
   const [selectedHives, setSelectedHives] = useState<Map<string, number>>(
     new Map(),
@@ -43,9 +49,12 @@ export const HarvestWizard = () => {
   const { activeApiaryId } = useApiary();
   const navigate = useNavigate();
   const createHarvest = useCreateHarvest();
-  const { data: hives = [] } = useHives({
-    apiaryId: activeApiaryId || undefined,
-  });
+  const {
+    data: hives = [],
+    isPending: hivesPending,
+    isError: hivesFailed,
+    refetch: refetchHives,
+  } = useHives({ apiaryId: activeApiaryId || undefined });
 
   const { data: withdrawals = [], isError: withdrawalCheckFailed } =
     useApiaryWithdrawals(activeApiaryId, date, { enabled: open });
@@ -54,33 +63,13 @@ export const HarvestWizard = () => {
     hive => selectedHives.has(hive.id) && withdrawalByHive.has(hive.id),
   );
 
-  const withdrawalLabel = (hiveId: string) => {
-    const withdrawal = withdrawalByHive.get(hiveId);
-    return withdrawal
-      ? t('harvest:wizard.inWithdrawal', {
-          date: formatDate(withdrawal.until),
-          product: withdrawal.product.name,
-        })
-      : null;
-  };
-
-  const handleHiveToggle = (hiveId: string, checked: boolean) => {
-    const newSelectedHives = new Map(selectedHives);
-    if (checked) {
-      newSelectedHives.set(hiveId, 1); // Default to 1 frame
-    } else {
-      newSelectedHives.delete(hiveId);
-    }
-    setSelectedHives(newSelectedHives);
-  };
-
-  const handleFrameCountChange = (hiveId: string, frames: number) => {
-    if (frames > 0) {
-      const newSelectedHives = new Map(selectedHives);
-      newSelectedHives.set(hiveId, frames);
-      setSelectedHives(newSelectedHives);
-    }
-  };
+  const handleFramesChange = (hiveId: string, frames: number | undefined) =>
+    setSelectedHives(previous => {
+      const next = new Map(previous);
+      if (frames === undefined) next.delete(hiveId);
+      else next.set(hiveId, frames);
+      return next;
+    });
 
   const handleSubmit = async () => {
     if (selectedHives.size === 0) {
@@ -116,7 +105,7 @@ export const HarvestWizard = () => {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus className="size-4" />
           {t('harvest:wizard.start')}
         </Button>
       </DialogTrigger>
@@ -128,80 +117,53 @@ export const HarvestWizard = () => {
           {/* Date Selection */}
           <div className="space-y-2">
             <Label htmlFor="date">{t('harvest:wizard.date')}</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant={'outline'}
-                  className={cn(
-                    'w-full justify-start text-left font-normal',
-                    !date && 'text-muted-foreground',
-                  )}
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {date ? (
-                    formatDate(date)
-                  ) : (
-                    <span>{t('harvest:wizard.pickDate')}</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  selected={date}
-                  onSelect={newDate => newDate && setDate(newDate)}
-                  autoFocus
-                />
-              </PopoverContent>
-            </Popover>
+            <DatePickerPopover
+              id="date"
+              date={date}
+              onDateChange={newDate => newDate && setDate(newDate)}
+            />
           </div>
 
           {/* Hive Selection */}
           <div className="space-y-2">
             <Label>{t('harvest:wizard.selectHives')}</Label>
-            <div className="space-y-3 max-h-64 overflow-y-auto border rounded-lg p-4">
-              {hives.map(hive => (
-                <div key={hive.id} className="flex items-center space-x-4 py-2">
-                  <Checkbox
-                    id={hive.id}
-                    checked={selectedHives.has(hive.id)}
-                    onCheckedChange={checked =>
-                      handleHiveToggle(hive.id, checked as boolean)
-                    }
-                  />
-                  <Label
-                    htmlFor={hive.id}
-                    className="flex-1 cursor-pointer flex-col items-start gap-1 font-normal"
+            <div className="space-y-3 max-h-64 overflow-y-auto border rounded-md p-4">
+              {hivesPending && <HiveListSkeleton />}
+              {hivesFailed && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <p className="text-destructive-foreground">
+                    {t('harvest:wizard.hivesFailed')}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => refetchHives()}
                   >
-                    {hive.name}
-                    {withdrawalByHive.has(hive.id) && (
-                      <span className="text-xs text-destructive">
-                        {withdrawalLabel(hive.id)}
-                      </span>
-                    )}
-                  </Label>
-                  {selectedHives.has(hive.id) && (
-                    <div className="flex items-center space-x-2">
-                      <Input
-                        type="number"
-                        min="1"
-                        value={selectedHives.get(hive.id) || 1}
-                        onChange={e =>
-                          handleFrameCountChange(
-                            hive.id,
-                            parseInt(e.target.value) || 1,
-                          )
-                        }
-                        className="w-20"
-                      />
-                      <span className="text-sm text-muted-foreground">
-                        {t('harvest:framesUnit', {
-                          count: selectedHives.get(hive.id) || 1,
-                        })}
-                      </span>
-                    </div>
-                  )}
+                    {t('common:actions.tryAgain')}
+                  </Button>
                 </div>
+              )}
+              {!hivesPending && !hivesFailed && hives.length === 0 && (
+                <InlineEmptyState
+                  icon={<BeeIcon />}
+                  message={t('harvest:wizard.noHives')}
+                >
+                  <Button asChild size="sm">
+                    <Link to="/hives/create">
+                      {t('common:actions.newHive')}
+                    </Link>
+                  </Button>
+                </InlineEmptyState>
+              )}
+              {hives.map(hive => (
+                <HarvestHiveRow
+                  key={hive.id}
+                  name={hive.name}
+                  frames={selectedHives.get(hive.id)}
+                  withdrawal={withdrawalByHive.get(hive.id)}
+                  onFramesChange={frames => handleFramesChange(hive.id, frames)}
+                />
               ))}
             </div>
             <p className="text-sm text-muted-foreground">
@@ -218,12 +180,15 @@ export const HarvestWizard = () => {
               })}
             </p>
             {withdrawalCheckFailed && (
-              <p className="text-sm text-destructive">
+              <p className="text-sm text-destructive-foreground">
                 {t('harvest:wizard.withdrawalCheckFailed')}
               </p>
             )}
             {selectedInWithdrawal.length > 0 && (
-              <Alert variant="destructive" data-test="withdrawal-warning">
+              <Alert
+                className="border-destructive/25 bg-destructive/10 text-destructive-foreground *:data-[slot=alert-description]:text-destructive-foreground"
+                data-test="withdrawal-warning"
+              >
                 <ShieldAlert />
                 <AlertTitle>{t('harvest:wizard.withdrawalTitle')}</AlertTitle>
                 <AlertDescription>
@@ -250,7 +215,7 @@ export const HarvestWizard = () => {
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end space-x-2">
+          <div className="flex justify-end gap-2">
             <Button
               variant="outline"
               onClick={() => setOpen(false)}

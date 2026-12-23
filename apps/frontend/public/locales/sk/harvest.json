@@ -66,7 +66,10 @@
     "inWithdrawal": "Ochranná lehota do {{date}} ({{product}})",
     "withdrawalTitle": "Ochranná lehota ešte neuplynula",
     "withdrawalWarning": "Med z týchto úľov by sa v tento deň nemal zberať na konzumáciu: {{hives}}",
-    "withdrawalCheckFailed": "Ochranné lehoty sa nepodarilo overiť. Pred zberom skontrolujte nedávne ošetrenia."
+    "withdrawalCheckFailed": "Ochranné lehoty sa nepodarilo overiť. Pred zberom skontrolujte nedávne ošetrenia.",
+    "noHives": "V tejto včelnici zatiaľ nie sú žiadne úle. Pridajte úľ a začnite zber.",
+    "hivesFailed": "Úle sa nepodarilo načítať.",
+    "framesFor": "Rámiky z úľa {{hive}}"
   },
   "detail": {
     "loading": "Načítava sa...",
