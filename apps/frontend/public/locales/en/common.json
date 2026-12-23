@@ -2212,7 +2212,16 @@
     "treatmentTotals": "Active ingredients applied (across products)",
     "treatmentTotalsEmpty": "No treatments recorded for this period.",
     "feedingTotalsDescription": "Total sugar fed per hive (kg)",
-    "honeyProductionDescription": "Total honey harvested per hive (kg)"
+    "honeyProductionDescription": "Total honey harvested per hive (kg)",
+    "harvests": {
+      "title": "Harvests",
+      "date": "Date",
+      "weight": "Weight",
+      "lotNumber": "Lot number",
+      "moisture": "Moisture",
+      "honeyType": "Honey type",
+      "bestBefore": "Best before"
+    }
   },
   "footer": {
     "privacyPolicy": "Privacy Policy",
