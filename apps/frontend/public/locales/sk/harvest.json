@@ -118,5 +118,16 @@
       "hivesUpdated": "Úle boli aktualizované a rozdelenie prepočítané",
       "hivesFailed": "Úle sa nepodarilo aktualizovať"
     }
+  },
+  "traceability": {
+    "title": "Vysledovateľnosť",
+    "lotNumber": "Číslo šarže",
+    "moisture": "Vlhkosť (%)",
+    "honeyType": "Druh medu / zdroj znášky",
+    "honeyTypePlaceholder": "napr. lipový, kvetový",
+    "bestBefore": "Minimálna trvanlivosť do",
+    "saved": "Údaje boli uložené",
+    "saveFailed": "Údaje sa nepodarilo uložiť",
+    "invalidMoisture": "Zadajte hodnotu od 0 do 100"
   }
 }

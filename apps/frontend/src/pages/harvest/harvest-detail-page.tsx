@@ -50,6 +50,7 @@ import { ShareDialog } from '@/components/share/share-dialog';
 import { getStatusColor } from '@/utils/status-colors';
 import { useDateFormat } from '@/hooks/use-date-format';
 import { trackEvent } from '@/lib/analytics';
+import { HarvestTraceabilityCard } from './components/harvest-traceability-card';
 
 // Unit symbol shown when a stored weight has no unit; not translatable text.
 const DEFAULT_WEIGHT_UNIT = 'kg';
@@ -446,6 +447,8 @@ export const HarvestDetailPage = () => {
           </div>
         </CardContent>
       </Card>
+
+      <HarvestTraceabilityCard harvest={harvest} />
 
       {/* Hives Card */}
       <Card>

@@ -4,6 +4,7 @@ import {
   CreateHarvest,
   UpdateHarvest,
   SetHarvestWeight,
+  UpdateHarvestTraceability,
   HarvestResponse,
   HarvestListResponse,
   HarvestFilter,
@@ -34,8 +35,10 @@ export const useHarvests = (
       if (filters?.startDate) params.append('startDate', filters.startDate);
       if (filters?.endDate) params.append('endDate', filters.endDate);
 
-      const url = `/api/harvests${params.toString() ? `?${params.toString()}` : ''}`;
-      const response = await apiClient.get<HarvestListResponse[]>(url);
+      const response = await apiClient.get<HarvestListResponse[]>(
+        '/api/harvests',
+        { params },
+      );
       return response.data;
     },
     ...queryOptions,
@@ -124,6 +127,33 @@ export const useSetHarvestWeight = () => {
         queryKey: HARVESTS_KEYS.detail(variables.harvestId),
       });
       queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.lists() });
+    },
+  });
+};
+
+// Update lot number, moisture, honey type and best-before date
+export const useUpdateHarvestTraceability = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    HarvestResponse,
+    Error,
+    { harvestId: string; data: UpdateHarvestTraceability }
+  >({
+    mutationFn: async ({ harvestId, data }) => {
+      const response = await apiClient.put<HarvestResponse>(
+        `/api/harvests/${harvestId}/traceability`,
+        data,
+      );
+      return response.data;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: HARVESTS_KEYS.detail(variables.harvestId),
+      });
+      queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.lists() });
+      // Reports list these fields per harvest
+      queryClient.invalidateQueries({ queryKey: ['reports', 'statistics'] });
     },
   });
 };

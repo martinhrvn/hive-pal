@@ -108,5 +108,16 @@
       "hivesUpdated": "Hives updated and distribution recalculated",
       "hivesFailed": "Failed to update hives"
     }
+  },
+  "traceability": {
+    "title": "Traceability",
+    "lotNumber": "Lot number",
+    "moisture": "Moisture (%)",
+    "honeyType": "Honey type / floral source",
+    "honeyTypePlaceholder": "e.g. linden, wildflower",
+    "bestBefore": "Best before",
+    "saved": "Traceability saved",
+    "saveFailed": "Failed to save traceability",
+    "invalidMoisture": "Enter a value from 0 to 100"
   }
 }
