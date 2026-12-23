@@ -32,7 +32,6 @@
     "actions": "Hromadné pridanie",
     "hivehub": "HiveHub",
     "batchInspections": "Hromadné prehliadky",
-    "bulkInspection": "Tabuľka prehliadok",
     "frameSizes": "Rozmery rámikov",
     "media": "Médiá",
     "workerTokens": "Tokeny workerov",
@@ -1296,7 +1295,8 @@
   },
   "bulkAdd": {
     "title": "Hromadné pridanie",
-    "subtitle": "Vyberte dátum a úle, ktorých sa to týka, zostavte akciu, prehliadku alebo záznam o matke a pridajte to do frontu.",
+    "subtitle": "Vyberte dátum a úle, ktorých sa to týka, zostavte akciu alebo záznam o matke a pridajte to do frontu.",
+    "subtitleInspection": "Jeden riadok na úľ. Úle, ktoré nechcete, odznačte vľavo. Dátum, čas a počasie platia pre všetky prehliadky; uložia sa len vyplnené riadky.",
     "loading": "Načítavajú sa úle…",
     "sections": {
       "when": "Kedy",
@@ -1321,7 +1321,6 @@
     "selectHivesHint": "Vyberte aspoň jeden úľ vľavo",
     "addToQueue": {
       "action": "Pridať akciu do frontu",
-      "inspection": "Pridať prehliadku do frontu",
       "queen": "Pridať matku do frontu"
     },
     "queue": {
@@ -1335,7 +1334,6 @@
     },
     "kind": {
       "action": "Akcia",
-      "inspection": "Prehliadka",
       "queen": "Matka"
     },
     "edit": {
@@ -1347,20 +1345,12 @@
       "save": "Uložiť zmeny"
     },
     "summary": {
-      "strength": "Sila {{value}}",
-      "queenSeen": "Matka videná",
-      "actions_one": "{{count}} akcia",
-      "actions_few": "{{count}} akcie",
-      "actions_many": "{{count}} akcií",
-      "actions_other": "{{count}} akcií",
-      "inspection": "Prehliadka",
       "year": "Rok {{year}}",
       "marking": "Značka „{{marking}}“"
     },
     "errors": {
       "noHives": "Vyberte aspoň jeden úľ",
       "emptyAction": "Pridajte aspoň jednu akciu pred odoslaním do frontu",
-      "emptyInspection": "Najprv vyplňte nejaké polia prehliadky",
       "emptyQueen": "Najprv vyplňte údaje o matke",
       "noItems": "Žiadne položky na odoslanie"
     },
@@ -1374,14 +1364,10 @@
       "breakdown": {
         "actionOne": "{{count}} akcia",
         "actionMany": "{{count}} akcií",
-        "inspectionOne": "{{count}} prehliadka",
-        "inspectionMany": "{{count}} prehliadok",
         "queenOne": "{{count}} matka",
         "queenMany": "{{count}} matiek"
       }
-    },
-    "inspectionTableHint": "Potrebujete pre každý úľ iné hodnoty?",
-    "inspectionTableLink": "Otvoriť tabuľku prehliadok"
+    }
   },
   "marketing": {
     "toolsIndex": {

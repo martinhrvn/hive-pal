@@ -1,18 +1,9 @@
 import type { QueenStatus } from 'shared-schemas';
-import type {
-  ActionData,
-  ObservationFormData,
-} from '@/pages/inspection/components/inspection-form/schema';
+import type { ActionData } from '@/pages/inspection/components/inspection-form/schema';
 
+/** Tabs of the Bulk Add page. Actions and queens go through the queue. */
 export type BulkTab = 'action' | 'inspection' | 'queen';
-
-export interface BulkInspectionPayload {
-  observations?: ObservationFormData;
-  temperature?: number | null;
-  weatherConditions?: string | null;
-  notes?: string | null;
-  actions?: ActionData[];
-}
+export type QueueTab = Exclude<BulkTab, 'inspection'>;
 
 export interface BulkQueenPayload {
   year: number;
@@ -33,5 +24,4 @@ interface StagedItemBase {
 
 export type StagedItem =
   | (StagedItemBase & { kind: 'action'; action: ActionData })
-  | (StagedItemBase & { kind: 'inspection'; inspection: BulkInspectionPayload })
   | (StagedItemBase & { kind: 'queen'; queen: BulkQueenPayload });

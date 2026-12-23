@@ -1,11 +1,8 @@
 import { useCallback, useMemo, useState, type KeyboardEvent } from 'react';
-import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import { HomeIcon } from 'lucide-react';
 import type { HiveWithBoxesResponse } from 'shared-schemas';
-import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -13,8 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { EmptyState } from '@/components/dashboard/empty-state';
-import { useHivesWithBoxes } from '@/api/hooks/useHives';
 import { useCreateInspection } from '@/api/hooks/useInspections';
 import { useWeatherForDate } from '@/api/hooks/useWeather';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -106,16 +101,21 @@ const handleGridKeyDown = (e: KeyboardEvent<HTMLElement>) => {
 interface BulkInspectionSheetProps {
   apiaryId: string;
   mode: InspectionMode;
+  /** The picked hives of the apiary, one row each. */
+  hives: HiveWithBoxesResponse[];
+  isLoading: boolean;
 }
 
 /**
- * One row per hive of an apiary, one column per observation. Date, time and
+ * One row per picked hive, one column per observation. Date, time and
  * weather are set once for the whole sheet; saving creates an inspection for
  * every row that has something filled in.
  */
 export const BulkInspectionSheet = ({
   apiaryId,
   mode,
+  hives,
+  isLoading,
 }: BulkInspectionSheetProps) => {
   const { t } = useTranslation(['inspection', 'common']);
   const isMobile = useIsMobile();
@@ -126,7 +126,6 @@ export const BulkInspectionSheet = ({
   const [failedIds, setFailedIds] = useState<Set<string>>(() => new Set());
   const [isSaving, setIsSaving] = useState(false);
 
-  const { data: hives = [], isLoading } = useHivesWithBoxes({ apiaryId });
   const { mutateAsync: createInspection } = useCreateInspection();
 
   const date = new Date(draft.date);
@@ -284,6 +283,13 @@ export const BulkInspectionSheet = ({
 
   const renderBody = () => {
     if (isLoading) return <SheetRowsSkeleton />;
+    if (hives.length === 0) {
+      return (
+        <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+          {t('common:bulkAdd.selectHivesHint')}
+        </p>
+      );
+    }
     // Phones get one card per hive; the table is built for a desktop keyboard.
     if (isMobile) {
       return (
@@ -329,21 +335,6 @@ export const BulkInspectionSheet = ({
       </div>
     );
   };
-
-  // Nothing to fill in: skip the toolbar and footer, just offer a way out.
-  if (!isLoading && hives.length === 0) {
-    return (
-      <EmptyState
-        icon={<HomeIcon />}
-        title={t('inspection:bulk.noHivesTitle')}
-        description={t('inspection:bulk.noHives')}
-      >
-        <Button asChild>
-          <Link to="/hives/create">{t('common:actions.newHive')}</Link>
-        </Button>
-      </EmptyState>
-    );
-  }
 
   return (
     <div className="min-w-0 space-y-4">

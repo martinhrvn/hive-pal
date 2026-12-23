@@ -109,3 +109,29 @@ export const useSheetColumns = (mode: InspectionMode) => {
 
   return [visible, toggle] as const;
 };
+
+/**
+ * Hives left out of the apiary's sheet, kept per apiary. Stored as exclusions
+ * so every hive, including ones added later, starts in the sheet.
+ */
+export const useSheetExcludedHives = (apiaryId: string) => {
+  const storageKey = `${STORAGE_PREFIX}:excluded:${apiaryId}`;
+  const [excluded, setExcludedState] = useState<ReadonlySet<string>>(() => {
+    const stored = readJson<unknown>(storageKey, null);
+    return new Set(
+      Array.isArray(stored)
+        ? stored.filter((id): id is string => typeof id === 'string')
+        : [],
+    );
+  });
+
+  const setExcluded = useCallback(
+    (next: ReadonlySet<string>) => {
+      setExcludedState(next);
+      writeJson(storageKey, next.size > 0 ? [...next] : null);
+    },
+    [storageKey],
+  );
+
+  return [excluded, setExcluded] as const;
+};

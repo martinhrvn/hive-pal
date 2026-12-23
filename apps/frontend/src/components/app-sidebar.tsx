@@ -111,10 +111,6 @@ const getNavData = (t: TFunction<'common'>, aiEnabled: boolean) => ({
           url: '/inspections/schedule',
         },
         {
-          title: t('navigation.bulkInspection'),
-          url: '/inspections/bulk',
-        },
-        {
           title: t('navigation.batchInspections'),
           url: '/batch-inspections',
         },

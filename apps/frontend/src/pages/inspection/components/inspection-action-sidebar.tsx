@@ -63,7 +63,7 @@ export const InspectionActionSidebar: React.FC<
         )}
         {canEdit && (
           <MenuItemLink
-            to="/inspections/bulk"
+            to="/actions/bulk?tab=inspection"
             icon={<Table2 className="size-4" />}
             label={t('inspection:actions.bulkInspection')}
           />

@@ -764,8 +764,6 @@
     }
   },
   "bulk": {
-    "title": "Tabuľka prehliadok",
-    "subtitle": "Jeden riadok na úľ. Dátum, čas a počasie platia pre všetky prehliadky; uložia sa len vyplnené riadky.",
     "apiary": "Včelnica",
     "noApiaryTitle": "Žiadna včelnica na zápis",
     "noApiary": "Nemáte žiadnu včelnicu, do ktorej môžete zapisovať prehliadky.",
