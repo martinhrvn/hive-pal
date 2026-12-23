@@ -30,6 +30,15 @@ describe('harvestCsvLines', () => {
     ]);
   });
 
+  it('uses the calendar day of the given time zone', () => {
+    // 1 July picked in Bratislava is stored as local midnight in UTC.
+    const picked = { ...empty, date: '2026-06-30T22:00:00.000Z' };
+    expect(harvestCsvLines([picked], 'Europe/Bratislava')[2]).toBe(
+      '2026-07-01,,,,,',
+    );
+    expect(harvestCsvLines([picked])[2]).toBe('2026-06-30,,,,,');
+  });
+
   it('neutralizes formulas in lot numbers', () => {
     const [, , line] = harvestCsvLines([{ ...row, lotNumber: '=1+1' }]);
     expect(line).toContain(",'=1+1,");

@@ -82,8 +82,14 @@ const TraceabilityDetails = ({ harvest }: HarvestTraceabilityProps) => {
   );
 };
 
-const isValidMoisture = (value: string) =>
-  value === '' || (Number(value) >= 0 && Number(value) <= 100);
+/** Null when blank, NaN when not a number. Accepts a decimal comma. */
+const parseMoisture = (value: string) =>
+  value.trim() === '' ? null : Number(value.replace(',', '.'));
+
+const isValidMoisture = (value: string) => {
+  const moisture = parseMoisture(value);
+  return moisture === null || (moisture >= 0 && moisture <= 100);
+};
 
 const TraceabilityForm = ({
   harvest,
@@ -106,7 +112,7 @@ const TraceabilityForm = ({
         harvestId: harvest.id,
         data: {
           lotNumber: values.lotNumber || null,
-          moisture: values.moisture === '' ? null : Number(values.moisture),
+          moisture: parseMoisture(values.moisture),
           honeyType: values.honeyType || null,
           bestBefore: values.bestBefore || null,
         },
@@ -120,8 +126,7 @@ const TraceabilityForm = ({
 
   return (
     <Form {...form}>
-      {/* noValidate: the moisture range has its own translated message. */}
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
             control={form.control}
@@ -147,13 +152,7 @@ const TraceabilityForm = ({
               <FormItem>
                 <FormLabel>{t('harvest:traceability.moisture')}</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step="0.1"
-                    {...field}
-                  />
+                  <Input inputMode="decimal" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

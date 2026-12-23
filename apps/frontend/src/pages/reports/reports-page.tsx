@@ -23,6 +23,9 @@ import { StatisticsCards } from './components/statistics-cards';
 import { HarvestTable } from './components/tables/harvest-table';
 import { HiveComparisonTable } from './components/tables/hive-comparison-table';
 
+/** Exports show harvest dates as calendar days, which depend on the zone. */
+const getTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export const ReportsPage = () => {
   const { t } = useTranslation('common');
   const [period, setPeriod] = useState<ReportPeriod>('ytd');
@@ -44,7 +47,7 @@ export const ReportsPage = () => {
     setIsExporting(true);
     try {
       const response = await apiClient.get(`/api/reports/export/csv`, {
-        params: { period },
+        params: { period, timeZone: getTimeZone() },
         responseType: 'blob',
       });
 
@@ -73,7 +76,7 @@ export const ReportsPage = () => {
     setIsExporting(true);
     try {
       const response = await apiClient.get(`/api/reports/export/pdf`, {
-        params: { period },
+        params: { period, timeZone: getTimeZone() },
         responseType: 'blob',
       });
 

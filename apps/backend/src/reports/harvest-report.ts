@@ -22,13 +22,33 @@ export const escapeCsv = (
 const CSV_HEADER =
   'Date,Weight (kg),Lot Number,Moisture (%),Honey Type,Best Before';
 
+export const isTimeZone = (value: string): boolean => {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The harvest's calendar day (YYYY-MM-DD) where the user is. Harvest dates are
+ * stored as instants, so the UTC day can be the day before the one picked.
+ */
+export const harvestDay = (row: HarvestReportRow, timeZone = 'UTC'): string =>
+  // The Swedish locale formats dates as YYYY-MM-DD.
+  new Intl.DateTimeFormat('sv-SE', { timeZone }).format(new Date(row.date));
+
 /** The harvests section of the CSV report. */
-export const harvestCsvLines = (rows: HarvestReportRow[]): string[] => [
+export const harvestCsvLines = (
+  rows: HarvestReportRow[],
+  timeZone?: string,
+): string[] => [
   'Harvests',
   CSV_HEADER,
   ...rows.map((row) =>
     [
-      row.date.slice(0, 10),
+      harvestDay(row, timeZone),
       row.weightKg,
       row.lotNumber,
       row.moisture,

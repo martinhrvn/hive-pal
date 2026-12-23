@@ -194,4 +194,27 @@ describe('harvests in reports', () => {
       '%PDF',
     );
   });
+
+  it('exports harvest dates in the requested time zone', async () => {
+    await createHarvest({
+      date: new Date('2026-06-30T22:00:00.000Z'),
+      lotNumber: 'L-1',
+    });
+
+    const csv = await send(
+      'get',
+      '/reports/export/csv?period=all&timeZone=Europe/Bratislava',
+    ).expect(200);
+    expect(csv.text).toContain('\n2026-07-01,10,L-1,');
+  });
+
+  it.each(['csv', 'pdf'])(
+    'rejects an unknown time zone for %s',
+    async (format) => {
+      await send(
+        'get',
+        `/reports/export/${format}?timeZone=Mars/Olympus`,
+      ).expect(400);
+    },
+  );
 });

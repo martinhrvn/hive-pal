@@ -15,7 +15,12 @@ import {
 } from 'shared-schemas';
 import PDFDocument from 'pdfkit';
 import { toTraceabilityJson } from '../harvests/harvest-traceability';
-import { escapeCsv, harvestCsvLines, harvestPdfLines } from './harvest-report';
+import {
+  escapeCsv,
+  harvestCsvLines,
+  harvestDay,
+  harvestPdfLines,
+} from './harvest-report';
 
 interface SyrupConcentration {
   sugarPerLiter: number;
@@ -929,6 +934,7 @@ export class ReportsService {
   async exportCsv(
     apiaryId: string,
     period: ReportPeriod = ReportPeriod.ALL,
+    timeZone?: string,
   ): Promise<string> {
     this.logger.log(`Exporting CSV for apiary ${apiaryId}, period: ${period}`);
 
@@ -985,7 +991,7 @@ export class ReportsService {
     }
 
     if (stats.harvests.length > 0) {
-      lines.push('', ...harvestCsvLines(stats.harvests));
+      lines.push('', ...harvestCsvLines(stats.harvests, timeZone));
     }
 
     return lines.join('\n');
@@ -994,6 +1000,7 @@ export class ReportsService {
   async exportPdf(
     apiaryId: string,
     period: ReportPeriod = ReportPeriod.ALL,
+    timeZone?: string,
   ): Promise<Buffer> {
     this.logger.log(`Exporting PDF for apiary ${apiaryId}, period: ${period}`);
 
@@ -1070,7 +1077,9 @@ export class ReportsService {
         doc.moveDown(0.5);
 
         for (const harvest of stats.harvests) {
-          doc.fontSize(12).text(harvest.date.slice(0, 10), { underline: true });
+          doc
+            .fontSize(12)
+            .text(harvestDay(harvest, timeZone), { underline: true });
           doc.fontSize(10);
           for (const line of harvestPdfLines(harvest)) {
             doc.text(`  ${line}`);

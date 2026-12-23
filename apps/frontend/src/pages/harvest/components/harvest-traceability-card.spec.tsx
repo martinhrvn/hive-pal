@@ -72,6 +72,34 @@ test('blocks moisture over 100', async ({ page, mount }) => {
   expect(bodies).toEqual([]);
 });
 
+test('accepts a decimal comma in moisture', async ({ page, mount }) => {
+  const bodies = await mockSave(page);
+  await mount(`${STORY}/Empty`);
+  await edit(page);
+  await page.getByLabel('Moisture (%)').pressSequentially('17,8');
+  await save(page);
+
+  await expect(page.getByLabel('Lot number')).toBeHidden();
+  expect(bodies).toEqual([
+    { lotNumber: null, moisture: 17.8, honeyType: null, bestBefore: null },
+  ]);
+});
+
+test('does not clear moisture when the text is not a number', async ({
+  page,
+  mount,
+}) => {
+  const bodies = await mockSave(page);
+  await mount(`${STORY}/Completed`);
+  await edit(page);
+  await page.getByLabel('Moisture (%)').fill('');
+  await page.getByLabel('Moisture (%)').pressSequentially('17e');
+  await save(page);
+
+  await expect(page.getByText('Enter a value from 0 to 100')).toBeVisible();
+  expect(bodies).toEqual([]);
+});
+
 test('keeps the form open when saving fails', async ({ page, mount }) => {
   await mockSave(page, 500);
   await mount(`${STORY}/Completed`);
