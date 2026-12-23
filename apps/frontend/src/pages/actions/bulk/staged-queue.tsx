@@ -26,11 +26,7 @@ import { getFeedTypeLabel } from '@/utils/feed-type-label';
 import type { ActionData } from '@/pages/inspection/components/inspection-form/schema';
 import { ActionType, varroaLoad } from 'shared-schemas';
 import type { TFunction } from 'i18next';
-import type {
-  BulkInspectionPayload,
-  BulkQueenPayload,
-  StagedItem,
-} from './types';
+import type { BulkQueenPayload, StagedItem } from './types';
 
 interface StagedQueueProps {
   items: StagedItem[];
@@ -42,8 +38,6 @@ const kindBadgeVariant = (kind: StagedItem['kind']) => {
   switch (kind) {
     case 'action':
       return 'secondary' as const;
-    case 'inspection':
-      return 'default' as const;
     case 'queen':
       return 'outline' as const;
   }
@@ -102,25 +96,6 @@ const formatActionDetails = (action: ActionData, t: TFunction): string => {
   return parts.filter(Boolean).join(' · ');
 };
 
-const formatInspectionSummary = (
-  p: BulkInspectionPayload,
-  t: TFunction,
-): string => {
-  const parts: string[] = [];
-  const obs = p.observations;
-  if (obs?.strength != null)
-    parts.push(t('common:bulkAdd.summary.strength', { value: obs.strength }));
-  if (obs?.queenSeen) parts.push(t('common:bulkAdd.summary.queenSeen'));
-  if (p.actions?.length)
-    parts.push(
-      t('common:bulkAdd.summary.actions', { count: p.actions.length }),
-    );
-  if (p.notes) parts.push(`"${truncate(p.notes, 30)}"`);
-  return parts.length
-    ? parts.join(' · ')
-    : t('common:bulkAdd.summary.inspection');
-};
-
 const formatQueenSummary = (q: BulkQueenPayload, t: TFunction): string => {
   const parts: string[] = [t('common:bulkAdd.summary.year', { year: q.year })];
   if (q.color)
@@ -137,8 +112,6 @@ const formatQueenSummary = (q: BulkQueenPayload, t: TFunction): string => {
 
 const itemSummary = (item: StagedItem, t: TFunction): string => {
   if (item.kind === 'action') return formatActionDetails(item.action, t);
-  if (item.kind === 'inspection')
-    return formatInspectionSummary(item.inspection, t);
   return formatQueenSummary(item.queen, t);
 };
 

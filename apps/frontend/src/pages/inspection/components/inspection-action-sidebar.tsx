@@ -7,6 +7,7 @@ import {
   CalendarPlus,
   HistoryIcon,
   ClipboardCheckIcon,
+  Table2,
 } from 'lucide-react';
 
 import {
@@ -14,6 +15,7 @@ import {
   ActionSidebarGroup,
   DataOptionsSection,
   MenuItemButton,
+  MenuItemLink,
 } from '@/components/sidebar';
 import { RefreshButton } from '@/components/sidebar/refresh-button';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
@@ -57,6 +59,13 @@ export const InspectionActionSidebar: React.FC<
             label={t('inspection:actions.scheduleInspection')}
             onClick={() => navigate('/inspections/schedule')}
             tooltip={t('inspection:actions.scheduleInspection')}
+          />
+        )}
+        {canEdit && (
+          <MenuItemLink
+            to="/actions/bulk?tab=inspection"
+            icon={<Table2 className="size-4" />}
+            label={t('inspection:actions.bulkInspection')}
           />
         )}
         <RefreshButton

@@ -145,6 +145,7 @@
     "details": "Podrobnosti",
     "createInspection": "Vytvoriť prehliadku",
     "scheduleInspection": "Naplánovať prehliadku",
+    "bulkInspection": "Tabuľka prehliadok",
     "refreshData": "Obnoviť údaje",
     "exportCSV": "Exportovať do CSV",
     "printList": "Tlačiť zoznam",
@@ -760,6 +761,44 @@
       "saveAndFinish": "Uložiť a dokončiť",
       "skipTitle": "Preskočiť tento úľ?",
       "skipDescription": "Tento úľ sa presunie na koniec poradia. Prehliadnuť ho môžete neskôr v rámci tejto skupiny."
+    }
+  },
+  "bulk": {
+    "apiary": "Včelnica",
+    "noApiaryTitle": "Žiadna včelnica na zápis",
+    "noApiary": "Nemáte žiadnu včelnicu, do ktorej môžete zapisovať prehliadky.",
+    "noHivesTitle": "Žiadne aktívne úle",
+    "noHives": "Táto včelnica nemá žiadne aktívne úle.",
+    "columns": "Stĺpce",
+    "columnsLabel": "Zobraziť stĺpce",
+    "cellLabel": "{{hive}}: {{column}}",
+    "cellState": "{{label}}: {{state}}",
+    "weather": {
+      "auto": "Podľa údajov o počasí",
+      "reset": "Použiť údaje o počasí"
+    },
+    "row": {
+      "saved": "Uložené",
+      "failed": "Neuložené",
+      "clear": "Vymazať riadok úľa {{hive}}",
+      "lastInspected": "Naposledy: {{date}}"
+    },
+    "summary": "Vyplnené: {{count}} z {{total}} úľov",
+    "clear": "Vymazať tabuľku",
+    "undo": "Späť",
+    "save_one": "Uložiť {{count}} prehliadku",
+    "save_few": "Uložiť {{count}} prehliadky",
+    "save_many": "Uložiť {{count}} prehliadky",
+    "save_other": "Uložiť {{count}} prehliadok",
+    "saveNone": "Uložiť prehliadky",
+    "saving": "Ukladá sa…",
+    "toast": {
+      "saved_one": "Uložená {{count}} prehliadka",
+      "saved_few": "Uložené {{count}} prehliadky",
+      "saved_many": "Uložené {{count}} prehliadky",
+      "saved_other": "Uložených {{count}} prehliadok",
+      "partial": "Uložených {{saved}}, zlyhalo {{failed}}. Zlyhané riadky ostávajú v tabuľke.",
+      "cleared": "Tabuľka vymazaná"
     }
   }
 }

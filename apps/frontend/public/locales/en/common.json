@@ -2220,7 +2220,8 @@
   },
   "bulkAdd": {
     "title": "Bulk Add",
-    "subtitle": "Pick a date and the hives this applies to, build an action, inspection, or queen entry, then add it to the queue.",
+    "subtitle": "Pick a date and the hives this applies to, build an action or queen entry, then add it to the queue.",
+    "subtitleInspection": "One row per hive. Untick hives on the left to leave them out. Date, time and weather apply to every inspection; only the rows you fill in are saved.",
     "loading": "Loading hives…",
     "sections": {
       "when": "When",
@@ -2245,7 +2246,6 @@
     "selectHivesHint": "Select at least one hive on the left",
     "addToQueue": {
       "action": "Add action to queue",
-      "inspection": "Add inspection to queue",
       "queen": "Add queen to queue"
     },
     "queue": {
@@ -2259,7 +2259,6 @@
     },
     "kind": {
       "action": "Action",
-      "inspection": "Inspection",
       "queen": "Queen"
     },
     "edit": {
@@ -2271,18 +2270,12 @@
       "save": "Save Changes"
     },
     "summary": {
-      "strength": "Strength {{value}}",
-      "queenSeen": "Queen seen",
-      "actions_one": "{{count}} action",
-      "actions_other": "{{count}} actions",
-      "inspection": "Inspection",
       "year": "Year {{year}}",
       "marking": "Mark \"{{marking}}\""
     },
     "errors": {
       "noHives": "Please select at least one hive",
       "emptyAction": "Add at least one action to send to the queue",
-      "emptyInspection": "Fill in some inspection fields first",
       "emptyQueen": "Fill in the queen details first",
       "noItems": "No items to submit"
     },
@@ -2296,8 +2289,6 @@
       "breakdown": {
         "actionOne": "{{count}} action",
         "actionMany": "{{count}} actions",
-        "inspectionOne": "{{count}} inspection",
-        "inspectionMany": "{{count}} inspections",
         "queenOne": "{{count}} queen",
         "queenMany": "{{count}} queens"
       }
