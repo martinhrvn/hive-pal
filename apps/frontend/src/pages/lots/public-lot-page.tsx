@@ -10,7 +10,6 @@ import {
 } from '@/components/share/public-page-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatHarvestWeight } from '@/pages/harvest/harvest-weight';
 import { LotDetails } from './components/lot-details';
 
 /** What someone sees after scanning the QR code on a jar. */
@@ -97,13 +96,6 @@ const PublicLotView = ({ lot }: { readonly lot: PublicLot }) => {
               { label: t('lot.honeyType'), value: lot.honeyType },
               { label: t('lot.bottledAt'), value: formatDay(lot.bottledAt) },
               { label: t('lot.bestBefore'), value: formatDay(lot.bestBefore) },
-              {
-                label: t('lot.totalWeight'),
-                value:
-                  lot.totalWeight === null
-                    ? null
-                    : formatHarvestWeight(lot.totalWeight, lot.totalWeightUnit),
-              },
             ])}
           />
         </CardContent>
@@ -127,20 +119,9 @@ const PublicLotView = ({ lot }: { readonly lot: PublicLot }) => {
                 },
                 { label: t('lot.honeyType'), value: harvest.honeyType },
                 {
-                  label: t('lot.weight'),
-                  value:
-                    harvest.weight === null
-                      ? null
-                      : formatHarvestWeight(harvest.weight, harvest.weightUnit),
-                },
-                {
                   label: t('lot.moisture'),
                   value:
                     harvest.moisture === null ? null : `${harvest.moisture} %`,
-                },
-                {
-                  label: t('shared.harvest.hives'),
-                  value: String(harvest.hiveCount),
                 },
               ])}
             />

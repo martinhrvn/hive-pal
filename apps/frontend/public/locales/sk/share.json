@@ -86,9 +86,7 @@
     "honeyType": "Druh medu",
     "bottledAt": "Dátum plnenia",
     "bestBefore": "Minimálna trvanlivosť do",
-    "totalWeight": "Spolu vytočené",
     "harvest": "Zber {{date}}",
-    "weight": "Hmotnosť",
     "moisture": "Vlhkosť",
     "notFound": {
       "title": "Táto šarža nie je dostupná",

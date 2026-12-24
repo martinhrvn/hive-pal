@@ -41,17 +41,25 @@ export const sumWeights = (harvests: Weighed[]) => {
   };
 };
 
-export const LOT_HARVEST_SELECT = {
-  id: true,
-  apiaryId: true,
+export const PUBLIC_LOT_HARVEST_SELECT = {
   date: true,
-  totalWeight: true,
-  totalWeightUnit: true,
   moisture: true,
   honeyType: true,
   apiary: { select: { name: true } },
+} satisfies Prisma.HarvestSelect;
+
+export const LOT_HARVEST_SELECT = {
+  ...PUBLIC_LOT_HARVEST_SELECT,
+  id: true,
+  apiaryId: true,
+  totalWeight: true,
+  totalWeightUnit: true,
   _count: { select: { harvestHives: true } },
 } satisfies Prisma.HarvestSelect;
+
+type PublicHarvestRow = Prisma.HarvestGetPayload<{
+  select: typeof PUBLIC_LOT_HARVEST_SELECT;
+}>;
 
 type HarvestRow = Prisma.HarvestGetPayload<{
   select: typeof LOT_HARVEST_SELECT;
@@ -59,21 +67,21 @@ type HarvestRow = Prisma.HarvestGetPayload<{
 
 /** Picks each public field by name, so new columns stay private. */
 export const toPublicHarvest = (
-  harvest: HarvestRow,
+  harvest: PublicHarvestRow,
 ): PublicLot['harvests'][number] => ({
   date: harvest.date.toISOString(),
   apiaryName: harvest.apiary.name,
-  weight: harvest.totalWeight,
-  weightUnit: harvest.totalWeightUnit,
   moisture: harvest.moisture,
   honeyType: harvest.honeyType,
-  hiveCount: harvest._count.harvestHives,
 });
 
 export const toLotHarvest = (harvest: HarvestRow) => ({
   id: harvest.id,
   apiaryId: harvest.apiaryId,
   ...toPublicHarvest(harvest),
+  weight: harvest.totalWeight,
+  weightUnit: harvest.totalWeightUnit,
+  hiveCount: harvest._count.harvestHives,
 });
 
 interface LotRow {

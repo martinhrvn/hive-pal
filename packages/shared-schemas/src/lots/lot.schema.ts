@@ -44,18 +44,18 @@ export const lotSettingsSchema = z.object({
   producerName: text(200),
 });
 
-const lotDetailsSchema = z.object({
+const lotFieldsSchema = z.object({
   number: z.string(),
   honeyType: z.string().nullable(),
   bestBefore: z.iso.date().nullable(),
   bottledAt: z.iso.date().nullable(),
+});
+
+export const lotListItemSchema = lotFieldsSchema.extend({
+  id: z.uuid(),
   /** Sum of the harvests' weights; null when none has been weighed. */
   totalWeight: z.number().nullable(),
   totalWeightUnit: z.string(),
-});
-
-export const lotListItemSchema = lotDetailsSchema.extend({
-  id: z.uuid(),
   isPublic: z.boolean(),
   /** Only the owner may make a lot public or delete it. */
   isOwner: z.boolean(),
@@ -65,16 +65,16 @@ export const lotListItemSchema = lotDetailsSchema.extend({
 export const publicLotHarvestSchema = z.object({
   date: z.string(),
   apiaryName: z.string(),
-  weight: z.number().nullable(),
-  weightUnit: z.string(),
   moisture: z.number().nullable(),
   honeyType: z.string().nullable(),
-  hiveCount: z.number(),
 });
 
 export const lotHarvestSchema = publicLotHarvestSchema.extend({
   id: z.uuid(),
   apiaryId: z.uuid(),
+  weight: z.number().nullable(),
+  weightUnit: z.string(),
+  hiveCount: z.number(),
 });
 
 export const lotResponseSchema = lotListItemSchema.extend({
@@ -86,8 +86,8 @@ export const lotResponseSchema = lotListItemSchema.extend({
   harvests: z.array(lotHarvestSchema),
 });
 
-/** What anyone with the lot's link sees. No notes, hive names or location. */
-export const publicLotSchema = lotDetailsSchema.extend({
+/** What anyone with the lot's link sees. No weights, hives, notes or location. */
+export const publicLotSchema = lotFieldsSchema.extend({
   producerName: z.string().nullable(),
   harvests: z.array(publicLotHarvestSchema),
 });

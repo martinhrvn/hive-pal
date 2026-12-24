@@ -79,10 +79,10 @@ The owner can turn on a **public page** for a lot, which anyone with the link ca
 
 The public page shows:
 
-- the lot number, honey type, bottling and best-before dates, total weight and your producer name from the lot settings
-- for each harvest, its date, apiary name, weight, moisture, honey type and number of hives
+- the lot number, honey type, bottling and best-before dates, and your producer name from the lot settings
+- for each harvest, its date, apiary name, moisture and honey type
 
-Notes, hive names and the apiary's location are never shown. If you turn the page off, printed codes stop working until you turn it on again. If you delete the lot, they stop working for good.
+Weights, number of hives, notes and the apiary's location are never shown. If you turn the page off, printed codes stop working until you turn it on again. If you delete the lot, they stop working for good.
 
 ## Proportional Calculation
 
