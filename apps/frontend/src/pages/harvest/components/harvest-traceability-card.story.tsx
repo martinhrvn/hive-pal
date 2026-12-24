@@ -22,9 +22,11 @@ const completed: HarvestResponse = {
 
 export const Completed = () => (
   <>
-    <HarvestTraceabilityCard harvest={completed} />
+    <HarvestTraceabilityCard harvest={completed} canEdit />
     <Toaster />
   </>
 );
 
-export const Empty = () => <HarvestTraceabilityCard harvest={harvest} />;
+export const Empty = () => (
+  <HarvestTraceabilityCard harvest={harvest} canEdit />
+);

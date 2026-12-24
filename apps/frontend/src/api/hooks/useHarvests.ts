@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { apiClient } from '../client';
 import {
   CreateHarvest,
@@ -19,6 +24,17 @@ const HARVESTS_KEYS = {
     [...HARVESTS_KEYS.lists(), filters] as const,
   details: () => [...HARVESTS_KEYS.all, 'detail'] as const,
   detail: (id: string) => [...HARVESTS_KEYS.details(), id] as const,
+};
+
+/** Refetch what shows this harvest: its page, the lists and the reports. */
+const invalidateHarvest = (queryClient: QueryClient, harvestId: string) => {
+  queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.detail(harvestId) });
+  invalidateHarvestLists(queryClient);
+};
+
+const invalidateHarvestLists = (queryClient: QueryClient) => {
+  queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.lists() });
+  queryClient.invalidateQueries({ queryKey: ['reports'] });
 };
 
 // Get all harvests with optional filtering
@@ -98,10 +114,7 @@ export const useUpdateHarvest = () => {
       return response.data;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: HARVESTS_KEYS.detail(variables.harvestId),
-      });
-      queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.lists() });
+      invalidateHarvest(queryClient, variables.harvestId);
     },
   });
 };
@@ -123,10 +136,7 @@ export const useSetHarvestWeight = () => {
       return response.data;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: HARVESTS_KEYS.detail(variables.harvestId),
-      });
-      queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.lists() });
+      invalidateHarvest(queryClient, variables.harvestId);
     },
   });
 };
@@ -148,12 +158,7 @@ export const useUpdateHarvestTraceability = () => {
       return response.data;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: HARVESTS_KEYS.detail(variables.harvestId),
-      });
-      queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.lists() });
-      // Reports list these fields per harvest
-      queryClient.invalidateQueries({ queryKey: ['reports', 'statistics'] });
+      invalidateHarvest(queryClient, variables.harvestId);
     },
   });
 };
@@ -170,10 +175,7 @@ export const useFinalizeHarvest = () => {
       return response.data;
     },
     onSuccess: (_, harvestId) => {
-      queryClient.invalidateQueries({
-        queryKey: HARVESTS_KEYS.detail(harvestId),
-      });
-      queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.lists() });
+      invalidateHarvest(queryClient, harvestId);
       // Also invalidate actions since new actions were created
       queryClient.invalidateQueries({ queryKey: ['actions'] });
     },
@@ -192,10 +194,7 @@ export const useReopenHarvest = () => {
       return response.data;
     },
     onSuccess: (_, harvestId) => {
-      queryClient.invalidateQueries({
-        queryKey: HARVESTS_KEYS.detail(harvestId),
-      });
-      queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.lists() });
+      invalidateHarvest(queryClient, harvestId);
       // Also invalidate actions since actions were deleted
       queryClient.invalidateQueries({ queryKey: ['actions'] });
     },
@@ -211,7 +210,10 @@ export const useDeleteHarvest = () => {
       await apiClient.delete(`/api/harvests/${harvestId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.all });
+      // Not the detail query: the page is still open and would get a 404.
+      invalidateHarvestLists(queryClient);
+      // Finalized harvests have actions, which are deleted with them
+      queryClient.invalidateQueries({ queryKey: ['actions'] });
     },
   });
 };

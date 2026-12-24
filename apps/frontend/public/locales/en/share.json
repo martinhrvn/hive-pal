@@ -18,8 +18,11 @@
       "imageDownloaded": "Image downloaded",
       "downloadFailed": "Failed to download image",
       "revoked": "Share link revoked",
-      "revokeFailed": "Failed to revoke share link"
-    }
+      "revokeFailed": "Failed to revoke share link",
+      "createFailed": "Failed to create share link"
+    },
+    "link": "Share link",
+    "copyLink": "Copy link"
   },
   "prompt": {
     "harvest": {

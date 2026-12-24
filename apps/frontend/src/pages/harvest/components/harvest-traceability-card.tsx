@@ -6,7 +6,13 @@ import type { HarvestResponse } from 'shared-schemas';
 import { toast } from 'sonner';
 import { useUpdateHarvestTraceability } from '@/api/hooks/useHarvests';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import {
   Form,
   FormControl,
@@ -19,25 +25,32 @@ import { Input } from '@/components/ui/input';
 import { useDateFormat } from '@/hooks/use-date-format';
 
 interface HarvestTraceabilityProps {
-  harvest: HarvestResponse;
+  readonly harvest: HarvestResponse;
 }
 
-/** Lot, moisture, honey type and best-before; editable in every status. */
+/** Lot, moisture, honey type and best-before; also editable once completed. */
 export const HarvestTraceabilityCard = ({
   harvest,
-}: HarvestTraceabilityProps) => {
+  canEdit,
+}: HarvestTraceabilityProps & { readonly canEdit: boolean }) => {
   const { t } = useTranslation(['harvest', 'common']);
   const [isEditing, setIsEditing] = useState(false);
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader>
         <CardTitle>{t('harvest:traceability.title')}</CardTitle>
-        {isEditing ? null : (
-          <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
-            <Edit className="h-4 w-4 mr-1" />
-            {t('common:actions.edit')}
-          </Button>
+        {canEdit && !isEditing && (
+          <CardAction className="row-span-1 -my-1.5">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsEditing(true)}
+            >
+              <Edit />
+              {t('common:actions.edit')}
+            </Button>
+          </CardAction>
         )}
       </CardHeader>
       <CardContent>
@@ -94,7 +107,7 @@ const isValidMoisture = (value: string) => {
 const TraceabilityForm = ({
   harvest,
   onClose,
-}: HarvestTraceabilityProps & { onClose: () => void }) => {
+}: HarvestTraceabilityProps & { readonly onClose: () => void }) => {
   const { t } = useTranslation(['harvest', 'common']);
   const updateTraceability = useUpdateHarvestTraceability();
   const form = useForm({

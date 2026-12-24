@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HiveWithdrawal } from 'shared-schemas';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDateFormat } from '@/hooks/use-date-format';
 
-/** One hive in the harvest wizard: pick it, then set its frame count. */
+/** One selectable hive of a harvest: pick it, then set its frame count. */
 export const HarvestHiveRow = ({
   name,
   frames,
@@ -16,7 +16,7 @@ export const HarvestHiveRow = ({
   readonly name: string;
   /** Frames taken; undefined while the hive isn't selected. */
   readonly frames: number | undefined;
-  readonly withdrawal: HiveWithdrawal | undefined;
+  readonly withdrawal?: HiveWithdrawal;
   /** Receives undefined when the hive is deselected. */
   readonly onFramesChange: (frames: number | undefined) => void;
 }) => {
@@ -52,15 +52,10 @@ export const HarvestHiveRow = ({
       </div>
       {frames !== undefined && (
         <div className="flex items-center gap-2">
-          <Input
-            type="number"
-            min="1"
-            aria-label={t('wizard.framesFor', { hive: name })}
-            value={frames}
-            onChange={e =>
-              onFramesChange(Math.max(1, Number.parseInt(e.target.value) || 1))
-            }
-            className="w-20"
+          <FramesInput
+            label={t('wizard.framesFor', { hive: name })}
+            frames={frames}
+            onFramesChange={onFramesChange}
           />
           <span className="text-sm text-muted-foreground">
             {t('framesUnit', { count: frames })}
@@ -68,5 +63,37 @@ export const HarvestHiveRow = ({
         </div>
       )}
     </div>
+  );
+};
+
+/** Keeps what is typed, so the field can be cleared before a new number. */
+const FramesInput = ({
+  label,
+  frames,
+  onFramesChange,
+}: {
+  readonly label: string;
+  readonly frames: number;
+  readonly onFramesChange: (frames: number) => void;
+}) => {
+  const [text, setText] = useState(String(frames));
+
+  const handleChange = (value: string) => {
+    setText(value);
+    const parsed = Number.parseInt(value, 10);
+    if (parsed >= 1) onFramesChange(parsed);
+  };
+
+  return (
+    <Input
+      type="number"
+      min="1"
+      aria-label={label}
+      value={text}
+      onChange={e => handleChange(e.target.value)}
+      // Left empty or invalid: show the count that will be saved.
+      onBlur={() => setText(String(frames))}
+      className="w-20"
+    />
   );
 };

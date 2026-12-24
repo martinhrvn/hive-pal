@@ -2220,7 +2220,8 @@
       "lotNumber": "Lot number",
       "moisture": "Moisture",
       "honeyType": "Honey type",
-      "bestBefore": "Best before"
+      "bestBefore": "Best before",
+      "empty": "No completed harvests in this period."
     }
   },
   "footer": {

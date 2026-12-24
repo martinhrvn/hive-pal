@@ -97,7 +97,7 @@ export const HarvestTable = ({ harvests, isLoading }: HarvestTableProps) => {
           emptyState={
             <InlineEmptyState
               icon={<Droplets />}
-              message={t('messages.noData')}
+              message={t('reports.harvests.empty')}
             />
           }
         />

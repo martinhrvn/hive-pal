@@ -31,5 +31,7 @@ test('marks missing values', async ({ page, mount }) => {
 
 test('says so when there are no harvests', async ({ page, mount }) => {
   await mount(`${STORY}/NoHarvests`);
-  await expect(page.getByText('No data available')).toBeVisible();
+  await expect(
+    page.getByText('No completed harvests in this period.'),
+  ).toBeVisible();
 });
