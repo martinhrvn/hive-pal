@@ -5,7 +5,11 @@ import { Image, PanelLeft, EyeOff } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { AppSidebar } from '../app-sidebar';
 import { Breadcrumbs } from '../breadcrumbs';
-import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar.tsx';
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@/components/ui/sidebar.tsx';
 import { Separator } from '../ui/separator';
 import { Button } from '../ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
@@ -48,7 +52,7 @@ const DashboardLayout = () => {
   };
 
   return (
-    <>
+    <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
         <header className="bg-accent p-4">
@@ -93,7 +97,7 @@ const DashboardLayout = () => {
         </main>
         <FloatingActionButton />
       </SidebarInset>
-    </>
+    </SidebarProvider>
   );
 };
 
