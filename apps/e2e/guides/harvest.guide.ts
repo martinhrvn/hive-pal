@@ -9,7 +9,7 @@ test.describe('Guides', { tag: ['@guide'] }, () => {
     const detail = new HarvestDetailPage(page);
 
     await page.goto('/');
-    await expect(sidebar.nav('Harvests')).toBeVisible();
+    await expect(sidebar.nav('All Harvests')).toBeVisible();
 
     // -- Show: where the page is and what the overview tells you -------------
     await g.intro('Honey harvests', 'From frames to kilos, hive by hive', {
@@ -17,12 +17,12 @@ test.describe('Guides', { tag: ['@guide'] }, () => {
         'Welcome to Hive Pal. In this guide, we’ll follow a honey harvest from the frames you pull to the kilos on each hive.',
     });
     await g.point(
-      sidebar.nav('Harvests'),
+      sidebar.nav('All Harvests'),
       'Harvests have their own page in the sidebar',
       { voiceover: 'Harvests have their own page, right here in the sidebar.' },
     );
     await g.do('Let’s open it', () => harvests.openFromSidebar(), {
-      target: sidebar.nav('Harvests'),
+      target: sidebar.nav('All Harvests'),
       voiceover: 'Let’s open it and take a look.',
     });
 

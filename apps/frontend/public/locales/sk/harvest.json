@@ -128,6 +128,79 @@
     "bestBefore": "Minimálna trvanlivosť do",
     "saved": "Údaje boli uložené",
     "saveFailed": "Údaje sa nepodarilo uložiť",
-    "invalidMoisture": "Zadajte hodnotu od 0 do 100"
+    "invalidMoisture": "Zadajte hodnotu od 0 do 100",
+    "generateLot": "Vygenerovať",
+    "lotGenerated": "Šarža {{number}} bola vytvorená",
+    "generateFailed": "Šaržu sa nepodarilo vytvoriť"
+  },
+  "lots": {
+    "title": "Šarže",
+    "subtitle": "Med stočený do pohárov z jedného alebo viacerých zberov",
+    "heading": "Šarža {{number}}",
+    "details": "Údaje o šarži",
+    "new": "Nová šarža",
+    "newDescription": "Zbery môžete do šarže pridať po uložení.",
+    "edit": "Upraviť šaržu",
+    "editDescription": "Ak je šarža verejná, zmeny sa zobrazia aj na verejnej stránke.",
+    "empty": "Zatiaľ žiadne šarže. Vytvorte ju tu alebo ju vygenerujte pri zbere.",
+    "loadFailed": "Šarže sa nepodarilo načítať.",
+    "loadOneFailed": "Šaržu sa nepodarilo načítať.",
+    "notFound": "Šarža sa nenašla",
+    "back": "Späť na šarže",
+    "fields": {
+      "number": "Číslo šarže",
+      "bottledAt": "Dátum plnenia",
+      "weight": "Celková hmotnosť",
+      "notes": "Poznámky"
+    },
+    "form": {
+      "numberHint": "Nechajte prázdne a použije sa ďalšie číslo v poradí.",
+      "numberRequired": "Zadajte číslo šarže",
+      "numberTaken": "Šaržu s týmto číslom už máte",
+      "notesHint": "Súkromné. Na verejnej stránke sa nikdy nezobrazia.",
+      "saveFailed": "Šaržu sa nepodarilo uložiť"
+    },
+    "harvests": {
+      "empty": "V tejto šarži zatiaľ nie sú žiadne zbery.",
+      "moisture": "vlhkosť {{value}} %",
+      "pick": "Vyberte zber",
+      "remove": "Odobrať zber z {{date}}",
+      "noneAvailable": "Žiadne ďalšie zbery bez šarže.",
+      "addFailed": "Zber sa nepodarilo pridať",
+      "removeFailed": "Zber sa nepodarilo odobrať"
+    },
+    "public": {
+      "title": "Verejná stránka",
+      "on": "Verejná",
+      "off": "Súkromná",
+      "switch": "Túto šaržu uvidí každý, kto má odkaz",
+      "description": "Zobrazuje číslo šarže, druh medu, dátumy, celkovú hmotnosť a meno výrobcu a pri každom zbere dátum, názov včelnice, hmotnosť, vlhkosť, druh medu a počet úľov. Poznámky a poloha včelnice sa nikdy nezobrazujú.",
+      "offHint": "Verejná stránka je vypnutá, takže už vytlačené QR kódy nefungujú. Po zapnutí budú znova fungovať.",
+      "qrLabel": "QR kód šarže {{number}}",
+      "downloadSvg": "Stiahnuť SVG",
+      "downloadPng": "Stiahnuť PNG",
+      "downloadHint": "SVG zostane ostré v každej veľkosti, preto je na etikety najvhodnejšie.",
+      "downloadFailed": "QR kód sa nepodarilo stiahnuť",
+      "saveFailed": "Verejnú stránku sa nepodarilo zmeniť"
+    },
+    "settings": {
+      "title": "Nastavenia šarží",
+      "description": "Platia pre zbery zo všetkých včelníc, ktoré vlastníte.",
+      "pattern": "Vzor čísla šarže",
+      "patternHint": "Použite {{seq}} pre poradové číslo a {{year}} pre rok zberu. S rokom sa číslovanie každý rok začína odznova.",
+      "example": "Príklad: {{number}}",
+      "invalidPattern": "Vzor musí obsahovať {{seq}} a môže obsahovať aj {{year}}",
+      "producerName": "Meno výrobcu",
+      "producerNameHint": "Nepovinné. Zobrazí sa na verejných stránkach vašich šarží.",
+      "saved": "Nastavenia šarží boli uložené",
+      "saveFailed": "Nastavenia šarží sa nepodarilo uložiť"
+    },
+    "delete": {
+      "title": "Vymazať šaržu?",
+      "description": "Zbery v nej zostanú zachované. Túto akciu nie je možné vrátiť späť.",
+      "publicWarning": "QR kódy, ktoré ste pre túto šaržu už vytlačili, natrvalo prestanú fungovať.",
+      "done": "Šarža bola vymazaná",
+      "failed": "Šaržu sa nepodarilo vymazať"
+    }
   }
 }

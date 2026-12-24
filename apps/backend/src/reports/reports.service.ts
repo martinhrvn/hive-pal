@@ -135,6 +135,7 @@ export class ReportsService {
           : { date: { lte: endDate } }),
       },
       orderBy: { date: 'desc' },
+      include: { lot: { select: { number: true } } },
     });
 
     for (const hive of hives) {

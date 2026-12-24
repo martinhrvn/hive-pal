@@ -1,6 +1,6 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import {
   Collapsible,
@@ -94,11 +94,13 @@ export function NavMain({
                   <SidebarMenuSub>
                     {item.items?.map(subItem => (
                       <SidebarMenuSubItem key={subItem.title}>
-                        <SidebarMenuSubButton
-                          onClick={() => handleNav(subItem.url)}
-                          className="cursor-pointer"
-                        >
-                          <span>{subItem.title}</span>
+                        <SidebarMenuSubButton asChild>
+                          <Link
+                            to={subItem.url}
+                            onClick={() => setOpenMobile(false)}
+                          >
+                            <span>{subItem.title}</span>
+                          </Link>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     ))}

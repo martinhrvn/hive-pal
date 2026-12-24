@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment } from 'react';
+import type { TFunction } from 'i18next';
 import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,7 +13,6 @@ import {
 import { Home } from 'lucide-react';
 import { useBreadcrumbStore } from '@/stores/breadcrumb-store';
 import { useDateFormat } from '@/hooks/use-date-format';
-import { formatDateWithPreference } from '@/utils/date-format';
 
 interface BreadcrumbItem {
   label: string;
@@ -20,191 +20,106 @@ interface BreadcrumbItem {
   isCurrentPage?: boolean;
 }
 
+type BreadcrumbContext = ReturnType<
+  typeof useBreadcrumbStore.getState
+>['context'];
+
+/** Fixed path segments. Those without a `path` link to where they appear. */
+const SECTIONS: Record<string, { labelKey: string; path?: string }> = {
+  hives: { labelKey: 'navigation.hives', path: '/hives' },
+  inspections: { labelKey: 'navigation.inspections', path: '/inspections' },
+  queens: { labelKey: 'navigation.queens', path: '/queens' },
+  harvests: { labelKey: 'navigation.harvests', path: '/harvests' },
+  lots: { labelKey: 'navigation.lots', path: '/harvests/lots' },
+  create: { labelKey: 'actions.create' },
+  edit: { labelKey: 'actions.edit' },
+  schedule: { labelKey: 'navigation.schedule' },
+};
+
+const UUID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+/** The name of the open record, or "Details" when it is not loaded. */
+const getRecordLabel = (
+  id: string,
+  { hive, inspection, queen, harvest }: BreadcrumbContext,
+  t: TFunction<'common'>,
+  formatDate: (date: string) => string,
+): string => {
+  if (id === hive?.id) return hive.name;
+  if (id === inspection?.id) {
+    return t('breadcrumbs.inspectionFrom', {
+      date: formatDate(inspection.date),
+    });
+  }
+  if (id === queen?.id) return queen.name || t('breadcrumbs.queen');
+  if (id === harvest?.id) {
+    return t('breadcrumbs.harvestFrom', { date: formatDate(harvest.date) });
+  }
+  return t('breadcrumbs.details');
+};
+
+/** An open inspection is shown under its hive. */
+const getInspectionParents = (
+  { hive, inspection }: BreadcrumbContext,
+  items: BreadcrumbItem[],
+  t: TFunction<'common'>,
+): BreadcrumbItem[] => {
+  if (!hive || !inspection) return [];
+  const hives = { label: t('navigation.hives'), path: '/hives' };
+  const parent = { label: hive.name, path: `/hives/${hive.id}` };
+  return items.some(item => item.path === hives.path)
+    ? [parent]
+    : [hives, parent];
+};
+
+const getBreadcrumbs = (
+  pathname: string,
+  context: BreadcrumbContext,
+  t: TFunction<'common'>,
+  formatDate: (date: string) => string,
+): BreadcrumbItem[] => {
+  const segments = pathname.split('/').filter(Boolean);
+  const items: BreadcrumbItem[] = [
+    {
+      label: t('navigation.home'),
+      path: '/',
+      isCurrentPage: segments.length === 0,
+    },
+  ];
+
+  segments.forEach((segment, index) => {
+    const path = `/${segments.slice(0, index + 1).join('/')}`;
+    const isLast = index === segments.length - 1;
+    const section = SECTIONS[segment];
+
+    if (segment === 'inspections') {
+      items.push(...getInspectionParents(context, items, t));
+    }
+    if (section) {
+      items.push({
+        label: t(section.labelKey as 'navigation.hives'),
+        path: section.path ?? path,
+        isCurrentPage:
+          isLast && !(segment === 'inspections' && context.inspection),
+      });
+    } else if (UUID.test(segment)) {
+      items.push({
+        label: getRecordLabel(segment, context, t, formatDate),
+        path,
+        isCurrentPage: isLast,
+      });
+    }
+  });
+
+  return items;
+};
+
 export const Breadcrumbs = () => {
   const location = useLocation();
-  const [breadcrumbs, setBreadcrumbs] = useState<BreadcrumbItem[]>([]);
   const { context } = useBreadcrumbStore();
   const { t } = useTranslation('common');
-  const { dateFormat } = useDateFormat();
-
-  useEffect(() => {
-    const generateBreadcrumbs = () => {
-      const pathSegments = location.pathname
-        .split('/')
-        .filter(segment => segment);
-      const breadcrumbItems: BreadcrumbItem[] = [];
-
-      // Add home
-      breadcrumbItems.push({
-        label: t('navigation.home'),
-        path: '/',
-        isCurrentPage: pathSegments.length === 0,
-      });
-
-      if (pathSegments.length === 0) {
-        setBreadcrumbs(breadcrumbItems);
-        return;
-      }
-
-      let currentPath = '';
-
-      for (let i = 0; i < pathSegments.length; i++) {
-        const segment = pathSegments[i];
-        currentPath += `/${segment}`;
-
-        // Handle hives section
-        if (segment === 'hives') {
-          breadcrumbItems.push({
-            label: t('navigation.hives'),
-            path: '/hives',
-            isCurrentPage: i === pathSegments.length - 1,
-          });
-          continue;
-        }
-
-        // Handle inspections section
-        if (segment === 'inspections') {
-          // Check if we're on an inspection detail page and have hive context
-          if (context.hive && context.inspection) {
-            // Insert hives breadcrumb if not already there
-            if (!breadcrumbItems.some(item => item.path === '/hives')) {
-              breadcrumbItems.push({
-                label: t('navigation.hives'),
-                path: '/hives',
-                isCurrentPage: false,
-              });
-            }
-            // Add hive breadcrumb
-            breadcrumbItems.push({
-              label: context.hive.name,
-              path: `/hives/${context.hive.id}`,
-              isCurrentPage: false,
-            });
-          }
-
-          breadcrumbItems.push({
-            label: t('navigation.inspections'),
-            path: '/inspections',
-            isCurrentPage: i === pathSegments.length - 1 && !context.inspection,
-          });
-          continue;
-        }
-
-        // Handle queens section
-        if (segment === 'queens') {
-          breadcrumbItems.push({
-            label: t('navigation.queens'),
-            path: '/queens',
-            isCurrentPage: i === pathSegments.length - 1,
-          });
-          continue;
-        }
-
-        // Handle harvests section
-        if (segment === 'harvests') {
-          breadcrumbItems.push({
-            label: t('navigation.harvests'),
-            path: '/harvests',
-            isCurrentPage: i === pathSegments.length - 1,
-          });
-          continue;
-        }
-
-        // Handle create
-        if (segment === 'create') {
-          breadcrumbItems.push({
-            label: t('actions.create'),
-            path: currentPath,
-            isCurrentPage: i === pathSegments.length - 1,
-          });
-          continue;
-        }
-
-        // Handle edit
-        if (segment === 'edit') {
-          breadcrumbItems.push({
-            label: t('actions.edit'),
-            path: currentPath,
-            isCurrentPage: i === pathSegments.length - 1,
-          });
-          continue;
-        }
-
-        // Handle schedule
-        if (segment === 'schedule') {
-          breadcrumbItems.push({
-            label: t('navigation.schedule'),
-            path: currentPath,
-            isCurrentPage: i === pathSegments.length - 1,
-          });
-          continue;
-        }
-
-        // Handle specific entity IDs using context
-        if (segment.match(/^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i)) {
-          // Check if this is a hive ID from context
-          if (context.hive && segment === context.hive.id) {
-            breadcrumbItems.push({
-              label: context.hive.name,
-              path: currentPath,
-              isCurrentPage: i === pathSegments.length - 1,
-            });
-            continue;
-          }
-
-          // Check if this is an inspection ID from context
-          if (context.inspection && segment === context.inspection.id) {
-            const inspectionDate = formatDateWithPreference(
-              context.inspection.date,
-              dateFormat,
-            );
-            breadcrumbItems.push({
-              label: t('breadcrumbs.inspectionFrom', { date: inspectionDate }),
-              path: currentPath,
-              isCurrentPage: i === pathSegments.length - 1,
-            });
-            continue;
-          }
-
-          // Check if this is a queen ID from context
-          if (context.queen && segment === context.queen.id) {
-            breadcrumbItems.push({
-              label: context.queen.name || t('breadcrumbs.queen'),
-              path: currentPath,
-              isCurrentPage: i === pathSegments.length - 1,
-            });
-            continue;
-          }
-
-          // Check if this is a harvest ID from context
-          if (context.harvest && segment === context.harvest.id) {
-            const harvestDate = formatDateWithPreference(
-              context.harvest.date,
-              dateFormat,
-            );
-            breadcrumbItems.push({
-              label: t('breadcrumbs.harvestFrom', { date: harvestDate }),
-              path: currentPath,
-              isCurrentPage: i === pathSegments.length - 1,
-            });
-            continue;
-          }
-
-          // If we don't have context for this ID, show generic "Details"
-          breadcrumbItems.push({
-            label: t('breadcrumbs.details'),
-            path: currentPath,
-            isCurrentPage: i === pathSegments.length - 1,
-          });
-          continue;
-        }
-      }
-
-      setBreadcrumbs(breadcrumbItems);
-    };
-
-    generateBreadcrumbs();
-  }, [location, context, t, dateFormat]);
+  const { formatDate } = useDateFormat();
+  const breadcrumbs = getBreadcrumbs(location.pathname, context, t, formatDate);
 
   // Don't render breadcrumbs on the homepage
   if (location.pathname === '/') {

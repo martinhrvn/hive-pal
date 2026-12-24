@@ -70,7 +70,7 @@ export class HarvestListPage {
 
   /** Navigate the way a user would: through the sidebar. */
   async openFromSidebar() {
-    await new AppSidebar(this.page).open('Harvests');
+    await new AppSidebar(this.page).open('All Harvests');
     await expect(this.page).toHaveURL(/\/harvests$/);
     await expect(this.heading).toBeVisible();
   }

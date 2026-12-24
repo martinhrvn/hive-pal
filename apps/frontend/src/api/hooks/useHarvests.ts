@@ -35,6 +35,7 @@ const invalidateHarvest = (queryClient: QueryClient, harvestId: string) => {
 const invalidateHarvestLists = (queryClient: QueryClient) => {
   queryClient.invalidateQueries({ queryKey: HARVESTS_KEYS.lists() });
   queryClient.invalidateQueries({ queryKey: ['reports'] });
+  queryClient.invalidateQueries({ queryKey: ['lots'] });
 };
 
 // Get all harvests with optional filtering
@@ -159,6 +160,24 @@ export const useUpdateHarvestTraceability = () => {
     },
     onSuccess: (_, variables) => {
       invalidateHarvest(queryClient, variables.harvestId);
+    },
+  });
+};
+
+/** Creates a lot with the next number and puts the harvest in it. */
+export const useGenerateHarvestLot = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<HarvestResponse, Error, string>({
+    mutationFn: async (harvestId: string) => {
+      const response = await apiClient.post<HarvestResponse>(
+        `/api/harvests/${harvestId}/lot`,
+        { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      );
+      return response.data;
+    },
+    onSuccess: (_, harvestId) => {
+      invalidateHarvest(queryClient, harvestId);
     },
   });
 };

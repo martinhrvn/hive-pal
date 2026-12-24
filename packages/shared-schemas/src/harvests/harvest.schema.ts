@@ -41,7 +41,8 @@ const optionalText = (maxLength: number) =>
     .nullish();
 
 // Traceability fields, editable even after a harvest is completed.
-// An omitted field is left unchanged; null clears it.
+// An omitted field is left unchanged; null clears it. A lot number links the
+// harvest to the owner's lot with that number, which is created if needed.
 export const updateHarvestTraceabilitySchema = z.object({
   lotNumber: optionalText(100),
   moisture: z.number().min(0).max(100).nullish(),
@@ -58,6 +59,7 @@ export const harvestResponseSchema = z.object({
   totalWeight: z.number().optional(),
   totalWeightUnit: z.string().optional(),
   notes: z.string().optional(),
+  lotId: z.uuid().optional(),
   lotNumber: z.string().optional(),
   moisture: z.number().optional(),
   honeyType: z.string().optional(),

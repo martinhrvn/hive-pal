@@ -48,12 +48,41 @@ Once you're satisfied with the harvest data:
 
 If you label or sell your honey, open a harvest and click "Edit" on the **Traceability** card to record:
 
-- **Lot number**
+- **Lot number**, see [Lots](#lots)
 - **Moisture (%)**, the water content of the honey
 - **Honey type / floral source**
 - **Best before** date
 
 All four are optional. You can change them at any time, even after the harvest is finalized. Finalized harvests are listed with these details on the Reports page and in its CSV and PDF exports.
+
+## Lots
+
+A lot is the honey you put into jars, taken from one harvest or several. Lots have their own page under **Harvests → Lots** in the side menu. A harvest can be in one lot at a time.
+
+### Creating a lot
+
+- On a harvest's **Traceability** card, click **Generate** to put the harvest in a new lot with the next number.
+- Or click **Edit** there and type a lot number. Harvests with the same number share a lot, also across your apiaries.
+- Or click **New lot** on the Lots page, then add harvests on the lot's own page.
+
+A new lot takes its honey type and best-before date from its first harvest. After that you edit them on the lot. Deleting a lot keeps its harvests.
+
+### Lot numbers
+
+Open **Lot settings** on the Lots page to choose the pattern for generated numbers. `{{seq}}` is the sequence number and `{{year}}` the year of the harvest. The default, `L{{year}}-{{seq}}`, gives `L2026-001`, `L2026-002` and so on, and starts again each year.
+
+The sequence is shared by all apiaries you own. When someone else edits your apiary, they use your pattern and sequence.
+
+### Public page and QR code
+
+The owner can turn on a **public page** for a lot, which anyone with the link can open without an account. The lot page then shows a QR code to print on labels, as SVG or PNG.
+
+The public page shows:
+
+- the lot number, honey type, bottling and best-before dates, total weight and your producer name from the lot settings
+- for each harvest, its date, apiary name, weight, moisture, honey type and number of hives
+
+Notes, hive names and the apiary's location are never shown. If you turn the page off, printed codes stop working until you turn it on again. If you delete the lot, they stop working for good.
 
 ## Proportional Calculation
 

@@ -118,6 +118,79 @@
     "bestBefore": "Best before",
     "saved": "Traceability saved",
     "saveFailed": "Failed to save traceability",
-    "invalidMoisture": "Enter a value from 0 to 100"
+    "invalidMoisture": "Enter a value from 0 to 100",
+    "generateLot": "Generate",
+    "lotGenerated": "Lot {{number}} created",
+    "generateFailed": "Failed to create a lot"
+  },
+  "lots": {
+    "title": "Lots",
+    "subtitle": "Bottled honey from one or more harvests",
+    "heading": "Lot {{number}}",
+    "details": "Lot details",
+    "new": "New lot",
+    "newDescription": "You can add harvests to the lot after saving it.",
+    "edit": "Edit lot",
+    "editDescription": "Changes also show on the public page if the lot is public.",
+    "empty": "No lots yet. Create one here, or generate one from a harvest.",
+    "loadFailed": "Lots could not be loaded.",
+    "loadOneFailed": "The lot could not be loaded.",
+    "notFound": "Lot not found",
+    "back": "Back to lots",
+    "fields": {
+      "number": "Lot number",
+      "bottledAt": "Bottled on",
+      "weight": "Total weight",
+      "notes": "Notes"
+    },
+    "form": {
+      "numberHint": "Leave empty to use the next number.",
+      "numberRequired": "Enter a lot number",
+      "numberTaken": "You already have a lot with this number",
+      "notesHint": "Private. Never shown on the public page.",
+      "saveFailed": "Failed to save the lot"
+    },
+    "harvests": {
+      "empty": "No harvests in this lot yet.",
+      "moisture": "{{value}}% moisture",
+      "pick": "Pick a harvest",
+      "remove": "Remove the harvest from {{date}}",
+      "noneAvailable": "There are no other harvests without a lot.",
+      "addFailed": "Failed to add the harvest",
+      "removeFailed": "Failed to remove the harvest"
+    },
+    "public": {
+      "title": "Public page",
+      "on": "Public",
+      "off": "Private",
+      "switch": "Anyone with the link can see this lot",
+      "description": "Shows the lot number, honey type, dates, total weight and producer name, and for each harvest its date, apiary name, weight, moisture, honey type and number of hives. Notes and the apiary's location are never shown.",
+      "offHint": "The public page is off, so QR codes you have already printed do not work. They work again when you turn it on.",
+      "qrLabel": "QR code for lot {{number}}",
+      "downloadSvg": "Download SVG",
+      "downloadPng": "Download PNG",
+      "downloadHint": "SVG stays sharp at any size, so it is best for labels.",
+      "downloadFailed": "Failed to download the QR code",
+      "saveFailed": "Failed to change the public page"
+    },
+    "settings": {
+      "title": "Lot settings",
+      "description": "These apply to the harvests of all apiaries you own.",
+      "pattern": "Lot number pattern",
+      "patternHint": "Use {{seq}} for the sequence number and {{year}} for the harvest year. With the year, numbering restarts each year.",
+      "example": "Example: {{number}}",
+      "invalidPattern": "The pattern needs {{seq}}, and can also use {{year}}",
+      "producerName": "Producer name",
+      "producerNameHint": "Optional. Shown on the public pages of your lots.",
+      "saved": "Lot settings saved",
+      "saveFailed": "Failed to save lot settings"
+    },
+    "delete": {
+      "title": "Delete lot?",
+      "description": "The harvests in it are kept. This cannot be undone.",
+      "publicWarning": "QR codes already printed for this lot will stop working for good.",
+      "done": "Lot deleted",
+      "failed": "Failed to delete the lot"
+    }
   }
 }

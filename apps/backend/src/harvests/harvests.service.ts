@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -20,14 +21,21 @@ import {
 } from 'shared-schemas';
 import { Prisma } from '@/prisma/client';
 import { apiaryAccessWhere, apiaryWriteAccessWhere } from '../common';
+import { LotNumbersService, yearIn } from '../lots/lot-numbers.service';
 import { toTraceabilityData, toTraceabilityJson } from './harvest-traceability';
+
+const HARVEST_INCLUDE = {
+  harvestHives: { include: { hive: true } },
+  lot: { select: { number: true } },
+} satisfies Prisma.HarvestInclude;
 
 @Injectable()
 export class HarvestsService {
   constructor(
-    private prisma: PrismaService,
-    private actionsService: ActionsService,
-    private usersService: UsersService,
+    private readonly prisma: PrismaService,
+    private readonly actionsService: ActionsService,
+    private readonly usersService: UsersService,
+    private readonly lotNumbers: LotNumbersService,
   ) {}
 
   async create(
@@ -76,13 +84,7 @@ export class HarvestsService {
           })),
         },
       },
-      include: {
-        harvestHives: {
-          include: {
-            hive: true,
-          },
-        },
-      },
+      include: HARVEST_INCLUDE,
     });
 
     return this.mapToResponse(harvest);
@@ -174,13 +176,7 @@ export class HarvestsService {
 
       return await tx.harvest.findUnique({
         where: { id: harvestId },
-        include: {
-          harvestHives: {
-            include: {
-              hive: true,
-            },
-          },
-        },
+        include: HARVEST_INCLUDE,
       });
     });
 
@@ -195,24 +191,72 @@ export class HarvestsService {
   async updateTraceability(
     harvestId: string,
     userId: string,
-    dto: UpdateHarvestTraceability,
+    { lotNumber, ...fields }: UpdateHarvestTraceability,
   ): Promise<HarvestResponse> {
-    const harvest = await this.prisma.harvest.findFirst({
-      where: { id: harvestId, apiary: apiaryWriteAccessWhere(userId) },
-      select: { id: true },
-    });
+    const { apiary } = await this.findForTraceability(harvestId, userId);
 
-    if (!harvest) {
-      throw new NotFoundException('Harvest not found or access denied');
-    }
-
-    const updatedHarvest = await this.prisma.harvest.update({
-      where: { id: harvestId },
-      data: toTraceabilityData(dto),
-      include: { harvestHives: { include: { hive: true } } },
+    const updatedHarvest = await this.prisma.$transaction(async (tx) => {
+      const { honeyType, bestBefore } = await tx.harvest.update({
+        where: { id: harvestId },
+        data: toTraceabilityData(fields),
+      });
+      const lotId = lotNumber
+        ? await this.lotNumbers.findOrCreate(tx, apiary.userId, lotNumber, {
+            honeyType,
+            bestBefore,
+          })
+        : lotNumber; // null takes the harvest out of its lot
+      return tx.harvest.update({
+        where: { id: harvestId },
+        data: { lotId },
+        include: HARVEST_INCLUDE,
+      });
     });
 
     return this.mapToResponse(updatedHarvest);
+  }
+
+  /** Puts the harvest in a new lot with the owner's next lot number. */
+  async generateLot(
+    harvestId: string,
+    userId: string,
+    timeZone?: string,
+  ): Promise<HarvestResponse> {
+    const harvest = await this.findForTraceability(harvestId, userId);
+
+    const updatedHarvest = await this.prisma.$transaction(async (tx) => {
+      const lotId = await this.lotNumbers.createWithNextNumber(
+        tx,
+        harvest.apiary.userId,
+        yearIn(harvest.date, timeZone),
+        { honeyType: harvest.honeyType, bestBefore: harvest.bestBefore },
+      );
+      const { count } = await tx.harvest.updateMany({
+        where: { id: harvestId, lotId: null },
+        data: { lotId },
+      });
+      // Rolls back, so the number is not used up.
+      if (count === 0) {
+        throw new ConflictException('Harvest already belongs to a lot');
+      }
+      return tx.harvest.findUniqueOrThrow({
+        where: { id: harvestId },
+        include: HARVEST_INCLUDE,
+      });
+    });
+
+    return this.mapToResponse(updatedHarvest);
+  }
+
+  private async findForTraceability(harvestId: string, userId: string) {
+    const harvest = await this.prisma.harvest.findFirst({
+      where: { id: harvestId, apiary: apiaryWriteAccessWhere(userId) },
+      include: { apiary: { select: { userId: true } } },
+    });
+    if (!harvest) {
+      throw new NotFoundException('Harvest not found or access denied');
+    }
+    return harvest;
   }
 
   async setWeight(
@@ -261,13 +305,7 @@ export class HarvestsService {
 
       return await tx.harvest.findUnique({
         where: { id: harvestId },
-        include: {
-          harvestHives: {
-            include: {
-              hive: true,
-            },
-          },
-        },
+        include: HARVEST_INCLUDE,
       });
     });
 
@@ -341,13 +379,7 @@ export class HarvestsService {
 
       return await tx.harvest.findUnique({
         where: { id: harvestId },
-        include: {
-          harvestHives: {
-            include: {
-              hive: true,
-            },
-          },
-        },
+        include: HARVEST_INCLUDE,
       });
     });
 
@@ -405,13 +437,7 @@ export class HarvestsService {
 
       return await tx.harvest.findUnique({
         where: { id: harvestId },
-        include: {
-          harvestHives: {
-            include: {
-              hive: true,
-            },
-          },
-        },
+        include: HARVEST_INCLUDE,
       });
     });
 
@@ -428,13 +454,7 @@ export class HarvestsService {
         id: harvestId,
         apiary: apiaryAccessWhere(userId),
       },
-      include: {
-        harvestHives: {
-          include: {
-            hive: true,
-          },
-        },
-      },
+      include: HARVEST_INCLUDE,
     });
 
     if (!harvest) {
@@ -565,15 +585,7 @@ export class HarvestsService {
   }
 
   private mapToResponse(
-    harvest: Prisma.HarvestGetPayload<{
-      include: {
-        harvestHives: {
-          include: {
-            hive: true;
-          };
-        };
-      };
-    }>,
+    harvest: Prisma.HarvestGetPayload<{ include: typeof HARVEST_INCLUDE }>,
   ): HarvestResponse {
     const traceability = toTraceabilityJson(harvest);
     return {
@@ -584,6 +596,7 @@ export class HarvestsService {
       totalWeight: harvest.totalWeight ?? undefined,
       totalWeightUnit: harvest.totalWeightUnit ?? undefined,
       notes: harvest.notes ?? undefined,
+      lotId: harvest.lotId ?? undefined,
       lotNumber: traceability.lotNumber ?? undefined,
       moisture: traceability.moisture ?? undefined,
       honeyType: traceability.honeyType ?? undefined,
