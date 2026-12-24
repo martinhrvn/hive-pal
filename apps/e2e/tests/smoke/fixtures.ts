@@ -317,6 +317,22 @@ export class SmokeApi {
     );
   }
 
+  /** Log an action outside an inspection (`actionDetailsSchema` details). */
+  async createAction(data: {
+    hiveId: string;
+    date?: string;
+    details: Record<string, unknown> & { type: string };
+    notes?: string;
+  }) {
+    return this.json<{ id: string }>(
+      await this.ctx.post('/api/actions', {
+        data: { type: data.details.type, ...data },
+        headers: this.headers(),
+      }),
+      'POST /api/actions',
+    );
+  }
+
   async listFrameSizes(): Promise<
     { id: string; name: string; isBuiltIn: boolean }[]
   > {

@@ -23,6 +23,10 @@ work, **P3** is power features and the long tail.
 | `syrup-calculator.guide.ts`  | Short    | The free syrup calculator: 2:1 for autumn, 1:1 for spring, how much sugar and water (script done; voice pending)             |
 | `varroa-treatment.guide.ts`  | Short    | Logging a treatment from Add Entry: product, amount, timeline, active ingredients (script done; voice pending)               |
 | `hives.guide.ts`             | Guide    | Creating a hive, alerts, todos, analytics, the box editor in detail, sidebar actions, archiving (script done; voice pending) |
+| `varroa-monitoring.guide.ts` | Guide    | Mite count, chart, alert, treatment with withdrawal, the apiary's Varroa tab, thresholds (script done; voice pending)        |
+| `honey-lots.guide.ts`        | Guide    | Harvest traceability, lot numbers, public page and QR code, lot settings (script done; voice pending)                        |
+| `bulk-inspections.guide.ts`  | Guide    | The inspection sheet in Bulk Add: shared weather, keyboard entry, columns (script done; voice pending)                       |
+| `combine-colonies.guide.ts`  | Guide    | Combine wizard: hives, queens, boxes, summary; the archived hive (script done; voice pending)                                |
 
 ## Hives
 
@@ -48,14 +52,14 @@ work, **P3** is power features and the long tail.
 
 ## Actions and treatments
 
-| Idea                        | Format | P   | Flow                                                                                                        | Notes                                     |
-| --------------------------- | ------ | --- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| **Feeding your bees**       | Guide  | P2  | Log a feeding (syrup type, amount), feeding section on the hive, totals in reports; syrup calculator tie-in |                                           |
-| Log a feeding               | Short  | P2  | + button → feeding → save                                                                                   |                                           |
-| Varroa treatments           | Guide  | P2  | Treatment products, logging a treatment, treatment summary on the hive, varroa management tool              |                                           |
-| Bulk Add                    | Guide  | P2  | Pick a date and hives, build an action / inspection / queen entry, the queue, apply                         | Great for "fed all twelve hives today"    |
-| Same feeding, every hive    | Short  | P2  | Bulk Add the autumn feeding to all hives at once                                                            |                                           |
-| Notes, photos and documents | Short  | P3  | Quick add a photo or note; where it shows up (timeline, Files)                                              | 🟡 Photo upload: use a fixture image file |
+| Idea                        | Format | P   | Flow                                                                                                        | Notes                                                                    |
+| --------------------------- | ------ | --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Feeding your bees**       | Guide  | P2  | Log a feeding (syrup type, amount), feeding section on the hive, totals in reports; syrup calculator tie-in |                                                                          |
+| Log a feeding               | Short  | P2  | + button → feeding → save                                                                                   |                                                                          |
+| Varroa treatments           | Guide  | P2  | Treatment products, logging a treatment, treatment summary on the hive, varroa management tool              |                                                                          |
+| Bulk Add                    | Guide  | P2  | Pick a date and hives, build an action / queen entry, the queue, apply                                      | Great for "fed all twelve hives today"; inspections have their own guide |
+| Same feeding, every hive    | Short  | P2  | Bulk Add the autumn feeding to all hives at once                                                            |                                                                          |
+| Notes, photos and documents | Short  | P3  | Quick add a photo or note; where it shows up (timeline, Files)                                              | 🟡 Photo upload: use a fixture image file                                |
 
 ## Queens
 

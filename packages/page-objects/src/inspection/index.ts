@@ -7,3 +7,4 @@ export * from './inspection-list.page';
 export * from './inspection-detail.page';
 export * from './schedule.page';
 export * from './mobile-wizard.page';
+export * from './bulk-inspection-sheet.page';

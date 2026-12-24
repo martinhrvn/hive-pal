@@ -16,6 +16,7 @@ export * from './settings';
 export * from './feedback';
 export * from './files';
 export * from './harvest';
+export * from './lots';
 export * from './share';
 export * from './marketing';
 export * from './tools';

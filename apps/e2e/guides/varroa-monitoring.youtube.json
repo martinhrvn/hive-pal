@@ -1,0 +1,21 @@
+{
+  "title": "Varroa monitoring in Hive Pal: count, treat, and see if it worked",
+  "summary": "Record a mite count and see right away whether it is above your treatment threshold, follow the trend on a chart, and log a treatment with its end date. Then compare every hive in the apiary, set your own thresholds and reminders, and see the warning when you try to harvest during a withdrawal period.",
+  "tags": [
+    "varroa monitoring",
+    "varroa mite count",
+    "alcohol wash",
+    "varroa treatment",
+    "withdrawal period honey"
+  ],
+  "hashtags": ["beekeeping", "varroa", "hivepal"],
+  "chapters": {
+    "Varroa monitoring": "Why count mites",
+    "Count the mites": "Record a mite count",
+    "Every count on one line, and it’s climbing": "The varroa chart",
+    "Treat the hive": "Log a treatment",
+    "The whole apiary": "Compare your hives",
+    "Set your own thresholds": "Thresholds and reminders",
+    "Before you harvest": "Withdrawal warning"
+  }
+}

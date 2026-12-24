@@ -26,6 +26,17 @@ export class HarvestDetailPage {
   readonly distributionCard: Locator;
   readonly editHivesButton: Locator;
   readonly saveHivesButton: Locator;
+  /** Lot, moisture, honey type and best-before; editable once completed. */
+  readonly traceabilityCard: Locator;
+  readonly editTraceabilityButton: Locator;
+  readonly moistureInput: Locator;
+  readonly honeyTypeInput: Locator;
+  readonly bestBeforeInput: Locator;
+  readonly saveTraceabilityButton: Locator;
+  /** Puts the harvest into a new lot with the next number. */
+  readonly generateLotButton: Locator;
+  /** The lot number, linking to the lot. */
+  readonly lotLink: Locator;
   readonly draftAlert: Locator;
   readonly readyToFinalizeAlert: Locator;
   /** Cloud-only "Harvest finalized!" share prompt. */
@@ -71,6 +82,24 @@ export class HarvestDetailPage {
     this.saveHivesButton = this.distributionCard.getByRole('button', {
       name: 'Save & Recalculate',
     });
+    this.traceabilityCard = page
+      .locator('[data-slot="card"]')
+      .filter({ hasText: 'Traceability' });
+    this.editTraceabilityButton = this.traceabilityCard.getByRole('button', {
+      name: 'Edit',
+    });
+    this.moistureInput = this.traceabilityCard.getByLabel('Moisture (%)');
+    this.honeyTypeInput = this.traceabilityCard.getByLabel(
+      'Honey type / floral source',
+    );
+    this.bestBeforeInput = this.traceabilityCard.getByLabel('Best before');
+    this.saveTraceabilityButton = this.traceabilityCard.getByRole('button', {
+      name: 'Save',
+    });
+    this.generateLotButton = this.traceabilityCard.getByRole('button', {
+      name: 'Generate',
+    });
+    this.lotLink = this.traceabilityCard.getByRole('link');
     this.draftAlert = page
       .locator('[data-slot="alert"]')
       .filter({ hasText: 'Draft Harvest' });
@@ -176,6 +205,23 @@ export class HarvestDetailPage {
   async shareFromPrompt() {
     await this.sharePromptShareButton.click();
     await this.shareDialog.expectOpen();
+  }
+
+  async saveTraceability() {
+    await this.saveTraceabilityButton.click();
+    await expect(this.saveTraceabilityButton).toBeHidden();
+  }
+
+  /** Generate a lot for this harvest; returns its number. */
+  async generateLot(): Promise<string> {
+    await this.generateLotButton.click();
+    await expect(this.lotLink).toBeVisible();
+    return (await this.lotLink.innerText()).trim();
+  }
+
+  async openLot() {
+    await this.lotLink.click();
+    await expect(this.page).toHaveURL(/\/harvests\/lots\/[0-9a-f-]{36}$/);
   }
 
   async reopen() {
