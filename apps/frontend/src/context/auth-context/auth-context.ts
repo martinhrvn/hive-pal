@@ -11,7 +11,13 @@ export interface AuthUser {
 
 interface AuthContextType {
   user: AuthUser | null;
+  /**
+   * True for a confirmed session, and also while a returning user's session is
+   * still being checked (see lib/session-cache.ts).
+   */
   isLoggedIn: boolean;
+  /** Whether the server has confirmed the session behind `user`. */
+  isSessionVerified: boolean;
   isLoading: boolean;
   login: (
     username: string,

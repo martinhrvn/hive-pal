@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { authClient } from '@/lib/auth-client';
 import {
   APIARY_SELECTION,
   VIEW_ALL_APIARIES,
@@ -68,24 +69,32 @@ apiClient.interceptors.request.use(config => {
   return config;
 });
 
-const PUBLIC_ROUTES = [
-  '/login',
-  '/register',
-  '/forgot-password',
-  '/reset-password',
-  '/shared',
-  '/join',
-  '/',
-];
+// Requests fail in parallel when a session expires; one check covers them all.
+const SESSION_RECHECK_INTERVAL_MS = 5_000;
+let lastSessionRecheck = 0;
+
+/**
+ * Asks better-auth to check the session again. If it is gone, AuthProvider
+ * updates and the route guards send the user to /login, remembering the page
+ * they were on. Public pages have no guard and stay put.
+ */
+function recheckSession() {
+  const now = Date.now();
+  if (now - lastSessionRecheck < SESSION_RECHECK_INTERVAL_MS) return;
+  lastSessionRecheck = now;
+  authClient.$store.notify('$sessionSignal');
+}
 
 apiClient.interceptors.response.use(
   response => response,
   error => {
-    if (error.response?.status === 401) {
-      const currentPath = window.location.pathname;
-      if (!PUBLIC_ROUTES.some(route => currentPath.startsWith(route))) {
-        window.location.href = '/login';
-      }
+    // Reads only: a failed save must leave the form, and what the user typed
+    // into it, on screen.
+    if (
+      error.response?.status === 401 &&
+      error.config?.method?.toLowerCase() === 'get'
+    ) {
+      recheckSession();
     }
     return Promise.reject(error);
   },

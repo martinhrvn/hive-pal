@@ -12,6 +12,9 @@ export class EnvController {
   @Get('env.js')
   getEnv(@Res() res: Response) {
     const config = buildEnvConfig();
+    // The service worker caches this file; its background refresh must reach the
+    // server rather than a browser or CDN copy.
+    res.setHeader('Cache-Control', 'no-cache');
     res.type('application/javascript');
     res.send(`window.ENV = ${JSON.stringify(config)};`);
   }

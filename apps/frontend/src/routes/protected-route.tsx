@@ -15,6 +15,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   // Wait for the session check to resolve before deciding what to render.
   // Otherwise a refresh briefly flashes the login form (isLoggedIn is false
   // while the session is still being fetched) before jumping to the page.
+  // Returning users skip this: AuthProvider vouches for them meanwhile.
   if (isLoading) {
     return (
       <div className="fixed inset-0 flex items-center justify-center">
