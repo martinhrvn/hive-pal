@@ -130,7 +130,7 @@ test.describe('Guides', { tag: ['@guide'] }, () => {
       voiceover: 'When everything looks right, start the harvest.',
     });
 
-    await detail.expectStatus('DRAFT');
+    await detail.expectStatus('Draft');
     await g.point(detail.statusBadge, 'A new harvest starts as a draft', {
       voiceover:
         'A new harvest starts out as a draft, so nothing is set in stone yet.',
@@ -279,7 +279,7 @@ test.describe('Guides', { tag: ['@guide'] }, () => {
     await harvests.expectStat('Total Honey', '45.0 kg');
     await harvests.expectStat('Average Yield', '22.5 kg');
     await expect(harvests.historyRows).toHaveCount(2);
-    await expect(harvests.historyRows.first()).toContainText('COMPLETED');
+    await expect(harvests.historyRows.first()).toContainText('Completed');
     await expect(harvests.historyRows.first()).toContainText('27.0 kg');
     await g.tour([
       [

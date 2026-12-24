@@ -983,6 +983,10 @@ model Harvest {
   status          HarvestStatus  @default(DRAFT)
   totalWeight     Float?         // amount of honey extracted
   totalWeightUnit String         @default("kg") // Unit for totalWeight
+  lotNumber       String?
+  moisture        Float?         // Water content in percent
+  honeyType       String?        // Free text: honey type or floral source
+  bestBefore      DateTime?      @db.Date
   notes           String?
   harvestHives    HarvestHive[]
   actions         Action[]       // Actions created when harvest is finalized

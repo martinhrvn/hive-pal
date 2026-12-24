@@ -32,6 +32,23 @@ export const setHarvestWeightSchema = z.object({
   totalWeightUnit: z.string().default('kg').optional(),
 });
 
+const optionalText = (maxLength: number) =>
+  z
+    .string()
+    .trim()
+    .max(maxLength)
+    .transform(value => value || null)
+    .nullish();
+
+// Traceability fields, editable even after a harvest is completed.
+// An omitted field is left unchanged; null clears it.
+export const updateHarvestTraceabilitySchema = z.object({
+  lotNumber: optionalText(100),
+  moisture: z.number().min(0).max(100).nullish(),
+  honeyType: optionalText(200),
+  bestBefore: z.iso.date().nullish(),
+});
+
 // Harvest Response schema
 export const harvestResponseSchema = z.object({
   id: z.uuid(),
@@ -41,6 +58,10 @@ export const harvestResponseSchema = z.object({
   totalWeight: z.number().optional(),
   totalWeightUnit: z.string().optional(),
   notes: z.string().optional(),
+  lotNumber: z.string().optional(),
+  moisture: z.number().optional(),
+  honeyType: z.string().optional(),
+  bestBefore: z.iso.date().optional(),
   harvestHives: z.array(
     z.object({
       id: z.uuid(),
@@ -82,6 +103,9 @@ export type HarvestHive = z.infer<typeof harvestHiveSchema>;
 export type CreateHarvest = z.infer<typeof createHarvestSchema>;
 export type UpdateHarvest = z.infer<typeof updateHarvestSchema>;
 export type SetHarvestWeight = z.infer<typeof setHarvestWeightSchema>;
+export type UpdateHarvestTraceability = z.infer<
+  typeof updateHarvestTraceabilitySchema
+>;
 export type HarvestResponse = z.infer<typeof harvestResponseSchema>;
 export type HarvestListResponse = z.infer<typeof harvestListResponseSchema>;
 export type HarvestFilter = z.infer<typeof harvestFilterSchema>;

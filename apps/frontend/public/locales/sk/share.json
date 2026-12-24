@@ -18,8 +18,11 @@
       "imageDownloaded": "Obrázok bol stiahnutý",
       "downloadFailed": "Obrázok sa nepodarilo stiahnuť",
       "revoked": "Odkaz na zdieľanie bol zrušený",
-      "revokeFailed": "Odkaz na zdieľanie sa nepodarilo zrušiť"
-    }
+      "revokeFailed": "Odkaz na zdieľanie sa nepodarilo zrušiť",
+      "createFailed": "Odkaz na zdieľanie sa nepodarilo vytvoriť"
+    },
+    "link": "Odkaz na zdieľanie",
+    "copyLink": "Kopírovať odkaz"
   },
   "prompt": {
     "harvest": {

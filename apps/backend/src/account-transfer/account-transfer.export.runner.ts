@@ -6,6 +6,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { ZipArchive, type ZipEntryData } from 'archiver';
 import { CURRENT_EXPORT_VERSION } from 'shared-schemas';
+import { toTraceabilityJson } from '../harvests/harvest-traceability';
 import { PrismaService } from '../prisma/prisma.service';
 import { CustomLoggerService } from '../logger/logger.service';
 import { StorageService } from '../storage/storage.interface';
@@ -498,6 +499,7 @@ export class AccountTransferExportRunner {
         totalWeight: h.totalWeight,
         totalWeightUnit: h.totalWeightUnit,
         notes: h.notes,
+        ...toTraceabilityJson(h),
         harvestHives: h.harvestHives.map((hh) => ({
           id: hh.id,
           hiveId: hh.hiveId,

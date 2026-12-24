@@ -1,8 +1,8 @@
 {
   "status": {
-    "DRAFT": "DRAFT",
-    "IN_PROGRESS": "IN_PROGRESS",
-    "COMPLETED": "COMPLETED"
+    "DRAFT": "Draft",
+    "IN_PROGRESS": "In progress",
+    "COMPLETED": "Completed"
   },
   "frameCount_one": "{{count}} frame",
   "frameCount_other": "{{count}} frames",
@@ -62,10 +62,8 @@
     "framesFor": "Frames from {{hive}}"
   },
   "detail": {
-    "loading": "Loading...",
     "notFound": "Harvest not found",
     "title": "Harvest Details",
-    "share": "Share",
     "reopen": "Reopen",
     "finalize": "Finalize",
     "delete": {
@@ -83,7 +81,6 @@
     "notes": "Notes",
     "noNotes": "No notes",
     "distribution": "Hive Distribution",
-    "noHivesAvailable": "No hives available in this apiary.",
     "saving": "Saving...",
     "saveAndRecalculate": "Save & Recalculate",
     "draftTitle": "Draft Harvest",
@@ -99,7 +96,6 @@
       "notesFailed": "Failed to update notes",
       "finalized": "Harvest finalized successfully",
       "finalizeFailed": "Failed to finalize harvest",
-      "shareFailed": "Failed to create share link",
       "reopened": "Harvest reopened for editing",
       "reopenFailed": "Failed to reopen harvest",
       "deleted": "Harvest deleted",
@@ -107,6 +103,21 @@
       "selectAtLeastOne": "Select at least one hive",
       "hivesUpdated": "Hives updated and distribution recalculated",
       "hivesFailed": "Failed to update hives"
-    }
+    },
+    "back": "Back to harvests",
+    "loadFailed": "The harvest could not be loaded.",
+    "editWeight": "Edit weight",
+    "editNotes": "Edit notes"
+  },
+  "traceability": {
+    "title": "Traceability",
+    "lotNumber": "Lot number",
+    "moisture": "Moisture (%)",
+    "honeyType": "Honey type / floral source",
+    "honeyTypePlaceholder": "e.g. linden, wildflower",
+    "bestBefore": "Best before",
+    "saved": "Traceability saved",
+    "saveFailed": "Failed to save traceability",
+    "invalidMoisture": "Enter a value from 0 to 100"
   }
 }

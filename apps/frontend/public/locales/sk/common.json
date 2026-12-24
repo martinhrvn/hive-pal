@@ -547,7 +547,17 @@
       "noApiary": "Vyberte včelnicu na zobrazenie štatistík"
     },
     "feedingTotalsDescription": "Celkové množstvo skrmeného cukru na úľ (kg)",
-    "honeyProductionDescription": "Celkové množstvo získaného medu na úľ (kg)"
+    "honeyProductionDescription": "Celkové množstvo získaného medu na úľ (kg)",
+    "harvests": {
+      "title": "Zbery",
+      "date": "Dátum",
+      "weight": "Hmotnosť",
+      "lotNumber": "Číslo šarže",
+      "moisture": "Vlhkosť",
+      "honeyType": "Druh medu",
+      "bestBefore": "Minimálna trvanlivosť do",
+      "empty": "V tomto období nie sú žiadne dokončené zbery."
+    }
   },
   "syrupCalculator": {
     "title": "Kalkulačka cukrového roztoku",

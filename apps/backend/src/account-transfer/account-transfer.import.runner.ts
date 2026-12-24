@@ -13,6 +13,7 @@ import {
   miteCountMethodSchema,
   varroaControlMethodSchema,
 } from 'shared-schemas';
+import { toTraceabilityData } from '../harvests/harvest-traceability';
 import { PrismaService } from '../prisma/prisma.service';
 import { CustomLoggerService } from '../logger/logger.service';
 import { countryCodeForCoordinates } from '../common/country';
@@ -542,6 +543,7 @@ export class AccountTransferImportRunner {
               totalWeight: h.totalWeight ?? null,
               totalWeightUnit: h.totalWeightUnit ?? 'kg',
               notes: h.notes ?? null,
+              ...toTraceabilityData(h),
             },
           });
           harvestIdMap.set(h.id, newHarvest.id);

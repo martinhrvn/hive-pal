@@ -44,18 +44,18 @@ test.describe('Harvests', { tag: ['@extended'] }, () => {
 
     const detail = new HarvestDetailPage(page);
     await detail.goto(harvest.id);
-    await detail.expectStatus('DRAFT');
+    await detail.expectStatus('Draft');
     await expect(detail.draftAlert).toBeVisible();
     await expect(detail.finalizeButton).toHaveCount(0);
 
     await detail.enterWeight(0);
     await expect(page.getByText('Please enter a valid weight')).toBeVisible();
-    await detail.expectStatus('DRAFT');
+    await detail.expectStatus('Draft');
     await expect(detail.weightInput).toBeVisible();
 
     await detail.weightInput.fill('12');
     await detail.saveWeightButton.click();
-    await detail.expectStatus('IN_PROGRESS');
+    await detail.expectStatus('In progress');
     await expect(detail.distributionRow(hiveName)).toContainText('12.00 kg');
     await expect(detail.finalizeButton).toBeVisible();
   });
@@ -75,7 +75,7 @@ test.describe('Harvests', { tag: ['@extended'] }, () => {
 
     const detail = new HarvestDetailPage(page);
     await detail.goto(harvest.id);
-    await detail.expectStatus('COMPLETED');
+    await detail.expectStatus('Completed');
     // Finalized harvests are read-only until reopened.
     await expect(detail.setWeightButton).toHaveCount(0);
     await expect(detail.editHivesButton).toHaveCount(0);

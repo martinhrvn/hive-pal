@@ -250,13 +250,17 @@ const harvestHiveExportSchema = z.looseObject({
   honeyPercentage: z.number().nullable().optional(),
 });
 
-const harvestExportSchema = z.looseObject({
+export const harvestExportSchema = z.looseObject({
   id: idStringSchema,
   date: z.string(),
   status: z.string(),
   totalWeight: z.number().nullable().optional(),
   totalWeightUnit: z.string().optional(),
   notes: z.string().nullable().optional(),
+  lotNumber: z.string().nullable().optional(),
+  moisture: z.number().nullable().optional(),
+  honeyType: z.string().nullable().optional(),
+  bestBefore: z.iso.date().nullable().optional(),
   harvestHives: z.array(harvestHiveExportSchema).default([]),
 });
 

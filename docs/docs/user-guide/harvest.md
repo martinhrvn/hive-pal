@@ -44,6 +44,17 @@ Once you're satisfied with the harvest data:
    - Adds harvest entries to individual hive records
    - Updates the harvest table with the completed harvest
 
+## Traceability
+
+If you label or sell your honey, open a harvest and click "Edit" on the **Traceability** card to record:
+
+- **Lot number**
+- **Moisture (%)**, the water content of the honey
+- **Honey type / floral source**
+- **Best before** date
+
+All four are optional. You can change them at any time, even after the harvest is finalized. Finalized harvests are listed with these details on the Reports page and in its CSV and PDF exports.
+
 ## Proportional Calculation
 
 The yield distribution works as follows:
