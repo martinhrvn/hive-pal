@@ -30,6 +30,9 @@ model User {
   frameSizes             FrameSize[]
   treatmentProducts      TreatmentProduct[]
   shareLinks             ShareLink[]
+  lots                   Lot[]
+  lotSettings            LotSettings?
+  lotCounters            LotCounter[]
   apiaryMemberships      ApiaryMember[]
   createdInspections     Inspection[]           @relation("InspectionCreator")
   createdActions         Action[]               @relation("ActionCreator")
@@ -983,7 +986,8 @@ model Harvest {
   status          HarvestStatus  @default(DRAFT)
   totalWeight     Float?         // amount of honey extracted
   totalWeightUnit String         @default("kg") // Unit for totalWeight
-  lotNumber       String?
+  lotId           String?
+  lot             Lot?           @relation(fields: [lotId], references: [id], onDelete: SetNull)
   moisture        Float?         // Water content in percent
   honeyType       String?        // Free text: honey type or floral source
   bestBefore      DateTime?      @db.Date
@@ -996,6 +1000,44 @@ model Harvest {
   @@index([apiaryId])
   @@index([date])
   @@index([status])
+  @@index([lotId])
+}
+
+// Bottled honey taken from one or more harvests. Belongs to the owner of the
+// harvests' apiaries, so numbers are shared by all of the owner's apiaries.
+model Lot {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  number      String
+  honeyType   String?
+  bestBefore  DateTime? @db.Date
+  bottledAt   DateTime? @db.Date
+  notes       String?
+  isPublic    Boolean   @default(false)
+  publicToken String?   @unique // Set when first made public, then never changes: it is printed on labels
+  harvests    Harvest[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, number])
+}
+
+model LotSettings {
+  userId        String  @id
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  numberPattern String
+  producerName  String?
+}
+
+// The last sequence number given out per owner and period.
+model LotCounter {
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  period  String // The year, or empty when the pattern has no year
+  lastSeq Int
+
+  @@id([userId, period])
 }
 
 model HarvestHive {

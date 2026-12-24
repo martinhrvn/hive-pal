@@ -6,3 +6,13 @@ import { z } from 'zod';
  * time send offsets; zod's default `.datetime()` only accepts Z.
  */
 export const isoDateTime = () => z.iso.datetime({ offset: true });
+
+/** Whether this is a known IANA time zone, such as `Europe/Bratislava`. */
+export const isTimeZone = (value: string): boolean => {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+};

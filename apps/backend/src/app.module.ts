@@ -27,6 +27,7 @@ import { PrometheusModule } from './health/prometheus/prometheus.module';
 import { ActionsModule } from './actions/actions.module';
 import { WeatherModule } from './weather/weather.module';
 import { HarvestsModule } from './harvests/harvests.module';
+import { LotsModule } from './lots/lots.module';
 import { AlertsModule } from './alerts/alerts.module';
 import { CalendarModule } from './calendar/calendar.module';
 import { FeedbackModule } from './feedback/feedback.module';
@@ -95,6 +96,7 @@ import { staticCacheControl } from './static-cache-control';
     ActionsModule,
     WeatherModule,
     HarvestsModule,
+    LotsModule,
     AlertsModule,
     CalendarModule,
     FeedbackModule,

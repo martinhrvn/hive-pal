@@ -20,6 +20,8 @@ import {
   UpdateHarvest,
   SetHarvestWeight,
   UpdateHarvestTraceability,
+  GenerateHarvestLot,
+  generateHarvestLotSchema,
   HarvestFilter,
   createHarvestSchema,
   updateHarvestSchema,
@@ -93,6 +95,16 @@ export class HarvestsController {
     @Body() dto: UpdateHarvestTraceability,
   ) {
     return this.harvestsService.updateTraceability(id, req.user.id, dto);
+  }
+
+  @Post(':id/lot')
+  @ZodValidation(generateHarvestLotSchema)
+  async generateLot(
+    @Request() req: RequestWithUser,
+    @Param('id') id: string,
+    @Body() dto: GenerateHarvestLot,
+  ) {
+    return this.harvestsService.generateLot(id, req.user.id, dto.timeZone);
   }
 
   @Post(':id/finalize')

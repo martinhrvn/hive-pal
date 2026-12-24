@@ -13,23 +13,22 @@ const base = {
 
 describe('harvest traceability in account archives', () => {
   it('round-trips traceability', () => {
-    const row = {
-      lotNumber: 'L-1',
+    const columns = {
       moisture: 0,
       honeyType: null,
       bestBefore: new Date('2028-06-30'),
     };
     const archived = harvestExportSchema.parse({
       ...base,
-      ...toTraceabilityJson(row),
+      ...toTraceabilityJson({ ...columns, lot: { number: 'L-1' } }),
     });
-    expect(toTraceabilityData(archived)).toEqual(row);
+    expect(archived.lotNumber).toBe('L-1');
+    expect(toTraceabilityData(archived)).toEqual(columns);
   });
 
   it('accepts archives made before the fields existed', () => {
     const archived = harvestExportSchema.parse(base);
     expect(Object.values(toTraceabilityData(archived))).toEqual([
-      undefined,
       undefined,
       undefined,
       undefined,

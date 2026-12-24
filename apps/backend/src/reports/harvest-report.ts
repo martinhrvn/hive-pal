@@ -22,15 +22,6 @@ export const escapeCsv = (
 const CSV_HEADER =
   'Date,Weight (kg),Lot Number,Moisture (%),Honey Type,Best Before';
 
-export const isTimeZone = (value: string): boolean => {
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: value });
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 /**
  * The harvest's calendar day (YYYY-MM-DD) where the user is. Harvest dates are
  * stored as instants, so the UTC day can be the day before the one picked.

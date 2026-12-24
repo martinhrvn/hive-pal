@@ -65,6 +65,9 @@ function fakePrisma(
     equipmentMultiplier: none,
     frameSize: none,
     userFeedType: none,
+    lot: none,
+    lotSettings: none,
+    lotCounter: none,
   } as unknown as PrismaService;
 }
 
@@ -190,7 +193,7 @@ describe('AccountTransferExportRunner', () => {
       totalWeight: 10,
       totalWeightUnit: 'kg',
       notes: null,
-      lotNumber: 'L-1',
+      lot: { number: 'L-1' },
       moisture: 17.8,
       honeyType: 'Linden',
       bestBefore: new Date('2028-06-30'),

@@ -38,10 +38,29 @@ const send = (method: 'get' | 'put', url: string, cookie = authCookie) =>
     .set('Cookie', cookie)
     .set('x-apiary-id', apiaryId);
 
-const createHarvest = (data: Record<string, unknown> = {}) =>
+const lotNamed = (number: string) => ({
+  connectOrCreate: {
+    where: { userId_number: { userId, number } },
+    create: { userId, number },
+  },
+});
+
+const findLot = async (id: string) => {
+  const { lot } = await prisma.harvest.findUniqueOrThrow({
+    where: { id },
+    include: { lot: true },
+  });
+  return lot;
+};
+
+const createHarvest = ({
+  lotNumber,
+  ...data
+}: Record<string, unknown> & { lotNumber?: string } = {}) =>
   prisma.harvest.create({
     data: {
-      apiaryId,
+      ...(lotNumber && { lot: lotNamed(lotNumber) }),
+      apiary: { connect: { id: apiaryId } },
       date: new Date(),
       status: 'COMPLETED',
       totalWeight: 10,
@@ -89,8 +108,7 @@ describe('harvest traceability', () => {
       .send({ lotNumber: '   ' })
       .expect(200);
 
-    const row = await prisma.harvest.findUniqueOrThrow({ where: { id } });
-    expect(row.lotNumber).toBeNull();
+    expect(await findLot(id)).toBeNull();
   });
 
   it.each([
@@ -125,8 +143,7 @@ describe('harvest traceability', () => {
       expect(body.message).toBe('Harvest not found or access denied');
     }
 
-    const row = await prisma.harvest.findUniqueOrThrow({ where: { id } });
-    expect(row.lotNumber).toBe('L-1');
+    expect((await findLot(id))?.number).toBe('L-1');
   });
 
   it('still locks other fields on a completed harvest', async () => {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { lotNumberPatternSchema } from '../lots';
 
 export const CURRENT_EXPORT_VERSION = '1.0';
 
@@ -371,6 +372,25 @@ const userFeedTypeExportSchema = z.looseObject({
   archived: z.boolean().optional(),
 });
 
+// The public link is left out: its token belongs to the original account.
+const lotExportSchema = z.looseObject({
+  number: z.string(),
+  honeyType: z.string().nullable().optional(),
+  bestBefore: z.iso.date().nullable().optional(),
+  bottledAt: z.iso.date().nullable().optional(),
+  notes: z.string().nullable().optional(),
+});
+
+const lotSettingsExportSchema = z.looseObject({
+  numberPattern: lotNumberPatternSchema,
+  producerName: z.string().nullable().optional(),
+});
+
+const lotCounterExportSchema = z.looseObject({
+  period: z.string(),
+  lastSeq: z.int().min(0),
+});
+
 const frameSizeExportSchema = z.looseObject({
   id: idStringSchema,
   name: z.string(),
@@ -396,6 +416,9 @@ export const exportEnvelopeSchema = z.looseObject({
     equipmentMultiplier: equipmentMultiplierExportSchema.nullable().optional(),
     frameSizes: z.array(frameSizeExportSchema).default([]),
     feedTypes: z.array(userFeedTypeExportSchema).default([]),
+    lots: z.array(lotExportSchema).default([]),
+    lotSettings: lotSettingsExportSchema.nullable().optional(),
+    lotCounters: z.array(lotCounterExportSchema).default([]),
   }),
 });
 

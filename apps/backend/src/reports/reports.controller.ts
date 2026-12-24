@@ -8,8 +8,8 @@ import {
   Header,
   StreamableFile,
 } from '@nestjs/common';
+import { isTimeZone } from 'shared-schemas';
 import { ReportsService } from './reports.service';
-import { isTimeZone } from './harvest-report';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiaryContextGuard } from '../guards/apiary-context.guard';
 import { ApiaryPermissionGuard } from '../guards/apiary-permission.guard';
