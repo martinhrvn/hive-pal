@@ -10,6 +10,16 @@ describe('umamiBeforeSend', () => {
     expect(payload?.url).toBe('https://hivepal.app/shared/:token?x=1');
   });
 
+  it('masks lot tokens, but not lot pages inside the app', () => {
+    const scrub = (url: string) => umamiBeforeSend('pageview', { url })?.url;
+    expect(scrub('https://hivepal.app/lot/secret-token')).toBe(
+      'https://hivepal.app/lot/:token',
+    );
+    expect(scrub('https://hivepal.app/harvests/lots/1')).toBe(
+      'https://hivepal.app/harvests/lots/1',
+    );
+  });
+
   it('redacts sensitive query parameters but keeps UTM parameters', () => {
     const payload = umamiBeforeSend('pageview', {
       url: 'https://hivepal.app/reset-password?token=secret&utm_source=email&utm_medium=newsletter',

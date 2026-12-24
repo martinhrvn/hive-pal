@@ -124,3 +124,29 @@ test('shows empty fields as not set', async ({ page, mount }) => {
   await mount(`${STORY}/Empty`);
   await expect(page.getByText('Not set')).toHaveCount(4);
 });
+
+test('links to the lot', async ({ page, mount }) => {
+  await mount(`${STORY}/Completed`);
+  await expect(page.getByRole('link', { name: 'L-1' })).toHaveAttribute(
+    'href',
+    '/harvests/lots/33333333-3333-4333-8333-333333333333',
+  );
+});
+
+test('generates a lot', async ({ page, mount }) => {
+  const bodies: unknown[] = [];
+  await page.route('**/api/harvests/*/lot', route => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill({ json: { lotNumber: 'L2026-001' } });
+  });
+  await mount(`${STORY}/Empty`);
+  await page.getByRole('button', { name: 'Generate' }).click();
+  await expect(page.getByText('Lot L2026-001 created')).toBeVisible();
+  expect(bodies).toEqual([{ timeZone: expect.any(String) }]);
+});
+
+test('viewers cannot generate a lot', async ({ page, mount }) => {
+  await mount(`${STORY}/Empty`, { canEdit: false });
+  await expect(page.getByText('Not set')).toHaveCount(4);
+  await expect(page.getByRole('button', { name: 'Generate' })).toBeHidden();
+});

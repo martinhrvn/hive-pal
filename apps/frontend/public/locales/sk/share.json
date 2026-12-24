@@ -78,5 +78,25 @@
       "yes": "Áno",
       "no": "Nie"
     }
+  },
+  "lot": {
+    "title": "Šarža medu {{number}}",
+    "pageTitle": "Šarža medu",
+    "producer": "Výrobca",
+    "honeyType": "Druh medu",
+    "bottledAt": "Dátum plnenia",
+    "bestBefore": "Minimálna trvanlivosť do",
+    "totalWeight": "Spolu vytočené",
+    "harvest": "Zber {{date}}",
+    "weight": "Hmotnosť",
+    "moisture": "Vlhkosť",
+    "notFound": {
+      "title": "Táto šarža nie je dostupná",
+      "description": "Odkaz môže byť nesprávny alebo včelár nastavil šaržu ako súkromnú."
+    },
+    "loadFailed": {
+      "title": "Šaržu sa nepodarilo načítať",
+      "description": "Skontrolujte pripojenie a skúste to znova."
+    }
   }
 }

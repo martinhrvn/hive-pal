@@ -32,10 +32,10 @@ const HARVEST_INCLUDE = {
 @Injectable()
 export class HarvestsService {
   constructor(
-    private prisma: PrismaService,
-    private actionsService: ActionsService,
-    private usersService: UsersService,
-    private lotNumbers: LotNumbersService,
+    private readonly prisma: PrismaService,
+    private readonly actionsService: ActionsService,
+    private readonly usersService: UsersService,
+    private readonly lotNumbers: LotNumbersService,
   ) {}
 
   async create(

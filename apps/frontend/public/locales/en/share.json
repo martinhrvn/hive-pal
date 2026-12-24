@@ -76,5 +76,25 @@
       "yes": "Yes",
       "no": "No"
     }
+  },
+  "lot": {
+    "title": "Honey lot {{number}}",
+    "pageTitle": "Honey lot",
+    "producer": "Producer",
+    "honeyType": "Honey type",
+    "bottledAt": "Bottled on",
+    "bestBefore": "Best before",
+    "totalWeight": "Total harvested",
+    "harvest": "Harvest of {{date}}",
+    "weight": "Weight",
+    "moisture": "Moisture",
+    "notFound": {
+      "title": "This lot is not available",
+      "description": "The link may be wrong, or the beekeeper has made the lot private."
+    },
+    "loadFailed": {
+      "title": "The lot could not be loaded",
+      "description": "Check your connection and try again."
+    }
   }
 }

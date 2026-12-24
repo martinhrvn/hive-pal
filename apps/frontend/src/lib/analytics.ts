@@ -29,7 +29,7 @@ declare global {
 /**
  * Umami `before-send` hook: masks secret-bearing URLs before a payload leaves
  * the browser. Password-reset tokens (`?token=…`) and public share tokens
- * (`/shared/<token>`) must never end up in the analytics database, while the
+ * (`/shared/<token>`, `/lot/<token>`) must never end up in the analytics database, while the
  * rest of the URL (including UTM parameters) stays intact.
  *
  * `root.tsx` serialises this function into an inline script, so it must stay
@@ -44,7 +44,7 @@ export function umamiBeforeSend(
   const scrub = (value: unknown): unknown => {
     if (typeof value !== 'string') return value;
     return value
-      .replace(/\/shared\/[^/?#]+/g, '/shared/:token')
+      .replace(/\/(shared|lot)\/[^/?#]+/g, '/$1/:token')
       .replace(
         /([?&#](?:token|code|state|access_token|refresh_token|invite|key)=)[^&#]*/gi,
         '$1redacted',

@@ -42,7 +42,8 @@
     "deleteProject": "Vymazať projekt",
     "brand": "Hive Pal",
     "equipment": "Vybavenie",
-    "files": "Súbory"
+    "files": "Súbory",
+    "lots": "Šarže"
   },
   "actions": {
     "save": "Uložiť",

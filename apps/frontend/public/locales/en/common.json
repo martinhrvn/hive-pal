@@ -74,7 +74,8 @@
     "viewProject": "View Project",
     "shareProject": "Share Project",
     "deleteProject": "Delete Project",
-    "brand": "Hive Pal"
+    "brand": "Hive Pal",
+    "lots": "Lots"
   },
   "actions": {
     "save": "Save",

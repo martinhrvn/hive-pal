@@ -1,4 +1,5 @@
 import { HarvestStatus, type HarvestResponse } from 'shared-schemas';
+import { MemoryRouter } from 'react-router';
 import { Toaster } from 'sonner';
 import { HarvestTraceabilityCard } from './harvest-traceability-card';
 
@@ -14,6 +15,7 @@ const harvest: HarvestResponse = {
 
 const completed: HarvestResponse = {
   ...harvest,
+  lotId: '33333333-3333-4333-8333-333333333333',
   lotNumber: 'L-1',
   moisture: 17.8,
   honeyType: 'Linden',
@@ -21,12 +23,15 @@ const completed: HarvestResponse = {
 };
 
 export const Completed = () => (
-  <>
+  <MemoryRouter>
     <HarvestTraceabilityCard harvest={completed} canEdit />
     <Toaster />
-  </>
+  </MemoryRouter>
 );
 
-export const Empty = () => (
-  <HarvestTraceabilityCard harvest={harvest} canEdit />
+export const Empty = ({ canEdit = true }: { canEdit?: boolean }) => (
+  <MemoryRouter>
+    <HarvestTraceabilityCard harvest={harvest} canEdit={canEdit} />
+    <Toaster />
+  </MemoryRouter>
 );
