@@ -20,7 +20,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   LOT_HARVEST_SELECT,
   toLotData,
+  PUBLIC_LOT_HARVEST_SELECT,
   toLotDetails,
+  toLotFields,
   toLotHarvest,
   toPublicHarvest,
 } from './lot-mapping';
@@ -251,12 +253,15 @@ export class LotsService {
       where: { publicToken, isPublic: true },
       include: {
         user: { select: { lotSettings: { select: { producerName: true } } } },
-        harvests: { select: LOT_HARVEST_SELECT, orderBy: { date: 'asc' } },
+        harvests: {
+          select: PUBLIC_LOT_HARVEST_SELECT,
+          orderBy: { date: 'asc' },
+        },
       },
     });
     if (!lot) throw new NotFoundException('Lot not found');
     return {
-      ...toLotDetails(lot),
+      ...toLotFields(lot),
       producerName: lot.user.lotSettings?.producerName ?? null,
       harvests: lot.harvests.map(toPublicHarvest),
     };

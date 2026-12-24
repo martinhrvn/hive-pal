@@ -164,7 +164,7 @@
       "on": "Public",
       "off": "Private",
       "switch": "Anyone with the link can see this lot",
-      "description": "Shows the lot number, honey type, dates, total weight and producer name, and for each harvest its date, apiary name, weight, moisture, honey type and number of hives. Notes and the apiary's location are never shown.",
+      "description": "Shows the lot number, honey type, dates and producer name, and for each harvest its date, apiary name, moisture and honey type. Weights, number of hives, notes and the apiary's location are never shown.",
       "offHint": "The public page is off, so QR codes you have already printed do not work. They work again when you turn it on.",
       "qrLabel": "QR code for lot {{number}}",
       "downloadSvg": "Download SVG",

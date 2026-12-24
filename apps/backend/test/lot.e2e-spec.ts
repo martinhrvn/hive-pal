@@ -312,18 +312,13 @@ describe('public lots', () => {
       honeyType: 'Linden',
       bestBefore: null,
       bottledAt: '2026-08-01',
-      totalWeight: 10,
-      totalWeightUnit: 'kg',
       producerName: 'Apiary Ltd',
       harvests: [
         {
           date: '2026-07-01T10:00:00.000Z',
           apiaryName: name,
-          weight: 10,
-          weightUnit: 'kg',
           moisture: 17.8,
           honeyType: null,
-          hiveCount: 1,
         },
       ],
     });
