@@ -20,13 +20,13 @@ import {
   type VarroaLoadUnit,
   varroaLoad,
   varroaThreshold,
+  treatmentEnd,
 } from 'shared-schemas';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDateFormat } from '@/hooks/use-date-format';
 import {
   formatVarroaLoad,
-  parseDurationDays,
   roundVarroaLoad,
   treatmentEfficacyLabel,
   varroaControlMethodLabel,
@@ -119,12 +119,11 @@ const toSeries = (actions: ActionResponse[]): VarroaSeries => {
         });
       }
     } else if (action.details.type === ActionType.TREATMENT) {
-      const days = parseDurationDays(action.details.duration);
       treatments.push({
         id: action.id,
         source: action.details,
         start: t,
-        end: days ? addDays(t, days).getTime() : null,
+        end: treatmentEnd({ ...action.details, date: t })?.getTime() ?? null,
       });
     } else if (action.details.type === ActionType.VARROA_CONTROL) {
       const { method, days } = action.details;

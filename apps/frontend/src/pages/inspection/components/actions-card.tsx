@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +21,7 @@ import {
   VarroaCountActionDetails,
   varroaLoad,
 } from 'shared-schemas';
+import { useDateFormat } from '@/hooks/use-date-format';
 import { useVarroaSettings } from '@/hooks/use-varroa-settings';
 import {
   formatVarroaLoad,
@@ -100,21 +102,45 @@ const FeedingDetails = ({ details }: { details: FeedingActionDetails }) => {
   );
 };
 
+const TREATMENT_RECORD_FIELDS = [
+  'batchNumber',
+  'supplier',
+  'prescriptionNumber',
+  'prescribingVet',
+] as const;
+
 const TreatmentDetails = ({ details }: { details: TreatmentActionDetails }) => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation('inspection');
+  const { formatDate } = useDateFormat();
   const efficacy = treatmentEfficacyLabel(details, t);
+  const until = details.endDate
+    ? t('actionsCard.treatmentUntil', { date: formatDate(details.endDate) })
+    : details.duration;
+  const recorded = TREATMENT_RECORD_FIELDS.filter(field => details[field]);
   return (
-    <div className="flex gap-2 flex-wrap items-center">
-      <DetailChip tone="rose">{details.product}</DetailChip>
-      {details.quantity != null && (
-        <span className="font-medium tabular-nums">
-          {details.quantity} {details.unit}
-        </span>
+    <div className="space-y-2">
+      <div className="flex gap-2 flex-wrap items-center">
+        <DetailChip tone="rose">{details.product}</DetailChip>
+        {details.quantity != null && (
+          <span className="font-medium tabular-nums">
+            {details.quantity} {details.unit}
+          </span>
+        )}
+        {until && <span className="text-muted-foreground">· {until}</span>}
+        {efficacy && <DetailChip tone="success">{efficacy}</DetailChip>}
+      </div>
+      {recorded.length > 0 && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+          {recorded.map(field => (
+            <Fragment key={field}>
+              <dt className="text-muted-foreground">
+                {t(`form.actions.treatment_section.${field}`)}
+              </dt>
+              <dd className="min-w-0 break-words">{details[field]}</dd>
+            </Fragment>
+          ))}
+        </dl>
       )}
-      {details.duration && (
-        <span className="text-muted-foreground">· {details.duration}</span>
-      )}
-      {efficacy && <DetailChip tone="success">{efficacy}</DetailChip>}
     </div>
   );
 };
@@ -439,7 +465,7 @@ export const ActionsCard = ({ actions }: ActionsCardProps) => {
 
   return (
     <InspectionSection
-      title={t('form.actions.title', { defaultValue: 'Actions' })}
+      title={t('form.actions.title')}
       icon={<ClipboardCheck className="size-4" />}
     >
       <div className="-mt-4 divide-y divide-border/70">

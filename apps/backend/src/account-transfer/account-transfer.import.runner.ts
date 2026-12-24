@@ -748,6 +748,10 @@ export class AccountTransferImportRunner {
       const n = numOrNull(v);
       return n === null ? null : Math.round(n);
     };
+    const dateOrNull = (v: unknown): Date | null => {
+      const date = new Date(strOrNull(v) ?? NaN);
+      return Number.isNaN(date.getTime()) ? null : date;
+    };
 
     switch (details.kind) {
       case 'FEEDING':
@@ -782,6 +786,11 @@ export class AccountTransferImportRunner {
                 : num(d.quantity),
             unit: str(d.unit),
             duration: strOrNull(d.duration),
+            endDate: dateOrNull(d.endDate),
+            batchNumber: strOrNull(d.batchNumber),
+            supplier: strOrNull(d.supplier),
+            prescriptionNumber: strOrNull(d.prescriptionNumber),
+            prescribingVet: strOrNull(d.prescribingVet),
             // Mite counts around the treatment, which its efficacy needs.
             miteCountMethod: miteCountMethodSchema
               .nullable()

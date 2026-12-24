@@ -20,6 +20,26 @@ export const EditNoteAction = () => (
   </MemoryRouter>
 );
 
+const treatmentAction = {
+  id: 'action-3',
+  hiveId: 'hive-1',
+  type: ActionType.TREATMENT,
+  date: '2026-06-10T15:30:00.000Z',
+  details: {
+    type: ActionType.TREATMENT,
+    product: 'Thymol',
+    quantity: 50,
+    unit: 'g',
+    endDate: '2026-06-11T12:00:00.000Z',
+  },
+} as unknown as ActionResponse;
+
+export const EditTreatmentAction = () => (
+  <MemoryRouter>
+    <EditActionDialog action={treatmentAction} open onOpenChange={() => {}} />
+  </MemoryRouter>
+);
+
 export const AddAction = () => (
   <MemoryRouter>
     <AddActionDialog hiveId="hive-1" open onOpenChange={() => {}} />

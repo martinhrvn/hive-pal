@@ -46,10 +46,7 @@ export class TreatmentProductsController {
   @Post('treatment-products')
   @ApiOperation({ summary: 'Create a custom treatment product' })
   @ZodValidation(createTreatmentProductSchema)
-  create(
-    @Body() dto: CreateTreatmentProductDto,
-    @Req() req: RequestWithUser,
-  ) {
+  create(@Body() dto: CreateTreatmentProductDto, @Req() req: RequestWithUser) {
     return this.service.create(req.user.id, dto);
   }
 
@@ -99,6 +96,24 @@ export class TreatmentProductsController {
     @Query('to') to?: string,
   ) {
     return this.service.getApiaryIngredientTotals(
+      req.user.id,
+      apiaryId,
+      parseDate(from),
+      parseDate(to),
+    );
+  }
+
+  @Get('apiaries/:apiaryId/withdrawals')
+  @ApiOperation({
+    summary: 'Hives of an apiary in withdrawal between two dates',
+  })
+  getApiaryWithdrawals(
+    @Param('apiaryId') apiaryId: string,
+    @Req() req: RequestWithUser,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.service.getApiaryWithdrawals(
       req.user.id,
       apiaryId,
       parseDate(from),

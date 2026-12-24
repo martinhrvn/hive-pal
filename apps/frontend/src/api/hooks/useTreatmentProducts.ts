@@ -12,10 +12,12 @@ import {
   AppliedIngredientTotal,
   CreateActiveIngredientDto,
   CreateTreatmentProductDto,
+  HiveWithdrawal,
   TreatmentProduct,
   UpdateTreatmentProductDto,
 } from 'shared-schemas';
 import { AxiosError } from 'axios';
+import { endOfDay, startOfDay } from 'date-fns';
 
 const TP_KEYS = {
   all: ['treatment-products'] as const,
@@ -25,10 +27,12 @@ const TP_KEYS = {
     [...TP_KEYS.all, 'hive-summary', hiveId] as const,
   apiaryTotals: (apiaryId: string) =>
     [...TP_KEYS.all, 'apiary-totals', apiaryId] as const,
+  withdrawals: () => [...TP_KEYS.all, 'withdrawals'] as const,
 };
 
 /**
- * Refetch the applied-ingredient totals (a hive's card, apiary reports).
+ * Refetch the applied-ingredient totals (a hive's card, apiary reports) and
+ * withdrawal periods.
  * Call it after anything that adds, changes or removes a treatment: a
  * standalone action or an inspection with one.
  */
@@ -40,6 +44,7 @@ export const invalidateTreatmentTotals = (queryClient: QueryClient) =>
     queryClient.invalidateQueries({
       queryKey: [...TP_KEYS.all, 'apiary-totals'],
     }),
+    queryClient.invalidateQueries({ queryKey: TP_KEYS.withdrawals() }),
   ]);
 
 const errMsg = (e: AxiosError<{ message?: string }>, fallback: string) =>
@@ -161,6 +166,27 @@ export const useHiveTreatmentSummary = (
         )
       ).data,
   });
+
+/** Hives of the apiary in withdrawal at some point on the given day. */
+export const useApiaryWithdrawals = (
+  apiaryId: string | null | undefined,
+  day: Date,
+  { enabled = true }: { enabled?: boolean } = {},
+) => {
+  const from = startOfDay(day).toISOString();
+  const to = endOfDay(day).toISOString();
+  return useQuery<HiveWithdrawal[]>({
+    queryKey: [...TP_KEYS.withdrawals(), apiaryId, from, to],
+    enabled: enabled && !!apiaryId,
+    queryFn: async () =>
+      (
+        await apiClient.get<HiveWithdrawal[]>(
+          `/api/apiaries/${apiaryId}/withdrawals`,
+          { params: { from, to } },
+        )
+      ).data,
+  });
+};
 
 export interface ApiaryTreatmentTotals {
   apiaryId: string;

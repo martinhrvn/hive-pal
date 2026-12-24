@@ -52,7 +52,14 @@
     "notesPlaceholder": "Add any notes about this harvest...",
     "selectAtLeastOne": "Please select at least one hive",
     "started": "Harvest started successfully",
-    "startFailed": "Failed to start harvest"
+    "startFailed": "Failed to start harvest",
+    "inWithdrawal": "In withdrawal until {{date}} ({{product}})",
+    "withdrawalTitle": "Withdrawal period not over",
+    "withdrawalWarning": "Honey from these hives should not be harvested for consumption on this date: {{hives}}",
+    "withdrawalCheckFailed": "Withdrawal periods could not be checked. Check recent treatments before you harvest.",
+    "noHives": "No hives in this apiary yet. Add one to start a harvest.",
+    "hivesFailed": "Hives could not be loaded.",
+    "framesFor": "Frames from {{hive}}"
   },
   "detail": {
     "loading": "Loading...",
