@@ -203,6 +203,7 @@ screen.
 | `honey-lots.guide.ts`        | Traceability fields, lots from several harvests, the public page with its QR code, lot settings              |
 | `bulk-inspections.guide.ts`  | A whole apiary visit on one inspection sheet, from the keyboard                                              |
 | `combine-colonies.guide.ts`  | The combine wizard, and what both hives look like afterwards                                                 |
+| `release-0-21.guide.ts`      | Short: five headline features of v0.21.0 in about a minute, portrait                                         |
 
 `getting-started` skips the mobile pass: arranging hives on the layout is
 native drag and drop, which needs a mouse.

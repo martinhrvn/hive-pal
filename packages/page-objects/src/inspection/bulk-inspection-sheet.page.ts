@@ -3,7 +3,8 @@ import { AppSidebar } from '../shell';
 
 /**
  * The Inspections tab of Bulk Add (`/actions/bulk`): one row per hive, one
- * column per observation. Column names are the headers, e.g. "Strength".
+ * column per observation. Column names are the headers, e.g. "Strength". On
+ * phones each hive is a card instead of a row.
  */
 export class BulkInspectionSheet {
   readonly page: Page;
@@ -53,11 +54,19 @@ export class BulkInspectionSheet {
 
   async openTab() {
     await this.inspectionsTab.click();
-    await expect(this.rows.first()).toBeVisible();
+    await expect(this.entry()).toBeVisible();
   }
 
-  row(hiveName: string): Locator {
-    return this.rows.filter({ hasText: hiveName });
+  /** A hive's row, or its card on phones. Without a name: the first one. */
+  entry(hiveName?: string): Locator {
+    const strength = this.page.getByRole('textbox', {
+      name: hiveName ? `${hiveName}: Strength` : /: Strength$/,
+      exact: true,
+    });
+    return this.rows
+      .or(this.page.getByRole('tabpanel').getByRole('region'))
+      .filter({ has: strength })
+      .first();
   }
 
   columnHeader(name: string): Locator {
@@ -66,7 +75,7 @@ export class BulkInspectionSheet {
 
   /** A text or number cell. */
   cell(hiveName: string, column: string): Locator {
-    return this.table.getByRole('textbox', {
+    return this.page.getByRole('textbox', {
       name: `${hiveName}: ${column}`,
       exact: true,
     });
@@ -74,7 +83,7 @@ export class BulkInspectionSheet {
 
   /** A yes/no cell; its name also carries the state, "…: Queen seen: Yes". */
   toggle(hiveName: string, column: string): Locator {
-    return this.table.getByRole('button', {
+    return this.page.getByRole('button', {
       name: new RegExp(`^${hiveName}: ${column}: `),
     });
   }

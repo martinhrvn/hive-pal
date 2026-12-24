@@ -47,6 +47,11 @@ export class LotDetailPage {
     });
   }
 
+  async goto(lotId: string) {
+    await this.page.goto(`/harvests/lots/${lotId}`);
+    await expect(this.heading).toBeVisible();
+  }
+
   async openEdit() {
     await this.editButton.click();
     await expect(this.editDialog).toBeVisible();

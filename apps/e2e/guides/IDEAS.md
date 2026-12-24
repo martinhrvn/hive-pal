@@ -27,6 +27,7 @@ work, **P3** is power features and the long tail.
 | `honey-lots.guide.ts`        | Guide    | Harvest traceability, lot numbers, public page and QR code, lot settings (script done; voice pending)                        |
 | `bulk-inspections.guide.ts`  | Guide    | The inspection sheet in Bulk Add: shared weather, keyboard entry, columns (script done; voice pending)                       |
 | `combine-colonies.guide.ts`  | Guide    | Combine wizard: hives, queens, boxes, summary; the archived hive (script done; voice pending)                                |
+| `release-0-21.guide.ts`      | Short    | What’s new in v0.21.0: varroa, seasons, bulk inspections, combining, honey lots (script done; voice pending)                 |
 
 ## Hives
 

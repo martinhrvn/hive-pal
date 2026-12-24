@@ -415,6 +415,29 @@ export class SmokeApi {
     );
   }
 
+  /** A lot with these harvests in it; its number is generated. */
+  async createLot(data: {
+    harvestIds: string[];
+    honeyType?: string;
+    bottledAt?: string;
+    bestBefore?: string;
+  }) {
+    const { harvestIds, ...lot } = data;
+    const created = await this.json<{ id: string; number: string }>(
+      await this.ctx.post('/api/lots', { data: lot, headers: this.headers() }),
+      'POST /api/lots',
+    );
+    for (const harvestId of harvestIds)
+      await this.json(
+        await this.ctx.post(`/api/lots/${created.id}/harvests`, {
+          data: { harvestId },
+          headers: this.headers(),
+        }),
+        `POST /api/lots/${created.id}/harvests`,
+      );
+    return created;
+  }
+
   async createTodo(data: {
     title: string;
     hiveId?: string;
