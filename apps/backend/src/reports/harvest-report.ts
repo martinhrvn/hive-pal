@@ -14,7 +14,7 @@ export const escapeCsv = (
   }
   // Semicolons and tabs are column separators in some spreadsheet locales.
   if (/[",;\t\r\n]/.test(stringValue)) {
-    return `"${stringValue.replace(/"/g, '""')}"`;
+    return `"${stringValue.replaceAll('"', '""')}"`;
   }
   return stringValue;
 };

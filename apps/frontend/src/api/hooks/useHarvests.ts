@@ -3,6 +3,7 @@ import {
   useQuery,
   useQueryClient,
   type QueryClient,
+  type UseQueryOptions,
 } from '@tanstack/react-query';
 import { apiClient } from '../client';
 import {
@@ -14,7 +15,6 @@ import {
   HarvestListResponse,
   HarvestFilter,
 } from 'shared-schemas';
-import type { UseQueryOptions } from '@tanstack/react-query';
 
 // Query keys
 const HARVESTS_KEYS = {

@@ -123,7 +123,7 @@ const WeightForm = ({
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const totalWeight = Number.parseFloat(weight);
-    if (!(totalWeight > 0)) {
+    if (Number.isNaN(totalWeight) || totalWeight <= 0) {
       toast.error(t('harvest:detail.toasts.invalidWeight'));
       return;
     }

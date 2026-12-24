@@ -115,16 +115,21 @@ test('keeps the unit of a weight that is already set', async ({
   ]);
 });
 
-test('rejects a weight of zero', async ({ page, mount }) => {
-  const writes = await mockApi(page, { data: draft });
-  await mount(STORY);
-  await page.getByRole('button', { name: 'Set Weight' }).click();
-  await page.getByLabel('Total Weight').fill('0');
-  await page.getByRole('button', { name: 'Save' }).click();
+for (const [name, weight] of [
+  ['zero', '0'],
+  ['empty', ''],
+]) {
+  test(`rejects a weight that is ${name}`, async ({ page, mount }) => {
+    const writes = await mockApi(page, { data: draft });
+    await mount(STORY);
+    await page.getByRole('button', { name: 'Set Weight' }).click();
+    await page.getByLabel('Total Weight').fill(weight);
+    await page.getByRole('button', { name: 'Save' }).click();
 
-  await expect(page.getByText('Please enter a valid weight')).toBeVisible();
-  expect(writes).toEqual([]);
-});
+    await expect(page.getByText('Please enter a valid weight')).toBeVisible();
+    expect(writes).toEqual([]);
+  });
+}
 
 test('recalculates changed hives without losing the unit', async ({
   page,
