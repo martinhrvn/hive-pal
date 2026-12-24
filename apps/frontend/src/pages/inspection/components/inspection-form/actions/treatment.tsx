@@ -26,7 +26,12 @@ import {
   getTreatmentDisplayUnit,
   toTreatmentDisplayQuantity,
 } from '@/utils/unit-conversion';
-import { TREATMENT_UNITS, type TreatmentProduct } from 'shared-schemas';
+import {
+  endsBeforeStart,
+  TREATMENT_UNITS,
+  type TreatmentProduct,
+} from 'shared-schemas';
+import { cn } from '@/lib/utils';
 import { treatmentEfficacyLabel } from '@/lib/varroa';
 import { ActionViewRenderer } from './action-view-container';
 import {
@@ -60,6 +65,8 @@ export type TreatmentActionType = {
 
 type TreatmentActionProps = {
   action?: TreatmentActionType;
+  /** When the treatment starts; it cannot end before this. */
+  date?: Date;
   onSave: (action: TreatmentActionType) => void;
   onRemove: (action: 'TREATMENT') => void;
 };
@@ -78,6 +85,7 @@ const initialProductId = (
 
 export const TreatmentForm: React.FC<TreatmentActionProps> = ({
   action,
+  date,
   onSave,
 }) => {
   const { t } = useTranslation('inspection');
@@ -173,7 +181,9 @@ export const TreatmentForm: React.FC<TreatmentActionProps> = ({
     });
   };
 
+  const isEndTooEarly = Boolean(date && endsBeforeStart({ date, endDate }));
   const isValid =
+    !isEndTooEarly &&
     Boolean(
       isOther ? customProductName.trim() : (selectedProduct ?? isUnlisted),
     ) &&
@@ -298,14 +308,25 @@ export const TreatmentForm: React.FC<TreatmentActionProps> = ({
         <DatePickerPopover
           id={`${id}-end-date`}
           date={endDate}
-          onDateChange={date => setEndDate(date && endOfDay(date))}
+          onDateChange={day => setEndDate(day && endOfDay(day))}
+          minDate={date}
+          aria-invalid={isEndTooEarly}
+          aria-describedby={`${id}-end-date-hint`}
           placeholder={
             action?.duration ??
             t('inspection:form.actions.treatment_section.endDatePlaceholder')
           }
         />
-        <p className="text-xs text-muted-foreground">
-          {t('inspection:form.actions.treatment_section.endDateHint')}
+        <p
+          id={`${id}-end-date-hint`}
+          className={cn(
+            'text-xs',
+            isEndTooEarly ? 'text-destructive' : 'text-muted-foreground',
+          )}
+        >
+          {isEndTooEarly
+            ? t('inspection:form.actions.treatment_section.endBeforeStart')
+            : t('inspection:form.actions.treatment_section.endDateHint')}
         </p>
       </div>
 
@@ -351,6 +372,7 @@ export const TreatmentForm: React.FC<TreatmentActionProps> = ({
 
 export const TreatmentView: React.FC<TreatmentActionProps> = ({
   action,
+  date,
   onSave,
   onRemove,
 }) => {
@@ -382,7 +404,12 @@ export const TreatmentView: React.FC<TreatmentActionProps> = ({
   };
 
   return isEditing ? (
-    <TreatmentForm action={action} onSave={handleSave} onRemove={onRemove} />
+    <TreatmentForm
+      action={action}
+      date={date}
+      onSave={handleSave}
+      onRemove={onRemove}
+    />
   ) : (
     <ActionViewRenderer
       title={t('inspection:form.actions.treatment_section.title')}
@@ -395,6 +422,11 @@ export const TreatmentView: React.FC<TreatmentActionProps> = ({
               {t('actionsCard.treatmentUntil', {
                 date: formatDate(action.endDate),
               })}
+            </span>
+          )}
+          {date && endsBeforeStart({ date, endDate: action.endDate }) && (
+            <span role="alert" className="text-sm text-destructive">
+              {t('inspection:form.actions.treatment_section.endBeforeStart')}
             </span>
           )}
           {efficacy && (

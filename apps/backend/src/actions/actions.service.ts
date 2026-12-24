@@ -19,6 +19,7 @@ import {
   CombineRole,
   CreateAction,
   CreateStandaloneAction,
+  endsBeforeStart,
   HiveStatus,
   OtherQueenFate,
   getBuiltinFeedType,
@@ -88,6 +89,20 @@ const assertCreatableActionType = (type: ActionType): void => {
     throw new BadRequestException(`${type} actions cannot be created directly`);
   }
 };
+
+const assertTreatmentEndsAfterStart = (
+  date: Date,
+  endDate: Date | string | null | undefined,
+): void => {
+  if (endsBeforeStart({ date, endDate })) {
+    throw new BadRequestException(
+      'The end of a treatment cannot be before its start',
+    );
+  }
+};
+
+const treatmentEndDate = (details: CreateAction['details'] | undefined) =>
+  details?.type === ActionType.TREATMENT ? details.endDate : null;
 
 type ActionWithRelations = Prisma.ActionGetPayload<{
   include: typeof ACTION_INCLUDE;
@@ -446,12 +461,14 @@ export class ActionsService {
    * @param inspectionId The ID of the inspection to add actions to
    * @param actions Array of actions to create
    * @param tx Prisma transaction client
+   * @param newDate The inspection's new date, when it is being changed too
    */
   async createActions(
     inspectionId: string,
     actions: CreateAction[],
     tx: Prisma.TransactionClient,
     userId?: string,
+    newDate?: Date,
   ): Promise<void> {
     if (!actions || actions.length === 0) {
       return;
@@ -467,6 +484,10 @@ export class ActionsService {
     if (!inspection) {
       throw new Error('Inspection not found');
     }
+    const date = newDate ?? inspection.date;
+    actions.forEach(({ details }) =>
+      assertTreatmentEndsAfterStart(date, treatmentEndDate(details)),
+    );
 
     // The actions are independent of each other; the transaction runs the
     // queries on its one connection.
@@ -479,7 +500,7 @@ export class ActionsService {
             inspectionId,
             type,
             notes: actionNotes(notes, details),
-            date: inspection.date,
+            date,
             ...(userId && { createdByUserId: userId }),
           },
         });
@@ -535,19 +556,21 @@ export class ActionsService {
    * @param inspectionId The ID of the inspection to update actions for
    * @param actions New actions array
    * @param tx Prisma transaction client
+   * @param newDate The inspection's new date, when it is being changed too
    */
   async updateActions(
     inspectionId: string,
     actions: CreateAction[],
     tx: Prisma.TransactionClient,
     userId?: string,
+    newDate?: Date,
   ): Promise<void> {
     // Delete existing actions
     await this.deleteActions(inspectionId, tx);
 
     // Create new actions if provided
     if (actions && actions.length > 0) {
-      await this.createActions(inspectionId, actions, tx, userId);
+      await this.createActions(inspectionId, actions, tx, userId, newDate);
     }
 
     // Re-derive the hive's live status in case a status change was added,
@@ -625,8 +648,12 @@ export class ActionsService {
       throw new ForbiddenException('Hive not found or access denied');
     }
 
-    const { type, notes, details, date } = createActionDto;
+    const { type, notes, details } = createActionDto;
     assertCreatableActionType(type);
+    const date = createActionDto.date
+      ? new Date(createActionDto.date)
+      : new Date();
+    assertTreatmentEndsAfterStart(date, treatmentEndDate(details));
 
     // Use transaction to create action and related details
     const result = await this.prisma.$transaction(async (tx) => {
@@ -636,7 +663,7 @@ export class ActionsService {
           hiveId: createActionDto.hiveId,
           type,
           notes: actionNotes(notes, details),
-          date: date ? new Date(date) : new Date(),
+          date,
           createdByUserId: filter.userId,
         },
       });
@@ -723,6 +750,13 @@ export class ActionsService {
     const { type, details, date } = updateActionDto;
     if (type) assertCreatableActionType(type);
     const notes = actionNotes(updateActionDto.notes, details);
+    // Moving only the date must not put it past the stored end either.
+    assertTreatmentEndsAfterStart(
+      date ? new Date(date) : existingAction.date,
+      details
+        ? treatmentEndDate(details)
+        : existingAction.treatmentAction?.endDate,
+    );
 
     // Use transaction to update action and related details
     const result = await this.prisma.$transaction(async (tx) => {

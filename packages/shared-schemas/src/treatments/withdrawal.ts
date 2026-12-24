@@ -27,6 +27,13 @@ export const parseDurationDays = (
   return isWeeks ? amount * 7 : amount;
 };
 
+/** Whether the recorded end is earlier than the start, which is not allowed. */
+export const endsBeforeStart = ({
+  date,
+  endDate,
+}: Pick<TreatmentPeriod, 'date' | 'endDate'>): boolean =>
+  endDate != null && new Date(endDate).getTime() < new Date(date).getTime();
+
 /**
  * When the treatment ended: its end date, else its start plus the free-text
  * duration. Null when neither is known. Never earlier than the start.

@@ -25,7 +25,10 @@ import { ActionResponse, ActionType, UpdateAction } from 'shared-schemas';
 import { toast } from 'sonner';
 import { useForm, FormProvider, Controller } from 'react-hook-form';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import type { ActionData } from '@/pages/inspection/components/inspection-form/schema';
+import {
+  type ActionData,
+  hasTreatmentEndingBeforeStart,
+} from '@/pages/inspection/components/inspection-form/schema';
 
 interface EditActionDialogProps {
   action: ActionResponse;
@@ -109,7 +112,7 @@ export const EditActionDialog = ({
   open,
   onOpenChange,
 }: EditActionDialogProps) => {
-  const { t } = useTranslation(['hive', 'common']);
+  const { t } = useTranslation(['hive', 'common', 'inspection']);
   const notesId = useId();
   const updateAction = useUpdateAction();
   // Splits and combines are structural paired records: only date + notes are
@@ -146,6 +149,13 @@ export const EditActionDialog = ({
       } catch {
         toast.error(t('hive:actionDialog.updateError'));
       }
+      return;
+    }
+
+    if (hasTreatmentEndingBeforeStart(actions, selectedDate)) {
+      toast.error(
+        t('inspection:form.actions.treatment_section.endBeforeStart'),
+      );
       return;
     }
 
@@ -230,7 +240,11 @@ export const EditActionDialog = ({
                 />
               </div>
             ) : (
-              <ActionsSection editMode hiveId={action.hiveId ?? undefined} />
+              <ActionsSection
+                editMode
+                hiveId={action.hiveId ?? undefined}
+                date={methods.watch('date')}
+              />
             )}
             <DialogFooter>
               <Button

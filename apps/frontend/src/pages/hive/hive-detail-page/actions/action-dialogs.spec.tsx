@@ -237,3 +237,22 @@ test('records a non-chemical varroa measure', async ({ page, mount }) => {
       }),
     ]);
 });
+
+test('a treatment cannot be moved past its end', async ({ page, mount }) => {
+  const saved = await captureSavedDate(page, 'PUT');
+  await mount(
+    'pages/hive/hive-detail-page/actions/action-dialogs/EditTreatmentAction',
+  );
+
+  await pickDay(page, /June 12th, 2026/);
+  await expect(page.getByRole('alert')).toHaveText(
+    'The treatment cannot end before it starts.',
+  );
+  await page.getByRole('button', { name: 'Save Changes' }).click();
+  expect(saved).toEqual([]);
+
+  await pickDay(page, /June 11th, 2026/);
+  await page.getByLabel('Time').fill('08:00');
+  await page.getByRole('button', { name: 'Save Changes' }).click();
+  await expect.poll(() => saved).toEqual(['2026-06-11T08:00:00.000Z']);
+});

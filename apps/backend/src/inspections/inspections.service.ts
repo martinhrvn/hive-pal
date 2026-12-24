@@ -562,6 +562,7 @@ export class InspectionsService {
             actions,
             tx,
             filter.userId,
+            inspectionData.date ? new Date(inspectionData.date) : undefined,
           );
 
           // Removing the box action only drops the record: the boxes stay.

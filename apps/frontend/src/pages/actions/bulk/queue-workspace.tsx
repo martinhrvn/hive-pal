@@ -13,7 +13,10 @@ import { useHives } from '@/api/hooks/useHives';
 import { useCreateAction } from '@/api/hooks/useActions';
 import { useCreateQueen } from '@/api/hooks/useQueens';
 import { useDateFormat } from '@/hooks/use-date-format';
-import type { ActionData } from '@/pages/inspection/components/inspection-form/schema';
+import {
+  type ActionData,
+  hasTreatmentEndingBeforeStart,
+} from '@/pages/inspection/components/inspection-form/schema';
 import { trackEvent } from '@/lib/analytics';
 import { ActionBuilder, type BuilderHandle } from './action-builder';
 import { HivePicker } from './hive-picker';
@@ -31,7 +34,7 @@ interface QueueWorkspaceProps {
  * it per hive in the queue, then submit the queue in one go.
  */
 export const QueueWorkspace = ({ tab }: QueueWorkspaceProps) => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['common', 'inspection']);
   const { formatDate, weekStartsOn } = useDateFormat();
   const [selectedHives, setSelectedHives] = useState<Set<string>>(
     () => new Set(),
@@ -63,6 +66,15 @@ export const QueueWorkspace = ({ tab }: QueueWorkspaceProps) => {
         tab === 'action'
           ? t('bulkAdd.errors.emptyAction')
           : t('bulkAdd.errors.emptyQueen'),
+      );
+      return;
+    }
+    const actions = built.flatMap(item =>
+      item.kind === 'action' ? [item.action] : [],
+    );
+    if (hasTreatmentEndingBeforeStart(actions, date)) {
+      toast.error(
+        t('inspection:form.actions.treatment_section.endBeforeStart'),
       );
       return;
     }
@@ -222,7 +234,7 @@ export const QueueWorkspace = ({ tab }: QueueWorkspaceProps) => {
         </h2>
         <div className="rounded-md border bg-card p-4 sm:p-6">
           {tab === 'action' ? (
-            <ActionBuilder key="action" ref={builderRef} />
+            <ActionBuilder key="action" ref={builderRef} date={date} />
           ) : (
             <QueenBuilder key="queen" ref={builderRef} defaultDate={date} />
           )}

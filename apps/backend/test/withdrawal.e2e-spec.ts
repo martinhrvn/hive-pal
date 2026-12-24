@@ -41,7 +41,7 @@ afterAll(async () => {
   await app.close();
 });
 
-const send = (method: 'get' | 'post' | 'put', url: string) =>
+const send = (method: 'get' | 'post' | 'put' | 'patch', url: string) =>
   request(app.getHttpServer())
     [method](url)
     .set('Cookie', authCookie)
@@ -130,4 +130,65 @@ it("does not list another user's apiary", async () => {
     .get(`/apiaries/${apiaryId}/withdrawals`)
     .set('Cookie', other.authCookie)
     .expect(404);
+});
+
+describe('a treatment that would end before it starts', () => {
+  const details = (endDays: number) => ({
+    type: ActionType.TREATMENT,
+    product: 'Test strips',
+    quantity: 2,
+    unit: 'pcs',
+    endDate: daysFromNow(endDays),
+  });
+
+  it('is rejected when created', async () => {
+    await send('post', '/actions')
+      .send({
+        hiveId,
+        type: ActionType.TREATMENT,
+        date: daysFromNow(-5),
+        details: details(-6),
+      })
+      .expect(400);
+  });
+
+  it('is rejected when its end or only its date is changed', async () => {
+    const { id } = await treat(-20, { endDate: daysFromNow(-10) });
+    await send('put', `/actions/${id}`)
+      .send({ type: ActionType.TREATMENT, details: details(-21) })
+      .expect(400);
+    await send('put', `/actions/${id}`)
+      .send({ date: daysFromNow(-9) })
+      .expect(400);
+    await send('put', `/actions/${id}`)
+      .send({ date: daysFromNow(-11) })
+      .expect(200);
+  });
+
+  it('is checked against the new date of its inspection', async () => {
+    const actions = (endDays: number) => [
+      { type: ActionType.TREATMENT, details: details(endDays) },
+    ];
+    await send('post', '/inspections')
+      .send({ hiveId, date: daysFromNow(-5), actions: actions(-6) })
+      .expect(400);
+    const { body } = await send('post', '/inspections')
+      .send({ hiveId, date: daysFromNow(-5), actions: actions(-1) })
+      .expect(201);
+    const { id } = body as { id: string };
+
+    // Moved back in time together with the end: fine, and the action follows.
+    const date = daysFromNow(-20);
+    await send('patch', `/inspections/${id}`)
+      .send({ id, date, actions: actions(-10) })
+      .expect(200);
+    const action = await prisma.action.findFirstOrThrow({
+      where: { inspectionId: id },
+    });
+    expect(action.date.toISOString()).toBe(date);
+
+    await send('patch', `/inspections/${id}`)
+      .send({ id, date: daysFromNow(-9), actions: actions(-10) })
+      .expect(400);
+  });
 });
