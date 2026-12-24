@@ -22,6 +22,8 @@ const get = (obj: unknown, ...keys: string[]): unknown =>
   );
 
 describe('Swarm Management i18n Keys', () => {
+  // Weblate fills these in over time, so a value may be empty or translated:
+  // only a missing key is an error.
   const nonEnglishLocales = [
     { name: 'de', data: asLocale(deCommon) },
     { name: 'fr', data: asLocale(frCommon) },
@@ -75,12 +77,12 @@ describe('Swarm Management i18n Keys', () => {
       expect(enCommon.swarmManagement.pagden.planner.savedError).toBeTruthy();
     });
 
-    it('has Pagden keys as empty strings in non-English locales', () => {
+    it('has Pagden keys in every non-English locale', () => {
       nonEnglishLocales.forEach(locale => {
         const pagden = asLocale(get(locale.data, 'swarmManagement', 'pagden'));
         expect(pagden).toBeDefined();
-        expect(pagden['title']).toBe('');
-        expect(pagden['description']).toBe('');
+        expect(pagden['title']).toBeTypeOf('string');
+        expect(pagden['description']).toBeTypeOf('string');
         expect(
           get(
             locale.data,
@@ -89,7 +91,7 @@ describe('Swarm Management i18n Keys', () => {
             'planner',
             'checkpointPrefix',
           ),
-        ).toBe('');
+        ).toBeTypeOf('string');
       });
     });
   });
@@ -156,14 +158,14 @@ describe('Swarm Management i18n Keys', () => {
       ).toBeTruthy();
     });
 
-    it('has Artificial Swarm keys as empty strings in non-English locales', () => {
+    it('has Artificial Swarm keys in every non-English locale', () => {
       nonEnglishLocales.forEach(locale => {
         const as = asLocale(
           get(locale.data, 'swarmManagement', 'artificialSwarm'),
         );
         expect(as).toBeDefined();
-        expect(as['title']).toBe('');
-        expect(as['description']).toBe('');
+        expect(as['title']).toBeTypeOf('string');
+        expect(as['description']).toBeTypeOf('string');
         expect(
           get(
             locale.data,
@@ -172,7 +174,7 @@ describe('Swarm Management i18n Keys', () => {
             'planner',
             'checkpointPrefix',
           ),
-        ).toBe('');
+        ).toBeTypeOf('string');
       });
     });
   });
@@ -201,14 +203,14 @@ describe('Swarm Management i18n Keys', () => {
       expect(enCommon.swarmManagement.cushmanCredit.linkLabel).toBeTruthy();
     });
 
-    it('has Dave Cushman attribution keys as empty strings in non-English locales', () => {
+    it('has Dave Cushman attribution keys in every non-English locale', () => {
       nonEnglishLocales.forEach(locale => {
         expect(
           get(locale.data, 'swarmManagement', 'cushmanCredit', 'text'),
-        ).toBe('');
+        ).toBeTypeOf('string');
         expect(
           get(locale.data, 'swarmManagement', 'cushmanCredit', 'linkLabel'),
-        ).toBe('');
+        ).toBeTypeOf('string');
       });
     });
   });
