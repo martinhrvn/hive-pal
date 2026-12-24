@@ -28,7 +28,12 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils.ts';
 import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
-import { ActionData, InspectionFormData, inspectionSchema } from './schema';
+import {
+  ActionData,
+  hasTreatmentEndingBeforeStart,
+  InspectionFormData,
+  inspectionSchema,
+} from './schema';
 import { WeatherSection } from '@/pages/inspection/components/inspection-form/weather.tsx';
 import { ObservationsSection } from '@/pages/inspection/components/inspection-form/observations.tsx';
 import { NotesSection } from '@/pages/inspection/components/inspection-form/notes.tsx';
@@ -303,9 +308,17 @@ export const InspectionForm: React.FC<InspectionFormProps> = ({
     return true;
   };
 
+  // The date can change after the treatment was filled in.
+  const validateTreatmentEnd = (data: InspectionFormData): boolean => {
+    if (!hasTreatmentEndingBeforeStart(data.actions, data.date)) return true;
+    toast.error(t('inspection:form.actions.treatment_section.endBeforeStart'));
+    return false;
+  };
+
   // Handler for regular save button
   const handleSave = form.handleSubmit(async data => {
     if (!validateSubjectiveStrength(data)) return;
+    if (!validateTreatmentEnd(data)) return;
     const formattedData = applyInspectionModeToFormData(
       data,
       isSubjective,
@@ -338,6 +351,7 @@ export const InspectionForm: React.FC<InspectionFormProps> = ({
 
   const handleSaveAndComplete = form.handleSubmit(async data => {
     if (!validateSubjectiveStrength(data)) return;
+    if (!validateTreatmentEnd(data)) return;
     const formattedData = applyInspectionModeToFormData(
       data,
       isSubjective,
@@ -588,6 +602,7 @@ export const InspectionForm: React.FC<InspectionFormProps> = ({
               <ActionsSection
                 hiveBoxes={selectedHive?.boxes ?? []}
                 hiveId={selectedHive?.id}
+                date={date}
                 baseBroodFrames={baseBroodFrames}
                 broodFrameCapacity={broodFrameCapacity}
                 enableStatusChange

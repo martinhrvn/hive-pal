@@ -396,6 +396,7 @@
         "endDate": "End of treatment (optional)",
         "endDatePlaceholder": "Pick the last day",
         "endDateHint": "The withdrawal period is counted from this day.",
+        "endBeforeStart": "The treatment cannot end before it starts.",
         "addRecord": "+ Add batch, supplier and prescription",
         "batchNumber": "Batch number",
         "supplier": "Supplier",

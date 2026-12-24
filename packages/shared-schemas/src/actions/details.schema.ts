@@ -89,7 +89,10 @@ export const treatmentActionDetailsSchema = z.object({
   unit: z.string(),
   /** Free-text duration of older records; new ones have an end date. */
   duration: z.string().optional(),
-  /** Last administration. The withdrawal period is counted from it. */
+  /**
+   * Last administration, not before the action's date. The withdrawal period is
+   * counted from it.
+   */
   endDate: isoDateTime().optional().nullable(),
   // Optional veterinary record fields (Regulation (EU) 2019/6, Art. 108).
   batchNumber: z.string().max(100).optional().nullable(),

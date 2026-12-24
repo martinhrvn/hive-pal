@@ -20,41 +20,48 @@ export interface BuilderHandle {
   itemCount: () => number;
 }
 
-export const ActionBuilder = forwardRef<BuilderHandle>((_, ref) => {
-  const methods = useForm<ActionBuilderForm>({
-    defaultValues: { actions: [] },
-  });
+interface ActionBuilderProps {
+  /** The date the actions will be staged for. */
+  date: Date;
+}
 
-  useImperativeHandle(ref, () => ({
-    buildItems: (hives, date) => {
-      const actions = methods.getValues('actions') || [];
-      if (actions.length === 0) return [];
-      const items: StagedItem[] = [];
-      for (const hive of hives) {
-        for (const action of actions) {
-          items.push({
-            kind: 'action',
-            id: `${hive.id}-${action.type}-${Date.now()}-${Math.random()}`,
-            hiveId: hive.id,
-            hiveName: hive.name,
-            date,
-            action: { ...action },
-          });
+export const ActionBuilder = forwardRef<BuilderHandle, ActionBuilderProps>(
+  ({ date: actionDate }, ref) => {
+    const methods = useForm<ActionBuilderForm>({
+      defaultValues: { actions: [] },
+    });
+
+    useImperativeHandle(ref, () => ({
+      buildItems: (hives, date) => {
+        const actions = methods.getValues('actions') || [];
+        if (actions.length === 0) return [];
+        const items: StagedItem[] = [];
+        for (const hive of hives) {
+          for (const action of actions) {
+            items.push({
+              kind: 'action',
+              id: `${hive.id}-${action.type}-${Date.now()}-${Math.random()}`,
+              hiveId: hive.id,
+              hiveName: hive.name,
+              date,
+              action: { ...action },
+            });
+          }
         }
-      }
-      return items;
-    },
-    reset: () => methods.reset({ actions: [] }),
-    itemCount: () => (methods.watch('actions') || []).length,
-  }));
+        return items;
+      },
+      reset: () => methods.reset({ actions: [] }),
+      itemCount: () => (methods.watch('actions') || []).length,
+    }));
 
-  return (
-    <FormProvider {...methods}>
-      <form onSubmit={e => e.preventDefault()}>
-        <ActionsSection disableBoxConfig />
-      </form>
-    </FormProvider>
-  );
-});
+    return (
+      <FormProvider {...methods}>
+        <form onSubmit={e => e.preventDefault()}>
+          <ActionsSection disableBoxConfig date={actionDate} />
+        </form>
+      </FormProvider>
+    );
+  },
+);
 
 ActionBuilder.displayName = 'ActionBuilder';

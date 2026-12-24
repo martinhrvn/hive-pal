@@ -105,6 +105,8 @@ interface ActionsSectionProps {
   baseBroodFrames?: number | null;
   /** Total brood-box frame capacity (sum of maxFrameCount) */
   broodFrameCapacity?: number | null;
+  /** The date the actions are recorded for. */
+  date?: Date;
   /** Hide the Box Configuration action option — it's per-hive and doesn't
    *  make sense in bulk-create flows where the same form is applied to many
    *  hives. */
@@ -220,6 +222,7 @@ interface ActionEditorContext {
   broodFrameCapacity?: number | null;
   hiveStatus?: HiveStatusEnum;
   hiveId?: string;
+  date?: Date;
 }
 
 /** Form for a new action of the selected type. */
@@ -231,12 +234,13 @@ const NewActionForm = ({
   broodFrameCapacity,
   hiveStatus,
   hiveId,
+  date,
 }: ActionEditorContext & { type: string }) => {
   switch (type) {
     case 'FEEDING':
       return <FeedingForm onSave={onSave} onRemove={onRemove} />;
     case 'TREATMENT':
-      return <TreatmentForm onSave={onSave} onRemove={onRemove} />;
+      return <TreatmentForm date={date} onSave={onSave} onRemove={onRemove} />;
     case 'VARROA_COUNT':
       return (
         <VarroaCountForm onSave={onSave} onRemove={onRemove} hiveId={hiveId} />
@@ -278,6 +282,7 @@ const SavedActionView = ({
   broodFrameCapacity,
   hiveStatus,
   hiveId,
+  date,
 }: ActionEditorContext & { action: ActionType }) => {
   switch (action.type) {
     case 'FEEDING':
@@ -286,7 +291,12 @@ const SavedActionView = ({
       );
     case 'TREATMENT':
       return (
-        <TreatmentView action={action} onSave={onSave} onRemove={onRemove} />
+        <TreatmentView
+          action={action}
+          date={date}
+          onSave={onSave}
+          onRemove={onRemove}
+        />
       );
     case 'VARROA_COUNT':
       return (
@@ -352,6 +362,7 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
   onDismissSuggestion,
   hiveBoxes = [],
   hiveId,
+  date,
   baseBroodFrames,
   broodFrameCapacity,
   disableBoxConfig = false,
@@ -437,6 +448,7 @@ export const ActionsSection: React.FC<ActionsSectionProps> = ({
     broodFrameCapacity,
     hiveStatus,
     hiveId,
+    date,
   };
 
   return (

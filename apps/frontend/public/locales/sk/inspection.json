@@ -359,6 +359,7 @@
         "endDate": "Koniec ošetrenia (voliteľné)",
         "endDatePlaceholder": "Vyberte posledný deň",
         "endDateHint": "Ochranná lehota sa počíta od tohto dňa.",
+        "endBeforeStart": "Ošetrenie nemôže skončiť skôr, než začne.",
         "addRecord": "+ Pridať šaržu, dodávateľa a predpis",
         "batchNumber": "Číslo šarže",
         "supplier": "Dodávateľ",

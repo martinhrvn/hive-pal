@@ -92,3 +92,38 @@ test('Save is disabled until a product is picked', async ({ page, mount }) => {
   await page.getByRole('option', { name: 'Thymol' }).click();
   await expect(page.getByRole('button', { name: 'Save' })).toBeEnabled();
 });
+
+test.describe('end of treatment', () => {
+  const date = '2026-06-10T15:30:00.000Z';
+
+  test('can be the start day but no day before it', async ({ page, mount }) => {
+    await page.clock.setFixedTime(new Date(date));
+    await mockApi(page);
+    await mount(STORY, { action: treatment, date });
+    await page.getByLabel('End of treatment (optional)').click();
+    await expect(
+      page.getByRole('button', { name: /June 9th, 2026/ }),
+    ).toBeDisabled();
+    await page.getByRole('button', { name: /June 10th, 2026/ }).click();
+    await page.keyboard.press('Escape');
+    const { endDate } = await save(page);
+    expect(new Date(endDate).getTime()).toBeGreaterThan(
+      new Date(date).getTime(),
+    );
+  });
+
+  test('before the start blocks saving and says why', async ({
+    page,
+    mount,
+  }) => {
+    await mockApi(page);
+    await mount(STORY, {
+      action: { ...treatment, endDate: '2026-06-08T12:00:00.000Z' },
+      date,
+    });
+    await expect(
+      page.getByText('The treatment cannot end before it starts.'),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
+});

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  endsBeforeStart,
   parseDurationDays,
   treatmentEnd,
   treatmentWithdrawalUntil,
@@ -19,6 +20,18 @@ describe('parseDurationDays', () => {
     [null, null],
   ])('%s -> %s', (text, days) => {
     expect(parseDurationDays(text)).toBe(days);
+  });
+});
+
+describe('endsBeforeStart', () => {
+  it.each([
+    [day(-1), true],
+    [start, false],
+    [day(1), false],
+    [null, false],
+    [undefined, false],
+  ])('%s -> %s', (endDate, expected) => {
+    expect(endsBeforeStart({ date: start, endDate })).toBe(expected);
   });
 });
 

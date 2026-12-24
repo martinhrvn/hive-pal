@@ -17,7 +17,10 @@ import { actionDataToCreate } from '@/api/hooks/useInspections';
 import type { CreateAction, CreateStandaloneAction } from 'shared-schemas';
 import { toast } from 'sonner';
 import { useForm, FormProvider, Controller } from 'react-hook-form';
-import type { ActionData } from '@/pages/inspection/components/inspection-form/schema';
+import {
+  type ActionData,
+  hasTreatmentEndingBeforeStart,
+} from '@/pages/inspection/components/inspection-form/schema';
 
 interface AddActionDialogProps {
   hiveId: string;
@@ -50,13 +53,19 @@ const AddActionForm = ({
   initialActionType,
   onDone,
 }: AddActionFormProps) => {
-  const { t } = useTranslation(['hive', 'common']);
+  const { t } = useTranslation(['hive', 'common', 'inspection']);
   const createAction = useCreateAction();
   const methods = useForm<ActionFormData>({
     defaultValues: { date: new Date(), actions: [] },
   });
 
   const save = async ({ date, actions }: ActionFormData) => {
+    if (hasTreatmentEndingBeforeStart(actions, date)) {
+      toast.error(
+        t('inspection:form.actions.treatment_section.endBeforeStart'),
+      );
+      return;
+    }
     const payloads = actions
       .map(actionDataToCreate)
       .filter((a): a is CreateAction => a !== null)
@@ -113,6 +122,7 @@ const AddActionForm = ({
         <ActionsSection
           disableBoxConfig
           hiveId={hiveId}
+          date={methods.watch('date')}
           initialSelectedAction={initialActionType}
         />
         <DialogFooter>
