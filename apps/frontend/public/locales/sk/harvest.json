@@ -174,7 +174,7 @@
       "on": "Verejná",
       "off": "Súkromná",
       "switch": "Túto šaržu uvidí každý, kto má odkaz",
-      "description": "Zobrazuje číslo šarže, druh medu, dátumy, celkovú hmotnosť a meno výrobcu a pri každom zbere dátum, názov včelnice, hmotnosť, vlhkosť, druh medu a počet úľov. Poznámky a poloha včelnice sa nikdy nezobrazujú.",
+      "description": "Zobrazuje číslo šarže, druh medu, dátumy a meno výrobcu a pri každom zbere dátum, názov včelnice, vlhkosť a druh medu. Hmotnosti, počet úľov, poznámky a poloha včelnice sa nikdy nezobrazujú.",
       "offHint": "Verejná stránka je vypnutá, takže už vytlačené QR kódy nefungujú. Po zapnutí budú znova fungovať.",
       "qrLabel": "QR kód šarže {{number}}",
       "downloadSvg": "Stiahnuť SVG",

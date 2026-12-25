@@ -41,10 +41,15 @@ const publicLot = {
   honeyType: 'Linden',
   bestBefore: '2028-06-30',
   bottledAt: null,
-  totalWeight: 12.5,
-  totalWeightUnit: 'kg',
   producerName: 'Meadow Honey',
-  harvests: [harvest],
+  harvests: [
+    {
+      date: harvest.date,
+      apiaryName: 'Meadow',
+      moisture: 17.8,
+      honeyType: 'Linden',
+    },
+  ],
 };
 
 type Write = { method: string; path: string; body: unknown };

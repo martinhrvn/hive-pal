@@ -84,9 +84,7 @@
     "honeyType": "Honey type",
     "bottledAt": "Bottled on",
     "bestBefore": "Best before",
-    "totalWeight": "Total harvested",
     "harvest": "Harvest of {{date}}",
-    "weight": "Weight",
     "moisture": "Moisture",
     "notFound": {
       "title": "This lot is not available",
