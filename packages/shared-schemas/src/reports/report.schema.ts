@@ -39,6 +39,17 @@ export const hiveHealthSchema = z.object({
   lastInspectionDate: z.string().nullable(),
 });
 
+// One completed harvest with its traceability fields
+export const harvestReportRowSchema = z.object({
+  harvestId: z.uuid(),
+  date: z.string(),
+  weightKg: z.number().nullable(),
+  lotNumber: z.string().nullable(),
+  moisture: z.number().nullable(),
+  honeyType: z.string().nullable(),
+  bestBefore: z.iso.date().nullable(),
+});
+
 // Main statistics response
 export const apiaryStatisticsSchema = z.object({
   apiaryId: z.uuid(),
@@ -69,6 +80,8 @@ export const apiaryStatisticsSchema = z.object({
     averageQueen: z.number().nullable(),
     byHive: z.array(hiveHealthSchema),
   }),
+  // Newest first
+  harvests: z.array(harvestReportRowSchema),
 });
 
 export type ApiaryStatistics = z.infer<typeof apiaryStatisticsSchema>;
@@ -126,6 +139,7 @@ export type TrendData = z.infer<typeof trendDataSchema>;
 // Export all types
 export type HiveHoney = z.infer<typeof hiveHoneySchema>;
 export type HiveFeeding = z.infer<typeof hiveFeedingSchema>;
+export type HarvestReportRow = z.infer<typeof harvestReportRowSchema>;
 export type HiveHealth = z.infer<typeof hiveHealthSchema>;
 export type HealthTrendPoint = z.infer<typeof healthTrendPointSchema>;
 export type FeedingTrendPoint = z.infer<typeof feedingTrendPointSchema>;

@@ -135,6 +135,10 @@ const getNavData = (t: TFunction<'common'>, aiEnabled: boolean) => ({
       url: '/harvests',
       icon: Droplets,
       isActive: true,
+      items: [
+        { title: t('navigation.allHarvests'), url: '/harvests' },
+        { title: t('navigation.lots'), url: '/harvests/lots' },
+      ],
     },
     {
       title: t('navigation.reports', { defaultValue: 'Reports' }),

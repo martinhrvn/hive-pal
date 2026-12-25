@@ -18,6 +18,8 @@ type DatePickerPopoverProps = Omit<
   /** Receives `undefined` when the selected day is clicked again. */
   readonly onDateChange: (date: Date | undefined) => void;
   readonly placeholder?: string;
+  /** Days before this one cannot be picked. */
+  readonly minDate?: Date;
   readonly align?: 'start' | 'center' | 'end';
 };
 
@@ -30,6 +32,7 @@ export const DatePickerPopover: React.FC<DatePickerPopoverProps> = ({
   date,
   onDateChange,
   placeholder,
+  minDate,
   align = 'start',
   className,
   ...buttonProps
@@ -57,6 +60,7 @@ export const DatePickerPopover: React.FC<DatePickerPopoverProps> = ({
           mode="single"
           selected={date}
           onSelect={onDateChange}
+          disabled={minDate && { before: minDate }}
           autoFocus
         />
       </PopoverContent>

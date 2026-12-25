@@ -13,7 +13,10 @@ import {
   miteCountMethodSchema,
   varroaControlMethodSchema,
 } from 'shared-schemas';
+import { toTraceabilityData } from '../harvests/harvest-traceability';
 import { PrismaService } from '../prisma/prisma.service';
+import { toLotData } from '../lots/lot-mapping';
+import { LotNumbersService } from '../lots/lot-numbers.service';
 import { CustomLoggerService } from '../logger/logger.service';
 import { countryCodeForCoordinates } from '../common/country';
 import { StorageService } from '../storage/storage.interface';
@@ -38,6 +41,7 @@ export class AccountTransferImportRunner {
     private readonly storage: StorageService,
     private readonly logger: CustomLoggerService,
     private readonly jobs: AccountTransferService,
+    private readonly lotNumbers: LotNumbersService,
   ) {
     this.logger.setContext('AccountTransferImportRunner');
   }
@@ -84,6 +88,9 @@ export class AccountTransferImportRunner {
         frameSizesImported: 0,
         warnings: [],
       };
+
+      // Before the apiaries, whose harvests refer to lots by number.
+      await this.importLots(userId, envelope.userConfig, summary);
 
       for (let i = 0; i < envelope.apiaries.length; i++) {
         const a = envelope.apiaries[i];
@@ -534,14 +541,23 @@ export class AccountTransferImportRunner {
 
         // Harvests
         for (const h of a.harvests) {
+          const traceability = toTraceabilityData(h);
+          const lotId = h.lotNumber
+            ? await this.lotNumbers.findOrCreate(tx, userId, h.lotNumber, {
+                honeyType: traceability.honeyType,
+                bestBefore: traceability.bestBefore,
+              })
+            : null;
           const newHarvest = await tx.harvest.create({
             data: {
+              lotId,
               apiaryId: apiary.id,
               date: new Date(h.date),
               status: h.status as never,
               totalWeight: h.totalWeight ?? null,
               totalWeightUnit: h.totalWeightUnit ?? 'kg',
               notes: h.notes ?? null,
+              ...traceability,
             },
           });
           harvestIdMap.set(h.id, newHarvest.id);
@@ -748,6 +764,10 @@ export class AccountTransferImportRunner {
       const n = numOrNull(v);
       return n === null ? null : Math.round(n);
     };
+    const dateOrNull = (v: unknown): Date | null => {
+      const date = new Date(strOrNull(v) ?? NaN);
+      return Number.isNaN(date.getTime()) ? null : date;
+    };
 
     switch (details.kind) {
       case 'FEEDING':
@@ -782,6 +802,11 @@ export class AccountTransferImportRunner {
                 : num(d.quantity),
             unit: str(d.unit),
             duration: strOrNull(d.duration),
+            endDate: dateOrNull(d.endDate),
+            batchNumber: strOrNull(d.batchNumber),
+            supplier: strOrNull(d.supplier),
+            prescriptionNumber: strOrNull(d.prescriptionNumber),
+            prescribingVet: strOrNull(d.prescribingVet),
             // Mite counts around the treatment, which its efficacy needs.
             miteCountMethod: miteCountMethodSchema
               .nullable()
@@ -851,6 +876,41 @@ export class AccountTransferImportRunner {
           },
         });
         break;
+    }
+  }
+
+  /** Lots and settings the user already has are kept as they are. */
+  private async importLots(
+    userId: string,
+    cfg: ExportEnvelope['userConfig'],
+    summary: ImportSummary,
+  ): Promise<void> {
+    try {
+      await this.prisma.lot.createMany({
+        data: cfg.lots.map((lot) => ({
+          ...toLotData(lot),
+          userId,
+          number: lot.number,
+        })),
+        skipDuplicates: true,
+      });
+      if (cfg.lotSettings) {
+        const { numberPattern, producerName } = cfg.lotSettings;
+        await this.prisma.lotSettings.createMany({
+          data: { userId, numberPattern, producerName },
+          skipDuplicates: true,
+        });
+      }
+      await this.prisma.lotCounter.createMany({
+        data: cfg.lotCounters.map(({ period, lastSeq }) => ({
+          userId,
+          period,
+          lastSeq,
+        })),
+        skipDuplicates: true,
+      });
+    } catch (err) {
+      summary.warnings.push(`Lots failed to import: ${(err as Error).message}`);
     }
   }
 

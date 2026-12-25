@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test';
 import { ShareDialog } from '../share';
 
-export type HarvestStatusLabel = 'DRAFT' | 'IN_PROGRESS' | 'COMPLETED';
+export type HarvestStatusLabel = 'Draft' | 'In progress' | 'Completed';
 
 /** `/harvests/:id`: weight, hive distribution and the finalize/reopen flow. */
 export class HarvestDetailPage {
@@ -37,10 +37,8 @@ export class HarvestDetailPage {
   constructor(page: Page) {
     this.page = page;
     this.heading = page.getByRole('heading', { name: 'Harvest Details' });
-    this.statusBadge = page.locator('h1 + [data-slot="badge"]');
-    this.backButton = page
-      .getByRole('button')
-      .filter({ has: page.locator('svg.lucide-arrow-left') });
+    this.statusBadge = page.locator('h1 + [data-slot="status-pill"]');
+    this.backButton = page.getByRole('link', { name: 'Back to harvests' });
     this.deleteButton = page
       .getByRole('button')
       .filter({ has: page.locator('svg.lucide-trash-2') });
@@ -98,12 +96,10 @@ export class HarvestDetailPage {
 
   /** Frame count input of a hive while the distribution is being edited. */
   hiveFramesInput(hiveName: string): Locator {
-    return this.distributionCard
-      .locator('div.border')
-      .filter({
-        has: this.page.getByRole('checkbox', { name: hiveName, exact: true }),
-      })
-      .getByRole('spinbutton');
+    return this.distributionCard.getByRole('spinbutton', {
+      name: `Frames from ${hiveName}`,
+      exact: true,
+    });
   }
 
   async goto(harvestId: string) {
@@ -126,7 +122,7 @@ export class HarvestDetailPage {
   async setWeight(weight: number) {
     await this.enterWeight(weight);
     await expect(this.weightInput).toBeHidden();
-    await this.expectStatus('IN_PROGRESS');
+    await this.expectStatus('In progress');
     await expect(this.readyToFinalizeAlert).toBeVisible();
   }
 
@@ -165,7 +161,7 @@ export class HarvestDetailPage {
    */
   async finalizeKeepingPrompt(): Promise<boolean> {
     await this.finalizeButton.click();
-    await this.expectStatus('COMPLETED');
+    await this.expectStatus('Completed');
     // The modal prompt hides the rest of the page from the accessibility tree.
     await expect(this.reopenButton.or(this.sharePrompt)).toBeVisible();
     return this.sharePrompt.isVisible();
@@ -184,7 +180,7 @@ export class HarvestDetailPage {
 
   async reopen() {
     await this.reopenButton.click();
-    await this.expectStatus('IN_PROGRESS');
+    await this.expectStatus('In progress');
   }
 
   async backToList() {

@@ -13,6 +13,7 @@ export * from './queens';
 export * from './auth';
 export * from './weather';
 export * from './harvests';
+export * from './lots';
 export * from './alerts';
 export * from './equipment';
 export * from './users';

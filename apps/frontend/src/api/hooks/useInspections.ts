@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toTreatmentStorageQuantity } from '@/utils/unit-conversion';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { apiClient } from '../client';
@@ -161,6 +162,12 @@ export const treatmentDetails = (
   productId: action.productId ?? null,
   quantity: action.amount,
   unit: action.unit,
+  duration: action.duration ?? undefined,
+  endDate: action.endDate ?? null,
+  batchNumber: action.batchNumber ?? null,
+  supplier: action.supplier ?? null,
+  prescriptionNumber: action.prescriptionNumber ?? null,
+  prescribingVet: action.prescribingVet ?? null,
   miteCountMethod:
     (action.miteCountMethod as TreatmentActionDetails['miteCountMethod']) ??
     null,
@@ -207,18 +214,30 @@ const varroaControlDetails = (
 export const treatmentFormData = (
   details: TreatmentActionDetails,
   notes: string | null | undefined,
-): TreatmentActionData => ({
-  type: ActionType.TREATMENT,
-  treatmentType: details.product,
-  productId: details.productId ?? null,
-  amount: details.quantity ?? null,
-  unit: details.unit,
-  notes: notes ?? undefined,
-  miteCountMethod: details.miteCountMethod ?? null,
-  miteCountBefore: details.miteCountBefore ?? null,
-  miteCountAfter: details.miteCountAfter ?? null,
-  miteSampleSize: details.miteSampleSize ?? null,
-});
+): TreatmentActionData => {
+  const { quantity, unit } = toTreatmentStorageQuantity(
+    details.quantity ?? null,
+    details.unit,
+  );
+  return {
+    type: ActionType.TREATMENT,
+    treatmentType: details.product,
+    productId: details.productId ?? null,
+    amount: quantity,
+    unit,
+    notes: notes ?? undefined,
+    duration: details.duration ?? null,
+    endDate: details.endDate ?? null,
+    batchNumber: details.batchNumber ?? null,
+    supplier: details.supplier ?? null,
+    prescriptionNumber: details.prescriptionNumber ?? null,
+    prescribingVet: details.prescribingVet ?? null,
+    miteCountMethod: details.miteCountMethod ?? null,
+    miteCountBefore: details.miteCountBefore ?? null,
+    miteCountAfter: details.miteCountAfter ?? null,
+    miteSampleSize: details.miteSampleSize ?? null,
+  };
+};
 
 /**
  * An API action as a form entry: the inverse of actionDataToCreate, used by

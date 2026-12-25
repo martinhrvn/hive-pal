@@ -1,6 +1,5 @@
-import { useParams, Link } from 'react-router';
+import { useParams } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useSharedResource } from '@/api/hooks/useShares';
 import {
@@ -8,44 +7,28 @@ import {
   type SharedInspectionResponse,
 } from 'shared-schemas';
 import { useTranslation } from 'react-i18next';
-import { useSignUpAvailable } from '@/hooks/use-sign-up-available';
+import {
+  PublicPageLayout,
+  PublicPageLoading,
+  PublicPageMessage,
+} from '@/components/share/public-page-layout';
 
 // Unit symbol shown when a shared harvest hive has no unit recorded.
 const DEFAULT_HONEY_UNIT = 'kg';
 
 export function SharedPage() {
   const { t, i18n } = useTranslation('share');
-  const signUpAvailable = useSignUpAvailable();
   const { token } = useParams<{ token: string }>();
   const { data, isLoading, error } = useSharedResource(token ?? '');
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/30">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    );
-  }
+  if (isLoading) return <PublicPageLoading />;
 
   if (error || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/30">
-        <Card className="max-w-md w-full mx-4">
-          <CardContent className="pt-6 text-center">
-            <h2 className="text-xl font-semibold mb-2">
-              {t('shared.notFound.title')}
-            </h2>
-            <p className="text-muted-foreground mb-4">
-              {t('shared.notFound.description')}
-            </p>
-            {signUpAvailable && (
-              <Link to="/register">
-                <Button>{t('shared.notFound.signUp')}</Button>
-              </Link>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <PublicPageMessage
+        title={t('shared.notFound.title')}
+        description={t('shared.notFound.description')}
+      />
     );
   }
 
@@ -80,52 +63,13 @@ export function SharedPage() {
       {imageUrl && <meta property="og:image" content={imageUrl} />}
       <meta property="og:type" content="website" />
 
-      <div className="min-h-screen bg-muted/30">
-        {/* Header */}
-        <header className="bg-background border-b px-4 py-3">
-          <div className="max-w-2xl mx-auto flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2 text-xl font-bold">
-              <img
-                src="/hive-pal-logo.png"
-                alt={t('shared.brand')}
-                className="w-8 h-8"
-              />
-              {t('shared.brand')}
-            </Link>
-            {signUpAvailable && (
-              <Link to="/register">
-                <Button size="sm">{t('shared.signUpFree')}</Button>
-              </Link>
-            )}
-          </div>
-        </header>
-
-        {/* Content */}
-        <main className="max-w-2xl mx-auto px-4 py-8 space-y-6">
-          {isHarvest ? (
-            <HarvestView data={data} dateStr={dateStr} />
-          ) : (
-            <InspectionView data={data} dateStr={dateStr} />
-          )}
-
-          {/* CTA */}
-          {signUpAvailable && (
-            <Card className="border-primary/20 bg-primary/5">
-              <CardContent className="pt-6 text-center">
-                <h3 className="text-lg font-semibold mb-2">
-                  {t('shared.cta.title')}
-                </h3>
-                <p className="text-muted-foreground mb-4">
-                  {t('shared.cta.description')}
-                </p>
-                <Link to="/register">
-                  <Button>{t('shared.signUpFree')}</Button>
-                </Link>
-              </CardContent>
-            </Card>
-          )}
-        </main>
-      </div>
+      <PublicPageLayout>
+        {isHarvest ? (
+          <HarvestView data={data} dateStr={dateStr} />
+        ) : (
+          <InspectionView data={data} dateStr={dateStr} />
+        )}
+      </PublicPageLayout>
     </>
   );
 }

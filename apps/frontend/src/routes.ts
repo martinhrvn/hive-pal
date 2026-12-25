@@ -137,6 +137,8 @@ export default [
 
     route('todos', 'route-modules/app/todos.tsx'),
     route('harvests', 'route-modules/app/harvests/list.tsx'),
+    route('harvests/lots', 'route-modules/app/harvests/lots.tsx'),
+    route('harvests/lots/:lotId', 'route-modules/app/harvests/lot-detail.tsx'),
     route('harvests/:harvestId', 'route-modules/app/harvests/detail.tsx'),
     route('equipment', 'route-modules/app/equipment/planning.tsx'),
     route('equipment/settings', 'route-modules/app/equipment/settings.tsx'),
@@ -197,6 +199,8 @@ export default [
   ]),
 
   route('shared/:token', 'route-modules/public/shared.tsx'),
+  // Printed on jar labels as a QR code; keep this path stable.
+  route('lot/:token', 'route-modules/public/lot.tsx'),
   route('join/:token', 'route-modules/app/join-apiary.tsx'),
 
   // Public pages at their unprefixed (English, canonical) paths.

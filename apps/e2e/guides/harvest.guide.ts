@@ -9,7 +9,7 @@ test.describe('Guides', { tag: ['@guide'] }, () => {
     const detail = new HarvestDetailPage(page);
 
     await page.goto('/');
-    await expect(sidebar.nav('Harvests')).toBeVisible();
+    await expect(sidebar.nav('All Harvests')).toBeVisible();
 
     // -- Show: where the page is and what the overview tells you -------------
     await g.intro('Honey harvests', 'From frames to kilos, hive by hive', {
@@ -17,12 +17,12 @@ test.describe('Guides', { tag: ['@guide'] }, () => {
         'Welcome to Hive Pal. In this guide, we’ll follow a honey harvest from the frames you pull to the kilos on each hive.',
     });
     await g.point(
-      sidebar.nav('Harvests'),
+      sidebar.nav('All Harvests'),
       'Harvests have their own page in the sidebar',
       { voiceover: 'Harvests have their own page, right here in the sidebar.' },
     );
     await g.do('Let’s open it', () => harvests.openFromSidebar(), {
-      target: sidebar.nav('Harvests'),
+      target: sidebar.nav('All Harvests'),
       voiceover: 'Let’s open it and take a look.',
     });
 
@@ -130,7 +130,7 @@ test.describe('Guides', { tag: ['@guide'] }, () => {
       voiceover: 'When everything looks right, start the harvest.',
     });
 
-    await detail.expectStatus('DRAFT');
+    await detail.expectStatus('Draft');
     await g.point(detail.statusBadge, 'A new harvest starts as a draft', {
       voiceover:
         'A new harvest starts out as a draft, so nothing is set in stone yet.',
@@ -279,7 +279,7 @@ test.describe('Guides', { tag: ['@guide'] }, () => {
     await harvests.expectStat('Total Honey', '45.0 kg');
     await harvests.expectStat('Average Yield', '22.5 kg');
     await expect(harvests.historyRows).toHaveCount(2);
-    await expect(harvests.historyRows.first()).toContainText('COMPLETED');
+    await expect(harvests.historyRows.first()).toContainText('Completed');
     await expect(harvests.historyRows.first()).toContainText('27.0 kg');
     await g.tour([
       [

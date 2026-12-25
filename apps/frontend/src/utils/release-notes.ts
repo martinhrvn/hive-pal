@@ -34,7 +34,7 @@ export const parseMarkdownContent = (
 };
 
 export const extractVersionFromFilename = (filename: string): string => {
-  const match = filename.match(/\/v?(.+)\.md$/);
+  const match = filename.match(/\/v?([^/]+)\.md$/);
   return match ? match[1] : '';
 };
 

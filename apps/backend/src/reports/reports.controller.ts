@@ -8,6 +8,7 @@ import {
   Header,
   StreamableFile,
 } from '@nestjs/common';
+import { isTimeZone } from 'shared-schemas';
 import { ReportsService } from './reports.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ApiaryContextGuard } from '../guards/apiary-context.guard';
@@ -79,6 +80,7 @@ export class ReportsController {
   async exportCsv(
     @Query('period') period: string = ReportPeriod.ALL,
     @Req() req: RequestWithApiary,
+    @Query('timeZone') timeZone = 'UTC',
   ): Promise<string> {
     this.logger.log(
       `Exporting CSV for apiary ${req.apiaryId}, period: ${period}, user: ${req.user.id}`,
@@ -92,7 +94,13 @@ export class ReportsController {
       );
     }
 
-    return this.reportsService.exportCsv(req.apiaryId, period as ReportPeriod);
+    this.validateTimeZone(timeZone);
+
+    return this.reportsService.exportCsv(
+      req.apiaryId,
+      period as ReportPeriod,
+      timeZone,
+    );
   }
 
   @Get('export/pdf')
@@ -101,6 +109,7 @@ export class ReportsController {
   async exportPdf(
     @Query('period') period: string = ReportPeriod.ALL,
     @Req() req: RequestWithApiary,
+    @Query('timeZone') timeZone = 'UTC',
   ): Promise<StreamableFile> {
     this.logger.log(
       `Exporting PDF for apiary ${req.apiaryId}, period: ${period}, user: ${req.user.id}`,
@@ -114,10 +123,19 @@ export class ReportsController {
       );
     }
 
+    this.validateTimeZone(timeZone);
+
     const buffer = await this.reportsService.exportPdf(
       req.apiaryId,
       period as ReportPeriod,
+      timeZone,
     );
     return new StreamableFile(buffer);
+  }
+
+  private validateTimeZone(timeZone: string) {
+    if (!isTimeZone(timeZone)) {
+      throw new BadRequestException('Invalid time zone');
+    }
   }
 }

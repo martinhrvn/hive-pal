@@ -32,6 +32,7 @@ const statistics = (
         },
       ],
     },
+    harvests: [],
   }) as unknown as ApiaryStatisticsDto;
 
 async function exportCsv(stats: ApiaryStatisticsDto): Promise<string> {

@@ -18,8 +18,11 @@
       "imageDownloaded": "Image downloaded",
       "downloadFailed": "Failed to download image",
       "revoked": "Share link revoked",
-      "revokeFailed": "Failed to revoke share link"
-    }
+      "revokeFailed": "Failed to revoke share link",
+      "createFailed": "Failed to create share link"
+    },
+    "link": "Share link",
+    "copyLink": "Copy link"
   },
   "prompt": {
     "harvest": {
@@ -72,6 +75,24 @@
       "notes": "Notes",
       "yes": "Yes",
       "no": "No"
+    }
+  },
+  "lot": {
+    "title": "Honey lot {{number}}",
+    "pageTitle": "Honey lot",
+    "producer": "Producer",
+    "honeyType": "Honey type",
+    "bottledAt": "Bottled on",
+    "bestBefore": "Best before",
+    "harvest": "Harvest of {{date}}",
+    "moisture": "Moisture",
+    "notFound": {
+      "title": "This lot is not available",
+      "description": "The link may be wrong, or the beekeeper has made the lot private."
+    },
+    "loadFailed": {
+      "title": "The lot could not be loaded",
+      "description": "Check your connection and try again."
     }
   }
 }

@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { Readable } from 'node:stream';
+import { text } from 'node:stream/consumers';
 import { vi } from 'vitest';
 import yauzl from 'yauzl';
 import type { PrismaService } from '../prisma/prisma.service';
@@ -30,7 +31,10 @@ const none = {
   findUnique: () => Promise.resolve(null),
 };
 
-function fakePrisma(photos: PhotoRow[]): PrismaService {
+function fakePrisma(
+  photos: PhotoRow[],
+  harvests: unknown[] = [],
+): PrismaService {
   return {
     user: { findUnique: () => Promise.resolve({ email: 'bee@example.com' }) },
     apiary: {
@@ -52,7 +56,7 @@ function fakePrisma(photos: PhotoRow[]): PrismaService {
         ),
     },
     hive: none,
-    harvest: none,
+    harvest: { findMany: () => Promise.resolve(harvests) },
     batchInspection: none,
     quickCheck: none,
     document: none,
@@ -61,6 +65,9 @@ function fakePrisma(photos: PhotoRow[]): PrismaService {
     equipmentMultiplier: none,
     frameSize: none,
     userFeedType: none,
+    lot: none,
+    lotSettings: none,
+    lotCounter: none,
   } as unknown as PrismaService;
 }
 
@@ -116,9 +123,10 @@ function makeRunner(
   photos: PhotoRow[],
   storage: FakeStorage,
   jobs: ReturnType<typeof fakeJobs>,
+  harvests: unknown[] = [],
 ) {
   return new AccountTransferExportRunner(
-    fakePrisma(photos),
+    fakePrisma(photos, harvests),
     storage,
     logger,
     jobs as unknown as AccountTransferService,
@@ -150,7 +158,59 @@ function listEntries(zip: Buffer): Promise<ZipEntryInfo[]> {
   });
 }
 
+interface ArchiveData {
+  apiaries: { harvests: Record<string, unknown>[] }[];
+}
+
+function readDataJson(zip: Buffer): Promise<ArchiveData> {
+  return new Promise((resolve, reject) => {
+    yauzl.fromBuffer(zip, { lazyEntries: true }, (err, zipFile) => {
+      if (err) return reject(err);
+      zipFile.on('entry', (entry: yauzl.Entry) => {
+        if (entry.fileName !== 'data.json') return zipFile.readEntry();
+        zipFile.openReadStream(entry, (streamErr, stream) => {
+          if (streamErr) return reject(streamErr);
+          text(stream).then(
+            (json) => resolve(JSON.parse(json) as ArchiveData),
+            reject,
+          );
+        });
+      });
+      zipFile.on('end', () => reject(new Error('data.json is missing')));
+      zipFile.on('error', reject);
+      zipFile.readEntry();
+    });
+  });
+}
+
 describe('AccountTransferExportRunner', () => {
+  it('exports harvest traceability', async () => {
+    const storage = new FakeStorage();
+    const harvest = {
+      id: 'harvest-1',
+      date: new Date('2026-07-01'),
+      status: 'COMPLETED',
+      totalWeight: 10,
+      totalWeightUnit: 'kg',
+      notes: null,
+      lot: { number: 'L-1' },
+      moisture: 17.8,
+      honeyType: 'Linden',
+      bestBefore: new Date('2028-06-30'),
+      harvestHives: [],
+    };
+
+    await makeRunner([], storage, fakeJobs(), [harvest]).run('job-1', 'user-1');
+
+    const data = await readDataJson(storage.uploaded!);
+    expect(data.apiaries[0].harvests[0]).toMatchObject({
+      lotNumber: 'L-1',
+      moisture: 17.8,
+      honeyType: 'Linden',
+      bestBefore: '2028-06-30',
+    });
+  });
+
   it('stores media as-is, deflates data.json and keeps attachment order', async () => {
     const storage = new FakeStorage();
     const jobs = fakeJobs();

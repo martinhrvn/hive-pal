@@ -1,18 +1,20 @@
 import { useTranslation } from 'react-i18next';
 import {
-  FlaskConical,
   AlertTriangle,
-  ShieldCheck,
+  FlaskConical,
   ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
+import type { AppliedIngredientTotal } from 'shared-schemas';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { useHiveTreatmentSummary } from '@/api/hooks';
-
-interface Props {
-  hiveId: string;
-  variant?: 'inline' | 'full';
-}
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { StatusPill } from '@/components/common/status-pill';
+import {
+  type HiveTreatmentSummary,
+  useHiveTreatmentSummary,
+} from '@/api/hooks';
+import { useDateFormat } from '@/hooks/use-date-format';
 
 /** Human-readable mass: mg below 1 g, otherwise g with up to 2 decimals. */
 function formatMass(mg: number): string {
@@ -21,100 +23,143 @@ function formatMass(mg: number): string {
   return `${g >= 100 ? g.toFixed(0) : g.toFixed(2)} g`;
 }
 
-export function TreatmentSummary({ hiveId }: Props) {
+function WithdrawalPill({
+  withdrawal,
+}: {
+  readonly withdrawal: HiveTreatmentSummary['withdrawal'];
+}) {
   const { t } = useTranslation('hive');
-  const { data, isLoading } = useHiveTreatmentSummary(hiveId);
+  const { formatDate } = useDateFormat();
 
-  const totals = data?.ingredientTotals ?? [];
-  const withdrawal = data?.withdrawal;
+  if (!withdrawal.inWithdrawal) {
+    return (
+      <StatusPill
+        tone="success"
+        className="whitespace-normal"
+        data-test="withdrawal-clear"
+      >
+        <ShieldCheck aria-hidden />
+        {t('treatmentSummary.safeToHarvest')}
+      </StatusPill>
+    );
+  }
 
+  return (
+    <StatusPill
+      tone="danger"
+      className="whitespace-normal"
+      data-test="withdrawal-active"
+    >
+      <ShieldAlert aria-hidden />
+      {t('treatmentSummary.inWithdrawal', {
+        date: withdrawal.until ? formatDate(withdrawal.until) : '',
+        product: withdrawal.product?.name ?? '',
+      })}
+    </StatusPill>
+  );
+}
+
+function IngredientTotals({
+  totals,
+}: {
+  readonly totals: AppliedIngredientTotal[];
+}) {
+  const { t } = useTranslation('hive');
+
+  if (totals.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t('treatmentSummary.empty')}
+      </p>
+    );
+  }
+
+  return (
+    <ul className="divide-y" data-test="ingredient-totals">
+      {totals.map(it => (
+        <li key={it.activeIngredientId} className="py-1.5 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span>{it.name}</span>
+            <span className="font-medium tabular-nums">
+              {formatMass(it.totalMg)}
+            </span>
+          </div>
+          {it.incompleteCount > 0 && (
+            <p className="mt-0.5 flex items-start gap-1.5 text-xs text-warning-foreground">
+              <AlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden />
+              {t('treatmentSummary.incompleteHint', { n: it.incompleteCount })}
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SummarySkeleton() {
+  const { t } = useTranslation('hive');
+  return (
+    <div className="space-y-3" role="status">
+      <span className="sr-only">{t('treatmentSummary.loading')}</span>
+      <Skeleton className="h-6 w-56 rounded-full" />
+      {[0, 1].map(row => (
+        <div key={row} className="flex items-center justify-between">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-4 w-14" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SummaryContent({ hiveId }: { readonly hiveId: string }) {
+  const { t } = useTranslation(['hive', 'common']);
+  const { data, isPending, refetch } = useHiveTreatmentSummary(hiveId);
+
+  if (isPending) return <SummarySkeleton />;
+
+  if (!data) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          {t('hive:treatmentSummary.loadFailed')}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => refetch()}
+        >
+          {t('common:actions.tryAgain')}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {data.withdrawal.product && (
+        <WithdrawalPill withdrawal={data.withdrawal} />
+      )}
+      <IngredientTotals totals={data.ingredientTotals} />
+    </>
+  );
+}
+
+/** Applied active ingredients of a hive and its withdrawal status. */
+export function TreatmentSummary({ hiveId }: { readonly hiveId: string }) {
+  const { t } = useTranslation('hive');
   return (
     <Card data-test="treatment-summary-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base flex items-center gap-2">
-          <FlaskConical className="h-4 w-4" />
-          {t('treatmentSummary.title', {
-            defaultValue: 'Applied active ingredients',
-          })}
+        <CardTitle className="flex items-center gap-2 text-base">
+          <FlaskConical className="size-4" aria-hidden />
+          {t('treatmentSummary.title')}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {/* Withdrawal status */}
-        {withdrawal && (
-          <div>
-            {withdrawal.inWithdrawal ? (
-              <Badge
-                variant="destructive"
-                className="gap-1"
-                data-test="withdrawal-active"
-              >
-                <ShieldAlert className="h-3.5 w-3.5" />
-                {t('treatmentSummary.inWithdrawal', {
-                  defaultValue: 'In withdrawal until {{date}} ({{product}})',
-                  date: withdrawal.until
-                    ? new Date(withdrawal.until).toLocaleDateString()
-                    : '',
-                  product: withdrawal.product?.name ?? '',
-                })}
-              </Badge>
-            ) : withdrawal.product ? (
-              <Badge
-                variant="secondary"
-                className="gap-1"
-                data-test="withdrawal-clear"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                {t('treatmentSummary.safeToHarvest', {
-                  defaultValue: 'Withdrawal passed — safe to harvest',
-                })}
-              </Badge>
-            ) : null}
-          </div>
-        )}
-
-        {isLoading && (
-          <p className="text-sm text-muted-foreground">
-            {t('treatmentSummary.loading')}
-          </p>
-        )}
-
-        {!isLoading && totals.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            {t('treatmentSummary.empty', {
-              defaultValue: 'No treatments with a known composition yet.',
-            })}
-          </p>
-        )}
-
-        {totals.length > 0 && (
-          <ul className="divide-y" data-test="ingredient-totals">
-            {totals.map(it => (
-              <li
-                key={it.activeIngredientId}
-                className="flex items-center justify-between py-1.5 text-sm"
-              >
-                <span>{it.name}</span>
-                <span className="flex items-center gap-2 font-medium">
-                  {formatMass(it.totalMg)}
-                  {it.incompleteCount > 0 && (
-                    <span
-                      title={t('treatmentSummary.incompleteHint', {
-                        defaultValue:
-                          '{{n}} treatment(s) could not be converted (missing density / incompatible units)',
-                        n: it.incompleteCount,
-                      })}
-                    >
-                      <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <SummaryContent hiveId={hiveId} />
       </CardContent>
     </Card>
   );
 }
-
-export default TreatmentSummary;

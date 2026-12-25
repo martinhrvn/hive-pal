@@ -355,7 +355,16 @@
         "miteMethod": "Metódy spočítavania klieštikov",
         "miteBefore": "Klieštikov predtým",
         "miteAfter": "Klištikov potom",
-        "sampleSize": "Veľkosť vzorky (včely)"
+        "sampleSize": "Veľkosť vzorky (včely)",
+        "endDate": "Koniec ošetrenia (voliteľné)",
+        "endDatePlaceholder": "Vyberte posledný deň",
+        "endDateHint": "Ochranná lehota sa počíta od tohto dňa.",
+        "endBeforeStart": "Ošetrenie nemôže skončiť skôr, než začne.",
+        "addRecord": "+ Pridať šaržu, dodávateľa a predpis",
+        "batchNumber": "Číslo šarže",
+        "supplier": "Dodávateľ",
+        "prescriptionNumber": "Číslo predpisu",
+        "prescribingVet": "Predpisujúci veterinár"
       },
       "frames_section": {
         "title": "Rámiky",
@@ -618,7 +627,8 @@
       "boxesMoved_few": "{{count}} presunuté nadstavky",
       "boxesMoved_many": "{{count}} presunutých nadstavkov",
       "boxesMoved_other": "{{count}} presunutých nadstavkov"
-    }
+    },
+    "treatmentUntil": "do {{date}}"
   },
   "boxConfigAction": {
     "instruction": "Nastavte zostavu nadstavkov úľa. Zmeny sa zaznamenajú ako akcia tejto prehliadky a na úľ sa použijú po uložení prehliadky.",

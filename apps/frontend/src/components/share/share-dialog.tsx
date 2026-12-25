@@ -11,13 +11,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Check, Copy, Download, Share2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { ShareLinkResponse } from 'shared-schemas';
+import type { ShareLinkResponse } from 'shared-schemas';
 import { useRevokeShareLink } from '@/api/hooks/useShares';
 
 interface ShareDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  shareLink: ShareLinkResponse | null;
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly shareLink: ShareLinkResponse | null;
 }
 
 export function ShareDialog({
@@ -26,13 +26,41 @@ export function ShareDialog({
   shareLink,
 }: ShareDialogProps) {
   const { t } = useTranslation('share');
-  const [copied, setCopied] = useState(false);
-  const revokeShareLink = useRevokeShareLink();
 
   if (!shareLink) return null;
 
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t('dialog.title')}</DialogTitle>
+          <DialogDescription>{t('dialog.description')}</DialogDescription>
+        </DialogHeader>
+        <ShareLinkPanel
+          shareLink={shareLink}
+          onRevoked={() => onOpenChange(false)}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Mounted per opening, so each one loads a fresh preview image once. */
+function ShareLinkPanel({
+  shareLink,
+  onRevoked,
+}: {
+  readonly shareLink: ShareLinkResponse;
+  readonly onRevoked: () => void;
+}) {
+  const { t } = useTranslation('share');
+  const [copied, setCopied] = useState(false);
+  const revokeShareLink = useRevokeShareLink();
+
+  const [openedAt] = useState(() => Date.now());
+
   const shareUrl = shareLink.url;
-  const imageUrl = `/api/shares/${shareLink.token}/image?t=${Date.now()}`;
+  const imageUrl = `/api/shares/${shareLink.token}/image?t=${openedAt}`;
 
   const handleCopy = async () => {
     try {
@@ -59,7 +87,7 @@ export function ShareDialog({
         }
       }
     } else {
-      handleCopy();
+      await handleCopy();
     }
   };
 
@@ -83,6 +111,7 @@ export function ShareDialog({
   const handleDownloadImage = async () => {
     try {
       const response = await fetch(imageUrl);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -90,7 +119,7 @@ export function ShareDialog({
       a.download = `hivepal-share-${shareLink.token}.png`;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      a.remove();
       URL.revokeObjectURL(url);
       toast.success(t('dialog.toast.imageDownloaded'));
     } catch {
@@ -102,90 +131,89 @@ export function ShareDialog({
     try {
       await revokeShareLink.mutateAsync(shareLink.id);
       toast.success(t('dialog.toast.revoked'));
-      onOpenChange(false);
+      onRevoked();
     } catch {
       toast.error(t('dialog.toast.revokeFailed'));
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('dialog.title')}</DialogTitle>
-          <DialogDescription>{t('dialog.description')}</DialogDescription>
-        </DialogHeader>
+    <>
+      {/* Image preview */}
+      <div className="overflow-hidden rounded-md border">
+        <img
+          src={imageUrl}
+          alt={t('dialog.previewAlt')}
+          className="w-full h-auto"
+          loading="lazy"
+        />
+      </div>
 
-        {/* Image preview */}
-        <div className="rounded-lg overflow-hidden border">
-          <img
-            src={imageUrl}
-            alt={t('dialog.previewAlt')}
-            className="w-full h-auto"
-            loading="lazy"
-          />
-        </div>
+      {/* Share URL */}
+      <div className="flex gap-2">
+        <Input
+          value={shareUrl}
+          readOnly
+          aria-label={t('dialog.link')}
+          className="text-sm"
+        />
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={t('dialog.copyLink')}
+          onClick={handleCopy}
+        >
+          {copied ? <Check /> : <Copy />}
+        </Button>
+      </div>
 
-        {/* Share URL */}
-        <div className="flex gap-2">
-          <Input value={shareUrl} readOnly className="text-sm" />
-          <Button variant="outline" size="icon" onClick={handleCopy}>
-            {copied ? (
-              <Check className="h-4 w-4" />
-            ) : (
-              <Copy className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
+      {/* Share buttons */}
+      <div className="grid grid-cols-2 gap-2">
+        <Button onClick={handleNativeShare} className="w-full">
+          <Share2 />
+          {t('dialog.share')}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={handleFacebookShare}
+          className="w-full"
+        >
+          {t('dialog.facebook')}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={handleTwitterShare}
+          className="w-full"
+        >
+          {t('dialog.twitter')}
+        </Button>
+        <Button
+          variant="outline"
+          onClick={handleDownloadImage}
+          className="w-full"
+        >
+          <Download />
+          {t('dialog.image')}
+        </Button>
+      </div>
 
-        {/* Share buttons */}
-        <div className="grid grid-cols-2 gap-2">
-          <Button onClick={handleNativeShare} className="w-full">
-            <Share2 className="mr-2 h-4 w-4" />
-            {t('dialog.share')}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleFacebookShare}
-            className="w-full"
-          >
-            {t('dialog.facebook')}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleTwitterShare}
-            className="w-full"
-          >
-            {t('dialog.twitter')}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleDownloadImage}
-            className="w-full"
-          >
-            <Download className="mr-2 h-4 w-4" />
-            {t('dialog.image')}
-          </Button>
-        </div>
+      <p className="text-xs text-muted-foreground">
+        {t('dialog.instagramHint')}
+      </p>
 
-        <p className="text-xs text-muted-foreground">
-          {t('dialog.instagramHint')}
-        </p>
-
-        {/* Revoke */}
-        <div className="flex justify-end pt-2 border-t">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-destructive"
-            onClick={handleRevoke}
-            disabled={revokeShareLink.isPending}
-          >
-            <Trash2 className="mr-1 h-3 w-3" />
-            {t('dialog.revoke')}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+      {/* Revoke */}
+      <div className="flex justify-end pt-2 border-t">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-destructive"
+          onClick={handleRevoke}
+          disabled={revokeShareLink.isPending}
+        >
+          <Trash2 />
+          {t('dialog.revoke')}
+        </Button>
+      </div>
+    </>
   );
 }

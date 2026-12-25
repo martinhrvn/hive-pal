@@ -74,7 +74,8 @@
     "viewProject": "View Project",
     "shareProject": "Share Project",
     "deleteProject": "Delete Project",
-    "brand": "Hive Pal"
+    "brand": "Hive Pal",
+    "lots": "Lots"
   },
   "actions": {
     "save": "Save",
@@ -2212,7 +2213,17 @@
     "treatmentTotals": "Active ingredients applied (across products)",
     "treatmentTotalsEmpty": "No treatments recorded for this period.",
     "feedingTotalsDescription": "Total sugar fed per hive (kg)",
-    "honeyProductionDescription": "Total honey harvested per hive (kg)"
+    "honeyProductionDescription": "Total honey harvested per hive (kg)",
+    "harvests": {
+      "title": "Harvests",
+      "date": "Date",
+      "weight": "Weight",
+      "lotNumber": "Lot number",
+      "moisture": "Moisture",
+      "honeyType": "Honey type",
+      "bestBefore": "Best before",
+      "empty": "No completed harvests in this period."
+    }
   },
   "footer": {
     "privacyPolicy": "Privacy Policy",

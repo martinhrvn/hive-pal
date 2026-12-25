@@ -61,6 +61,8 @@ async function ensureI18n() {
     'queen',
     'auth',
     'onboarding',
+    'harvest',
+    'share',
   ]);
 }
 

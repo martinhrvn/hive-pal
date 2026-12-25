@@ -443,6 +443,43 @@ export function formatTreatmentQuantity(
   };
 }
 
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/**
+ * A treatment quantity in its storage unit (ml, g or pcs). The API returns
+ * quantities in the user's units (fl oz, qt, gal, L, oz) but stores what it is
+ * sent, so convert before editing or saving one again.
+ */
+export function toTreatmentStorageQuantity(
+  quantity: number | null,
+  unit: string,
+): { quantity: number | null; unit: string } {
+  const isVolume = ['fl oz', 'qt', 'gal', 'L'].includes(unit);
+  if (!isVolume && unit !== 'oz') return { quantity, unit };
+  const storageUnit = isVolume ? 'ml' : 'g';
+  if (quantity === null) return { quantity, unit: storageUnit };
+  return {
+    quantity: round2(
+      isVolume
+        ? parseVolume(quantity, unit, 'imperial') * 1000
+        : parseMass(quantity, unit, 'imperial'),
+    ),
+    unit: storageUnit,
+  };
+}
+
+/** A stored treatment quantity in the unit of getTreatmentDisplayUnit. */
+export function toTreatmentDisplayQuantity(
+  quantity: number,
+  storageUnit: string,
+  preference: UnitPreference,
+): number {
+  if (preference !== 'imperial') return quantity;
+  if (storageUnit === 'ml') return Math.round((quantity / 1000) * 338.14) / 10;
+  if (storageUnit === 'g') return Math.round(quantity * 0.35274) / 10;
+  return quantity;
+}
+
 /**
  * Get the display unit for treatment based on storage unit and user preference
  * @param storageUnit - The unit used for storage ('ml', 'g', or 'pcs')

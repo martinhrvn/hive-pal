@@ -1,3 +1,5 @@
+import type { HarvestReportRow } from 'shared-schemas';
+
 export enum ReportPeriod {
   ONE_MONTH = '1month',
   THREE_MONTHS = '3months',
@@ -61,6 +63,7 @@ export interface ApiaryStatisticsDto {
     averageQueen: number | null;
     byHive: HiveHealth[];
   };
+  harvests: HarvestReportRow[];
 }
 
 export interface TrendDataPoint {

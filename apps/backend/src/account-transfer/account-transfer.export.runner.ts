@@ -6,6 +6,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { ZipArchive, type ZipEntryData } from 'archiver';
 import { CURRENT_EXPORT_VERSION } from 'shared-schemas';
+import { toTraceabilityJson } from '../harvests/harvest-traceability';
+import { toLotFields } from '../lots/lot-mapping';
 import { PrismaService } from '../prisma/prisma.service';
 import { CustomLoggerService } from '../logger/logger.service';
 import { StorageService } from '../storage/storage.interface';
@@ -298,7 +300,7 @@ export class AccountTransferExportRunner {
 
     const harvests = await this.prisma.harvest.findMany({
       where: { apiaryId },
-      include: { harvestHives: true },
+      include: { harvestHives: true, lot: { select: { number: true } } },
     });
 
     const batchInspections = await this.prisma.batchInspection.findMany({
@@ -498,6 +500,7 @@ export class AccountTransferExportRunner {
         totalWeight: h.totalWeight,
         totalWeightUnit: h.totalWeightUnit,
         notes: h.notes,
+        ...toTraceabilityJson(h),
         harvestHives: h.harvestHives.map((hh) => ({
           id: hh.id,
           hiveId: hh.hiveId,
@@ -682,7 +685,23 @@ export class AccountTransferExportRunner {
     const feedTypes = await this.prisma.userFeedType.findMany({
       where: { userId },
     });
+    const lots = await this.prisma.lot.findMany({ where: { userId } });
+    const lotSettings = await this.prisma.lotSettings.findUnique({
+      where: { userId },
+    });
+    const lotCounters = await this.prisma.lotCounter.findMany({
+      where: { userId },
+    });
     return {
+      lots: lots.map((lot) => ({ ...toLotFields(lot), notes: lot.notes })),
+      lotSettings: lotSettings && {
+        numberPattern: lotSettings.numberPattern,
+        producerName: lotSettings.producerName,
+      },
+      lotCounters: lotCounters.map(({ period, lastSeq }) => ({
+        period,
+        lastSeq,
+      })),
       feedTypes: feedTypes.map((f) => ({
         id: f.id,
         label: f.label,

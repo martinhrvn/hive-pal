@@ -144,9 +144,11 @@ const noOpRemove = () => {
  */
 const StagedActionEditor = ({
   action,
+  date,
   onChange,
 }: {
   action: ActionData;
+  date: Date;
   onChange: (action: ActionData) => void;
 }) => {
   switch (action.type) {
@@ -164,6 +166,7 @@ const StagedActionEditor = ({
       return (
         <TreatmentForm
           action={action}
+          date={date}
           onSave={updated =>
             onChange({ ...action, ...updated, type: action.type })
           }
@@ -358,6 +361,7 @@ export const StagedQueue: React.FC<StagedQueueProps> = ({
                   </div>
                   <StagedActionEditor
                     action={editingItem.action}
+                    date={editingItem.date}
                     onChange={updated =>
                       editMethods.setValue('actions', [updated])
                     }

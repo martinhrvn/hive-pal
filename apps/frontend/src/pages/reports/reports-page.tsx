@@ -20,7 +20,11 @@ import { HiveBarChart } from './components/charts/hive-bar-chart';
 import { ReportsHeader } from './components/reports-header';
 import { ReportsSidebar } from './components/reports-sidebar';
 import { StatisticsCards } from './components/statistics-cards';
+import { HarvestTable } from './components/tables/harvest-table';
 import { HiveComparisonTable } from './components/tables/hive-comparison-table';
+
+/** Exports show harvest dates as calendar days, which depend on the zone. */
+const getTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export const ReportsPage = () => {
   const { t } = useTranslation('common');
@@ -43,7 +47,7 @@ export const ReportsPage = () => {
     setIsExporting(true);
     try {
       const response = await apiClient.get(`/api/reports/export/csv`, {
-        params: { period },
+        params: { period, timeZone: getTimeZone() },
         responseType: 'blob',
       });
 
@@ -54,7 +58,7 @@ export const ReportsPage = () => {
       link.download = `apiary-report-${period}-${new Date().toISOString().split('T')[0]}.csv`;
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
+      link.remove();
       URL.revokeObjectURL(url);
 
       toast.success(t('reports.export.success'));
@@ -72,7 +76,7 @@ export const ReportsPage = () => {
     setIsExporting(true);
     try {
       const response = await apiClient.get(`/api/reports/export/pdf`, {
-        params: { period },
+        params: { period, timeZone: getTimeZone() },
         responseType: 'blob',
       });
 
@@ -83,7 +87,7 @@ export const ReportsPage = () => {
       link.download = `apiary-report-${period}-${new Date().toISOString().split('T')[0]}.pdf`;
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
+      link.remove();
       URL.revokeObjectURL(url);
 
       toast.success(t('reports.export.success'));
@@ -140,6 +144,10 @@ export const ReportsPage = () => {
             <TabsContent value="overview" className="space-y-6 pt-4">
               <HiveComparisonTable
                 statistics={statistics}
+                isLoading={isLoading}
+              />
+              <HarvestTable
+                harvests={statistics?.harvests}
                 isLoading={isLoading}
               />
             </TabsContent>

@@ -8,6 +8,7 @@ import {
   measurementSideSchema,
   miteCountMethodSchema,
   varroaControlMethodSchema,
+  endsBeforeStart,
 } from 'shared-schemas';
 import type { Box } from 'shared-schemas';
 
@@ -73,6 +74,12 @@ export const treatmentActionSchema = z.object({
   amount: z.number().nullable(),
   unit: z.string(),
   notes: z.string().optional(),
+  duration: z.string().nullish(),
+  endDate: z.string().nullish(),
+  batchNumber: z.string().nullish(),
+  supplier: z.string().nullish(),
+  prescriptionNumber: z.string().nullish(),
+  prescribingVet: z.string().nullish(),
   miteCountMethod: z.string().nullish(),
   miteCountBefore: z.number().nullish(),
   miteCountAfter: z.number().nullish(),
@@ -209,4 +216,16 @@ export type BoxConfigurationActionData = z.infer<
   typeof boxConfigurationActionSchema
 >;
 export type ActionData = z.infer<typeof actionSchema>;
+
+/** Whether a treatment among the actions ends before the date they start on. */
+export const hasTreatmentEndingBeforeStart = (
+  actions: ActionData[] | undefined,
+  date: Date,
+): boolean =>
+  actions?.some(
+    action =>
+      action.type === ActionType.TREATMENT &&
+      endsBeforeStart({ date, endDate: action.endDate }),
+  ) ?? false;
+
 export type InspectionFormData = z.infer<typeof inspectionSchema>;

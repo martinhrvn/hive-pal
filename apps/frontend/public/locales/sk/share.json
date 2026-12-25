@@ -18,8 +18,11 @@
       "imageDownloaded": "Obrázok bol stiahnutý",
       "downloadFailed": "Obrázok sa nepodarilo stiahnuť",
       "revoked": "Odkaz na zdieľanie bol zrušený",
-      "revokeFailed": "Odkaz na zdieľanie sa nepodarilo zrušiť"
-    }
+      "revokeFailed": "Odkaz na zdieľanie sa nepodarilo zrušiť",
+      "createFailed": "Odkaz na zdieľanie sa nepodarilo vytvoriť"
+    },
+    "link": "Odkaz na zdieľanie",
+    "copyLink": "Kopírovať odkaz"
   },
   "prompt": {
     "harvest": {
@@ -74,6 +77,24 @@
       "notes": "Poznámky",
       "yes": "Áno",
       "no": "Nie"
+    }
+  },
+  "lot": {
+    "title": "Šarža medu {{number}}",
+    "pageTitle": "Šarža medu",
+    "producer": "Výrobca",
+    "honeyType": "Druh medu",
+    "bottledAt": "Dátum plnenia",
+    "bestBefore": "Minimálna trvanlivosť do",
+    "harvest": "Zber {{date}}",
+    "moisture": "Vlhkosť",
+    "notFound": {
+      "title": "Táto šarža nie je dostupná",
+      "description": "Odkaz môže byť nesprávny alebo včelár nastavil šaržu ako súkromnú."
+    },
+    "loadFailed": {
+      "title": "Šaržu sa nepodarilo načítať",
+      "description": "Skontrolujte pripojenie a skúste to znova."
     }
   }
 }
