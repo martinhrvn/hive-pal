@@ -225,6 +225,102 @@ describe('Hives (e2e)', () => {
     expect(hive?.installationDate).toEqual(installationDate);
   });
 
+  describe('layout position of a hive that leaves its cell (#371)', () => {
+    const position = { positionRow: 1, positionCol: 2 };
+    const offLayout = { positionRow: null, positionCol: null };
+
+    const placedHive = () =>
+      prisma.hive.create({
+        data: { name: 'Placed hive', apiaryId, status: 'ACTIVE', ...position },
+      });
+    const stored = (id: string) =>
+      prisma.hive.findUniqueOrThrow({ where: { id } });
+    const patch = (id: string, body: Omit<UpdateHive, 'id'>) =>
+      request(app.getHttpServer())
+        .patch(`/hives/${id}`)
+        .set('Cookie', authCookie)
+        .set('x-apiary-id', apiaryId)
+        .send({ id, ...body })
+        .expect(200);
+
+    it('is cleared when the status is set to archived', async () => {
+      const hive = await placedHive();
+
+      await patch(hive.id, { status: HiveStatus.ARCHIVED });
+      expect(await stored(hive.id)).toMatchObject(offLayout);
+
+      // Un-archived, it waits under the unpositioned hives.
+      await patch(hive.id, { status: HiveStatus.ACTIVE });
+      expect(await stored(hive.id)).toMatchObject({
+        status: 'ACTIVE',
+        ...offLayout,
+      });
+    });
+
+    it('is cleared by the archive button', async () => {
+      const hive = await placedHive();
+      await request(app.getHttpServer())
+        .delete(`/hives/${hive.id}`)
+        .set('Cookie', authCookie)
+        .set('x-apiary-id', apiaryId)
+        .expect(200);
+      expect(await stored(hive.id)).toMatchObject({
+        status: 'ARCHIVED',
+        ...offLayout,
+      });
+    });
+
+    it('is cleared by a status change action to archived', async () => {
+      const hive = await placedHive();
+      await request(app.getHttpServer())
+        .post('/actions')
+        .set('Cookie', authCookie)
+        .set('x-apiary-id', apiaryId)
+        .send({
+          hiveId: hive.id,
+          type: 'STATUS_CHANGE',
+          date: new Date().toISOString(),
+          details: { type: 'STATUS_CHANGE', toStatus: 'ARCHIVED' },
+        })
+        .expect(201);
+      expect(await stored(hive.id)).toMatchObject({
+        status: 'ARCHIVED',
+        ...offLayout,
+      });
+    });
+
+    it('is cleared by a move to another apiary, unless a new one is given', async () => {
+      const other = await prisma.apiary.create({
+        data: getRandomApiary({ userId, name: 'Second apiary' }),
+      });
+
+      const moved = await placedHive();
+      await patch(moved.id, { apiaryId: other.id });
+      expect(await stored(moved.id)).toMatchObject({
+        apiaryId: other.id,
+        ...offLayout,
+      });
+
+      const placed = await placedHive();
+      await patch(placed.id, {
+        apiaryId: other.id,
+        positionRow: 0,
+        positionCol: 3,
+      });
+      expect(await stored(placed.id)).toMatchObject({
+        positionRow: 0,
+        positionCol: 3,
+      });
+    });
+
+    it('is kept by other updates, a dead hive included', async () => {
+      const hive = await placedHive();
+      // The hive form always sends the apiary, also when it stays the same.
+      await patch(hive.id, { apiaryId, status: HiveStatus.DEAD });
+      expect(await stored(hive.id)).toMatchObject(position);
+    });
+  });
+
   it('stores hive seasons and returns the apiary season template', async () => {
     const hiveSeason = {
       id: '22222222-2222-4222-8222-222222222222',

@@ -35,14 +35,32 @@ export class HiveLayoutEditor {
     });
   }
 
+  /**
+   * Run a move and wait until it is saved. The layout shows it right away, so
+   * a reload after that alone could still cancel the request.
+   */
+  private async saved(move: () => Promise<void>) {
+    await Promise.all([
+      this.page.waitForResponse(
+        response =>
+          response.request().method() === 'PATCH' &&
+          /\/api\/hives\/[^/]+$/.test(new URL(response.url()).pathname) &&
+          response.ok(),
+      ),
+      move(),
+    ]);
+  }
+
   /** Take a placed hive off the grid; it returns to the unpositioned card. */
   async removeHive(name: string) {
     const cell = this.placedHive(name);
     // The button only shows while the cell is hovered.
     await cell.hover();
-    await cell
-      .getByRole('button', { name: `Remove ${name} from the layout` })
-      .click();
+    await this.saved(() =>
+      cell
+        .getByRole('button', { name: `Remove ${name} from the layout` })
+        .click(),
+    );
     await this.unpositionedHive(name).waitFor();
   }
 
@@ -53,7 +71,9 @@ export class HiveLayoutEditor {
     await this.cell(row, col).evaluate(el =>
       el.scrollIntoView({ block: 'start' }),
     );
-    await this.unpositionedHive(name).dragTo(this.cell(row, col));
+    await this.saved(() =>
+      this.unpositionedHive(name).dragTo(this.cell(row, col)),
+    );
     await this.cell(row, col)
       .getByRole('heading', { name, exact: true })
       .waitFor();

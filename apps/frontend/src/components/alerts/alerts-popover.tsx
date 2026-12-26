@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, AlertCircle, Info } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { AlertItem } from './alert-item';
+import { severityConfig } from './use-alert-actions';
 import type { AlertResponse, AlertSeverity } from 'shared-schemas';
 import { cn } from '@/lib/utils';
 
@@ -13,12 +13,6 @@ interface AlertsPopoverProps {
   alerts: AlertResponse[];
   className?: string;
 }
-
-const severityConfig = {
-  LOW: { icon: Info, color: 'text-info' },
-  MEDIUM: { icon: AlertTriangle, color: 'text-warning' },
-  HIGH: { icon: AlertCircle, color: 'text-destructive' },
-};
 
 export function AlertsPopover({ alerts, className }: AlertsPopoverProps) {
   const { t } = useTranslation('common');

@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/dashboard/empty-state';
-import { useHivesWithBoxes, useUpdateHive } from '@/api/hooks';
+import { LoadErrorState } from '@/components/dashboard/load-error-state';
+import { useHivesWithBoxes, useMoveHive } from '@/api/hooks';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
+import { cellKey, groupHivesByCell } from '@/lib/hive-cells';
 import { cn } from '@/lib/utils';
 import { HiveCard } from './hive-card';
 
@@ -22,15 +24,16 @@ const INITIAL_ROWS = 5;
 const INITIAL_COLS = 5;
 const SKELETON_CELLS = Array.from({ length: INITIAL_COLS * 2 }, (_, i) => i);
 
+// As wide as a hive card, so neighbours never overlap.
 const gridStyle = (cols: number) => ({
-  gridTemplateColumns: `repeat(${cols}, minmax(120px, 1fr))`,
+  gridTemplateColumns: `repeat(${cols}, minmax(140px, 1fr))`,
 });
 
 /** Placeholder shaped like the top of the grid, shown while hives load. */
 const LayoutSkeleton = () => (
   <div className="grid w-fit gap-2" style={gridStyle(INITIAL_COLS)}>
     {SKELETON_CELLS.map(cell => (
-      <Skeleton key={cell} className="h-20 min-w-[120px]" />
+      <Skeleton key={cell} className="h-20 min-w-[140px]" />
     ))}
   </div>
 );
@@ -93,7 +96,7 @@ const EmptyCell = ({ row, col, canEdit, onDropHive }: EmptyCellProps) => (
     data-row={row}
     data-col={col}
     className={cn(
-      'flex min-h-20 min-w-[120px] items-center justify-center rounded-md border border-dashed border-muted-foreground/20 transition-colors',
+      'flex min-h-20 min-w-[140px] items-center justify-center rounded-md border border-dashed border-muted-foreground/20 transition-colors',
       canEdit && 'hover:border-muted-foreground/30 hover:bg-muted/20',
     )}
     onDragOver={canEdit ? e => e.preventDefault() : undefined}
@@ -115,33 +118,33 @@ export const HivesLayout = ({
   apiaryId,
   inspectionType = 'data_driven',
 }: HivesLayoutProps) => {
-  const { t } = useTranslation('hive');
-  const { data: rawHives, isPending } = useHivesWithBoxes({
+  const { t } = useTranslation(['hive', 'onboarding']);
+  const {
+    data: rawHives,
+    isPending,
+    refetch,
+  } = useHivesWithBoxes({
     apiaryId,
     includeInactive: true,
   });
   const { canEdit } = useApiaryPermission(apiaryId);
   const isSubjective = inspectionType === 'subjective';
-  const { mutate: updateHive } = useUpdateHive();
+  const { mutate: moveHive } = useMoveHive();
   const [draggedHiveId, setDraggedHiveId] = useState<string | null>(null);
 
-  // Organize hives by position. Only ARCHIVED hives are hidden: every other
-  // status, dead hives included, can stand on the grid.
   const { hivesGrid, unpositionedHives, rows, cols, isEmpty } = useMemo(() => {
-    const grid: Record<string, HiveWithBoxesResponse> = {};
-    const unpositioned: HiveWithBoxesResponse[] = [];
+    const { cells, unpositioned } = groupHivesByCell(rawHives ?? []);
+    const grid = new Map<string, HiveWithBoxesResponse>();
     let maxRow = 0;
     let maxCol = 0;
 
-    for (const hive of rawHives ?? []) {
-      if (hive.status === 'ARCHIVED') continue;
-      if (hive.positionRow != null && hive.positionCol != null) {
-        grid[`${hive.positionRow}-${hive.positionCol}`] = hive;
-        maxRow = Math.max(maxRow, hive.positionRow);
-        maxCol = Math.max(maxCol, hive.positionCol);
-      } else {
-        unpositioned.push(hive);
-      }
+    // A cell shows one hive. Any others placed there wait with the unpositioned
+    // hives, where they can be seen and dragged to a free cell.
+    for (const [key, [hive, ...others]] of cells) {
+      grid.set(key, hive);
+      unpositioned.push(...others);
+      maxRow = Math.max(maxRow, hive.positionRow ?? 0);
+      maxCol = Math.max(maxCol, hive.positionCol ?? 0);
     }
 
     // Start with 5x5 and keep one free row and column past the outermost
@@ -151,24 +154,20 @@ export const HivesLayout = ({
       unpositionedHives: unpositioned,
       rows: Math.max(INITIAL_ROWS, maxRow + 2),
       cols: Math.max(INITIAL_COLS, maxCol + 2),
-      isEmpty: unpositioned.length === 0 && Object.keys(grid).length === 0,
+      isEmpty: unpositioned.length === 0 && grid.size === 0,
     };
   }, [rawHives]);
 
   const handleDropHive = (hiveId: string, row: number, col: number) => {
-    updateHive(
-      { id: hiveId, data: { id: hiveId, positionRow: row, positionCol: col } },
+    moveHive(
+      { id: hiveId, apiaryId, cell: { row, col } },
       { onError: () => toast.error(t('layout.moveFailed')) },
     );
   };
 
-  // The position has to be null: undefined is dropped from the request body.
   const handleRemoveHivePosition = (hiveId: string) => {
-    updateHive(
-      {
-        id: hiveId,
-        data: { id: hiveId, positionRow: null, positionCol: null },
-      },
+    moveHive(
+      { id: hiveId, apiaryId, cell: null },
       { onError: () => toast.error(t('layout.removeFailed')) },
     );
   };
@@ -182,6 +181,18 @@ export const HivesLayout = ({
       <div className="space-y-4">
         <h2 className="text-lg font-semibold">{t('layout.title')}</h2>
         <LayoutSkeleton />
+      </div>
+    );
+  }
+
+  if (!rawHives) {
+    return (
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold">{t('layout.title')}</h2>
+        <LoadErrorState
+          title={t('onboarding:empty.loadError.hives')}
+          onRetry={() => void refetch()}
+        />
       </div>
     );
   }
@@ -214,11 +225,12 @@ export const HivesLayout = ({
         </p>
       </div>
 
-      <div className="max-h-[600px] overflow-auto">
+      {/* The padding keeps the remove buttons, which stick out, unclipped. */}
+      <div className="max-h-[600px] overflow-auto pt-2 pr-2">
         <div className="grid w-fit gap-2" style={gridStyle(cols)}>
           {Array.from({ length: rows }, (_, row) =>
             Array.from({ length: cols }, (_, col) => {
-              const hive = hivesGrid[`${row}-${col}`];
+              const hive = hivesGrid.get(cellKey(row, col));
               if (!hive) {
                 return (
                   <EmptyCell
@@ -267,8 +279,8 @@ export const HivesLayout = ({
       </div>
 
       {unpositionedHives.length > 0 && (
-        <Card className="p-4" data-testid="unpositioned-hives">
-          <h3 className="mb-3 text-sm font-medium text-muted-foreground">
+        <Card className="gap-3 p-4" data-testid="unpositioned-hives">
+          <h3 className="text-sm font-medium text-muted-foreground">
             {t('layout.unpositionedHives')}
           </h3>
           <div className="flex flex-wrap gap-3">

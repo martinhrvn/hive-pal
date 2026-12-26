@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 const apiary = {
   id: 'apiary-1',
@@ -106,4 +106,115 @@ test('ranks the hives by varroa urgency', async ({ page, mount }) => {
   await expect(tiles.nth(2)).not.toContainText('Rising');
   await expect(tiles.nth(3)).toContainText('Calm hive');
   await expect(page.getByRole('link', { name: 'New hive' })).toBeVisible();
+});
+
+test.describe('states and permissions', () => {
+  const PAGE = 'pages/apiaries/apiary-detail-page/Page';
+
+  /** Mocks the API; `byPath` wins over the defaults. */
+  const mockApi = (
+    page: Page,
+    byPath: Record<string, unknown> = {},
+    role = 'OWNER',
+  ) =>
+    page.route(
+      url => url.pathname.startsWith('/api/'),
+      route => {
+        const { pathname } = new URL(route.request().url());
+        const own = { ...apiary, role };
+        const json = {
+          '/api/apiaries': { apiaries: [own], pendingMemberships: 0 },
+          '/api/apiaries/apiary-1': own,
+          ...byPath,
+        }[pathname];
+        return typeof json === 'number'
+          ? route.fulfill({ status: json, json: {} })
+          : route.fulfill({ json: json ?? [] });
+      },
+    );
+
+  test('only the owner can delete the apiary', async ({ page, mount }) => {
+    await mockApi(page, {}, 'EDITOR');
+    await mount(PAGE);
+    await expect(page.getByRole('link', { name: 'Edit Apiary' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Delete Apiary' }),
+    ).toHaveCount(0);
+
+    await page.unrouteAll();
+    await mockApi(page);
+    await page.reload();
+    await mount(PAGE);
+    await expect(
+      page.getByRole('button', { name: 'Delete Apiary' }),
+    ).toBeVisible();
+  });
+
+  test('tells a missing apiary from one that failed to load', async ({
+    page,
+    mount,
+  }) => {
+    await mockApi(page, { '/api/apiaries/apiary-1': 404 });
+    await mount(PAGE);
+    await expect(page.getByText('Apiary not found')).toBeVisible();
+
+    await page.unrouteAll();
+    await mockApi(page, { '/api/apiaries/apiary-1': 500 });
+    await page.reload();
+    await mount(PAGE);
+    await expect(page.getByText('Could not load this apiary')).toBeVisible();
+
+    await page.unrouteAll();
+    await mockApi(page);
+    await page.getByRole('button', { name: 'Try Again' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Home' }),
+    ).toBeVisible();
+  });
+
+  test('asks before revoking a link or removing a member', async ({
+    page,
+    mount,
+  }) => {
+    await mockApi(page, {
+      '/api/apiaries/apiary-1/invites': [
+        {
+          id: 'invite-1',
+          token: 'token',
+          role: 'VIEWER',
+          createdAt: '2026-08-01T10:00:00Z',
+        },
+      ],
+      '/api/apiaries/apiary-1/members': [
+        {
+          id: 'member-1',
+          userName: 'Eva',
+          userEmail: 'eva@example.com',
+          role: 'EDITOR',
+          status: 'ACTIVE',
+        },
+      ],
+    });
+    const deleted: string[] = [];
+    page.on('request', request => {
+      if (request.method() === 'DELETE')
+        deleted.push(new URL(request.url()).pathname);
+    });
+    await mount(PAGE);
+    await page.getByRole('tab', { name: 'Sharing' }).click();
+
+    await page.getByRole('button', { name: 'Revoke link' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Revoke this invite link?');
+    expect(deleted).toEqual([]);
+    await dialog.getByRole('button', { name: 'Revoke link' }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole('button', { name: 'Remove Eva' }).click();
+    await expect(dialog).toContainText('Eva will lose access');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+
+    expect(deleted).toEqual(['/api/apiaries/apiary-1/invites/invite-1']);
+  });
 });

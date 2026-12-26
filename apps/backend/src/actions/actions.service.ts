@@ -33,6 +33,7 @@ const boxesSchema = z
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
 import { apiaryReadScope, apiaryWriteScope } from '../common';
 import { SPLIT_FOLLOWUP_TITLE } from '../hives/split.service';
+import { hiveStatusData } from '../hives/layout-position';
 import { parseBoxSnapshots } from '../hives/box-layout';
 import {
   FeedSpecValues,
@@ -352,7 +353,10 @@ export class ActionsService {
         ? HiveStatus.ARCHIVED
         : (latest?.statusChangeAction?.toStatus as HiveStatus | undefined);
     if (status) {
-      await tx.hive.update({ where: { id: hiveId }, data: { status } });
+      await tx.hive.update({
+        where: { id: hiveId },
+        data: hiveStatusData(status),
+      });
     }
   }
 

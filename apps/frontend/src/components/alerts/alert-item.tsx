@@ -23,12 +23,12 @@ export function AlertItem({
   return (
     <div
       className={cn(
-        'flex items-start gap-2 p-2 rounded-md hover:bg-muted/50 transition-colors',
+        'flex items-start gap-2 p-2 rounded-md',
         config.bgColor,
         className,
       )}
     >
-      <Icon className={cn('h-4 w-4 mt-0.5 flex-shrink-0', config.color)} />
+      <Icon className={cn('mt-0.5 size-4 shrink-0', config.color)} />
 
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium leading-tight text-foreground">
@@ -38,30 +38,30 @@ export function AlertItem({
       </div>
 
       {showActions && (
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex items-center shrink-0 gap-1">
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="icon"
             aria-label={t('actions.resolve')}
             title={t('actions.resolve')}
             onClick={handleResolve}
             disabled={isLoading}
-            className="h-6 w-6 p-0 hover:bg-green-100 dark:hover:bg-green-900/30"
+            className="size-6 hover:bg-success/15"
           >
-            <Check className="h-3 w-3 text-green-600 dark:text-green-400" />
+            <Check className="size-3 text-success-foreground" />
           </Button>
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="icon"
             aria-label={t('actions.dismiss')}
             title={t('actions.dismiss')}
             onClick={handleDismiss}
             disabled={isLoading}
-            className="h-6 w-6 p-0 hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="size-6"
           >
-            <X className="h-3 w-3 text-gray-600 dark:text-gray-400" />
+            <X className="size-3 text-muted-foreground" />
           </Button>
         </div>
       )}

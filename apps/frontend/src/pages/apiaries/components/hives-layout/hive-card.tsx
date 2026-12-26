@@ -29,7 +29,7 @@ export const HiveCard = ({
   return (
     <Card
       className={cn(
-        'cursor-move hover:shadow-md transition-shadow min-w-[140px] max-w-[180px] overflow-hidden',
+        'min-w-[140px] max-w-[180px] cursor-move gap-2 overflow-hidden py-3 transition-shadow hover:shadow-md',
         hive.status === 'DEAD' && 'opacity-60',
         isDragging && 'opacity-50',
         className,

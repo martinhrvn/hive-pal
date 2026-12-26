@@ -1,59 +1,43 @@
-import { useState } from 'react';
-import { formatDistance } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, AlertCircle, Info } from 'lucide-react';
 import { useDismissAlert, useResolveAlert } from '@/api/hooks';
+import { formatRelativeTime } from '@/utils/relative-time';
 import type { AlertResponse } from 'shared-schemas';
 
 export const severityConfig = {
   LOW: {
     icon: Info,
-    color: 'text-blue-600 dark:text-blue-400',
-    bgColor: 'bg-blue-50 dark:bg-blue-900/30',
-    borderColor: 'border-blue-200 dark:border-blue-800',
+    color: 'text-info',
+    bgColor: 'bg-info-muted',
+    borderColor: 'border-info/30',
   },
   MEDIUM: {
     icon: AlertTriangle,
-    color: 'text-amber-600 dark:text-amber-400',
-    bgColor: 'bg-amber-50 dark:bg-amber-900/30',
-    borderColor: 'border-amber-200 dark:border-amber-800',
+    color: 'text-warning',
+    bgColor: 'bg-warning-muted',
+    borderColor: 'border-warning/30',
   },
   HIGH: {
     icon: AlertCircle,
-    color: 'text-red-600 dark:text-red-400',
-    bgColor: 'bg-red-50 dark:bg-red-900/30',
-    borderColor: 'border-red-200 dark:border-red-800',
+    color: 'text-destructive-foreground',
+    bgColor: 'bg-destructive/10',
+    borderColor: 'border-destructive/30',
   },
 };
 
 export function useAlertActions(alert: AlertResponse) {
-  const [isLoading, setIsLoading] = useState(false);
+  const { i18n } = useTranslation();
   const dismissAlert = useDismissAlert();
   const resolveAlert = useResolveAlert();
 
   const config = severityConfig[alert.severity];
-  const Icon = config.icon;
 
-  const handleDismiss = async () => {
-    setIsLoading(true);
-    try {
-      await dismissAlert.mutateAsync(alert.id);
-    } finally {
-      setIsLoading(false);
-    }
+  return {
+    isLoading: dismissAlert.isPending || resolveAlert.isPending,
+    config,
+    Icon: config.icon,
+    handleDismiss: () => dismissAlert.mutate(alert.id),
+    handleResolve: () => resolveAlert.mutate(alert.id),
+    timeAgo: formatRelativeTime(alert.createdAt, i18n.language),
   };
-
-  const handleResolve = async () => {
-    setIsLoading(true);
-    try {
-      await resolveAlert.mutateAsync(alert.id);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const timeAgo = formatDistance(new Date(alert.createdAt), new Date(), {
-    addSuffix: true,
-  });
-
-  return { isLoading, config, Icon, handleDismiss, handleResolve, timeAgo };
 }

@@ -29,6 +29,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip } from '@/components/ui/chart';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useDateFormat } from '@/hooks/use-date-format';
 import { formatVarroaLoad, roundVarroaLoad } from '@/lib/varroa';
 import {
@@ -277,7 +278,16 @@ export const ApiaryVarroaOverview = ({
           {t('varroaOverview.loadError')}
         </p>
       );
-    if (isLoading || !hives) return <div className="h-40 animate-pulse" />;
+    if (isLoading || !hives)
+      return (
+        <div
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          aria-busy="true"
+        >
+          <Skeleton className="h-44 rounded-lg" />
+          <Skeleton className="h-44 rounded-lg" />
+        </div>
+      );
     if (summaries.length === 0)
       return (
         <p className="text-sm text-muted-foreground">
