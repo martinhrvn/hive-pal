@@ -259,6 +259,79 @@ export const useUpdateHive = () => {
   });
 };
 
+const MOVE_HIVE_KEY = ['moveHive'] as const;
+
+type MoveHive = {
+  id: string;
+  apiaryId: string;
+  /** The cell to put the hive in, or null to take it off the layout. */
+  cell: { row: number; col: number } | null;
+};
+
+/**
+ * Moves a hive on the apiary layout. The layout and the minimaps show the move
+ * right away and put the hive back if it could not be saved.
+ */
+export const useMoveHive = () => {
+  const queryClient = useQueryClient();
+  const queryKey = HIVES_KEYS.listsWithBoxes();
+
+  const setPosition = (
+    id: string,
+    position: Pick<HiveWithBoxesResponse, 'positionRow' | 'positionCol'>,
+  ) =>
+    queryClient.setQueriesData<HiveWithBoxesResponse[]>({ queryKey }, hives =>
+      hives?.map(hive => (hive.id === id ? { ...hive, ...position } : hive)),
+    );
+
+  return useMutation({
+    mutationKey: MOVE_HIVE_KEY,
+    mutationFn: async ({ id, apiaryId, cell }: MoveHive) => {
+      // The position has to be null: undefined is dropped from the request.
+      const data: UpdateHive = {
+        id,
+        positionRow: cell?.row ?? null,
+        positionCol: cell?.col ?? null,
+      };
+      await apiClient.patch<UpdateHiveResponse>(
+        `/api/hives/${id}`,
+        data,
+        apiaryHeaderConfig(apiaryId),
+      );
+    },
+    onMutate: async ({ id, cell }) => {
+      // A list already on its way would undo the move on screen.
+      await queryClient.cancelQueries({ queryKey });
+      const hive = queryClient
+        .getQueriesData<HiveWithBoxesResponse[]>({ queryKey })
+        .flatMap(([, hives]) => hives ?? [])
+        .find(h => h.id === id);
+      setPosition(id, { positionRow: cell?.row, positionCol: cell?.col });
+      return {
+        previous: {
+          positionRow: hive?.positionRow,
+          positionCol: hive?.positionCol,
+        },
+      };
+    },
+    onError: (error, { id }, context) => {
+      // Only this hive: another one may have been moved in the meantime.
+      if (context) setPosition(id, context.previous);
+      logApiError(error, `/api/hives/${id}`, 'PATCH');
+    },
+    onSettled: async (_data, _error, { id }) => {
+      await queryClient.invalidateQueries({ queryKey: HIVES_KEYS.detail(id) });
+      // With another move still being saved, the lists would come back without
+      // it. The last move refreshes them.
+      if (queryClient.isMutating({ mutationKey: MOVE_HIVE_KEY }) > 1) return;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: HIVES_KEYS.lists() }),
+        queryClient.invalidateQueries({ queryKey }),
+      ]);
+    },
+  });
+};
+
 // Delete a hive
 export const useDeleteHive = () => {
   const queryClient = useQueryClient();

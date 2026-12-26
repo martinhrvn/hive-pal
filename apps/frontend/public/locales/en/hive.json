@@ -295,7 +295,7 @@
     "grid": "Grid",
     "unpositionedHives": "Unpositioned Hives",
     "noHivesInApiary": "No hives in this apiary yet.",
-    "dragToOrganize": "Add hives and drag them to the grid above to organize your apiary layout.",
+    "dragToOrganize": "Add hives, then drag them onto a grid to match how they stand in your apiary.",
     "edit": "Edit layout",
     "minimapEmpty": "No hives are placed on the layout yet. Arrange them from the apiary page.",
     "noBoxes": "No boxes",

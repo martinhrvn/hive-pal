@@ -6,9 +6,10 @@ import { cellKey, groupHivesByCell } from '@/lib/hive-cells';
 import { cn } from '@/lib/utils';
 import { useHivesWithBoxes } from '@/api/hooks';
 import { Snowflake } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getStatusColor } from '@/utils/status-colors';
+import { getStatusColor, hiveStatusLabelKey } from '@/utils/status-colors';
 import { BoxStack } from '@/components/hive/box-stack';
 
 interface HiveMinimapProps {
@@ -23,6 +24,7 @@ interface MinimapHiveProps {
 }
 
 const MinimapHive = ({ hive, isHighlighted }: MinimapHiveProps) => {
+  const { t } = useTranslation('hive');
   const isWinterized = hive.boxes?.some(box => box.winterized) ?? false;
 
   return (
@@ -61,6 +63,11 @@ const MinimapHive = ({ hive, isHighlighted }: MinimapHiveProps) => {
       <span className="mt-1.5 max-w-[85px] truncate text-center text-xs font-medium">
         {hive.name}
       </span>
+      {/* The dot and the snowflake say this by colour and shape only. */}
+      <span className="sr-only">
+        {t(hiveStatusLabelKey(hive.status))}
+        {isWinterized && `, ${t('boxConfigurator.winterized')}`}
+      </span>
     </Link>
   );
 };
@@ -70,8 +77,12 @@ export const HiveMinimap = ({
   className,
   highlightedHiveId,
 }: HiveMinimapProps) => {
-  const { t } = useTranslation('hive');
-  const { data: rawHives, isLoading } = useHivesWithBoxes({
+  const { t } = useTranslation(['hive', 'onboarding', 'common']);
+  const {
+    data: rawHives,
+    isPending,
+    refetch,
+  } = useHivesWithBoxes({
     apiaryId,
     includeInactive: true,
   });
@@ -101,8 +112,25 @@ export const HiveMinimap = ({
     };
   }, [rawHives]);
 
-  if (isLoading) {
+  if (isPending) {
     return <Skeleton className={cn('h-32 w-full rounded-xl', className)} />;
+  }
+
+  if (!rawHives) {
+    return (
+      <Card
+        role="alert"
+        className={cn(
+          'flex-row flex-wrap items-center justify-between gap-2 p-4 text-sm text-muted-foreground',
+          className,
+        )}
+      >
+        {t('onboarding:empty.loadError.hives')}
+        <Button variant="outline" size="sm" onClick={() => void refetch()}>
+          {t('common:actions.tryAgain')}
+        </Button>
+      </Card>
+    );
   }
 
   if (!hasHives) {

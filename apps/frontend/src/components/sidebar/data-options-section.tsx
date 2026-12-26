@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileDown, Printer, Share2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { ActionSidebarGroup } from './action-sidebar-section';
 import { MenuItemButton } from './menu-item-button';
@@ -25,10 +26,12 @@ export const DataOptionsSection: React.FC<DataOptionsSectionProps> = ({
   const { t } = useTranslation([i18nNamespace, 'common']);
 
   const handleExport =
-    onExport || (() => alert(t(`${i18nNamespace}:messages.exportComingSoon`)));
+    onExport ||
+    (() => toast.info(t(`${i18nNamespace}:messages.exportComingSoon`)));
   const handlePrint = onPrint || (() => window.print());
   const handleShare =
-    onShare || (() => alert(t(`${i18nNamespace}:messages.shareComingSoon`)));
+    onShare ||
+    (() => toast.info(t(`${i18nNamespace}:messages.shareComingSoon`)));
 
   return (
     <ActionSidebarGroup

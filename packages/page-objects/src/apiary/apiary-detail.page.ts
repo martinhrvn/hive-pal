@@ -4,13 +4,14 @@ import { Locator, Page } from '@playwright/test';
 export class ApiaryDetailPage {
   readonly page: Page;
   /** "Edit Apiary" in the right-hand action sidebar (owners/editors only). */
-  readonly editApiaryButton: Locator;
+  readonly editApiaryLink: Locator;
+  /** Owners only. */
   readonly deleteApiaryButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.editApiaryButton = page
-      .getByRole('button', { name: 'Edit Apiary' })
+    this.editApiaryLink = page
+      .getByRole('link', { name: 'Edit Apiary' })
       .first();
     this.deleteApiaryButton = page
       .getByRole('button', { name: 'Delete Apiary' })

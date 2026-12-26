@@ -1,68 +1,90 @@
-import { lazy, Suspense, useEffect, useMemo } from 'react';
-import { resolveVarroaSettings } from 'shared-schemas';
-import { useParams, useSearchParams } from 'react-router';
+import { useEffect, useMemo } from 'react';
+import { isAxiosError } from 'axios';
+import { Home, MapPin } from 'lucide-react';
+import { type ApiaryResponse, resolveVarroaSettings } from 'shared-schemas';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Section } from '@/components/common/section';
-import { ApiaryActionSidebar, HivesLayout } from './components';
-import { SharingTab } from './components/sharing-tab';
-import { ApiarySeasons } from './components/apiary-seasons';
-import { ApiaryVarroaOverview } from './components/apiary-varroa-overview';
-import { ApiaryVarroaSettings } from './components/apiary-varroa-settings';
-import { useApiaryPermission } from '@/hooks/useApiaryPermission';
-import { CalendarSubscriptionCard } from './components/calendar-subscription-card';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ImagePlus } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useApiary } from '@/api/hooks';
+import {
+  EmptyState,
+  InlineEmptyState,
+} from '@/components/dashboard/empty-state';
+import { LoadErrorState } from '@/components/dashboard/load-error-state';
 import {
   MainContent,
   PageAside,
   PageGrid,
 } from '@/components/layout/page-grid-layout';
-import { useApiary, useHives } from '@/api/hooks';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useApiaryStore } from '@/hooks/use-apiary';
+import { useApiaryPermission } from '@/hooks/useApiaryPermission';
+import { ApiaryActionSidebar, HivesLayout } from './components';
+import { ApiaryDetailSkeleton } from './components/apiary-detail-skeleton';
+import { ApiaryMap } from './components/apiary-map';
+import { ApiaryOverview } from './components/apiary-overview';
+import { ApiarySeasons } from './components/apiary-seasons';
+import { ApiaryVarroaOverview } from './components/apiary-varroa-overview';
+import { ApiaryVarroaSettings } from './components/apiary-varroa-settings';
+import { SharingTab } from './components/sharing-tab';
 
-// Lazy load the map component (heavy ~200KB)
-const MapPicker = lazy(() => import('@/components/common/map-picker'));
+const TABS = ['overview', 'hives', 'location', 'varroa'];
+const OWNER_TABS = [...TABS, 'seasons', 'sharing'];
 
-function MapLoader() {
+const ApiaryNotFound = () => {
+  const { t } = useTranslation('apiary');
   return (
-    <div className="flex h-full items-center justify-center bg-muted/50 rounded-md">
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-    </div>
+    <EmptyState
+      icon={<Home />}
+      title={t('detail.notFound')}
+      description={t('detail.notFoundDescription')}
+    >
+      <Button asChild>
+        <Link to="/apiaries">{t('detail.backToList')}</Link>
+      </Button>
+    </EmptyState>
   );
-}
+};
 
-export const ApiaryDetailPage = () => {
-  const { t } = useTranslation(['apiary', 'common']);
-  const { id } = useParams<{ id: string }>();
+const LocationTab = ({
+  apiary,
+  canEdit,
+}: {
+  apiary: ApiaryResponse;
+  canEdit: boolean;
+}) => {
+  const { t } = useTranslation('apiary');
+  if (apiary.latitude != null && apiary.longitude != null) {
+    return (
+      <ApiaryMap latitude={apiary.latitude} longitude={apiary.longitude} />
+    );
+  }
+  return (
+    <InlineEmptyState icon={<MapPin />} message={t('detail.noCoordinates')}>
+      {canEdit && (
+        <Button asChild>
+          <Link to={`/apiaries/${apiary.id}/edit`}>
+            {t('detail.addLocation')}
+          </Link>
+        </Button>
+      )}
+    </InlineEmptyState>
+  );
+};
+
+const ApiaryTabs = ({ apiary }: { apiary: ApiaryResponse }) => {
+  const { t } = useTranslation('apiary');
   const [searchParams, setSearchParams] = useSearchParams();
-  const { setActiveApiaryId } = useApiaryStore();
+  const { isOwner, canEdit } = useApiaryPermission(apiary.id);
 
-  const { isOwner } = useApiaryPermission(id);
-
-  const tabParam = searchParams.get('tab');
-  const validTabs = [
-    'overview',
-    'hives',
-    'location',
-    'varroa',
-    ...(isOwner ? ['seasons', 'sharing'] : []),
-  ];
-  const currentTab = validTabs.includes(tabParam ?? '')
-    ? tabParam!
-    : 'overview';
-
-  const { data: apiary, isLoading, refetch } = useApiary(id ?? '');
-  const { data: hives = [] } = useHives({ apiaryId: id ?? '' });
+  const tabs = isOwner ? OWNER_TABS : TABS;
+  const tabParam = searchParams.get('tab') ?? '';
+  const currentTab = tabs.includes(tabParam) ? tabParam : 'overview';
 
   const varroaSettings = useMemo(
-    () => resolveVarroaSettings(apiary?.settings?.varroa),
-    [apiary?.settings?.varroa],
+    () => resolveVarroaSettings(apiary.settings?.varroa),
+    [apiary.settings?.varroa],
   );
-
-  useEffect(() => {
-    if (id) setActiveApiaryId(id);
-  }, [id, setActiveApiaryId]);
 
   const handleTabChange = (newTab: string) => {
     const next = new URLSearchParams(searchParams);
@@ -70,173 +92,90 @@ export const ApiaryDetailPage = () => {
     setSearchParams(next);
   };
 
-  if (isLoading) {
-    return <div>{t('common:status.loading')}</div>;
-  }
+  return (
+    <Tabs value={currentTab} onValueChange={handleTabChange} className="gap-4">
+      {/* Six tabs do not fit a phone: scroll them instead of the page. */}
+      <div className="overflow-x-auto">
+        <TabsList>
+          {tabs.map(tab => (
+            <TabsTrigger key={tab} value={tab}>
+              {t(`detail.tabs.${tab}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+
+      <TabsContent value="overview">
+        <ApiaryOverview apiary={apiary} />
+      </TabsContent>
+      <TabsContent value="hives">
+        <HivesLayout
+          apiaryId={apiary.id}
+          inspectionType={apiary.settings?.inspectionType ?? 'data_driven'}
+        />
+      </TabsContent>
+      <TabsContent value="location">
+        <LocationTab apiary={apiary} canEdit={canEdit} />
+      </TabsContent>
+      <TabsContent value="varroa" className="space-y-6">
+        <ApiaryVarroaOverview apiaryId={apiary.id} settings={varroaSettings} />
+        {isOwner && <ApiaryVarroaSettings apiary={apiary} />}
+      </TabsContent>
+      {isOwner && (
+        <>
+          <TabsContent value="seasons">
+            <ApiarySeasons apiary={apiary} />
+          </TabsContent>
+          <TabsContent value="sharing">
+            <SharingTab apiaryId={apiary.id} />
+          </TabsContent>
+        </>
+      )}
+    </Tabs>
+  );
+};
+
+export const ApiaryDetailPage = () => {
+  const { t } = useTranslation('apiary');
+  const { id = '' } = useParams<{ id: string }>();
+  const setActiveApiaryId = useApiaryStore(state => state.setActiveApiaryId);
+  const { data: apiary, isPending, error, refetch } = useApiary(id);
+
+  useEffect(() => {
+    if (id) setActiveApiaryId(id);
+  }, [id, setActiveApiaryId]);
+
+  if (isPending) return <ApiaryDetailSkeleton />;
 
   if (!apiary) {
-    return <div>{t('apiary:detail.notFound')}</div>;
+    const isMissing = isAxiosError(error) && error.response?.status === 404;
+    return isMissing ? (
+      <ApiaryNotFound />
+    ) : (
+      <LoadErrorState
+        title={t('detail.loadFailed')}
+        onRetry={() => void refetch()}
+      />
+    );
   }
 
   return (
     <PageGrid>
       <MainContent>
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold mb-2">{apiary.name}</h1>
-          <p className="text-muted-foreground">
-            {apiary.location || t('apiary:detail.noLocationSpecified')}
-          </p>
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold">{apiary.name}</h1>
+            <p className="text-muted-foreground">
+              {apiary.location || t('detail.noLocationSpecified')}
+            </p>
+          </div>
+          <ApiaryTabs apiary={apiary} />
         </div>
-
-        <Tabs
-          value={currentTab}
-          onValueChange={handleTabChange}
-          className="mb-6"
-        >
-          <TabsList className="mb-4">
-            <TabsTrigger value="overview">
-              {t('apiary:detail.tabs.overview')}
-            </TabsTrigger>
-            <TabsTrigger value="hives">
-              {t('apiary:detail.tabs.hives')}
-            </TabsTrigger>
-            <TabsTrigger value="location">
-              {t('apiary:detail.tabs.location')}
-            </TabsTrigger>
-            <TabsTrigger value="varroa">
-              {t('apiary:detail.tabs.varroa')}
-            </TabsTrigger>
-            {isOwner && (
-              <>
-                <TabsTrigger value="seasons">
-                  {t('apiary:detail.tabs.seasons')}
-                </TabsTrigger>
-                <TabsTrigger value="sharing">
-                  {t('apiary:detail.tabs.sharing')}
-                </TabsTrigger>
-              </>
-            )}
-          </TabsList>
-
-          <TabsContent value="overview">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-              <Card className="overflow-hidden">
-                {apiary.featurePhotoUrl ? (
-                  <img
-                    src={apiary.featurePhotoUrl}
-                    alt={t('common:photo.featureAlt', { name: apiary.name })}
-                    className="w-full h-40 object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-24 bg-muted/50 flex items-center justify-center">
-                    <ImagePlus className="h-8 w-8 text-muted-foreground/30" />
-                  </div>
-                )}
-                <CardHeader>
-                  <CardTitle>{t('apiary:detail.apiaryInformation')}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <div>
-                      <span className="font-medium">
-                        {t('apiary:fields.name')}:
-                      </span>{' '}
-                      {apiary.name}
-                    </div>
-                    <div>
-                      <span className="font-medium">
-                        {t('apiary:fields.location')}:
-                      </span>{' '}
-                      {apiary.location || t('apiary:fields.notSpecified')}
-                    </div>
-                    <div>
-                      <span className="font-medium">
-                        {t('apiary:fields.coordinates')}:
-                      </span>{' '}
-                      {apiary.latitude != null && apiary.longitude != null
-                        ? `${apiary.latitude.toFixed(6)}, ${apiary.longitude.toFixed(6)}`
-                        : t('apiary:fields.notSpecified')}
-                    </div>
-                    <div>
-                      <span className="font-medium">{t('hive:plural')}:</span>{' '}
-                      {hives.length}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {apiary.latitude != null && apiary.longitude != null && (
-                <div className="h-96">
-                  <Suspense fallback={<MapLoader />}>
-                    <MapPicker
-                      initialLocation={{
-                        lat: apiary.latitude,
-                        lng: apiary.longitude,
-                      }}
-                      readOnly
-                    />
-                  </Suspense>
-                </div>
-              )}
-            </div>
-
-            <CalendarSubscriptionCard apiaryId={apiary.id} />
-          </TabsContent>
-
-          <TabsContent value="hives">
-            <HivesLayout
-              apiaryId={apiary.id}
-              inspectionType={apiary.settings?.inspectionType ?? 'data_driven'}
-            />
-          </TabsContent>
-
-          {isOwner && (
-            <TabsContent value="seasons">
-              <ApiarySeasons apiary={apiary} />
-            </TabsContent>
-          )}
-
-          <TabsContent value="varroa" className="space-y-6">
-            <ApiaryVarroaOverview
-              apiaryId={apiary.id}
-              settings={varroaSettings}
-            />
-            {isOwner && <ApiaryVarroaSettings apiary={apiary} />}
-          </TabsContent>
-
-          {isOwner && (
-            <TabsContent value="sharing">
-              <SharingTab apiaryId={apiary.id} />
-            </TabsContent>
-          )}
-
-          <TabsContent value="location">
-            <Section title={t('apiary:detail.apiaryLocation')}>
-              {apiary.latitude != null && apiary.longitude != null ? (
-                <div className="h-96">
-                  <Suspense fallback={<MapLoader />}>
-                    <MapPicker
-                      initialLocation={{
-                        lat: apiary.latitude,
-                        lng: apiary.longitude,
-                      }}
-                      readOnly
-                    />
-                  </Suspense>
-                </div>
-              ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  {t('apiary:detail.noCoordinates')}
-                </div>
-              )}
-            </Section>
-          </TabsContent>
-        </Tabs>
       </MainContent>
       <PageAside>
         <ApiaryActionSidebar
           apiaryId={apiary.id}
-          onRefreshData={() => refetch()}
+          onRefreshData={() => void refetch()}
         />
       </PageAside>
     </PageGrid>

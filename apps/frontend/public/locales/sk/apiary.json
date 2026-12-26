@@ -22,6 +22,12 @@
     "title": "Upraviť včelnicu",
     "success": "Včelnica bola úspešne aktualizovaná"
   },
+  "manage": {
+    "title": "Spravovať včelnicu",
+    "deleteApiary": "Odstrániť včelnicu",
+    "deleteApiaryConfirmation": "Naozaj chcete odstrániť túto včelnicu? Všetky úle a súvisiace údaje budú natrvalo odstránené. Túto akciu nie je možné vrátiť späť.",
+    "deleteFailed": "Včelnicu sa nepodarilo odstrániť. Skúste to znova."
+  },
   "delete": {
     "confirm": "Naozaj chcete vymazať túto včelnicu?",
     "success": "Včelnica bola úspešne vymazaná"
@@ -40,7 +46,11 @@
     "apiaryInformation": "Informácie o včelnici",
     "locationMap": "Mapa polohy",
     "apiaryLocation": "Poloha včelnice",
-    "noCoordinates": "Pre túto včelnicu nie sú k dispozícii súradnice polohy"
+    "noCoordinates": "Pre túto včelnicu nie sú k dispozícii súradnice polohy",
+    "notFoundDescription": "Možno bola odstránená alebo už s vami nie je zdieľaná.",
+    "backToList": "Prejsť na vaše včelnice",
+    "loadFailed": "Túto včelnicu sa nepodarilo načítať",
+    "addLocation": "Pridať polohu"
   },
   "seasons": {
     "title": "Sezóny",
@@ -173,7 +183,16 @@
       "permissionLevel": "Úroveň oprávnení",
       "viewerHint": "Môže prezerať všetky údaje, ale nemôže robiť zmeny.",
       "editorHint": "Môže vytvárať, upravovať a mazať úle, prehliadky atď.",
-      "empty": "Žiadne aktívne odkazy na pozvánky. Vytvorte jeden a zdieľajte túto včelnicu."
+      "empty": "Žiadne aktívne odkazy na pozvánky. Vytvorte jeden a zdieľajte túto včelnicu.",
+      "copy": "Kopírovať odkaz na pozvánku",
+      "copyFailed": "Odkaz sa nepodarilo skopírovať",
+      "createFailed": "Odkaz sa nepodarilo vytvoriť. Skúste to znova.",
+      "loadFailed": "Odkazy na pozvánky sa nepodarilo načítať.",
+      "revoke": "Zrušiť odkaz",
+      "revoking": "Ruší sa...",
+      "revokeTitle": "Zrušiť tento odkaz na pozvánku?",
+      "revokeDescription": "Cez tento odkaz sa už nikto nebude môcť pripojiť. Ľudia, ktorí sa už pripojili, si prístup ponechajú.",
+      "revokeFailed": "Odkaz sa nepodarilo zrušiť. Skúste to znova."
     },
     "members": {
       "title": "Členovia",
@@ -181,7 +200,15 @@
       "pending": "Čakajúce žiadosti ({{total}})",
       "active": "Aktívni členovia ({{total}})",
       "approve": "Schváliť",
-      "reject": "Zamietnuť"
+      "reject": "Zamietnuť",
+      "loadFailed": "Členov sa nepodarilo načítať.",
+      "updateFailed": "Člena sa nepodarilo upraviť. Skúste to znova.",
+      "roleOf": "Úroveň oprávnení: {{name}}",
+      "remove": "Odstrániť: {{name}}",
+      "removing": "Odstraňuje sa...",
+      "removeTitle": "Odstrániť tohto člena?",
+      "removeDescription": "{{name}} stratí prístup k tejto včelnici a jej úľom.",
+      "removeFailed": "Člena sa nepodarilo odstrániť. Skúste to znova."
     }
   },
   "varroa": {

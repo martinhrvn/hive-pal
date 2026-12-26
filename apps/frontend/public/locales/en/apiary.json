@@ -22,6 +22,12 @@
     "title": "Edit Apiary",
     "success": "Apiary updated successfully"
   },
+  "manage": {
+    "title": "Manage Apiary",
+    "deleteApiary": "Delete Apiary",
+    "deleteApiaryConfirmation": "Are you sure you want to delete this apiary? All hives and associated data will be permanently deleted. This action cannot be undone.",
+    "deleteFailed": "Could not delete the apiary. Try again."
+  },
   "delete": {
     "confirm": "Are you sure you want to delete this apiary?",
     "success": "Apiary deleted successfully"
@@ -40,7 +46,11 @@
     "apiaryInformation": "Apiary Information",
     "locationMap": "Location Map",
     "apiaryLocation": "Apiary Location",
-    "noCoordinates": "No location coordinates available for this apiary"
+    "noCoordinates": "No location coordinates available for this apiary",
+    "notFoundDescription": "It may have been deleted, or it is no longer shared with you.",
+    "backToList": "Go to your apiaries",
+    "loadFailed": "Could not load this apiary",
+    "addLocation": "Add a location"
   },
   "seasons": {
     "title": "Seasons",
@@ -171,7 +181,16 @@
       "permissionLevel": "Permission Level",
       "viewerHint": "Can view all data but cannot make changes.",
       "editorHint": "Can create, edit, and delete hives, inspections, etc.",
-      "empty": "No active invite links. Create one to share this apiary."
+      "empty": "No active invite links. Create one to share this apiary.",
+      "copy": "Copy invite link",
+      "copyFailed": "Could not copy the link",
+      "createFailed": "Could not create the link. Try again.",
+      "loadFailed": "Could not load the invite links.",
+      "revoke": "Revoke link",
+      "revoking": "Revoking...",
+      "revokeTitle": "Revoke this invite link?",
+      "revokeDescription": "Nobody can join with this link any more. People who already joined keep their access.",
+      "revokeFailed": "Could not revoke the link. Try again."
     },
     "members": {
       "title": "Members",
@@ -179,7 +198,15 @@
       "pending": "Pending Requests ({{total}})",
       "active": "Active Members ({{total}})",
       "approve": "Approve",
-      "reject": "Reject"
+      "reject": "Reject",
+      "loadFailed": "Could not load the members.",
+      "updateFailed": "Could not update the member. Try again.",
+      "roleOf": "Permission level of {{name}}",
+      "remove": "Remove {{name}}",
+      "removing": "Removing...",
+      "removeTitle": "Remove this member?",
+      "removeDescription": "{{name}} will lose access to this apiary and its hives.",
+      "removeFailed": "Could not remove the member. Try again."
     }
   },
   "varroa": {

@@ -1,13 +1,14 @@
-import React from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PencilIcon, PlusCircle, TrashIcon } from 'lucide-react';
+import { toast } from 'sonner';
 
 import {
   ActionSidebarContainer,
   ActionSidebarGroup,
   DataOptionsSection,
   MenuItemButton,
+  MenuItemLink,
 } from '@/components/sidebar';
 import { RefreshButton } from '@/components/sidebar/refresh-button';
 import { DeleteConfirmDialog } from '@/components/common/delete-confirm-dialog';
@@ -18,38 +19,38 @@ import { useDeleteApiary } from '@/api/hooks/useApiaries';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
 
 interface ApiaryActionSidebarProps {
+  /** Left out on the apiary list, which has no single apiary to manage. */
   apiaryId?: string;
-  onRefreshData?: () => void;
+  onRefreshData: () => void;
 }
 
-export const ApiaryActionSidebar: React.FC<ApiaryActionSidebarProps> = ({
+export const ApiaryActionSidebar = ({
   apiaryId,
   onRefreshData,
-}) => {
+}: ApiaryActionSidebarProps) => {
   const { t } = useTranslation(['apiary', 'common']);
   const navigate = useNavigate();
-  const { canEdit } = useApiaryPermission(apiaryId);
+  const { canEdit, isOwner } = useApiaryPermission(apiaryId);
   const deleteApiary = useDeleteApiary();
 
   const deleteDialog = useDeleteDialog(
     () => {
       if (!apiaryId) throw new Error('Apiary ID is required');
-      return deleteApiary.mutateAsync(apiaryId);
+      return deleteApiary.mutateAsync(apiaryId, {
+        onError: () => toast.error(t('apiary:manage.deleteFailed')),
+      });
     },
     () => navigate('/apiaries'),
   );
 
   return (
     <ActionSidebarContainer>
-      <ActionSidebarGroup
-        title={t('common:actions.actions', { defaultValue: 'Actions' })}
-      >
+      <ActionSidebarGroup title={t('common:actions.actions')}>
         {canEdit && (
-          <MenuItemButton
-            icon={<PlusCircle className="h-4 w-4" />}
+          <MenuItemLink
+            icon={<PlusCircle />}
             label={t('apiary:create.button')}
-            onClick={() => navigate('/apiaries/create/')}
-            tooltip={t('apiary:create.button')}
+            to="/apiaries/create"
           />
         )}
         {canEdit && apiaryId && (
@@ -65,29 +66,20 @@ export const ApiaryActionSidebar: React.FC<ApiaryActionSidebarProps> = ({
       </ActionSidebarGroup>
 
       {canEdit && apiaryId && (
-        <ActionSidebarGroup
-          title={t('apiary:manage.title', { defaultValue: 'Manage Apiary' })}
-        >
-          <MenuItemButton
-            icon={<PencilIcon className="h-4 w-4" />}
-            label={t('apiary:edit.title', {
-              defaultValue: 'Edit Apiary',
-            })}
-            onClick={() => navigate(`/apiaries/${apiaryId}/edit`)}
-            tooltip={t('apiary:edit.title', {
-              defaultValue: 'Edit Apiary',
-            })}
+        <ActionSidebarGroup title={t('apiary:manage.title')}>
+          <MenuItemLink
+            icon={<PencilIcon />}
+            label={t('apiary:edit.title')}
+            to={`/apiaries/${apiaryId}/edit`}
           />
-          <MenuItemButton
-            icon={<TrashIcon className="h-4 w-4" />}
-            label={t('apiary:manage.deleteApiary', {
-              defaultValue: 'Delete Apiary',
-            })}
-            onClick={deleteDialog.open}
-            tooltip={t('apiary:manage.deleteApiary', {
-              defaultValue: 'Delete Apiary',
-            })}
-          />
+          {/* Editors can change a shared apiary; only its owner can delete it. */}
+          {isOwner && (
+            <MenuItemButton
+              icon={<TrashIcon />}
+              label={t('apiary:manage.deleteApiary')}
+              onClick={deleteDialog.open}
+            />
+          )}
         </ActionSidebarGroup>
       )}
 
@@ -98,13 +90,8 @@ export const ApiaryActionSidebar: React.FC<ApiaryActionSidebarProps> = ({
         onOpenChange={open => !open && deleteDialog.close()}
         onConfirm={deleteDialog.handleDelete}
         isPending={deleteDialog.isPending}
-        title={t('apiary:manage.deleteApiary', {
-          defaultValue: 'Delete Apiary',
-        })}
-        description={t('apiary:manage.deleteApiaryConfirmation', {
-          defaultValue:
-            'Are you sure you want to delete this apiary? All hives and associated data will be permanently deleted. This action cannot be undone.',
-        })}
+        title={t('apiary:manage.deleteApiary')}
+        description={t('apiary:manage.deleteApiaryConfirmation')}
       />
     </ActionSidebarContainer>
   );

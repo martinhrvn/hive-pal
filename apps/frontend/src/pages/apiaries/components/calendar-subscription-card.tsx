@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   useCalendarSubscription,
   useRegenerateCalendarSubscription,
@@ -32,7 +33,7 @@ export function CalendarSubscriptionCard({
   const [copied, setCopied] = useState(false);
   const { data: subscription, isLoading } = useCalendarSubscription(apiaryId);
   const regenerate = useRegenerateCalendarSubscription();
-  const { data: hives } = useHives();
+  const { data: hives } = useHives({ apiaryId });
   const toggleInspections = useToggleCalendarInspections();
 
   // Derive checkbox state: checked if any active hive has calendarEnabled !== false
@@ -48,12 +49,7 @@ export function CalendarSubscriptionCard({
       { apiaryId, enabled: !!checked },
       {
         onError: () => {
-          toast.error(
-            t(
-              'apiary:calendarSubscription.updateFailed',
-              'Failed to update calendar settings',
-            ),
-          );
+          toast.error(t('apiary:calendarSubscription.updateFailed'));
         },
       },
     );
@@ -99,14 +95,14 @@ export function CalendarSubscriptionCard({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5" />
+            <Calendar className="size-5" />
             {t('apiary:calendarSubscription.title')}
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-center py-4">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
+        <CardContent className="space-y-4" aria-busy="true">
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-8 w-64 max-w-full" />
+          <Skeleton className="h-4 w-56 max-w-full" />
         </CardContent>
       </Card>
     );
@@ -116,7 +112,7 @@ export function CalendarSubscriptionCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Calendar className="h-5 w-5" />
+          <Calendar className="size-5" />
           {t('apiary:calendarSubscription.title')}
         </CardTitle>
         <CardDescription>
@@ -126,6 +122,7 @@ export function CalendarSubscriptionCard({
       <CardContent className="space-y-4">
         <div className="flex gap-2">
           <Input
+            aria-label={t('apiary:calendarSubscription.title')}
             value={subscription?.subscriptionUrl || ''}
             readOnly
             className="font-mono text-xs"
@@ -134,19 +131,26 @@ export function CalendarSubscriptionCard({
             variant="outline"
             size="icon"
             onClick={handleCopy}
+            disabled={!subscription?.subscriptionUrl}
+            aria-label={t('apiary:calendarSubscription.copyUrl')}
             title={t('apiary:calendarSubscription.copyUrl')}
           >
             {copied ? (
-              <Check className="h-4 w-4" />
+              <Check className="size-4 text-success" />
             ) : (
-              <Copy className="h-4 w-4" />
+              <Copy className="size-4" />
             )}
           </Button>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={handleAddToCalendar}>
-            <Plus className="h-4 w-4 mr-2" />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleAddToCalendar}
+            disabled={!subscription?.subscriptionUrl}
+          >
+            <Plus className="size-4" />
             {t('apiary:calendarSubscription.addToCalendar')}
           </Button>
           <Button
@@ -156,29 +160,29 @@ export function CalendarSubscriptionCard({
             disabled={regenerate.isPending}
           >
             {regenerate.isPending ? (
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              <Loader2 className="size-4 animate-spin" />
             ) : (
-              <RefreshCw className="h-4 w-4 mr-2" />
+              <RefreshCw className="size-4" />
             )}
             {t('apiary:calendarSubscription.regenerateUrl')}
           </Button>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           <Checkbox
             id={`inspections-enabled-${apiaryId}`}
             checked={inspectionsEnabled}
-            onCheckedChange={checked => handleToggleInspections(checked === true)}
-            disabled={toggleInspections.isPending}
+            onCheckedChange={checked =>
+              handleToggleInspections(checked === true)
+            }
+            // Without active hives there is nothing to turn on or off.
+            disabled={toggleInspections.isPending || activeHives.length === 0}
           />
           <Label
             htmlFor={`inspections-enabled-${apiaryId}`}
             className="text-sm font-normal"
           >
-            {t(
-              'apiary:calendarSubscription.includeScheduledInspections',
-              'Include auto-generated inspections',
-            )}
+            {t('apiary:calendarSubscription.includeScheduledInspections')}
           </Label>
         </div>
 

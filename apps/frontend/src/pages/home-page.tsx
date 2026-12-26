@@ -12,12 +12,12 @@ import { ApiaryTimeline } from '@/components/apiary-timeline';
 import { DashboardSection } from '@/components/dashboard/dashboard-section';
 import { DashboardSkeleton } from '@/components/dashboard/dashboard-skeleton';
 import { EmptyState, IconBadge } from '@/components/dashboard/empty-state';
+import { LoadErrorState } from '@/components/dashboard/load-error-state';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   ArrowUpRight,
   Clock,
-  CloudOff,
   HomeIcon,
   MapPin,
   Plus,
@@ -151,28 +151,6 @@ const LocationNudge = ({ apiary }: { apiary: ApiaryResponse }) => {
         <X className="size-4" />
       </Button>
     </Card>
-  );
-};
-
-/** Shown when a request failed, so whether there is any data is unknown. */
-const LoadErrorState = ({
-  title,
-  onRetry,
-}: {
-  title: string;
-  onRetry: () => void;
-}) => {
-  const { t } = useTranslation(['onboarding', 'common']);
-  return (
-    <div role="alert">
-      <EmptyState
-        icon={<CloudOff />}
-        title={title}
-        description={t('empty.loadError.description')}
-      >
-        <Button onClick={onRetry}>{t('common:actions.tryAgain')}</Button>
-      </EmptyState>
-    </div>
   );
 };
 

@@ -35,7 +35,7 @@ test.describe('Apiaries', { tag: ['@core'] }, () => {
       await expect(detail.tab(tab)).toBeVisible();
     }
 
-    await detail.editApiaryButton.click();
+    await detail.editApiaryLink.click();
     await expect(page).toHaveURL(
       new RegExp(`/apiaries/${freshUser.apiaryId}/edit$`),
     );
