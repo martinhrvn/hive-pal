@@ -148,9 +148,7 @@ export class SplitService {
           // The daughter colony comes into existence at the split.
           installationDate: date,
           parentHiveId: source.id,
-          ...(source.settings != null
-            ? { settings: source.settings as Prisma.InputJsonValue }
-            : {}),
+          ...(source.settings != null ? { settings: source.settings } : {}),
           boxes: {
             create: [
               {

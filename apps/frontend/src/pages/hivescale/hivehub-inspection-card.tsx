@@ -5,7 +5,6 @@ import { Check, Pencil, Play, Square, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   useHiveScaleInspections,
-  useHiveScaleInspectionStatus,
   useStartHiveScaleInspection,
   useStopHiveScaleInspection,
   useUpdateHiveScaleInspection,
@@ -35,43 +34,14 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import {
+  canControlInspection,
+  formatInspectionTime,
+  useHiveHubInspectionStatus,
+} from './hivehub-inspection';
 import { hiveSlotName, type HiveMappingBySlot } from './hivehub-links';
 
-const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
-
-export const formatInspectionTime = (iso: string | null | undefined) =>
-  iso ? dateTimeFormat.format(new Date(iso)) : '—';
-
-export const canControlInspection = (device: HiveScaleDevice | undefined) =>
-  device?.role === 'owner' || device?.role === 'admin';
-
-/** Empty or missing hive list means the whole hub. */
-export const inspectionCoversSlot = (
-  inspection: HiveScaleInspection | null | undefined,
-  slot: number,
-) => !inspection?.hives?.length || inspection.hives.includes(slot);
-
-/**
- * Inspection status that polls faster while an inspection is open or waiting
- * for the hub: that is when the beekeeper is standing at the hive watching it.
- */
-export const useHiveHubInspectionStatus = (
-  deviceId: string | undefined,
-  options: { enabled?: boolean } = {},
-) => {
-  const [fast, setFast] = useState(false);
-  const status = useHiveScaleInspectionStatus(deviceId, {
-    enabled: options.enabled,
-    refetchInterval: fast ? 15000 : undefined,
-  });
-  const shouldBeFast = !!(status.data?.active || status.data?.pending);
-  if (shouldBeFast !== fast) setFast(shouldBeFast);
-  return status;
-};
 
 const sourceLabel = (t: TFunction, source: string) =>
   ['device', 'api', 'dashboard'].includes(source)
@@ -468,10 +438,12 @@ function InspectionRow({
   const end = inspection.ended_at ? new Date(inspection.ended_at) : null;
   const sameDay = end && start.toDateString() === end.toDateString();
   const span = end
-    ? `${dateTimeFormat.format(start)} – ${
-        sameDay ? timeFormat.format(end) : dateTimeFormat.format(end)
+    ? `${formatInspectionTime(inspection.started_at)} – ${
+        sameDay
+          ? timeFormat.format(end)
+          : formatInspectionTime(inspection.ended_at)
       }`
-    : `${dateTimeFormat.format(start)} – ${t('inspectionMode.history.ongoing')}`;
+    : `${formatInspectionTime(inspection.started_at)} – ${t('inspectionMode.history.ongoing')}`;
 
   return (
     <li className="rounded-md border px-3 py-2">

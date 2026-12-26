@@ -1,26 +1,6 @@
 import { HelpCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
-export interface FaqItem {
-  readonly question: string;
-  readonly answer: string;
-}
-
-/**
- * Builds an `FAQPage` schema.org node from the same items shown on the page.
- * Google requires FAQ structured data to match visible content, so the visible
- * `ToolFaq` and this JSON-LD must always be generated from one source.
- */
-export function buildFaqJsonLd(items: readonly FaqItem[]) {
-  return {
-    '@type': 'FAQPage',
-    mainEntity: items.map(item => ({
-      '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: { '@type': 'Answer', text: item.answer },
-    })),
-  };
-}
+import type { FaqItem } from './structured-data';
 
 interface ToolFaqProps {
   readonly title: string;

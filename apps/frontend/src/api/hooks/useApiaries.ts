@@ -43,18 +43,15 @@ export const useApiaries = (
     ...queryOptions,
   });
 
+  // Listed one by one on purpose: spreading the query subscribes every caller to
+  // all of its state, so they would re-render on each background refetch.
   return {
-    ...query,
     data: query.data?.apiaries,
     pendingMemberships: query.data?.pendingMemberships ?? 0,
-  };
-};
-
-export const useApiaryOptions = () => {
-  const { data, ...queryOptions } = useApiaries();
-  return {
-    ...queryOptions,
-    data: data?.map(apiary => ({ value: apiary.id, label: apiary.name })),
+    isPending: query.isPending,
+    isLoading: query.isLoading,
+    isLoadingError: query.isLoadingError,
+    refetch: query.refetch,
   };
 };
 

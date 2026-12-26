@@ -14,11 +14,12 @@ import {
   canControlInspection,
   inspectionCoversSlot,
   useHiveHubInspectionStatus,
-} from './hivehub-inspection-card';
-import { useHiveHubSlotsForHive, type HiveHubSlotRef } from './hivehub-links';
-
-export const hiveHubDeviceName = (device: HiveScaleDevice) =>
-  device.display_name?.trim() || device.device_id;
+} from './hivehub-inspection';
+import {
+  hiveHubDeviceName,
+  useHiveHubSlotsForHive,
+  type HiveHubSlotRef,
+} from './hivehub-links';
 
 /**
  * Start (scoped to one slot) / stop button for inspection mode. Stop always

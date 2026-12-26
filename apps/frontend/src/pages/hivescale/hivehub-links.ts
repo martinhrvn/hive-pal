@@ -76,6 +76,10 @@ export const clearStoredHiveMappings = (deviceId: string) => {
   }
 };
 
+/** Device display name, falling back to its id. */
+export const hiveHubDeviceName = (device: HiveScaleDevice) =>
+  device.display_name?.trim() || device.device_id;
+
 /** Hive names for a device: HiveHub first, legacy browser names as fallback. */
 export const deviceHiveNames = (
   device: HiveScaleDevice | undefined,

@@ -27,7 +27,7 @@ import {
   HiveScaleInsightStatus,
   useHiveScaleInsightsHistory,
 } from '@/api/hooks/useHiveScale';
-import { channelLabel, severityConfig } from './hivescale-insights-card';
+import { channelLabel, severityConfig } from './hivescale-insights';
 
 interface HiveScaleInsightsHistoryDialogProps {
   deviceId: string;
