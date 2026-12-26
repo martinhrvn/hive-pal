@@ -8,6 +8,7 @@ import { seasonListSchema } from '../seasons';
 import {
   otherQueenFateSchema,
   queenDispositionSchema,
+  splitQueenSourceSchema,
 } from '../actions/details.schema';
 
 // Schema for hive settings
@@ -167,10 +168,10 @@ export type HiveScore = z.infer<typeof hiveScoreSchema>;
 export type HiveFilter = z.infer<typeof hiveFilterSchema>;
 
 // ─── Colony split (Volksteilung / Ableger) ──────────────────────────────────
-// v1: a "normal Ableger" — move X brood frames from a source hive into a new
-// hive. The old queen either stays with the source (daughter queenless) or moves
-// to the new hive (source queenless). A follow-up reminder is created for the
-// queenless side. See docs/research/colony-split.
+// Move X frames from a source hive's brood boxes into one box of a new hive. The
+// old queen either stays with the source (daughter queenless) or moves to the
+// new hive (source queenless). The queenless side gets a follow-up reminder and,
+// when a cell or queen was added to it, a queen record.
 export const splitHiveSchema = z.object({
   date: z.iso.datetime(),
   newHiveName: z.string().min(1),
@@ -186,7 +187,17 @@ export const splitHiveSchema = z.object({
   // Only STAYED_WITH_SOURCE / MOVED_TO_NEW are offered in v1.
   queenDisposition: queenDispositionSchema,
   queenId: z.uuid().optional(), // optional; auto-resolved for MOVED_TO_NEW
-  // Days until the follow-up reminder for the queenless side (server default if omitted).
+  // How the queenless side gets its next queen.
+  queenSource: splitQueenSourceSchema.optional(),
+  // Details of the added queen; ignored unless queenSource adds one.
+  newQueen: z
+    .object({
+      cellCappedAt: z.iso.datetime().optional(), // QUEEN_CELL only
+      year: z.int().min(1900).max(2200).optional(), // MATED only
+    })
+    .optional(),
+  // Days until the follow-up reminder for the queenless side; 0 for none. The
+  // default depends on queenSource (SPLIT_FOLLOW_UP_DAYS).
   followUpDays: z.int().min(0).nullish(),
   notes: z.string().optional(),
 });

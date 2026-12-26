@@ -184,6 +184,30 @@ export const queenDispositionSchema = z.enum([
   'NEW_IS_QUEENLESS', // daughter starts queenless (mother keeps its queen)
 ]);
 
+// Where the queenless side of a split gets its next queen from.
+export const splitQueenSourceSchema = z.enum([
+  'RAISES_OWN', // emergency cells on the moved (or remaining) brood
+  'QUEEN_CELL', // a queen cell was added; recorded as a virgin queen
+  'VIRGIN', // a virgin queen was introduced
+  'MATED', // a mated queen was introduced
+  'UNDECIDED',
+]);
+
+/**
+ * Default days until the requeening check, per queen source: how long until
+ * the queen should be laying (or, for a mated one, accepted and laying).
+ */
+export const SPLIT_FOLLOW_UP_DAYS: Record<
+  z.infer<typeof splitQueenSourceSchema>,
+  number
+> = {
+  RAISES_OWN: 24,
+  QUEEN_CELL: 18,
+  VIRGIN: 14,
+  MATED: 7,
+  UNDECIDED: 24,
+};
+
 // Colony split (Ableger) details. A split is written as a matched PAIR of SPLIT
 // actions sharing a `splitId` (one on the source hive, one on the new hive).
 // `splitId`/`role`/`counterpartHiveId` are set by the backend and present on
@@ -195,6 +219,7 @@ export const splitActionDetailsSchema = z.object({
   counterpartHiveId: z.uuid().nullish(),
   framesMoved: z.int().min(0),
   queenDisposition: queenDispositionSchema,
+  queenSource: splitQueenSourceSchema.nullish(),
 });
 
 export const combineRoleSchema = z.enum(['SURVIVOR', 'ABSORBED']);
@@ -279,6 +304,7 @@ export type StatusChangeActionDetails = z.infer<
 >;
 export type SplitRole = z.infer<typeof splitRoleSchema>;
 export type QueenDisposition = z.infer<typeof queenDispositionSchema>;
+export type SplitQueenSource = z.infer<typeof splitQueenSourceSchema>;
 export type SplitActionDetails = z.infer<typeof splitActionDetailsSchema>;
 export type CombineRole = z.infer<typeof combineRoleSchema>;
 export type OtherQueenFate = z.infer<typeof otherQueenFateSchema>;

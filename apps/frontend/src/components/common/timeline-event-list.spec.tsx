@@ -94,3 +94,20 @@ test('opens the inspection when the notes are clicked', async ({
     .click({ force: true });
   await expect(page.getByTestId('opened-inspection')).not.toHaveText('');
 });
+
+for (const { role, queenDisposition, shown } of [
+  { role: 'NEW', queenDisposition: 'STAYED_WITH_SOURCE', shown: true },
+  { role: 'SOURCE', queenDisposition: 'STAYED_WITH_SOURCE', shown: false },
+  { role: 'NEW', queenDisposition: 'MOVED_TO_NEW', shown: false },
+  { role: 'SOURCE', queenDisposition: 'MOVED_TO_NEW', shown: true },
+]) {
+  test(`split entry (${role}, ${queenDisposition}) ${shown ? 'shows' : 'omits'} the new queen`, async ({
+    mount,
+  }) => {
+    const component = await mount(`${STORY}/Split`, { role, queenDisposition });
+    await expect(component).toContainText('Colony split');
+    await expect(component.getByText('New queen: Queen cell')).toHaveCount(
+      shown ? 1 : 0,
+    );
+  });
+}

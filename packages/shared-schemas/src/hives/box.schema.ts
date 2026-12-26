@@ -160,6 +160,21 @@ export function getCompatibleFrameSizes(
   });
 }
 
+type FrameSizedBox = {
+  frameSizeId?: string | null;
+  variant?: string | null;
+};
+
+/**
+ * Whether frames of one box fit the other. Boxes without a recorded size are
+ * given the benefit of the doubt.
+ */
+export function haveSameFrameSize(a: FrameSizedBox, b: FrameSizedBox): boolean {
+  if (a.frameSizeId && b.frameSizeId) return a.frameSizeId === b.frameSizeId;
+  if (a.variant && b.variant) return a.variant === b.variant;
+  return true;
+}
+
 export const boxTypeSchema = z.enum(BoxTypeEnum);
 export const boxVariantSchema = z.enum(BoxVariantEnum);
 

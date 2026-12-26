@@ -439,17 +439,20 @@ export const useSplitHive = () => {
       return response.data;
     },
     onSuccess: async (_data, variables) => {
-      // A split touches the source hive, creates a new hive, and adds timeline
-      // actions + a todo — refresh the affected caches broadly.
-      await queryClient.invalidateQueries({
-        queryKey: HIVES_KEYS.detail(variables.id),
-      });
-      await queryClient.invalidateQueries({ queryKey: HIVES_KEYS.lists() });
-      await queryClient.invalidateQueries({
-        queryKey: HIVES_KEYS.listsWithBoxes(),
-      });
-      await queryClient.invalidateQueries({ queryKey: ['actions'] });
-      await queryClient.invalidateQueries({ queryKey: ['todos'] });
+      // A split touches the source hive, creates a new hive, moves or adds
+      // queens, and adds timeline actions + a todo, so refresh broadly.
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: HIVES_KEYS.detail(variables.id),
+        }),
+        queryClient.invalidateQueries({ queryKey: HIVES_KEYS.lists() }),
+        queryClient.invalidateQueries({
+          queryKey: HIVES_KEYS.listsWithBoxes(),
+        }),
+        queryClient.invalidateQueries({ queryKey: ['actions'] }),
+        queryClient.invalidateQueries({ queryKey: ['todos'] }),
+        queryClient.invalidateQueries({ queryKey: ['queens'] }),
+      ]);
     },
     onError: (error, variables) => {
       logApiError(error, `/api/hives/${variables.id}/split`, 'POST');
@@ -476,13 +479,19 @@ export const useUndoSplit = () => {
         `/api/hives/${hiveId}/splits/${splitId}${force ? '?force=true' : ''}`,
       );
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: HIVES_KEYS.lists() });
-      await queryClient.invalidateQueries({
-        queryKey: HIVES_KEYS.listsWithBoxes(),
-      });
-      await queryClient.invalidateQueries({ queryKey: ['actions'] });
-      await queryClient.invalidateQueries({ queryKey: ['todos'] });
+    onSuccess: async (_data, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: HIVES_KEYS.detail(variables.hiveId),
+        }),
+        queryClient.invalidateQueries({ queryKey: HIVES_KEYS.lists() }),
+        queryClient.invalidateQueries({
+          queryKey: HIVES_KEYS.listsWithBoxes(),
+        }),
+        queryClient.invalidateQueries({ queryKey: ['actions'] }),
+        queryClient.invalidateQueries({ queryKey: ['todos'] }),
+        queryClient.invalidateQueries({ queryKey: ['queens'] }),
+      ]);
     },
     onError: (error, variables) => {
       logApiError(

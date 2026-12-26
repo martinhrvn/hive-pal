@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import {
+  ActionType,
   InspectionStatus,
+  type ActionResponse,
   type InspectionResponse,
   type QuickCheckResponse,
 } from 'shared-schemas';
@@ -68,12 +70,36 @@ const quickCheck: QuickCheckResponse = {
   updatedAt: '2026-05-02T10:00:00.000Z',
 };
 
+const splitAction = (
+  role: 'SOURCE' | 'NEW',
+  queenDisposition: 'STAYED_WITH_SOURCE' | 'MOVED_TO_NEW',
+): ActionResponse => ({
+  id: `split-${role}`,
+  hiveId: HIVE_ID,
+  inspectionId: null,
+  harvestId: null,
+  type: ActionType.SPLIT,
+  date: '2026-05-03T10:00:00.000Z',
+  details: {
+    type: ActionType.SPLIT,
+    role,
+    framesMoved: 3,
+    queenDisposition,
+    queenSource: 'QUEEN_CELL',
+  },
+});
+
 interface HarnessProps {
+  actions?: ActionResponse[];
   inspections?: InspectionResponse[];
   quickChecks?: QuickCheckResponse[];
 }
 
-const Harness = ({ inspections = [], quickChecks = [] }: HarnessProps) => {
+const Harness = ({
+  actions = [],
+  inspections = [],
+  quickChecks = [],
+}: HarnessProps) => {
   const [opened, setOpened] = useState('');
 
   return (
@@ -82,7 +108,7 @@ const Harness = ({ inspections = [], quickChecks = [] }: HarnessProps) => {
         <pre data-test="opened-inspection">{opened}</pre>
         <TimelineEventList
           inspections={inspections}
-          actions={[]}
+          actions={actions}
           quickChecks={quickChecks}
           handlers={{ onInspectionClick: ins => setOpened(ins.id) }}
         />
@@ -103,3 +129,12 @@ export const InspectionWithoutDetails = () => (
 
 /** A quick check tagged with one observation and one reminder. */
 export const QuickCheckWithTags = () => <Harness quickChecks={[quickCheck]} />;
+
+/** One side of a split where the old queen stayed or moved. */
+export const Split = ({
+  role,
+  queenDisposition,
+}: {
+  role: 'SOURCE' | 'NEW';
+  queenDisposition: 'STAYED_WITH_SOURCE' | 'MOVED_TO_NEW';
+}) => <Harness actions={[splitAction(role, queenDisposition)]} />;
