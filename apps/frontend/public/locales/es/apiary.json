@@ -34,7 +34,8 @@
       "hives": "Colmenas",
       "location": "Ubicación",
       "seasons": "Temporadas",
-      "sharing": "Compartir"
+      "sharing": "Compartir",
+      "varroa": "Varroa"
     },
     "apiaryInformation": "Información del colmenar",
     "locationMap": "Mapa de ubicación",
@@ -178,6 +179,45 @@
       "active": "Miembros activos ({{total}})",
       "approve": "Aprobar",
       "reject": "Rechazar"
+    }
+  },
+  "varroa": {
+    "title": "Alertas de varroa",
+    "description": "Se aplican a todas las colmenas de este colmenar. Deja un campo vacío para desactivar esa alerta.",
+    "off": "Desactivada",
+    "thresholdPercent": "Umbral de infestación (%)",
+    "thresholdPercentHint": "Avisa cuando un conteo con azúcar glas, lavado con alcohol o CO₂ alcanza este valor. El 3 % es un umbral habitual en verano.",
+    "thresholdPerDay": "Umbral de caída natural (ácaros/día)",
+    "thresholdPerDayHint": "Avisa cuando un conteo de caída natural alcanza este valor. Los umbrales varían a lo largo de la temporada; en verano es habitual usar unos 10 al día, y 5 en colonias jóvenes.",
+    "reminderDays": "Recordarme hacer un conteo después de (días)",
+    "reminderDaysHint": "Te avisa cuando una colmena lleva este tiempo sin conteos de varroa. Se pausa en las temporadas sin inspecciones.",
+    "saveSuccess": "Ajustes de alertas de varroa guardados",
+    "saveError": "No se han podido guardar los ajustes de alertas de varroa"
+  },
+  "varroaOverview": {
+    "title": "Resumen de varroa",
+    "description": "Último conteo de ácaros de cada colmena activa, con las más urgentes primero. La línea discontinua es tu umbral de tratamiento.",
+    "empty": "No hay conteos de varroa en el último año. Registra uno desde la página de una colmena, una inspección o «Añadir en lote».",
+    "loadError": "No se han podido cargar los conteos de varroa.",
+    "uncounted": "Sin conteos en el último año:",
+    "yearAverage_one": "Este año: {{value}} de media, {{count}} conteo",
+    "yearAverage_other": "Este año: {{value}} de media, {{count}} conteos",
+    "unit": {
+      "PERCENT": "% de infestación",
+      "MITES_PER_DAY": "ácaros/día"
+    },
+    "trend": {
+      "up": "En aumento",
+      "down": "En descenso",
+      "flat": "Estable"
+    },
+    "status": {
+      "high": "Por encima del umbral",
+      "watch": "Vigilar",
+      "low": "Baja",
+      "handled": "Tratada después",
+      "afterTreatment": "Caída tras el tratamiento",
+      "outdated": "Repetir el conteo"
     }
   }
 }
