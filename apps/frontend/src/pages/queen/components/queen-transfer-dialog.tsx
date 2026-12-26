@@ -77,7 +77,6 @@ const TransferForm = ({
     try {
       await recordTransfer({
         queenId: queen.id,
-        fromHiveId: queen.hiveId,
         data: {
           toHiveId,
           movedAt: movedAt.toISOString(),

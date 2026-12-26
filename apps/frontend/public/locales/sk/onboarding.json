@@ -28,12 +28,35 @@
     "action": "Prejsť na nástenku"
   },
   "empty": {
+    "loadError": {
+      "apiaries": "Vaše včelnice sa nepodarilo načítať",
+      "hives": "Vaše úle sa nepodarilo načítať",
+      "description": "Skontrolujte pripojenie a skúste to znova."
+    },
     "pendingApproval": {
       "title": "Čaká sa na schválenie",
       "description_one": "Požiadali ste o pripojenie k včelnici. Vlastník vašu žiadosť čoskoro posúdi.",
       "description_few": "Požiadali ste o pripojenie k {{count}} včelniciam. Vlastníci vaše žiadosti čoskoro posúdia.",
       "description_many": "Požiadali ste o pripojenie k {{count}} včelniciam. Vlastníci vaše žiadosti čoskoro posúdia.",
       "description_other": "Požiadali ste o pripojenie k {{count}} včelniciam. Vlastníci vaše žiadosti čoskoro posúdia."
+    },
+    "noApiary": {
+      "title": "Vytvorte svoju prvú včelnicu",
+      "description": "Včelnica je miesto, kde máte svoje úle. Začnite tým, že si ju vytvoríte.",
+      "action": "Vytvoriť včelnicu",
+      "guided": "Radšej so sprievodcom?"
+    },
+    "noHives": {
+      "title": "Zatiaľ žiadne úle",
+      "description": "Pridajte do tejto včelnice prvý úľ a začnite ho sledovať.",
+      "action": "Pridať prvý úľ",
+      "descriptionAll": "Pridajte úľ do niektorej zo svojich včelníc a začnite ho sledovať."
+    },
+    "noLocation": {
+      "title": "Pridajte polohu a sledujte počasie",
+      "description": "Nastavte polohu včelnice a získajte aktuálne počasie aj predpoveď.",
+      "action": "Pridať polohu",
+      "dismiss": "Zavrieť"
     }
   },
   "nudges": {

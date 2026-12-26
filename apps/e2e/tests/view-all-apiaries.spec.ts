@@ -135,7 +135,7 @@ test.describe('View all apiaries', () => {
     await expect(page.getByText(hiveB).first()).toBeVisible();
 
     // --- Dashboard groups hives under each apiary in view-all mode ---
-    await page.getByRole('button', { name: 'Dashboard' }).click();
+    await page.getByRole('link', { name: 'Dashboard' }).click();
     await expect(page.getByText(hiveA).first()).toBeVisible();
     await expect(page.getByText(hiveB).first()).toBeVisible();
     await expect(

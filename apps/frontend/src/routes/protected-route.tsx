@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from 'react-router';
+import { useIsRestoring } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { useReleaseNotesNotification } from '@/hooks/use-release-notes-notification.tsx';
@@ -8,6 +9,7 @@ import { useApiarySelectionSync } from '@/hooks/use-apiary';
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isLoggedIn, isLoading } = useAuth();
   const location = useLocation();
+  const isRestoringCache = useIsRestoring();
 
   // Initialize release notes notifications for logged-in users
   useReleaseNotesNotification();
@@ -32,6 +34,11 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     // For other paths, still redirect to login to preserve the intended destination
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
+
+  // Queries are pending but not "loading" while the persisted cache is read back,
+  // so pages would paint their empty states ("no apiary") for a moment. It only
+  // takes a few milliseconds: stay blank, then open with the cached data.
+  if (isRestoringCache) return null;
 
   return (
     <>

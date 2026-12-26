@@ -28,22 +28,29 @@ export function HiveCardSkeleton() {
 }
 
 /** Layout-shaped placeholder for the whole home page. */
-export function DashboardSkeleton() {
+export function DashboardSkeleton({
+  showHeader = true,
+}: Readonly<{
+  /** The all-apiaries view has no apiary header. */
+  showHeader?: boolean;
+}>) {
   return (
     <PageGrid>
       <MainContent>
         <div className="space-y-8" aria-busy="true">
-          <div className="overflow-hidden rounded-xl border bg-card">
-            <div className="space-y-4 p-6">
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-9 w-56" />
-              <div className="grid grid-cols-3 gap-4 pt-2">
-                <Skeleton className="h-14 w-full" />
-                <Skeleton className="h-14 w-full" />
-                <Skeleton className="h-14 w-full" />
+          {showHeader && (
+            <div className="overflow-hidden rounded-xl border bg-card">
+              <div className="space-y-4 p-6">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-9 w-56" />
+                <div className="grid grid-cols-3 gap-4 pt-2">
+                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full" />
+                </div>
               </div>
             </div>
-          </div>
+          )}
           <div className="space-y-3">
             <Skeleton className="h-5 w-20" />
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

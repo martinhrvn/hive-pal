@@ -107,7 +107,12 @@ export const useApiarySelectionSync = () => {
 };
 
 export const useApiary = () => {
-  const { data: apiaries } = useApiaries();
+  const {
+    data: apiaries,
+    isPending: apiariesPending,
+    isLoadingError,
+    refetch,
+  } = useApiaries();
   const {
     activeApiaryId,
     viewAllApiaries,
@@ -129,7 +134,16 @@ export const useApiary = () => {
     [apiaries, activeApiaryId],
   );
 
+  // Also pending for the moment between the list arriving and
+  // useApiarySelectionSync picking an apiary from it.
+  const isPending = apiariesPending || (!!apiaries?.length && !activeApiary);
+
   return {
+    /** No answer yet: show a placeholder, not a "no apiary" state. */
+    isPending,
+    /** The apiaries could not be loaded, so whether there are any is unknown. */
+    isLoadingError,
+    refetch,
     activeApiary,
     setActiveApiaryId,
     setViewAllApiaries,

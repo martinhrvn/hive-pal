@@ -1,6 +1,6 @@
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { ChevronRight, LayoutDashboard, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import {
   Collapsible,
@@ -17,99 +17,134 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { DashboardIcon } from '@radix-ui/react-icons';
+import { findActiveNavUrl } from '@/lib/active-nav-url';
 
-export function NavMain({
-  items,
-}: {
-  items: {
-    title: string;
-    url: string;
-    icon?: LucideIcon;
-    isActive?: boolean;
-    external?: boolean;
-    items?: {
-      title: string;
-      url: string;
-    }[];
-  }[];
-}) {
+export interface NavItem {
+  title: string;
+  url: string;
+  icon: LucideIcon;
+  external?: boolean;
+  /** Whether a group with sub-items starts expanded. */
+  defaultOpen?: boolean;
+  items?: { title: string; url: string }[];
+}
+
+function NavLinkItem({
+  item,
+  activeUrl,
+}: Readonly<{
+  item: NavItem;
+  activeUrl: string | undefined;
+}>) {
+  const { setOpenMobile } = useSidebar();
+  const isActive = item.url === activeUrl;
+  const content = (
+    <>
+      <item.icon />
+      <span>{item.title}</span>
+    </>
+  );
+
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild isActive={isActive} tooltip={item.title}>
+        {item.external ? (
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpenMobile(false)}
+          >
+            {content}
+          </a>
+        ) : (
+          <Link
+            to={item.url}
+            aria-current={isActive ? 'page' : undefined}
+            onClick={() => setOpenMobile(false)}
+          >
+            {content}
+          </Link>
+        )}
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
+
+function NavGroupItem({
+  item,
+  activeUrl,
+}: Readonly<{
+  item: NavItem;
+  activeUrl: string | undefined;
+}>) {
+  const { setOpenMobile } = useSidebar();
+
+  return (
+    <Collapsible
+      asChild
+      defaultOpen={item.defaultOpen}
+      className="group/collapsible"
+    >
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <SidebarMenuButton tooltip={item.title}>
+            <item.icon />
+            <span>{item.title}</span>
+            <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub>
+            {item.items?.map(subItem => {
+              const isActive = subItem.url === activeUrl;
+              return (
+                <SidebarMenuSubItem key={subItem.url}>
+                  <SidebarMenuSubButton asChild isActive={isActive}>
+                    <Link
+                      to={subItem.url}
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => setOpenMobile(false)}
+                    >
+                      <span>{subItem.title}</span>
+                    </Link>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              );
+            })}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
+  );
+}
+
+export function NavMain({ items }: Readonly<{ items: NavItem[] }>) {
   const { t } = useTranslation('common');
-  const navigate = useNavigate();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { pathname } = useLocation();
+  const activeUrl = findActiveNavUrl(pathname, [
+    '/',
+    ...items.flatMap(item => item.items ?? [item]).map(({ url }) => url),
+  ]);
 
-  const handleNav = (url: string, external?: boolean) => {
-    if (isMobile) setOpenMobile(false);
-    if (external) {
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } else {
-      navigate(url);
-    }
-  };
   return (
     <SidebarGroup>
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          onClick={() => handleNav('/')}
-          className="flex items-center cursor-pointer"
-        >
-          <DashboardIcon />
-          <span>{t('navigation.dashboard')}</span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
       <SidebarMenu>
-        {items.map(item => {
-          // If item has no sub-items, render as a simple menu item
-          if (!item.items || item.items.length === 0) {
-            return (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  onClick={() => handleNav(item.url, item.external)}
-                  className="flex items-center cursor-pointer"
-                >
-                  {item.icon && <item.icon />}
-                  <span>{item.title}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            );
-          }
-
-          // If item has sub-items, render as collapsible
-          return (
-            <Collapsible
-              key={item.title}
-              asChild
-              defaultOpen={item.isActive}
-              className="group/collapsible"
-            >
-              <SidebarMenuItem>
-                <CollapsibleTrigger asChild>
-                  <SidebarMenuButton tooltip={item.title}>
-                    {item.icon && <item.icon />}
-                    <span>{item.title}</span>
-                    <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                  </SidebarMenuButton>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <SidebarMenuSub>
-                    {item.items?.map(subItem => (
-                      <SidebarMenuSubItem key={subItem.title}>
-                        <SidebarMenuSubButton asChild>
-                          <Link
-                            to={subItem.url}
-                            onClick={() => setOpenMobile(false)}
-                          >
-                            <span>{subItem.title}</span>
-                          </Link>
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                    ))}
-                  </SidebarMenuSub>
-                </CollapsibleContent>
-              </SidebarMenuItem>
-            </Collapsible>
-          );
-        })}
+        <NavLinkItem
+          item={{
+            title: t('navigation.dashboard'),
+            url: '/',
+            icon: LayoutDashboard,
+          }}
+          activeUrl={activeUrl}
+        />
+        {items.map(item =>
+          item.items ? (
+            <NavGroupItem key={item.url} item={item} activeUrl={activeUrl} />
+          ) : (
+            <NavLinkItem key={item.url} item={item} activeUrl={activeUrl} />
+          ),
+        )}
       </SidebarMenu>
     </SidebarGroup>
   );

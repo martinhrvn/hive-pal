@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../client';
 import { logApiError } from '../errorLogger';
+import { sharedListStaleTime } from '../stale-time';
 import {
   CreateHive,
   CreateHiveResponse,
@@ -115,6 +116,7 @@ export const useHives = (
       }
     },
     enabled: !!scope && queryOptions?.enabled !== false,
+    staleTime: sharedListStaleTime,
     ...queryOptions,
   });
 };
@@ -150,6 +152,7 @@ export const useHivesWithBoxes = (
       return response.data;
     },
     enabled: !!scope && queryOptions?.enabled !== false,
+    staleTime: sharedListStaleTime,
     ...queryOptions,
   });
 };
@@ -193,9 +196,12 @@ export const useCreateHive = (callbacks?: { onSuccess: () => void }) => {
     onSuccess: async () => {
       callbacks?.onSuccess?.();
       // Invalidate hive lists to refresh data
-      await queryClient.invalidateQueries({
-        queryKey: HIVES_KEYS.lists(),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: HIVES_KEYS.lists() }),
+        queryClient.invalidateQueries({
+          queryKey: HIVES_KEYS.listsWithBoxes(),
+        }),
+      ]);
     },
     onError: error => {
       logApiError(error, '/api/hives', 'POST');
@@ -274,6 +280,7 @@ export const useDeleteHive = () => {
     onSuccess: async () => {
       // Remove from cache and invalidate lists
       queryClient.invalidateQueries({ queryKey: HIVES_KEYS.lists() });
+      queryClient.invalidateQueries({ queryKey: HIVES_KEYS.listsWithBoxes() });
     },
   });
 };
@@ -398,6 +405,9 @@ export const useUndoSplit = () => {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: HIVES_KEYS.lists() });
+      await queryClient.invalidateQueries({
+        queryKey: HIVES_KEYS.listsWithBoxes(),
+      });
       await queryClient.invalidateQueries({ queryKey: ['actions'] });
       await queryClient.invalidateQueries({ queryKey: ['todos'] });
     },

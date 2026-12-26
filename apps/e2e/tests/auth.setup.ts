@@ -9,7 +9,7 @@ setup('authenticate as admin', async ({ page }) => {
   await page.getByLabel('password').fill(process.env.ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Hive Pal' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible();
   await page.context().storageState({ path: adminFile });
 });
 

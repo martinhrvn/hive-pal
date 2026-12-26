@@ -9,6 +9,7 @@ import {
 } from 'shared-schemas';
 import type { UseQueryOptions } from '@tanstack/react-query';
 import { logApiError } from '../errorLogger';
+import { sharedListStaleTime } from '../stale-time';
 
 // Query keys
 const APIARIES_KEYS = {
@@ -38,6 +39,7 @@ export const useApiaries = (
         throw error;
       }
     },
+    staleTime: sharedListStaleTime,
     ...queryOptions,
   });
 

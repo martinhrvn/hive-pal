@@ -40,6 +40,11 @@
     }
   },
   "empty": {
+    "loadError": {
+      "apiaries": "Could not load your apiaries",
+      "hives": "Could not load your hives",
+      "description": "Check your connection and try again."
+    },
     "noApiary": {
       "title": "Create your first apiary",
       "description": "An apiary is a location where your hives are kept. Create one to get started.",

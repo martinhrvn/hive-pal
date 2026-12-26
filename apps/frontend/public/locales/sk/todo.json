@@ -4,7 +4,8 @@
     "caption": "Sledujte úlohy pre túto včelnicu.",
     "empty": "Zatiaľ žiadne úlohy.",
     "emptyOpen": "Žiadne otvorené úlohy. Výborná práca!",
-    "showCompleted": "Zobraziť dokončené"
+    "showCompleted": "Zobraziť dokončené",
+    "captionAll": "Sledujte úlohy pre všetky včelnice."
   },
   "quickAdd": {
     "placeholder": "Pridať úlohu…",

@@ -1,4 +1,11 @@
-import { Check, ChevronsUpDown, HomeIcon, Layers, Plus } from 'lucide-react';
+import {
+  Check,
+  ChevronsUpDown,
+  HomeIcon,
+  Layers,
+  Plus,
+  RefreshCw,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -7,7 +14,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -16,15 +22,95 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useApiary } from '@/hooks/use-apiary';
-import { useNavigate } from 'react-router';
+import { cn } from '@/lib/utils';
+import { Link } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiaryResponse } from 'shared-schemas';
 
+/** The two text lines of the switcher; hidden when the sidebar is collapsed. */
+function SwitcherText({
+  title,
+  subtitle,
+  muted = false,
+}: Readonly<{
+  title: React.ReactNode;
+  subtitle: React.ReactNode;
+  muted?: boolean;
+}>) {
+  return (
+    <div
+      className={cn(
+        'grid flex-1 text-left text-sm leading-tight',
+        muted && 'text-muted-foreground',
+      )}
+    >
+      <span className="truncate font-medium">{title}</span>
+      <span className="truncate text-xs">{subtitle}</span>
+    </div>
+  );
+}
+
+function ApiarySwitcherSkeleton() {
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton size="lg" className="pointer-events-none" asChild>
+          <div aria-busy="true" data-testid="apiary-switcher-skeleton">
+            <Skeleton className="size-8 shrink-0 rounded-lg bg-sidebar-accent" />
+            <div className="grid flex-1 gap-1.5">
+              <Skeleton className="h-3.5 w-28 bg-sidebar-accent" />
+              <Skeleton className="h-3 w-20 bg-sidebar-accent" />
+            </div>
+          </div>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
+function ApiarySwitcherError({ onRetry }: Readonly<{ onRetry: () => void }>) {
+  const { t } = useTranslation(['apiary', 'common']);
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton
+          size="lg"
+          onClick={onRetry}
+          tooltip={t('switcher.loadFailed')}
+          data-testid="apiary-switcher-retry"
+        >
+          <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+            <RefreshCw />
+          </div>
+          <SwitcherText
+            muted
+            title={t('switcher.loadFailed')}
+            subtitle={t('common:actions.tryAgain')}
+          />
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
 export function ApiarySwitcher() {
+  const { viewAllApiaries, isPending, isLoadingError, refetch } = useApiary();
+
+  // The all-apiaries view needs no data for its label.
+  if (!viewAllApiaries) {
+    if (isPending) return <ApiarySwitcherSkeleton />;
+    if (isLoadingError) {
+      return <ApiarySwitcherError onRetry={() => void refetch()} />;
+    }
+  }
+  return <ApiarySwitcherMenu />;
+}
+
+function ApiarySwitcherMenu() {
   const { t } = useTranslation('apiary');
-  const { isMobile } = useSidebar();
-  const navigate = useNavigate();
+  const { isMobile, setOpenMobile } = useSidebar();
   const {
     activeApiary,
     setActiveApiaryId,
@@ -51,6 +137,32 @@ export function ApiarySwitcher() {
   // Whether the trigger shows an "active" (filled) icon.
   const hasSelection = viewAllApiaries || !!activeApiary;
 
+  const triggerText = () => {
+    if (viewAllApiaries) {
+      return (
+        <SwitcherText
+          title={t('switcher.allApiaries')}
+          subtitle={t('switcher.allApiariesSubtitle')}
+        />
+      );
+    }
+    if (activeApiary) {
+      return (
+        <SwitcherText
+          title={activeApiary.name}
+          subtitle={activeApiary.location}
+        />
+      );
+    }
+    return (
+      <SwitcherText
+        muted
+        title={t('switcher.noApiarySelected')}
+        subtitle={t('switcher.selectOrCreate')}
+      />
+    );
+  };
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -66,36 +178,7 @@ export function ApiarySwitcher() {
               >
                 {viewAllApiaries ? <Layers /> : <HomeIcon />}
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                {viewAllApiaries ? (
-                  <>
-                    <span className="truncate font-medium">
-                      {t('switcher.allApiaries')}
-                    </span>
-                    <span className="truncate text-xs">
-                      {t('switcher.allApiariesSubtitle')}
-                    </span>
-                  </>
-                ) : activeApiary ? (
-                  <>
-                    <span className="truncate font-medium">
-                      {activeApiary.name}
-                    </span>
-                    <span className="truncate text-xs">
-                      {activeApiary.location}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span className="truncate font-medium text-muted-foreground">
-                      {t('switcher.noApiarySelected')}
-                    </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {t('switcher.selectOrCreate')}
-                    </span>
-                  </>
-                )}
-              </div>
+              {triggerText()}
               <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
@@ -121,7 +204,7 @@ export function ApiarySwitcher() {
               {viewAllApiaries && <Check className="ml-auto size-4" />}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {apiaries?.map((apiary, index) => (
+            {apiaries?.map(apiary => (
               <DropdownMenuItem
                 key={apiary.id}
                 onClick={() => handleSetActiveApiary(apiary)}
@@ -131,26 +214,21 @@ export function ApiarySwitcher() {
                   <HomeIcon className="size-4" />
                 </div>
                 {apiary.name}
-                {!viewAllApiaries && activeApiary?.id === apiary.id ? (
+                {!viewAllApiaries && activeApiary?.id === apiary.id && (
                   <Check className="ml-auto size-4" />
-                ) : (
-                  <DropdownMenuShortcut>{`⌘${index + 1}`}</DropdownMenuShortcut>
                 )}
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="gap-2 p-2"
-              onClick={() => {
-                navigate('/apiaries/create');
-              }}
-            >
-              <div className="bg-background flex size-6 items-center justify-center rounded-md border">
-                <Plus className="size-4" />
-              </div>
-              <div className="text-muted-foreground font-medium">
-                {t('switcher.addApiary')}
-              </div>
+            <DropdownMenuItem className="gap-2 p-2" asChild>
+              <Link to="/apiaries/create" onClick={() => setOpenMobile(false)}>
+                <div className="flex size-6 items-center justify-center rounded-md border bg-background">
+                  <Plus className="size-4" />
+                </div>
+                <span className="font-medium text-muted-foreground">
+                  {t('switcher.addApiary')}
+                </span>
+              </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

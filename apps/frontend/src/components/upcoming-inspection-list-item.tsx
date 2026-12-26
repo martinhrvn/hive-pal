@@ -21,7 +21,7 @@ interface UpcomingInspectionListItemProps {
 
 /**
  * Compact card row for a single upcoming inspection, shown in the apiary
- * header and inspection status summary widgets.
+ * header.
  */
 export const UpcomingInspectionListItem: React.FC<
   UpcomingInspectionListItemProps

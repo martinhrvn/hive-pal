@@ -35,15 +35,17 @@
     "frameSizes": "Rozmery rámikov",
     "media": "Médiá",
     "workerTokens": "Tokeny workerov",
-    "userAvatar": "avatar používateľa",
     "more": "Viac",
-    "viewProject": "Zobraziť projekt",
-    "shareProject": "Zdieľať projekt",
-    "deleteProject": "Vymazať projekt",
     "brand": "Hive Pal",
     "equipment": "Vybavenie",
     "files": "Súbory",
-    "lots": "Šarže"
+    "lots": "Šarže",
+    "broodTimeline": "Vývoj plodu",
+    "swarmManagement": "Riadenie rojenia",
+    "liebefelder": "Liebefeldská metóda",
+    "varroaManagement": "Kontrola klieštika",
+    "treatmentProducts": "Prípravky na ošetrenie",
+    "documentation": "Dokumentácia"
   },
   "actions": {
     "save": "Uložiť",
@@ -71,7 +73,6 @@
     "createNew": "Vytvoriť nové",
     "navigate": "Navigácia",
     "refreshData": "Obnoviť údaje",
-    "notifications": "Oznámenia",
     "newHive": "Nový úľ",
     "language": "Jazyk",
     "logout": "Odhlásiť sa",
@@ -388,7 +389,11 @@
     "actionCount_other": "{{count}} akcií",
     "inspectionOf": "Prehliadka úľa <hiveLink>{{hiveName}}</hiveLink>",
     "actionsList": "Akcie: {{types}}",
-    "actionOn": "{{type}} – <hiveLink>{{hiveName}}</hiveLink>"
+    "actionOn": "{{type}} – <hiveLink>{{hiveName}}</hiveLink>",
+    "title": "Kalendár",
+    "today": "Dnes",
+    "noEvents": "Žiadne udalosti",
+    "overdueInspections": "Prehliadky po termíne ({{overdueInspectionsSize}})"
   },
   "quickCheck": {
     "title": "Rýchla kontrola",
@@ -490,7 +495,9 @@
       "combineAbsorbed": "Spojenie včelstiev: pripojený k úľu",
       "varroaCount": "Počítanie klieštika: {{result}} ({{method}})",
       "varroaControl": "Zásah proti klieštikovi: {{summary}}"
-    }
+    },
+    "today": "Dnes",
+    "yesterday": "Včera"
   },
   "reports": {
     "title": "Reporty",
@@ -545,7 +552,8 @@
     "widget": {
       "title": "Štatistiky včelnice",
       "viewReports": "Zobraziť reporty",
-      "noApiary": "Vyberte včelnicu na zobrazenie štatistík"
+      "noApiary": "Vyberte včelnicu na zobrazenie štatistík",
+      "apiaryDetails": "Detail včelnice"
     },
     "feedingTotalsDescription": "Celkové množstvo skrmeného cukru na úľ (kg)",
     "honeyProductionDescription": "Celkové množstvo získaného medu na úľ (kg)",
@@ -1560,7 +1568,11 @@
     "count_many": "{{count}} fotografií",
     "count_other": "{{count}} fotografií",
     "lightboxTitle": "Fotografia",
-    "featurePhotoAlt": "Hlavná fotografia"
+    "featurePhotoAlt": "Hlavná fotografia",
+    "deleteTitle": "Vymazať fotografiu?",
+    "deleteDescription": "Túto akciu nie je možné vrátiť. Fotografia sa natrvalo vymaže.",
+    "deleted": "Fotografia bola vymazaná",
+    "deleteFailed": "Nepodarilo sa vymazať fotografiu"
   },
   "imageDisplay": {
     "label": "Obrázky: {{mode}}",
@@ -1839,5 +1851,19 @@
         "OTHER": "Opíšte zásah v poznámkach."
       }
     }
+  },
+  "document": {
+    "deleteTitle": "Vymazať dokument?",
+    "deleteDescription": "Túto akciu nie je možné vrátiť. Dokument sa natrvalo vymaže.",
+    "deleted": "Dokument bol vymazaný",
+    "deleteFailed": "Nepodarilo sa vymazať dokument"
+  },
+  "quickAdd": {
+    "title": "Pridať záznam",
+    "inspection": "Prehliadka",
+    "quickCheck": "Rýchla kontrola",
+    "action": "Akcia",
+    "photo": "Fotografia",
+    "document": "Dokument"
   }
 }

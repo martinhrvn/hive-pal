@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router';
+import type { ApiaryStatistics } from 'shared-schemas';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Metric, type MetricTone } from '@/components/common/metric';
 import { StatusPill } from '@/components/common/status-pill';
@@ -74,8 +75,54 @@ const MetricsSkeleton = () => (
   </div>
 );
 
-export const ApiaryHeader: React.FC = () => {
+/** Honey, health and feeding totals for the year so far. */
+const ApiaryMetrics: React.FC<Readonly<{ statistics: ApiaryStatistics }>> = ({
+  statistics,
+}) => {
   const { t, i18n } = useTranslation(['common', 'inspection']);
+  const numberFormat = useMemo(
+    () =>
+      new Intl.NumberFormat(i18n.language, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 1,
+      }),
+    [i18n.language],
+  );
+
+  const averageScore = statistics.healthScores.averageOverall;
+
+  return (
+    <div className="grid grid-cols-1 @lg/header:grid-cols-3 gap-3 @lg/header:gap-0 @lg/header:divide-x @lg/header:-mx-2">
+      <Metric
+        size="lg"
+        className="py-1 @lg/header:px-2"
+        label={t('reports.honeyProduction')}
+        value={numberFormat.format(statistics.honeyProduction.totalAmount)}
+        unit={statistics.honeyProduction.unit}
+        tone="honey"
+      />
+      <Metric
+        size="lg"
+        className="py-1 @lg/header:px-3"
+        label={t('reports.healthScores')}
+        value={averageScore ? numberFormat.format(averageScore) : '—'}
+        unit={averageScore ? t('inspection:units.outOfTen') : undefined}
+        icon={<ScoreLevelCue value={averageScore} className="self-center" />}
+        tone={getScoreTone(averageScore)}
+      />
+      <Metric
+        size="lg"
+        className="py-1 @lg/header:px-3"
+        label={t('reports.feedingTotals')}
+        value={numberFormat.format(statistics.feedingTotals.totalSugarKg)}
+        unit="kg"
+      />
+    </div>
+  );
+};
+
+export const ApiaryHeader: React.FC = () => {
+  const { t } = useTranslation(['common', 'inspection']);
   const activeApiaryId = useApiaryStore(state => state.activeApiaryId);
   const { data: statistics, isLoading: statsLoading } = useApiaryStatistics(
     activeApiaryId ?? undefined,
@@ -95,15 +142,6 @@ export const ApiaryHeader: React.FC = () => {
     useDueTodayInspections();
   const { data: upcomingInspections, isLoading: upcomingLoading } =
     useUpcomingInspections(5);
-
-  const numberFormat = useMemo(
-    () =>
-      new Intl.NumberFormat(i18n.language, {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 1,
-      }),
-    [i18n.language],
-  );
 
   const { hiveNameMap, activeHiveCount } = useMemo(() => {
     const names = new Map<string, string>();
@@ -183,8 +221,6 @@ export const ApiaryHeader: React.FC = () => {
     },
   );
 
-  const averageScore = statistics?.healthScores.averageOverall;
-
   return (
     <>
       <div className="@container/header">
@@ -221,9 +257,13 @@ export const ApiaryHeader: React.FC = () => {
             <div className="px-4 @sm/header:px-5 @lg/header:px-6 pt-3 min-w-0">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="inline-flex size-1.5 shrink-0 rounded-full bg-success ring-[3px] ring-success/15" />
-                <span className="font-overline text-muted-foreground truncate">
-                  {overline}
-                </span>
+                {hives ? (
+                  <span className="font-overline text-muted-foreground truncate">
+                    {overline}
+                  </span>
+                ) : (
+                  <Skeleton className="h-3 w-24" />
+                )}
               </div>
               <h2 className="mt-1.5 font-display text-2xl @sm/header:text-3xl @lg/header:text-4xl font-medium leading-[1.05] text-foreground break-words">
                 {apiary?.name ?? t('reports.widget.title')}
@@ -235,49 +275,7 @@ export const ApiaryHeader: React.FC = () => {
               {statsLoading ? (
                 <MetricsSkeleton />
               ) : (
-                statistics && (
-                  <div className="grid grid-cols-1 @lg/header:grid-cols-3 gap-3 @lg/header:gap-0 @lg/header:divide-x @lg/header:-mx-2">
-                    <Metric
-                      size="lg"
-                      className="py-1 @lg/header:px-2"
-                      label={t('reports.honeyProduction')}
-                      value={numberFormat.format(
-                        statistics.honeyProduction.totalAmount,
-                      )}
-                      unit={statistics.honeyProduction.unit}
-                      tone="honey"
-                    />
-                    <Metric
-                      size="lg"
-                      className="py-1 @lg/header:px-3"
-                      label={t('reports.healthScores')}
-                      value={
-                        averageScore ? numberFormat.format(averageScore) : '—'
-                      }
-                      unit={
-                        averageScore
-                          ? t('inspection:units.outOfTen')
-                          : undefined
-                      }
-                      icon={
-                        <ScoreLevelCue
-                          value={averageScore}
-                          className="self-center"
-                        />
-                      }
-                      tone={getScoreTone(averageScore)}
-                    />
-                    <Metric
-                      size="lg"
-                      className="py-1 @lg/header:px-3"
-                      label={t('reports.feedingTotals')}
-                      value={numberFormat.format(
-                        statistics.feedingTotals.totalSugarKg,
-                      )}
-                      unit="kg"
-                    />
-                  </div>
-                )
+                statistics && <ApiaryMetrics statistics={statistics} />
               )}
             </div>
 
