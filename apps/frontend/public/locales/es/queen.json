@@ -1,11 +1,224 @@
 {
   "table": {
-    "status": "Estado"
+    "status": "Estado",
+    "queen": "Reina",
+    "color": "Color",
+    "year": "Año",
+    "hive": "Colmena",
+    "installed": "Introducida",
+    "replaced": "Sustituida",
+    "noHive": "Sin colmena",
+    "details": "Detalles"
   },
   "fields": {
-    "name": "Nombre"
+    "name": "Nombre",
+    "hive": "Colmena",
+    "year": "Año",
+    "color": "Color",
+    "marking": "Marcaje",
+    "source": "Origen",
+    "status": "Estado",
+    "installationDate": "Fecha de introducción",
+    "replacedDate": "Fecha de sustitución (opcional)",
+    "installedOn": "Introducida el {{date}}",
+    "via": "vía {{source}}",
+    "breeder": "Criador",
+    "line": "Línea",
+    "mother": "Madre",
+    "matingType": "Fecundación",
+    "matingStation": "Estación de fecundación",
+    "matedAt": "Fecha de fecundación",
+    "installed": "Introducida",
+    "replaced": "Sustituida",
+    "notes": "Notas",
+    "cellCappedAt": "Realera operculada",
+    "emergedAt": "Nacida",
+    "expectedEmergence": "Nacimiento previsto",
+    "installedAt": "Fecha de introducción"
   },
   "status": {
-    "active": "Activa"
+    "active": "Activa",
+    "virgin": "Virgen",
+    "replaced": "Sustituida",
+    "dead": "Muerta",
+    "unknown": "Desconocida"
+  },
+  "title": "Reinas",
+  "singular": "Reina",
+  "plural": "Reinas",
+  "create": {
+    "title": "Nueva reina",
+    "button": "Crear reina",
+    "success": "Reina creada correctamente",
+    "error": "No se ha podido crear la reina"
+  },
+  "edit": {
+    "title": "Editar reina",
+    "button": "Guardar cambios",
+    "success": "Reina actualizada correctamente",
+    "error": "No se ha podido actualizar la reina"
+  },
+  "delete": {
+    "confirm": "¿Seguro que quieres eliminar esta reina?",
+    "success": "Reina eliminada correctamente",
+    "title": "¿Eliminar esta reina?",
+    "description": "Se eliminarán de forma permanente la reina y su historial de movimientos. Sus hijas se conservan, pero sin el vínculo con ella.",
+    "error": "No se ha podido eliminar la reina"
+  },
+  "colors": {
+    "blue": "Azul",
+    "green": "Verde",
+    "red": "Rojo",
+    "yellow": "Amarillo",
+    "purple": "Morado",
+    "indigo": "Índigo",
+    "pink": "Rosa",
+    "gray": "Gris",
+    "black": "Negro",
+    "white": "Blanco"
+  },
+  "actions": {
+    "transferQueen": "Trasladar reina",
+    "replaceQueen": "Sustituir reina",
+    "markAsDead": "Marcar como muerta",
+    "markAsLostMissing": "Marcar como perdida o no localizada",
+    "addQueen": "Añadir reina",
+    "editQueen": "Editar reina",
+    "viewDetails": "Ver detalles",
+    "manageQueen": "Gestionar reina",
+    "title": "Acciones de la reina",
+    "viewHive": "Ver colmena",
+    "deleteQueen": "Eliminar reina"
+  },
+  "form": {
+    "selectHive": "Selecciona una colmena",
+    "enterYear": "Introduce el año",
+    "selectColor": "Selecciona un color",
+    "enterMarking": "Introduce el marcaje de la reina",
+    "enterSource": "Introduce el origen de la reina",
+    "selectStatus": "Selecciona un estado",
+    "pickDate": "Elige una fecha",
+    "enterName": "Opcional, p. ej. Maya",
+    "enterBreeder": "Quién la crio",
+    "enterLine": "p. ej. Carnica Troiseck",
+    "selectMother": "Selecciona la reina madre",
+    "noMother": "Ninguna",
+    "selectMatingType": "Selecciona cómo se fecundó",
+    "enterMatingStation": "Nombre de la estación",
+    "enterNotes": "Temperamento, detalles del origen, todo lo que merezca la pena recordar",
+    "hiveLocked": "Para trasladarla a otra colmena, usa «Trasladar reina» en la página de la reina.",
+    "notInHive": "No está en ninguna colmena",
+    "notSet": "Sin especificar",
+    "estimateHint": "Basta con una estimación.",
+    "pickColor": "Elige un color"
+  },
+  "information": {
+    "noActiveQueen": "No se ha encontrado ninguna reina activa",
+    "hasActiveQueen": "Esta colmena ya tiene una reina activa. Si la sustituyes, la reina actual quedará marcada como sustituida."
+  },
+  "fallbackName": "Reina {{year}}",
+  "sections": {
+    "queen": "Reina",
+    "hive": "Colmena",
+    "origin": "Origen",
+    "mating": "Fecundación",
+    "dates": "Fechas",
+    "traits": "Características",
+    "notes": "Notas",
+    "details": "Detalles",
+    "lineage": "Linaje",
+    "movements": "Historial de movimientos"
+  },
+  "matingType": {
+    "OPEN": "Fecundación natural",
+    "INSTRUMENTAL": "Inseminación instrumental",
+    "MATING_STATION": "Estación de fecundación"
+  },
+  "traits": {
+    "gentleness": "Docilidad",
+    "hygiene": "Higiene",
+    "swarmResistance": "Resistencia a la enjambrazón",
+    "honeyProduction": "Producción de miel",
+    "hint": "1 es deficiente, 5 es excelente.",
+    "value": "{{value}} de 5",
+    "rate": "Valorar {{trait}} con {{value}} de 5",
+    "clear": "Borrar",
+    "clearLabel": "Borrar la valoración de {{trait}}",
+    "notRated": "Sin valorar"
+  },
+  "detail": {
+    "notInHive": "No está en ninguna colmena",
+    "notFound": {
+      "title": "Reina no encontrada",
+      "description": "Puede que se haya eliminado o que pertenezca a un colmenar al que ya no tienes acceso.",
+      "cta": "Volver a la lista de reinas"
+    },
+    "mother": "Madre",
+    "daughters": "Hijas",
+    "noDaughters": "Aún no hay hijas registradas.",
+    "addDaughter": "Añadir hija",
+    "noMovements": {
+      "title": "Aún no hay movimientos",
+      "description": "Los traslados entre colmenas aparecerán aquí."
+    },
+    "movement": {
+      "date": "Fecha",
+      "from": "Desde",
+      "direction": "Dirección",
+      "to": "Hacia",
+      "reason": "Motivo",
+      "none": "Ninguna",
+      "removed": "Retirada"
+    },
+    "approxDate": "hacia el {{date}}",
+    "overline": "Reina",
+    "installedOn": "Introducida · {{date}}"
+  },
+  "transfer": {
+    "title": "Trasladar reina",
+    "moveTo": "Trasladar a la colmena",
+    "currentlyIn": "Actualmente en {{hive}}",
+    "currentlyInApiary": "Actualmente en {{hive}} ({{apiary}})",
+    "selectDestination": "Selecciona la colmena de destino",
+    "removeFromHive": "Quitar de la colmena",
+    "date": "Fecha del traslado",
+    "reason": "Motivo (opcional)",
+    "reasonPlaceholder": "p. ej. división de la colmena, sustitución de la reina",
+    "notes": "Notas (opcional)",
+    "notesPlaceholder": "Notas adicionales",
+    "submit": "Trasladar reina",
+    "submitting": "Trasladando…",
+    "success": "Reina trasladada",
+    "error": "No se ha podido trasladar la reina"
+  },
+  "list": {
+    "statusFilter": "Estado",
+    "hiveFilter": "Colmena",
+    "allStatuses": "Todos los estados",
+    "allHives": "Todas las colmenas",
+    "empty": {
+      "title": "Aún no hay reinas",
+      "description": "Añade una reina para llevar un registro de su edad, su marcaje y su linaje.",
+      "cta": "Añadir tu primera reina"
+    },
+    "noMatches": {
+      "title": "Ninguna reina coincide con estos filtros",
+      "description": "Prueba con otro estado u otra colmena.",
+      "cta": "Borrar filtros"
+    },
+    "searchPlaceholder": "Buscar reinas…",
+    "noHiveHistory": "No hay historial de reinas para esta colmena."
+  },
+  "validation": {
+    "hiveRequired": "Selecciona una colmena",
+    "yearRange": "Introduce un año entre {{min}} y {{max}}"
+  },
+  "virgin": {
+    "days_one": "Virgen desde hace {{count}} día.",
+    "days_other": "Virgen desde hace {{count}} días.",
+    "checkForEggs": "Comprueba si hay huevos: ya debería estar poniendo.",
+    "emergesIn_one": "Se espera que nazca mañana ({{date}}).",
+    "emergesIn_other": "Se espera que nazca en {{count}} días ({{date}}).",
+    "expectLayingFrom": "Busca huevos a partir de {{date}} aproximadamente."
   }
 }
