@@ -1,1 +1,183 @@
-{}
+{
+  "title": "Colmenares",
+  "singular": "Colmenar",
+  "plural": "Colmenares",
+  "list": {
+    "title": "Lista de colmenares",
+    "caption": "Lista de todos tus colmenares",
+    "searchPlaceholder": "Buscar colmenares…",
+    "noApiaries": "No se han encontrado colmenares",
+    "emptyDescription": "Crea un colmenar para empezar a añadir colmenas.",
+    "noApiariesMatching": "No se han encontrado colmenares que coincidan con «{{searchTerm}}»",
+    "clearFilters": "Borrar filtros",
+    "sharedEdit": "Compartido · Edición",
+    "sharedView": "Compartido · Solo lectura"
+  },
+  "create": {
+    "title": "Crear colmenar",
+    "button": "Crear un nuevo colmenar",
+    "success": "Colmenar creado correctamente"
+  },
+  "edit": {
+    "title": "Editar colmenar",
+    "success": "Colmenar actualizado correctamente"
+  },
+  "delete": {
+    "confirm": "¿Seguro que quieres eliminar este colmenar?",
+    "success": "Colmenar eliminado correctamente"
+  },
+  "detail": {
+    "notFound": "Colmenar no encontrado",
+    "noLocationSpecified": "Ubicación no especificada",
+    "tabs": {
+      "overview": "Resumen",
+      "hives": "Colmenas",
+      "location": "Ubicación",
+      "seasons": "Temporadas",
+      "sharing": "Compartir"
+    },
+    "apiaryInformation": "Información del colmenar",
+    "locationMap": "Mapa de ubicación",
+    "apiaryLocation": "Ubicación del colmenar",
+    "noCoordinates": "No hay coordenadas de ubicación disponibles para este colmenar"
+  },
+  "seasons": {
+    "title": "Temporadas",
+    "description": "Configura los valores predeterminados para todo el año y las temporadas que los sustituyen. Las colmenas heredan esta planificación hasta que personalizan la suya.",
+    "emptyNotice": "Sin temporadas, las colmenas de este colmenar usan todo el año el intervalo de inspección de «Todo el año» y no tienen ningún objetivo de alimentación.",
+    "save": "Guardar temporadas",
+    "saving": "Guardando…",
+    "saveSuccess": "Temporadas del colmenar guardadas",
+    "saveError": "No se han podido guardar las temporadas del colmenar",
+    "validationError": "No se pueden guardar las temporadas: comprueba el solapamiento de fechas y los objetivos de alimentación.",
+    "applyToAll": "Aplicar a todas las colmenas",
+    "saveFirst": "Guarda primero las temporadas y luego aplícalas a las colmenas.",
+    "applySuccess_one": "Temporada aplicada a {{count}} colmena",
+    "applySuccess_other": "Temporadas aplicadas a {{count}} colmenas",
+    "applyError": "No se han podido aplicar las temporadas a las colmenas",
+    "applyConfirmTitle": "¿Aplicar las temporadas a todas las colmenas?",
+    "applyConfirmDescription": "Esto sustituye, en todas las colmenas de este colmenar, sus temporadas propias y su intervalo de inspección de «Todo el año», incluidos los ajustes anteriores de alimentación de otoño.",
+    "applyConfirm": "Aplicar a todas las colmenas",
+    "applying": "Aplicando…",
+    "scheduleTitle": "Planificación",
+    "yearRound": {
+      "title": "Todo el año",
+      "description": "Se aplica a todos los días que no cubre ninguna temporada.",
+      "inspectionInterval": "Intervalo de inspección (días)",
+      "inspectionIntervalPlaceholder": "El de cada colmena",
+      "inspectionIntervalHint": "Déjalo vacío para que cada colmena mantenga su propio intervalo."
+    }
+  },
+  "fields": {
+    "name": "Nombre",
+    "location": "Ubicación",
+    "locationDescription": "Descripción de la ubicación",
+    "coordinates": "Coordenadas",
+    "hivesCount": "Número de colmenas",
+    "latitude": "Latitud",
+    "longitude": "Longitud",
+    "notSpecified": "Sin especificar",
+    "noLocation": "Sin ubicación",
+    "noCoordinates": "Sin coordenadas"
+  },
+  "actions": {
+    "details": "Detalles",
+    "refreshData": "Actualizar datos",
+    "exportCSV": "Exportar a CSV",
+    "print": "Imprimir lista de colmenares",
+    "share": "Compartir lista de colmenares",
+    "dataOptions": "Opciones de datos"
+  },
+  "messages": {
+    "exportComingSoon": "La función de exportación estará disponible pronto",
+    "shareComingSoon": "La función para compartir estará disponible pronto"
+  },
+  "switcher": {
+    "teams": "Equipos",
+    "addApiary": "Añadir colmenar",
+    "noApiarySelected": "Ningún colmenar seleccionado",
+    "selectOrCreate": "Selecciona o crea un colmenar",
+    "allApiaries": "Todos los colmenares",
+    "allApiariesSubtitle": "Se muestran todos los colmenares"
+  },
+  "map": {
+    "selectLocation": "Seleccionar ubicación del colmenar",
+    "selectedLocation": "Ubicación seleccionada",
+    "apiaryLocation": "Ubicación del colmenar"
+  },
+  "calendarSubscription": {
+    "title": "Suscripción al calendario",
+    "description": "Suscríbete a la planificación de inspecciones de este colmenar en tu aplicación de calendario",
+    "addToCalendar": "Añadir al calendario",
+    "regenerateUrl": "Regenerar URL",
+    "regenerated": "URL de suscripción regenerada",
+    "regenerateFailed": "No se ha podido regenerar la URL de suscripción",
+    "copied": "URL de suscripción copiada al portapapeles",
+    "copyFailed": "No se ha podido copiar al portapapeles",
+    "readOnlyNote": "Esta URL proporciona acceso de solo lectura a tu planificación de inspecciones. Al regenerar la URL, la anterior dejará de ser válida.",
+    "copyUrl": "Copiar URL",
+    "includeScheduledInspections": "Incluir inspecciones generadas automáticamente",
+    "updateFailed": "No se han podido actualizar los ajustes del calendario"
+  },
+  "form": {
+    "namePlaceholder": "Nombre del colmenar",
+    "locationPlaceholder": "Descripción de la ubicación",
+    "inspectionType": {
+      "label": "Tipo de inspección",
+      "placeholder": "Selecciona el tipo de inspección",
+      "dataDriven": "Basado en datos",
+      "subjective": "Subjetivo",
+      "description": "El tipo basado en datos usa el conteo de cuadros y una puntuación automática. El subjetivo usa valoraciones cualitativas de 0 a 10."
+    }
+  },
+  "roles": {
+    "EDITOR": "Acceso completo",
+    "VIEWER": "Solo lectura"
+  },
+  "join": {
+    "goToDashboard": "Ir al panel",
+    "notFound": {
+      "title": "Invitación no encontrada",
+      "description": "Este enlace de invitación puede haber sido revocado o no ser válido."
+    },
+    "expired": {
+      "title": "Invitación caducada",
+      "description": "Este enlace de invitación ha caducado. Pide uno nuevo al propietario del colmenar."
+    },
+    "alreadyMember": {
+      "title": "Ya eres miembro",
+      "description": "Ya tienes acceso a <strong>{{apiaryName}}</strong>."
+    },
+    "requested": {
+      "title": "¡Solicitud enviada!",
+      "description": "Tu solicitud para unirte a <strong>{{apiaryName}}</strong> se ha enviado. El propietario la revisará en breve."
+    },
+    "title": "Únete a {{apiaryName}}",
+    "invited": "Te han invitado a unirte a este colmenar con el nivel de permiso <badge>{{role}}</badge>.",
+    "signInPrompt": "Inicia sesión o crea una cuenta para continuar.",
+    "signIn": "Iniciar sesión",
+    "createAccount": "Crear cuenta",
+    "requesting": "Enviando la solicitud…",
+    "requestToJoin": "Solicitar unirse",
+    "joinFailed": "Algo ha fallado al unirte. Inténtalo de nuevo."
+  },
+  "sharing": {
+    "inviteLinks": {
+      "title": "Enlaces de invitación",
+      "createLink": "Crear enlace",
+      "dialogTitle": "Crear enlace de invitación",
+      "permissionLevel": "Nivel de permiso",
+      "viewerHint": "Puede ver todos los datos, pero no hacer cambios.",
+      "editorHint": "Puede crear, editar y eliminar colmenas, inspecciones, etc.",
+      "empty": "No hay enlaces de invitación activos. Crea uno para compartir este colmenar."
+    },
+    "members": {
+      "title": "Miembros",
+      "empty": "Aún no hay miembros. Comparte un enlace de invitación para empezar.",
+      "pending": "Solicitudes pendientes ({{total}})",
+      "active": "Miembros activos ({{total}})",
+      "approve": "Aprobar",
+      "reject": "Rechazar"
+    }
+  }
+}
