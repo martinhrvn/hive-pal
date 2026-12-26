@@ -1,1 +1,22 @@
-{}
+{
+  "actions": {
+    "details": "Detalles",
+    "refreshData": "Actualizar datos",
+    "exportCSV": "Exportar a CSV",
+    "dataOptions": "Opciones de datos",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "view": "Ver",
+    "scheduleInspection": "Programar inspección"
+  },
+  "messages": {
+    "exportComingSoon": "La función de exportación estará disponible pronto",
+    "shareComingSoon": "La función para compartir estará disponible pronto"
+  },
+  "status": {
+    "completed": "Completada"
+  },
+  "timeline": {
+    "cancelled": "Cancelada"
+  }
+}
