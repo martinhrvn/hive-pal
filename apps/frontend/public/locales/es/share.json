@@ -1,1 +1,98 @@
-{}
+{
+  "dialog": {
+    "title": "Compartir",
+    "description": "Comparte tus resultados apícolas con otras personas.",
+    "previewAlt": "Vista previa para compartir",
+    "share": "Compartir",
+    "facebook": "Facebook",
+    "twitter": "X / Twitter",
+    "image": "Imagen",
+    "instagramHint": "Para Instagram, descarga la imagen y compártela desde tu galería.",
+    "revoke": "Revocar enlace",
+    "nativeShareTitle": "¡Mira mis resultados apícolas!",
+    "tweetText": "¡Mira mis resultados apícolas en Hive Pal!",
+    "toast": {
+      "linkCopied": "Enlace copiado al portapapeles",
+      "copyFailed": "No se ha podido copiar el enlace",
+      "shareFailed": "No se ha podido compartir",
+      "imageDownloaded": "Imagen descargada",
+      "downloadFailed": "No se ha podido descargar la imagen",
+      "revoked": "Enlace para compartir revocado",
+      "revokeFailed": "No se ha podido revocar el enlace para compartir",
+      "createFailed": "No se ha podido crear el enlace para compartir"
+    },
+    "link": "Enlace para compartir",
+    "copyLink": "Copiar enlace"
+  },
+  "prompt": {
+    "harvest": {
+      "title": "¡Cosecha guardada!",
+      "description": "¿Quieres compartir los resultados de tu cosecha con amigos y otros apicultores?"
+    },
+    "inspection": {
+      "title": "¡Inspección guardada!",
+      "description": "¿Quieres compartir los resultados de tu inspección con amigos y otros apicultores?"
+    },
+    "dontShowAgain": "No volver a mostrar esto",
+    "skip": "Omitir",
+    "share": "Compartir",
+    "creating": "Creando…"
+  },
+  "shared": {
+    "brand": "Hive Pal",
+    "pageTitle": "{{title}} - Hive Pal",
+    "signUpFree": "Registrarse gratis",
+    "notFound": {
+      "title": "Enlace para compartir no encontrado",
+      "description": "Es posible que este enlace haya caducado o se haya revocado.",
+      "signUp": "Registrarse en Hive Pal"
+    },
+    "og": {
+      "harvestTitle": "Cosecha: {{amount}}",
+      "inspectionTitle": "Inspección de la colmena: {{hiveName}}"
+    },
+    "cta": {
+      "title": "Empieza a gestionar tus propias colmenas",
+      "description": "Lleva el control de las inspecciones, las cosechas y mucho más con Hive Pal."
+    },
+    "harvest": {
+      "title": "Cosecha",
+      "date": "Fecha",
+      "apiary": "Colmenar",
+      "totalWeight": "Peso total",
+      "inProgress": "En curso",
+      "hives": "Colmenas",
+      "breakdown": "Desglose por colmena",
+      "frames_one": "{{count}} cuadro",
+      "frames_other": "{{count}} cuadros"
+    },
+    "inspection": {
+      "title": "Inspección: {{hiveName}}",
+      "date": "Fecha",
+      "temperature": "Temperatura",
+      "weather": "Tiempo",
+      "observations": "Observaciones",
+      "notes": "Notas",
+      "yes": "Sí",
+      "no": "No"
+    }
+  },
+  "lot": {
+    "title": "Lote de miel {{number}}",
+    "pageTitle": "Lote de miel",
+    "producer": "Productor",
+    "honeyType": "Tipo de miel",
+    "bottledAt": "Fecha de envasado",
+    "bestBefore": "Consumo preferente",
+    "harvest": "Cosecha del {{date}}",
+    "moisture": "Humedad",
+    "notFound": {
+      "title": "Este lote no está disponible",
+      "description": "Puede que el enlace sea incorrecto o que el apicultor haya puesto el lote como privado."
+    },
+    "loadFailed": {
+      "title": "No se ha podido cargar el lote",
+      "description": "Comprueba tu conexión e inténtalo de nuevo."
+    }
+  }
+}
