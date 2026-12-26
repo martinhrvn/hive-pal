@@ -72,3 +72,25 @@ test('labels quick check tags like the inspection form does', async ({
   await expect(component.getByText('Varroa Mites Present')).toBeVisible();
   await expect(component.getByText('Low Stores')).toBeVisible();
 });
+
+test('opens the inspection from the keyboard', async ({ mount, page }) => {
+  const component = await mount(WITH_DETAILS);
+
+  await component.getByRole('button', { name: 'Inspection' }).press('Enter');
+  await expect(page.getByTestId('opened-inspection')).toHaveText(
+    '22222222-2222-4222-8222-222222222222',
+  );
+});
+
+test('opens the inspection when the notes are clicked', async ({
+  mount,
+  page,
+}) => {
+  const component = await mount(WITH_DETAILS);
+
+  // The title button covers the row, so the click lands on it, not on the text.
+  await component
+    .getByText('Colony is building up fast')
+    .click({ force: true });
+  await expect(page.getByTestId('opened-inspection')).not.toHaveText('');
+});

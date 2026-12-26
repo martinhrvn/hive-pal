@@ -221,9 +221,13 @@ export const ApiaryHeader: React.FC = () => {
             <div className="px-4 @sm/header:px-5 @lg/header:px-6 pt-3 min-w-0">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="inline-flex size-1.5 shrink-0 rounded-full bg-success ring-[3px] ring-success/15" />
-                <span className="font-overline text-muted-foreground truncate">
-                  {overline}
-                </span>
+                {hives ? (
+                  <span className="font-overline text-muted-foreground truncate">
+                    {overline}
+                  </span>
+                ) : (
+                  <Skeleton className="h-3 w-24" />
+                )}
               </div>
               <h2 className="mt-1.5 font-display text-2xl @sm/header:text-3xl @lg/header:text-4xl font-medium leading-[1.05] text-foreground break-words">
                 {apiary?.name ?? t('reports.widget.title')}

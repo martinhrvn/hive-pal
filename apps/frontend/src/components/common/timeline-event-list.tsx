@@ -325,12 +325,32 @@ const pillIconClass = (active: boolean) =>
 // Revealed on row hover / keyboard focus; always visible on touch screens,
 // which have no hover.
 const rowActionClass =
-  'size-6 text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+  'relative z-10 size-6 text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
 
-// Row click is a mouse shortcut only: each row's own Edit button / Open
-// inspection link is the keyboard path, so the row is not made a button
-// (that would nest those controls inside one).
-const clickableRowClass = 'cursor-pointer';
+/**
+ * The row's title. When the row can be opened this is a button stretched over
+ * the whole (`relative`) row, so mouse and keyboard share one target. Other
+ * controls in the row must sit above it with `relative z-10`.
+ */
+const RowTitle: React.FC<{
+  onOpen?: () => void;
+  className?: string;
+  children: React.ReactNode;
+}> = ({ onOpen, className, children }) =>
+  onOpen ? (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={cn(
+        'cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring',
+        className,
+      )}
+    >
+      {children}
+    </button>
+  ) : (
+    <span className={className}>{children}</span>
+  );
 
 // Label when an action has no (matching) details, e.g. legacy records.
 const FALLBACK_ACTION_LABEL_KEYS: Partial<Record<ActionType, string>> = {
@@ -560,6 +580,67 @@ const rangeStartDate = (range: DateRangeFilter): Date | null => {
   return range === 'all' ? null : subMonths(new Date(), months[range]);
 };
 
+type TimelineSources = Pick<
+  TimelineEventListProps,
+  'inspections' | 'actions' | 'quickChecks' | 'photos' | 'documents'
+>;
+
+// Parse each date once; filtering, sorting and grouping reuse the timestamp.
+const toEvents = (
+  type: TimelineEvent['type'],
+  items: TimelineEvent['data'][] = [],
+): DecoratedEvent[] =>
+  items.map(data => ({
+    id: `${type}-${data.id}`,
+    date: data.date,
+    type,
+    data,
+    timestamp: new Date(data.date).getTime(),
+    isOverdue: false,
+  }));
+
+const toInspectionEvents = (inspections: InspectionResponse[]) => {
+  const now = Date.now();
+  return toEvents('inspection', inspections).map((event, index) => ({
+    ...event,
+    isOverdue:
+      inspections[index].status === InspectionStatus.SCHEDULED &&
+      event.timestamp < now,
+  }));
+};
+
+const buildTimelineEvents = (
+  { inspections, actions, quickChecks, photos, documents }: TimelineSources,
+  filter: { type: EventTypeFilter; dateRange: DateRangeFilter; hiveId: string },
+): DecoratedEvent[] => {
+  const shows = (type: EventTypeFilter) =>
+    filter.type === 'all' || filter.type === type;
+  const startTime = rangeStartDate(filter.dateRange)?.getTime() ?? -Infinity;
+  const matchesHive = ({ data }: DecoratedEvent) =>
+    filter.hiveId === 'all' ||
+    ('hiveId' in data && data.hiveId === filter.hiveId);
+
+  return (
+    [
+      shows('inspections') ? toInspectionEvents(inspections) : [],
+      toEvents(
+        'action',
+        actions.filter(({ type }) => matchesActionFilter(filter.type, type)),
+      ),
+      shows('quick-checks') ? toEvents('quick-check', quickChecks) : [],
+      shows('photos') ? toEvents('photo', photos) : [],
+      shows('documents') ? toEvents('document', documents) : [],
+    ]
+      .flat()
+      .filter(event => event.timestamp >= startTime && matchesHive(event))
+      // Overdue inspections first, then newest first.
+      .sort((a, b) => {
+        if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
+        return b.timestamp - a.timestamp;
+      })
+  );
+};
+
 const HiveBadge: React.FC<{ data: TimelineEvent['data'] }> = ({ data }) => {
   const { getHiveName } = useTimelineRow();
   const hiveId = 'hiveId' in data ? (data.hiveId as string) : undefined;
@@ -592,8 +673,7 @@ const CombineCounterpartLink: React.FC<{ action: ActionResponse }> = ({
   return (
     <Link
       to={`/hives/${counterpartId}`}
-      onClick={e => e.stopPropagation()}
-      className="ml-1 font-medium underline-offset-2 hover:underline"
+      className="relative z-10 ml-1 font-medium underline-offset-2 hover:underline"
     >
       {name}
     </Link>
@@ -608,10 +688,7 @@ const DeleteRowButton: React.FC<{ onDelete: () => void }> = ({ onDelete }) => {
       size="icon"
       aria-label={t('actions.delete')}
       className={cn(rowActionClass, 'hover:text-destructive')}
-      onClick={e => {
-        e.stopPropagation();
-        onDelete();
-      }}
+      onClick={onDelete}
     >
       <Trash2 className="size-3" />
     </Button>
@@ -626,7 +703,6 @@ const InspectionEntry: React.FC<{ event: DecoratedEvent }> = ({ event }) => {
   const isScheduled = inspection.status === InspectionStatus.SCHEDULED;
   const isCancelled = inspection.status === InspectionStatus.CANCELLED;
   const { isOverdue } = event;
-  const clickable = !!onInspectionClick && !isScheduled;
   const [expanded, setExpanded] = useState(false);
   const expandable = !isCancelled && hasInspectionDetails(inspection);
   const toggleLabel = expanded
@@ -637,13 +713,11 @@ const InspectionEntry: React.FC<{ event: DecoratedEvent }> = ({ event }) => {
     <>
       <div
         className={cn(
-          'rounded-md -mx-2 px-2 py-1.5 transition-colors',
-          clickable && clickableRowClass,
+          'relative rounded-md -mx-2 px-2 py-1.5 transition-colors',
           isOverdue
             ? 'bg-destructive/5 hover:bg-destructive/10 ring-1 ring-inset ring-destructive/20'
             : !isScheduled && 'hover:bg-accent/70',
         )}
-        onClick={clickable ? () => onInspectionClick(inspection) : undefined}
       >
         <div className="flex items-start justify-between gap-1.5">
           <div className="flex-1 min-w-0">
@@ -658,13 +732,20 @@ const InspectionEntry: React.FC<{ event: DecoratedEvent }> = ({ event }) => {
                   )}
                 />
               )}
-              <span className="font-medium text-sm text-foreground">
+              <RowTitle
+                onOpen={
+                  onInspectionClick && !isScheduled
+                    ? () => onInspectionClick(inspection)
+                    : undefined
+                }
+                className="font-medium text-sm text-foreground"
+              >
                 {isScheduled
                   ? t('common:timeline.inspectHive', {
                       hiveName: getHiveName?.(inspection.hiveId) ?? '',
                     })
                   : t('common:timeline.inspection')}
-              </span>
+              </RowTitle>
               {!isScheduled && <HiveBadge data={inspection} />}
               {isOverdue && (
                 <StatusPill tone="danger" size="sm">
@@ -734,15 +815,12 @@ const InspectionEntry: React.FC<{ event: DecoratedEvent }> = ({ event }) => {
             <Button
               variant="ghost"
               size="icon"
-              className="size-7 shrink-0 opacity-60 hover:opacity-100"
+              className="relative z-10 size-7 shrink-0 opacity-60 hover:opacity-100"
               title={toggleLabel}
               aria-label={toggleLabel}
               aria-expanded={expanded}
               aria-controls={`inspection-details-${inspection.id}`}
-              onClick={e => {
-                e.stopPropagation();
-                setExpanded(prev => !prev);
-              }}
+              onClick={() => setExpanded(prev => !prev)}
             >
               <ChevronDownIcon
                 className={cn(
@@ -760,7 +838,6 @@ const InspectionEntry: React.FC<{ event: DecoratedEvent }> = ({ event }) => {
                   variant="ghost"
                   size="icon"
                   className="size-7 shrink-0 opacity-60 hover:opacity-100"
-                  onClick={e => e.stopPropagation()}
                 >
                   <MoreVertical className="size-4" />
                   <span className="sr-only">
@@ -769,21 +846,11 @@ const InspectionEntry: React.FC<{ event: DecoratedEvent }> = ({ event }) => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuItem
-                  onClick={e => {
-                    e.stopPropagation();
-                    onDoInspection(inspection);
-                  }}
-                >
+                <DropdownMenuItem onClick={() => onDoInspection(inspection)}>
                   <CheckCircle className="size-4 mr-2" />
                   {t('common:timeline.doInspection')}
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={e => {
-                    e.stopPropagation();
-                    onReschedule(inspection);
-                  }}
-                >
+                <DropdownMenuItem onClick={() => onReschedule(inspection)}>
                   <CalendarIcon className="size-4 mr-2" />
                   {t('common:timeline.reschedule')}
                 </DropdownMenuItem>
@@ -792,7 +859,7 @@ const InspectionEntry: React.FC<{ event: DecoratedEvent }> = ({ event }) => {
           )}
         </div>
       </div>
-      {/* Outside the clickable row, so using the panel never opens the inspection. */}
+      {/* Outside the row, which the title button covers. */}
       {expandable && expanded && (
         <div id={`inspection-details-${inspection.id}`}>
           <TimelineInspectionDetails inspection={inspection} />
@@ -917,14 +984,10 @@ const ActionEntry: React.FC<{ action: ActionResponse }> = ({ action }) => {
   return (
     <div
       className={cn(
-        'flex items-start gap-2',
+        'relative flex items-start gap-2',
         onActionClick &&
-          cn(
-            clickableRowClass,
-            'rounded-md -mx-2 px-2 py-1 -mt-1 hover:bg-accent/70 transition-colors',
-          ),
+          'rounded-md -mx-2 px-2 py-1 -mt-1 hover:bg-accent/70 transition-colors',
       )}
-      onClick={onActionClick ? () => onActionClick(action) : undefined}
     >
       <Icon
         className={cn('mt-0.5 size-4 shrink-0', actionTextClass(action.type))}
@@ -932,15 +995,18 @@ const ActionEntry: React.FC<{ action: ActionResponse }> = ({ action }) => {
       />
       <div className="flex-1 min-w-0">
         <div className="text-sm text-foreground/90">
-          {getActionLabel(action, t)}
+          <RowTitle
+            onOpen={onActionClick ? () => onActionClick(action) : undefined}
+          >
+            {getActionLabel(action, t)}
+          </RowTitle>
           <CombineCounterpartLink action={action} />
           <HiveBadge data={action} />
           {action.inspectionId && (
             <StatusPill tone="warning" size="sm" asChild>
               <Link
                 to={`/inspections/${action.inspectionId}`}
-                onClick={e => e.stopPropagation()}
-                className="ml-1 align-middle font-normal"
+                className="relative z-10 ml-1 align-middle font-normal"
               >
                 {t('common:timeline.fromInspection')}
               </Link>
@@ -962,10 +1028,7 @@ const ActionEntry: React.FC<{ action: ActionResponse }> = ({ action }) => {
               className={rowActionClass}
               title={t('common:timeline.undoSplit')}
               aria-label={t('common:timeline.undoSplit')}
-              onClick={e => {
-                e.stopPropagation();
-                onUndoSplit(action);
-              }}
+              onClick={() => onUndoSplit(action)}
             >
               <Undo2 className="size-3" />
             </Button>
@@ -976,10 +1039,7 @@ const ActionEntry: React.FC<{ action: ActionResponse }> = ({ action }) => {
               size="icon"
               className={rowActionClass}
               aria-label={t('common:actions.edit')}
-              onClick={e => {
-                e.stopPropagation();
-                onEditAction(action);
-              }}
+              onClick={() => onEditAction(action)}
             >
               <Pencil className="size-3" />
             </Button>
@@ -1157,91 +1217,27 @@ export const TimelineEventList: React.FC<TimelineEventListProps> = ({
     [handlers, getHiveName, handleDoInspection, setReschedulingInspection],
   );
 
-  const timelineEvents = useMemo(() => {
-    const startTime = rangeStartDate(dateRangeFilter)?.getTime() ?? null;
-    const now = Date.now();
-    const events: DecoratedEvent[] = [];
-
-    // Parse each date once; sorting and grouping reuse the timestamp.
-    const add = (
-      id: string,
-      date: string,
-      type: TimelineEvent['type'],
-      data: TimelineEvent['data'],
-      isOverdue = false,
-    ) => {
-      const timestamp = new Date(date).getTime();
-      if (startTime !== null && timestamp < startTime) return;
-      if (
-        hiveFilter !== 'all' &&
-        !('hiveId' in data && data.hiveId === hiveFilter)
-      ) {
-        return;
-      }
-      events.push({ id, date, type, data, timestamp, isOverdue });
-    };
-
-    if (eventTypeFilter === 'all' || eventTypeFilter === 'inspections') {
-      for (const inspection of inspections) {
-        const isScheduled = inspection.status === InspectionStatus.SCHEDULED;
-        const timestamp = new Date(inspection.date).getTime();
-        add(
-          `inspection-${inspection.id}`,
-          inspection.date,
-          'inspection',
-          inspection,
-          isScheduled && timestamp < now,
-        );
-      }
-    }
-
-    for (const action of actions) {
-      if (matchesActionFilter(eventTypeFilter, action.type)) {
-        add(`action-${action.id}`, action.date, 'action', action);
-      }
-    }
-
-    if (eventTypeFilter === 'all' || eventTypeFilter === 'quick-checks') {
-      for (const quickCheck of quickChecks) {
-        add(
-          `quick-check-${quickCheck.id}`,
-          quickCheck.date,
-          'quick-check',
-          quickCheck,
-        );
-      }
-    }
-
-    if (photos && (eventTypeFilter === 'all' || eventTypeFilter === 'photos')) {
-      for (const photo of photos) {
-        add(`photo-${photo.id}`, photo.date, 'photo', photo);
-      }
-    }
-
-    if (
-      documents &&
-      (eventTypeFilter === 'all' || eventTypeFilter === 'documents')
-    ) {
-      for (const document of documents) {
-        add(`document-${document.id}`, document.date, 'document', document);
-      }
-    }
-
-    // Overdue inspections first, then newest first.
-    return events.sort((a, b) => {
-      if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
-      return b.timestamp - a.timestamp;
-    });
-  }, [
-    inspections,
-    actions,
-    quickChecks,
-    photos,
-    documents,
-    eventTypeFilter,
-    dateRangeFilter,
-    hiveFilter,
-  ]);
+  const timelineEvents = useMemo(
+    () =>
+      buildTimelineEvents(
+        { inspections, actions, quickChecks, photos, documents },
+        {
+          type: eventTypeFilter,
+          dateRange: dateRangeFilter,
+          hiveId: hiveFilter,
+        },
+      ),
+    [
+      inspections,
+      actions,
+      quickChecks,
+      photos,
+      documents,
+      eventTypeFilter,
+      dateRangeFilter,
+      hiveFilter,
+    ],
+  );
 
   const displayedEvents = useMemo(
     () => (showAll ? timelineEvents : timelineEvents.slice(0, maxDisplayed)),

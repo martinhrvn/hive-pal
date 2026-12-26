@@ -122,7 +122,7 @@ test.describe('View all apiaries — Phase 2 (Todos)', () => {
 
     // --- Phase 3: the dashboard aggregates todos across apiaries in view-all
     // mode, and the empty hives state uses scope-aware wording. ---
-    await page.getByRole('button', { name: 'Dashboard' }).click();
+    await page.getByRole('link', { name: 'Dashboard' }).click();
     await expect(page.getByText(todoA).first()).toBeVisible();
     await expect(page.getByText(todoB).first()).toBeVisible();
     await expect(

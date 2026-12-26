@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../client';
 import { logApiError } from '../errorLogger';
+import { SHARED_LIST_STALE_TIME } from '../stale-time';
 import {
   CreateHive,
   CreateHiveResponse,
@@ -115,6 +116,7 @@ export const useHives = (
       }
     },
     enabled: !!scope && queryOptions?.enabled !== false,
+    staleTime: SHARED_LIST_STALE_TIME,
     ...queryOptions,
   });
 };
@@ -150,6 +152,7 @@ export const useHivesWithBoxes = (
       return response.data;
     },
     enabled: !!scope && queryOptions?.enabled !== false,
+    staleTime: SHARED_LIST_STALE_TIME,
     ...queryOptions,
   });
 };

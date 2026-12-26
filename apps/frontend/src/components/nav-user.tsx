@@ -1,14 +1,11 @@
-'use client';
-
-import { Bell, ChevronsUpDown, LogOut, MessageSquare } from 'lucide-react';
+import { ChevronsUpDown, LogOut, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -20,19 +17,37 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { useUserProfile } from '@/api/hooks/useAuth';
 import { useAuth } from '@/context/auth-context';
+import { getInitials } from '@/utils/initials';
+
+function UserIdentity({ name, email }: { name?: string; email: string }) {
+  return (
+    <>
+      <Avatar className="size-8 rounded-lg">
+        <AvatarFallback className="rounded-lg" aria-hidden>
+          {getInitials(name || email)}
+        </AvatarFallback>
+      </Avatar>
+      <div className="grid flex-1 text-left text-sm leading-tight">
+        <span className="truncate font-medium">{name}</span>
+        <span className="truncate text-xs">{email}</span>
+      </div>
+    </>
+  );
+}
 
 export function NavUser() {
-  const { isMobile } = useSidebar();
-  const { logout } = useAuth();
-  const { data: user, isLoading } = useUserProfile();
+  const { isMobile, setOpenMobile } = useSidebar();
+  // Known right away for returning users, unlike the session request.
+  const { user, logout } = useAuth();
   const { t } = useTranslation('common');
-  const navigate = useNavigate();
 
-  if (isLoading || !user) {
-    return null;
-  }
+  if (!user) return null;
+
+  const identity = (
+    <UserIdentity name={user.name ?? undefined} email={user.email} />
+  );
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -43,17 +58,7 @@ export function NavUser() {
               data-testid="nav-user"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage
-                  src={''}
-                  alt={user.name ?? t('navigation.userAvatar')}
-                />
-                <AvatarFallback className="rounded-lg">AD</AvatarFallback>
-              </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user?.name}</span>
-                <span className="truncate text-xs">{user?.email}</span>
-              </div>
+              {identity}
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
@@ -63,35 +68,18 @@ export function NavUser() {
             align="end"
             sideOffset={4}
           >
-            <DropdownMenuLabel className="p-0 font-normal">
-              <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage
-                    src={''}
-                    alt={user.name ?? t('navigation.userAvatar')}
-                  />
-                  <AvatarFallback className="rounded-lg">AD</AvatarFallback>
-                </Avatar>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{user.name}</span>
-                  <span className="truncate text-xs">{user.email}</span>
-                </div>
-              </div>
+            <DropdownMenuLabel className="flex items-center gap-2 px-1 py-1.5 font-normal">
+              {identity}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <Bell />
-                {t('actions.notifications')}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate('/feedback')}>
-              <MessageSquare />
-              {t('feedback.sendFeedback')}
+            <DropdownMenuItem asChild>
+              <Link to="/feedback" onClick={() => setOpenMobile(false)}>
+                <MessageSquare />
+                {t('feedback.sendFeedback')}
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => logout()}>
+            <DropdownMenuItem onClick={() => void logout()}>
               <LogOut />
               {t('actions.logout')}
             </DropdownMenuItem>

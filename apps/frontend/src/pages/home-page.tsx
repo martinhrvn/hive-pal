@@ -17,13 +17,18 @@ import { Button } from '@/components/ui/button';
 import {
   ArrowUpRight,
   Clock,
+  CloudOff,
   HomeIcon,
   MapPin,
   Plus,
   Sparkles,
   X,
 } from 'lucide-react';
-import { ApiaryResponse, HiveResponse } from 'shared-schemas';
+import {
+  ApiaryResponse,
+  HiveResponse,
+  HiveWithBoxesResponse,
+} from 'shared-schemas';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useApiaries, useHivesWithBoxes, useTodos } from '@/api/hooks';
@@ -32,6 +37,11 @@ import { useApiaryPermission } from '@/hooks/useApiaryPermission';
 import { TodoList, TodoListSkeleton } from '@/pages/todo/components/todo-list';
 import { TodoQuickAdd } from '@/pages/todo/components/todo-quick-add';
 import { useLocalStorageBoolean } from '@/hooks/use-local-storage-boolean';
+
+// The minimap needs inactive hives too, so both share one request and the
+// dashboard picks out the active ones.
+const selectActiveHives = (hives: HiveWithBoxesResponse[]) =>
+  hives.filter(hive => hive.status === 'ACTIVE');
 
 const isSubjectiveApiary = (apiary?: ApiaryResponse) =>
   apiary?.settings?.inspectionType === 'subjective';
@@ -144,20 +154,90 @@ const LocationNudge = ({ apiary }: { apiary: ApiaryResponse }) => {
   );
 };
 
+/** Shown when a request failed, so whether there is any data is unknown. */
+const LoadErrorState = ({
+  title,
+  onRetry,
+}: {
+  title: string;
+  onRetry: () => void;
+}) => {
+  const { t } = useTranslation(['onboarding', 'common']);
+  return (
+    <div role="alert">
+      <EmptyState
+        icon={<CloudOff />}
+        title={title}
+        description={t('empty.loadError.description')}
+      >
+        <Button onClick={onRetry}>{t('common:actions.tryAgain')}</Button>
+      </EmptyState>
+    </div>
+  );
+};
+
+const NoHivesState = ({ viewAllApiaries }: { viewAllApiaries: boolean }) => {
+  const { t } = useTranslation('onboarding');
+  return (
+    <EmptyState
+      icon={<Sparkles />}
+      title={t('empty.noHives.title')}
+      description={t(
+        viewAllApiaries
+          ? 'empty.noHives.descriptionAll'
+          : 'empty.noHives.description',
+      )}
+    >
+      <Button asChild>
+        <Link to="/hives/create">{t('empty.noHives.action')}</Link>
+      </Button>
+    </EmptyState>
+  );
+};
+
 export const HomePage = () => {
   const { t } = useTranslation(['onboarding', 'hive']);
-  // Boxes come with the list so the hive cards can draw their box gradient
-  // without a per-hive detail request.
-  const { data: hives, isPending: hivesPending } = useHivesWithBoxes();
   const { activeApiaryId, apiaries, activeApiary, viewAllApiaries } =
     useApiary();
-  const { pendingMemberships, isLoading: apiariesLoading } = useApiaries();
+  // Boxes come with the list so the hive cards can draw their box gradient
+  // without a per-hive detail request.
+  const {
+    data: hives,
+    isPending: hivesPending,
+    refetch: refetchHives,
+  } = useHivesWithBoxes(
+    {
+      apiaryId: viewAllApiaries ? undefined : (activeApiaryId ?? undefined),
+      includeInactive: true,
+    },
+    { select: selectActiveHives },
+  );
+  const {
+    pendingMemberships,
+    isPending: apiariesPending,
+    refetch: refetchApiaries,
+  } = useApiaries();
 
-  if (apiariesLoading) {
-    return <DashboardSkeleton />;
+  // isPending rather than isLoading: the latter is false while the request is
+  // paused (offline), which would show the "no apiary" state below.
+  if (apiariesPending) {
+    return <DashboardSkeleton showHeader={!viewAllApiaries} />;
   }
 
-  const hasNoApiaries = !apiaries || apiaries.length === 0;
+  if (!apiaries) {
+    return (
+      <PageGrid>
+        <MainContent>
+          <LoadErrorState
+            title={t('empty.loadError.apiaries')}
+            onRetry={() => void refetchApiaries()}
+          />
+        </MainContent>
+      </PageGrid>
+    );
+  }
+
+  const hasNoApiaries = apiaries.length === 0;
 
   // User has no apiaries at all — invite them to create one (default apiary is
   // auto-created on registration, so this mainly covers users who removed it).
@@ -213,8 +293,28 @@ export const HomePage = () => {
   // The hive query stays pending until the selected apiary is synced, which
   // avoids flashing the "no hives" state on first load.
   if (hivesPending) {
-    return <DashboardSkeleton />;
+    return <DashboardSkeleton showHeader={!viewAllApiaries} />;
   }
+
+  const hivesContent = () => {
+    if (!hives) {
+      return (
+        <LoadErrorState
+          title={t('empty.loadError.hives')}
+          onRetry={() => void refetchHives()}
+        />
+      );
+    }
+    if (hives.length === 0) {
+      return <NoHivesState viewAllApiaries={viewAllApiaries} />;
+    }
+    if (viewAllApiaries) {
+      return <GroupedHives hives={hives} apiaries={apiaries} />;
+    }
+    return (
+      <HiveList hives={hives} isSubjective={isSubjectiveApiary(activeApiary)} />
+    );
+  };
 
   return (
     <PageGrid>
@@ -249,30 +349,7 @@ export const HomePage = () => {
             storageKey="home-section:hives"
             title={t('hive:title')}
           >
-            {hives && hives.length > 0 ? (
-              viewAllApiaries ? (
-                <GroupedHives hives={hives} apiaries={apiaries} />
-              ) : (
-                <HiveList
-                  hives={hives}
-                  isSubjective={isSubjectiveApiary(activeApiary)}
-                />
-              )
-            ) : (
-              <EmptyState
-                icon={<Sparkles />}
-                title={t('empty.noHives.title')}
-                description={t(
-                  viewAllApiaries
-                    ? 'empty.noHives.descriptionAll'
-                    : 'empty.noHives.description',
-                )}
-              >
-                <Button asChild>
-                  <Link to="/hives/create">{t('empty.noHives.action')}</Link>
-                </Button>
-              </EmptyState>
-            )}
+            {hivesContent()}
           </DashboardSection>
           {/* Todos are apiary-scoped but the todos endpoint supports the
               cross-apiary view, so they aggregate across all apiaries here. */}

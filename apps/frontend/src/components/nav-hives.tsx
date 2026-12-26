@@ -1,97 +1,65 @@
-import {
-  Folder,
-  Forward,
-  MoreHorizontal,
-  Trash2,
-  HomeIcon,
-} from 'lucide-react';
+import { HomeIcon, MoreHorizontal } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation } from 'react-router';
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSkeleton,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { useNavigate, Link } from 'react-router';
-import { useTranslation } from 'react-i18next';
 import { useHives } from '@/api/hooks';
+import { useApiary } from '@/hooks/use-apiary';
+
+const MAX_HIVES = 5;
 
 export function NavHives() {
-  const { isMobile, setOpenMobile } = useSidebar();
-  const navigate = useNavigate();
-  const { data: hives } = useHives();
   const { t } = useTranslation('common');
-
-  const handleNav = (url: string) => {
-    if (isMobile) setOpenMobile(false);
-    navigate(url);
-  };
+  const { pathname } = useLocation();
+  const { setOpenMobile } = useSidebar();
+  const { data: hives, isPending: hivesPending } = useHives();
+  const { apiaries, isPending: apiariesPending } = useApiary();
+  // Without an apiary the hives query never runs and stays pending for good.
+  const isLoading = hivesPending && (apiariesPending || !!apiaries?.length);
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel>{t('navigation.hives')}</SidebarGroupLabel>
-      <SidebarMenu>
-        {hives?.slice(0, 5)?.map(item => (
-          <SidebarMenuItem key={item.id}>
-            <SidebarMenuButton asChild>
-              <Link
-                to={`/hives/${item.id}`}
-                onClick={() => {
-                  if (isMobile) setOpenMobile(false);
-                }}
-                className="flex items-center"
-              >
-                <HomeIcon />
-                <span>{item.name}</span>
-              </Link>
-            </SidebarMenuButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuAction showOnHover>
-                  <MoreHorizontal />
-                  <span className="sr-only">{t('navigation.more')}</span>
-                </SidebarMenuAction>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-48 rounded-lg"
-                side={isMobile ? 'bottom' : 'right'}
-                align={isMobile ? 'end' : 'start'}
-              >
-                <DropdownMenuItem>
-                  <Folder className="text-muted-foreground" />
-                  <span>{t('navigation.viewProject')}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Forward className="text-muted-foreground" />
-                  <span>{t('navigation.shareProject')}</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <Trash2 className="text-muted-foreground" />
-                  <span>{t('navigation.deleteProject')}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        ))}
-        {hives && hives.length > 5 && (
+      <SidebarMenu aria-busy={isLoading}>
+        {isLoading &&
+          [0, 1, 2].map(row => (
+            <SidebarMenuItem key={row}>
+              <SidebarMenuSkeleton showIcon />
+            </SidebarMenuItem>
+          ))}
+        {hives?.slice(0, MAX_HIVES).map(hive => {
+          const url = `/hives/${hive.id}`;
+          const isActive = pathname === url;
+          return (
+            <SidebarMenuItem key={hive.id}>
+              <SidebarMenuButton asChild isActive={isActive}>
+                <Link
+                  to={url}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => setOpenMobile(false)}
+                >
+                  <HomeIcon />
+                  <span>{hive.name}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          );
+        })}
+        {hives && hives.length > MAX_HIVES && (
           <SidebarMenuItem>
-            <SidebarMenuButton
-              className="text-sidebar-foreground/70"
-              onClick={() => handleNav('/hives')}
-            >
-              <MoreHorizontal className="text-sidebar-foreground/70" />
-              <span>{t('navigation.more')}</span>
+            <SidebarMenuButton asChild className="text-sidebar-foreground/70">
+              <Link to="/hives" onClick={() => setOpenMobile(false)}>
+                <MoreHorizontal />
+                <span>{t('navigation.more')}</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         )}

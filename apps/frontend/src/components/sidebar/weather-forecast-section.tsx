@@ -22,7 +22,7 @@ export const WeatherForecastSection: React.FC<WeatherForecastSectionProps> = ({
   return (
     <ActionSidebarContainer>
       <div className="px-3 py-3">
-        <h3 className="font-overline text-stone-500 dark:text-stone-400 mb-2 px-2">
+        <h3 className="font-overline text-muted-foreground mb-2 px-2">
           {t(titleKey)}
         </h3>
         <WeatherForecast apiaryId={apiaryId} compact={compact} />

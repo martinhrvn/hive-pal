@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { isToday, isTomorrow } from 'date-fns';
+import type { TFunction } from 'i18next';
 import {
   useCurrentWeather,
   useWeatherHourlyForecast,
@@ -23,6 +25,7 @@ import {
   CollapsibleContent,
 } from '@/components/ui/collapsible';
 import { WeatherCondition } from 'shared-schemas';
+import { useDateFormat } from '@/hooks/use-date-format';
 import { useUnitFormat } from '@/hooks/use-unit-format';
 
 interface WeatherForecastProps {
@@ -36,9 +39,9 @@ const getWeatherIcon = (
   size: 'sm' | 'md' | 'lg' = 'md',
 ) => {
   const sizeClass = {
-    sm: 'h-4 w-4',
-    md: 'h-5 w-5',
-    lg: 'h-6 w-6',
+    sm: 'size-4',
+    md: 'size-5',
+    lg: 'size-6',
   }[size];
 
   switch (condition) {
@@ -60,35 +63,13 @@ const getWeatherIcon = (
   }
 };
 
-const formatDate = (dateString: string, t: (key: string) => string) => {
+/** "Today", "Tomorrow" or the short weekday, for the daily forecast tiles. */
+const formatDay = (dateString: string, t: TFunction, language: string) => {
   const date = new Date(dateString);
-  const today = new Date();
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-
-  if (date.toDateString() === today.toDateString()) {
-    return t('time.today');
-  } else if (date.toDateString() === tomorrow.toDateString()) {
-    return t('time.tomorrow');
-  } else {
-    return date.toLocaleDateString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    });
-  }
+  if (isToday(date)) return t('time.today');
+  if (isTomorrow(date)) return t('time.tomorrow');
+  return new Intl.DateTimeFormat(language, { weekday: 'short' }).format(date);
 };
-
-const HOUR_FORMAT: Intl.DateTimeFormatOptions = {
-  hour: 'numeric',
-  hour12: false,
-};
-
-/** Bare 24h hour (e.g. "14") for the hourly forecast tiles. */
-const formatHour = (timestamp: string | number | Date) =>
-  new Date(timestamp)
-    .toLocaleTimeString('en-US', HOUR_FORMAT)
-    .replace(':00', '');
 
 const getSmallWeatherIcon = (condition: WeatherCondition) =>
   getWeatherIcon(condition, 'sm');
@@ -97,7 +78,17 @@ export const WeatherForecast: React.FC<WeatherForecastProps> = ({
   apiaryId,
   showHourly = true,
 }) => {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
+  const { timeFormat } = useDateFormat();
+  // Bare hour for the hourly tiles, e.g. "14" or "2 PM".
+  const hourFormat = useMemo(
+    () =>
+      new Intl.DateTimeFormat(i18n.language, {
+        hour: 'numeric',
+        hourCycle: timeFormat === '12h' ? 'h12' : 'h23',
+      }),
+    [i18n.language, timeFormat],
+  );
   const { formatSpeed, formatTemperature } = useUnitFormat();
   const [showHourlyForecast, setShowHourlyForecast] = useState(false);
   const [showDailyForecast, setShowDailyForecast] = useState(false);
@@ -198,9 +189,9 @@ export const WeatherForecast: React.FC<WeatherForecastProps> = ({
           <CollapsibleTrigger className="flex items-center justify-between w-full p-2 hover:bg-accent rounded-md transition-colors">
             <h3 className="text-sm font-semibold">{t('weather.nextHours')}</h3>
             {showHourlyForecast ? (
-              <ChevronUp className="h-4 w-4" />
+              <ChevronUp className="size-4" />
             ) : (
-              <ChevronDown className="h-4 w-4" />
+              <ChevronDown className="size-4" />
             )}
           </CollapsibleTrigger>
           <CollapsibleContent className="space-y-2 pt-2">
@@ -212,7 +203,7 @@ export const WeatherForecast: React.FC<WeatherForecastProps> = ({
                     className="flex-none w-16 h-20 bg-accent rounded-lg p-2 flex flex-col items-center justify-between hover:bg-accent/80 transition-colors"
                   >
                     <div className="text-xs text-muted-foreground text-center leading-tight">
-                      {formatHour(hour.timestamp)}
+                      {hourFormat.format(new Date(hour.timestamp))}
                     </div>
                     <div className="flex-1 flex items-center">
                       {getSmallWeatherIcon(hour.condition)}
@@ -238,9 +229,9 @@ export const WeatherForecast: React.FC<WeatherForecastProps> = ({
               {t('weather.dayForecast')}
             </h3>
             {showDailyForecast ? (
-              <ChevronUp className="h-4 w-4" />
+              <ChevronUp className="size-4" />
             ) : (
-              <ChevronDown className="h-4 w-4" />
+              <ChevronDown className="size-4" />
             )}
           </CollapsibleTrigger>
           <CollapsibleContent className="space-y-2 pt-2">
@@ -252,7 +243,7 @@ export const WeatherForecast: React.FC<WeatherForecastProps> = ({
                     className="flex-none w-16 h-24 bg-accent rounded-lg p-2 flex flex-col items-center justify-between hover:bg-accent/80 transition-colors"
                   >
                     <div className="text-xs text-muted-foreground text-center leading-tight">
-                      {formatDate(day.date, t).split(' ').slice(0, 1).join(' ')}
+                      {formatDay(day.date, t, i18n.language)}
                     </div>
                     <div className="flex-1 flex items-center">
                       {getSmallWeatherIcon(day.condition)}

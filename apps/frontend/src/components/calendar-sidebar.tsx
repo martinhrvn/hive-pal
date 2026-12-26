@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { Calendar } from '@/components/ui/calendar';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useCalendar } from '@/api/hooks/useCalendar';
 import { useOverdueInspections } from '@/api/hooks/useInspections';
 import { useHives } from '@/api/hooks/useHives';
@@ -55,7 +56,7 @@ export const CalendarSidebar = () => {
     'yyyy-MM-dd',
   );
 
-  const { data: monthEvents } = useCalendar({
+  const { data: monthEvents, isPending: eventsPending } = useCalendar({
     startDate: monthStart,
     endDate: monthEnd,
   });
@@ -164,11 +165,17 @@ export const CalendarSidebar = () => {
       </ActionSidebarGroup>
 
       <ActionSidebarGroup title={dayTitle}>
-        {totalEvents === 0 ? (
+        {eventsPending && (
+          <div className="px-1" aria-busy="true">
+            <Skeleton className="h-8 w-full" />
+          </div>
+        )}
+        {!eventsPending && totalEvents === 0 && (
           <p className="px-2 text-xs text-muted-foreground">
             {t('common:calendar.noEvents', { defaultValue: 'No events' })}
           </p>
-        ) : (
+        )}
+        {totalEvents > 0 && (
           <div className="space-y-1.5 max-h-48 overflow-y-auto px-1">
             {inspections.map(inspection => {
               const state = getInspectionState(inspection, todayStart);
