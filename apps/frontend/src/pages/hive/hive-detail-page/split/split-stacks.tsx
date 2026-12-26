@@ -1,14 +1,15 @@
-import type { ReactNode } from 'react';
-import { ArrowRight, Minus, Package, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Box } from 'shared-schemas';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { DEFAULT_BOX_COLOR, getBoxHeight } from '@/utils/box-display';
+import {
+  BoxDrawing,
+  HiveStack,
+  StackArrow,
+  StackPair,
+} from '../colony-wizard/hive-stack';
 import type { SplitFrames } from './use-split-frames';
-
-// Room for the label and the frame count on one line, whatever the box.
-const MIN_BOX_HEIGHT = 36;
 
 interface SplitStacksProps {
   hiveName: string;
@@ -34,16 +35,15 @@ export const SplitStacks = ({
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3 rounded-lg border bg-muted/30 p-3">
-        <Stack name={hiveName}>
+      <StackPair>
+        <HiveStack name={hiveName}>
           {topFirst.map(box => {
             const source = frames.sources.find(s => s.id === box.id);
             const taken = frames.takenFrom(box.id);
             const drawing = (
               <BoxDrawing
-                box={box}
-                frameCount={box.frameCount - taken}
-                taken={taken}
+                box={{ ...box, frameCount: box.frameCount - taken }}
+                badge={taken > 0 ? `−${taken}` : undefined}
               />
             );
             if (!source || !selectable) {
@@ -77,16 +77,19 @@ export const SplitStacks = ({
               </button>
             );
           })}
-        </Stack>
-        <ArrowRight className="mb-3 size-4 text-muted-foreground" aria-hidden />
-        <Stack name={newHiveName}>
+        </HiveStack>
+        <StackArrow />
+        <HiveStack name={newHiveName}>
           {frames.template ? (
             <BoxDrawing
-              box={{ ...frames.template, color: undefined }}
-              frameCount={frames.total}
+              box={{
+                ...frames.template,
+                frameCount: frames.total,
+                color: undefined,
+              }}
             />
           ) : null}
-        </Stack>
+        </HiveStack>
         <p className="self-center text-xs text-muted-foreground">
           {selectable ? t('split.pickBoxHint') : null}
         </p>
@@ -121,54 +124,12 @@ export const SplitStacks = ({
             <Plus className="size-4" />
           </Button>
         </div>
-      </div>
+      </StackPair>
       {someDoNotFit ? (
         <p className="text-xs text-muted-foreground">
           {t('split.otherFrameSizeHint')}
         </p>
       ) : null}
     </div>
-  );
-};
-
-const Stack = ({ name, children }: { name: string; children: ReactNode }) => (
-  <div className="flex min-w-0 flex-col gap-1.5 self-end">
-    <span className="truncate text-center text-xs font-medium">{name}</span>
-    {children}
-  </div>
-);
-
-const BoxDrawing = ({
-  box,
-  frameCount,
-  taken = 0,
-}: {
-  box: Box;
-  frameCount: number;
-  taken?: number;
-}) => {
-  const { t } = useTranslation('hive');
-  return (
-    <span
-      className="flex items-center justify-between gap-1 rounded-sm border border-black/30 px-2 text-xs text-white"
-      style={{
-        backgroundColor: box.color || DEFAULT_BOX_COLOR,
-        height: Math.max(
-          MIN_BOX_HEIGHT,
-          getBoxHeight(box.variant, 'hive-card', box.type),
-        ),
-      }}
-    >
-      <span className="truncate">
-        {t(`layout.boxTypeLong.${box.type.toLowerCase()}`)}
-      </span>
-      <span className="flex shrink-0 items-center gap-1 font-semibold tabular-nums">
-        {taken > 0 ? (
-          <span className="rounded-sm bg-black/40 px-1">−{taken}</span>
-        ) : null}
-        <Package className="hidden size-3 sm:block" aria-hidden />
-        {frameCount}/{box.maxFrameCount ?? 10}
-      </span>
-    </span>
   );
 };

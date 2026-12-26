@@ -5,6 +5,12 @@ const HIVE_ID = '22222222-2222-4222-8222-222222222222';
 const OTHER_HIVE_ID = '44444444-4444-4444-8444-444444444444';
 const OTHER_QUEEN_ID = '55555555-5555-4555-8555-555555555555';
 
+// Not in stacking order, as the API makes no promise about it.
+const OTHER_BOXES = [
+  { id: 'b1', position: 1, type: 'BROOD', frameCount: 6, maxFrameCount: 10 },
+  { id: 'b0', position: 0, type: 'BROOD', frameCount: 7, maxFrameCount: 10 },
+];
+
 const STORY = 'pages/hive/hive-detail-page/combine/combine-wizard/Default';
 
 // Mocks the apiary hive list and captures the combine request.
@@ -32,14 +38,15 @@ async function mockApi(page: Page) {
       if (url.pathname === '/api/hives') {
         return route.fulfill({
           json: [
-            { id: HIVE_ID, name: 'Volk 7', status: 'ACTIVE' },
+            { id: HIVE_ID, name: 'Volk 7', status: 'ACTIVE', boxes: [] },
             {
               id: OTHER_HIVE_ID,
               name: 'Volk 9',
               status: 'ACTIVE',
               activeQueen: { id: OTHER_QUEEN_ID, marking: 'Red 9' },
+              boxes: OTHER_BOXES,
             },
-            { id: 'archived', name: 'Old hive', status: 'ARCHIVED' },
+            { id: 'archived', name: 'Old hive', status: 'ARCHIVED', boxes: [] },
           ],
         });
       }
@@ -120,4 +127,25 @@ test('lets the other hive survive and absorb this one', async ({
     otherQueenFate: 'DEAD',
     moveBoxes: true,
   });
+});
+
+test('draws both hives as they will stand', async ({ mount, page }) => {
+  await mockApi(page);
+  await mount(STORY);
+
+  await pickOtherHive(page);
+  await page.getByRole('button', { name: 'Next' }).click(); // -> Queen
+  await page.getByRole('button', { name: 'Next' }).click(); // -> Details
+
+  const thisHive = page.getByRole('group', { name: 'Volk 7' });
+  const otherHive = page.getByRole('group', { name: 'Volk 9' });
+  // The absorbed hive's boxes go on top, in the order they stood.
+  await expect(thisHive).toHaveText(
+    'Volk 7Brood+6/10Brood+7/10Honey8/10Brood9/10',
+  );
+  await expect(otherHive).toHaveText('Volk 9No boxes');
+
+  await page.getByLabel('Move boxes onto the surviving hive').click();
+  await expect(thisHive).toHaveText('Volk 7Honey8/10Brood9/10');
+  await expect(otherHive).toHaveText('Volk 9Brood6/10Brood7/10');
 });

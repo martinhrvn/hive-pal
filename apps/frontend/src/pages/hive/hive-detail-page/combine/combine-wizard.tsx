@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/select';
 import { getQueenDisplayName } from '@/lib/queen-utils';
 import { useDateFormat } from '@/hooks/use-date-format';
-import { useCombineHives, useHives } from '@/api/hooks';
+import { useCombineHives, useHivesWithBoxes } from '@/api/hooks';
 import type {
   ActiveQueen,
   HiveDetailResponse,
@@ -32,6 +32,7 @@ import {
   WizardSummary,
 } from '../colony-wizard/colony-wizard';
 import { eventDate, middayOf, toDateInput } from '../colony-wizard/event-date';
+import { CombineStacks } from './combine-stacks';
 
 const COMBINABLE_STATUSES = new Set(['ACTIVE', 'INACTIVE']);
 
@@ -86,7 +87,7 @@ const CombineWizardForm = ({
   const [dateStr, setDateStr] = useState(today);
   const [notes, setNotes] = useState('');
 
-  const { data: apiaryHives } = useHives(
+  const { data: apiaryHives } = useHivesWithBoxes(
     { apiaryId: hive.apiaryId ?? undefined, includeInactive: true },
     { enabled: Boolean(hive.apiaryId) },
   );
@@ -290,6 +291,13 @@ const CombineWizardForm = ({
               </p>
             </div>
           </div>
+          {survivor && absorbed ? (
+            <CombineStacks
+              absorbed={absorbed}
+              survivor={survivor}
+              moveBoxes={moveBoxes}
+            />
+          ) : null}
           <div className="space-y-1.5">
             <Label htmlFor="combine-notes">
               {t('hive:combine.notesLabel')}
