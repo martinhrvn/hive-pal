@@ -25,7 +25,7 @@ const RegisterPage = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { register, isLoggedIn } = useAuth();
+  const { register, isSessionVerified } = useAuth();
   const redirectTo = (location.state as { from?: { pathname?: string } })?.from
     ?.pathname;
   const [searchParams] = useSearchParams();
@@ -72,10 +72,10 @@ const RegisterPage = () => {
   };
 
   useEffect(() => {
-    if (isLoggedIn) {
+    if (isSessionVerified) {
       navigate('/');
     }
-  }, [isLoggedIn, navigate]);
+  }, [isSessionVerified, navigate]);
 
   return (
     <div className="w-full min-h-screen flex flex-col justify-center relative overflow-hidden">

@@ -29,7 +29,7 @@ const LoginPage = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isLoggedIn } = useAuth();
+  const { login, isSessionVerified } = useAuth();
   const [searchParams] = useSearchParams();
   const ssoError = useSsoErrorMessage(searchParams.get('error'));
   const { localLoginEnabled } = getAuthConfig();
@@ -103,11 +103,13 @@ const LoginPage = () => {
   };
 
   useEffect(() => {
-    if (!isLoggedIn) return;
+    // Only a confirmed session: with an expired one the app would send the user
+    // straight back here.
+    if (!isSessionVerified) return;
     // The authorize endpoint is a backend route, not an SPA page.
     if (oauthResumeUrl) window.location.replace(oauthResumeUrl);
     else navigate(from);
-  }, [isLoggedIn, oauthResumeUrl, from, navigate]);
+  }, [isSessionVerified, oauthResumeUrl, from, navigate]);
 
   return (
     <div className="min-h-screen w-full flex flex-col justify-center relative overflow-hidden">

@@ -112,6 +112,14 @@ async function buildServiceWorker(clientDir: string): Promise<void> {
     ],
     runtimeCaching: [
       {
+        // Runtime config, loaded by a blocking script on every page: answer
+        // from the cache and refresh in the background, so app start does not
+        // wait for the origin. A config change applies one load later.
+        urlPattern: /\/env\.js$/,
+        handler: 'StaleWhileRevalidate',
+        options: { cacheName: 'env-cache' },
+      },
+      {
         // Cache locale/translation files
         urlPattern: /\/locales\/.*\.json$/,
         handler: 'StaleWhileRevalidate',

@@ -41,6 +41,7 @@ const queryClient = new QueryClient({
 const authStub = {
   user: null,
   isLoggedIn: false,
+  isSessionVerified: false,
   isLoading: false,
   login: async () => false,
   register: async () => false,
@@ -121,7 +122,7 @@ window.unmount = unmount;
 // window.mount instead, so it stays off under automation.
 const StoryIndex = () => {
   const groups = new Map<string, string[]>();
-  for (const id of [...registry.keys()].sort()) {
+  for (const id of [...registry.keys()].sort((a, b) => a.localeCompare(b))) {
     const dir = id.slice(0, id.lastIndexOf('/'));
     groups.set(dir, [...(groups.get(dir) ?? []), id]);
   }
@@ -165,4 +166,4 @@ async function browse(): Promise<void> {
   }
 }
 
-if (!navigator.webdriver) void browse();
+if (!navigator.webdriver) await browse();

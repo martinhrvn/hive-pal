@@ -14,7 +14,11 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: (failureCount, error) => {
-        if (error instanceof AxiosError && error.response?.status === 404) {
+        // Neither a missing resource nor an expired session fixes itself.
+        if (
+          error instanceof AxiosError &&
+          [401, 404].includes(error.response?.status ?? 0)
+        ) {
           return false;
         }
         return failureCount < 3;
