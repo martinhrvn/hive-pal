@@ -1,1 +1,33 @@
-{}
+{
+  "list": {
+    "clearFilters": "Borrar filtros"
+  },
+  "detail": {
+    "tabs": {
+      "overview": "Resumen"
+    }
+  },
+  "fields": {
+    "name": "Nombre",
+    "location": "Ubicación",
+    "notSpecified": "Sin especificar"
+  },
+  "actions": {
+    "details": "Detalles",
+    "refreshData": "Actualizar datos",
+    "exportCSV": "Exportar a CSV",
+    "dataOptions": "Opciones de datos"
+  },
+  "messages": {
+    "exportComingSoon": "La función de exportación estará disponible pronto",
+    "shareComingSoon": "La función para compartir estará disponible pronto"
+  },
+  "status": {
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "archived": "Archivada"
+  },
+  "settings": {
+    "saving": "Guardando…"
+  }
+}
