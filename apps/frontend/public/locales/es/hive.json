@@ -40,7 +40,7 @@
     "location": "Ubicación",
     "notSpecified": "Sin especificar",
     "status": "Estado",
-    "installationDate": "Fecha de introducción",
+    "installationDate": "Fecha de instalación",
     "notes": "Notas",
     "label": "Etiqueta",
     "number": "Número de colmena",
@@ -537,7 +537,8 @@
       "harvest": "Cosecha",
       "note": "Nota",
       "combineSurvivor": "Unida con otra colonia",
-      "combineAbsorbed": "Unida a otra colmena (esta colmena se archivó)"
+      "combineAbsorbed": "Unida a otra colmena (esta colmena se archivó)",
+      "wingClipped": "Ala cortada: sí"
     }
   },
   "treatmentSummary": {
