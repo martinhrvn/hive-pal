@@ -1335,7 +1335,8 @@
     "viewProject": "Ver proyecto",
     "shareProject": "Compartir proyecto",
     "deleteProject": "Eliminar proyecto",
-    "brand": "Hive Pal"
+    "brand": "Hive Pal",
+    "lots": "Lotes"
   },
   "status": {
     "loading": "Cargando…",
@@ -1857,7 +1858,8 @@
       "replaced": "Sustitución de {{component}}",
       "combineSurvivor": "Unión de colonias: absorbió otra colonia",
       "combineAbsorbed": "Unión de colonias: se unió a otra colonia",
-      "varroaCount": "Conteo de varroa: {{result}} ({{method}})"
+      "varroaCount": "Conteo de varroa: {{result}} ({{method}})",
+      "varroaControl": "Control de la varroa: {{summary}}"
     }
   },
   "syrupCalculator": {
@@ -2576,7 +2578,17 @@
     "treatmentTotals": "Principios activos aplicados (sumando todos los productos)",
     "treatmentTotalsEmpty": "No hay tratamientos registrados en este periodo.",
     "feedingTotalsDescription": "Azúcar total suministrado por colmena (kg)",
-    "honeyProductionDescription": "Miel total cosechada por colmena (kg)"
+    "honeyProductionDescription": "Miel total cosechada por colmena (kg)",
+    "harvests": {
+      "title": "Cosechas",
+      "date": "Fecha",
+      "weight": "Peso",
+      "lotNumber": "Número de lote",
+      "moisture": "Humedad",
+      "honeyType": "Tipo de miel",
+      "bestBefore": "Consumo preferente",
+      "empty": "No hay cosechas completadas en este periodo."
+    }
   },
   "footer": {
     "privacyPolicy": "Política de privacidad",
@@ -2655,7 +2667,9 @@
         "queenOne": "{{count}} reina",
         "queenMany": "{{count}} reinas"
       }
-    }
+    },
+    "subtitle": "Elige una fecha y las colmenas a las que se aplica, crea una acción o un registro de reina y añádelo a la cola.",
+    "subtitleInspection": "Una fila por colmena. Desmarca a la izquierda las colmenas que quieras dejar fuera. La fecha, la hora y el tiempo se aplican a todas las inspecciones; solo se guardan las filas que rellenes."
   },
   "pwa": {
     "updateAvailable": "Hay una versión nueva disponible",
@@ -2674,7 +2688,8 @@
     "split": "División",
     "weighing": "Pesaje",
     "combine": "Unión",
-    "varroaCount": "Conteo de varroa"
+    "varroaCount": "Conteo de varroa",
+    "varroaControl": "Control de la varroa"
   },
   "table": {
     "columns": "Columnas",
@@ -2916,6 +2931,35 @@
           "Aplica una descarga breve de CO₂ y agita durante un minuto aproximadamente para que se desprendan los ácaros.",
           "Cuenta los ácaros y deja que las abejas vuelvan a la colmena."
         ]
+      }
+    },
+    "aboveThresholdPerDay": "Igual o superior al umbral de tratamiento de {{threshold}} ácaros/día",
+    "efficacy": "{{value}} % de eficacia",
+    "control": {
+      "title": "Control de la varroa sin productos químicos",
+      "frames": "Cuadros de cría",
+      "days": "Duración (días)",
+      "daysHint": "Se muestra como una franja en el gráfico de varroa.",
+      "notesPlaceholder": "Añade notas sobre esta medida",
+      "framesCount_one": "{{count}} cuadro",
+      "framesCount_other": "{{count}} cuadros",
+      "daysCount_one": "{{count}} día",
+      "daysCount_other": "{{count}} días",
+      "methods": {
+        "DRONE_BROOD_REMOVAL": "Retirada de cría de zánganos",
+        "BROOD_BREAK": "Interrupción de la cría / enjaulado de la reina",
+        "BROOD_REMOVAL": "Retirada total de la cría",
+        "TRAPPING_COMB": "Panal trampa",
+        "HEAT_TREATMENT": "Tratamiento térmico",
+        "OTHER": "Otro"
+      },
+      "hints": {
+        "DRONE_BROOD_REMOVAL": "Se cortó o retiró la cría operculada de zánganos, con los ácaros dentro.",
+        "BROOD_BREAK": "Se enjauló a la reina o se interrumpió la puesta, de modo que los ácaros no tienen cría en la que reproducirse.",
+        "BROOD_REMOVAL": "Se retiró de la colonia toda la cría operculada.",
+        "TRAPPING_COMB": "Se confinó a la reina en un panal que se retira una vez operculado.",
+        "HEAT_TREATMENT": "Se calentaron la cría o las abejas en un aparato de hipertermia.",
+        "OTHER": "Describe la medida en las notas."
       }
     }
   }
