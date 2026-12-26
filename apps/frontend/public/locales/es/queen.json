@@ -18,7 +18,7 @@
     "marking": "Marcaje",
     "source": "Origen",
     "status": "Estado",
-    "installationDate": "Fecha de introducción",
+    "installationDate": "Fecha de instalación",
     "replacedDate": "Fecha de sustitución (opcional)",
     "installedOn": "Introducida el {{date}}",
     "via": "vía {{source}}",
@@ -34,7 +34,9 @@
     "cellCappedAt": "Realera operculada",
     "emergedAt": "Nacida",
     "expectedEmergence": "Nacimiento previsto",
-    "installedAt": "Fecha de introducción"
+    "installedAt": "Fecha de introducción",
+    "clipped": "Ala cortada",
+    "wings": "Alas"
   },
   "status": {
     "active": "Activa",
@@ -172,7 +174,8 @@
     },
     "approxDate": "hacia el {{date}}",
     "overline": "Reina",
-    "installedOn": "Introducida · {{date}}"
+    "installedOn": "Introducida · {{date}}",
+    "wingsClipped": "Cortadas"
   },
   "transfer": {
     "title": "Trasladar reina",
