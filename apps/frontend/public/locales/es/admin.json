@@ -1,1 +1,366 @@
-{}
+{
+  "title": "Gestión de usuarios",
+  "description": "Crea cuentas, busca usuarios y gestiona su acceso",
+  "table": {
+    "email": "Correo electrónico",
+    "name": "Nombre",
+    "role": "Rol",
+    "country": "País",
+    "countries": "Países",
+    "passwordChangeRequired": "Cambio de contraseña obligatorio",
+    "createdAt": "Fecha de creación",
+    "actions": "Acciones",
+    "apiaries": "Colmenares",
+    "hives": "Colmenas",
+    "inspections": "Inspecciones",
+    "lastActivity": "Última actividad",
+    "type": "Tipo",
+    "status": "Estado",
+    "subject": "Asunto",
+    "from": "De",
+    "date": "Fecha",
+    "widthMm": "Ancho (mm)",
+    "heightMm": "Alto (mm)",
+    "depthMm": "Profundidad (mm)",
+    "dimensionsMm": "Dimensiones (mm)",
+    "submitted": "Fecha de envío",
+    "source": "Origen",
+    "file": "Archivo",
+    "owner": "Propietario",
+    "apiary": "Colmenar",
+    "size": "Tamaño",
+    "uploaded": "Fecha de subida",
+    "prefix": "Prefijo",
+    "created": "Fecha de creación",
+    "lastSeen": "Visto por última vez"
+  },
+  "actions": {
+    "resetPassword": "Restablecer contraseña"
+  },
+  "resetPasswordDialog": {
+    "title": "Restablecer la contraseña del usuario",
+    "description": "Establece una contraseña temporal para {{email}}. Tendrá que cambiarla la próxima vez que inicie sesión.",
+    "tempPasswordLabel": "Contraseña temporal",
+    "tempPasswordPlaceholder": "Introduce una contraseña temporal",
+    "minCharacters": "Mínimo {{count}} caracteres",
+    "submit": "Restablecer contraseña"
+  },
+  "messages": {
+    "loading": "Cargando…",
+    "loadingUsers": "Cargando usuarios…",
+    "noUsers": "No se han encontrado usuarios",
+    "resetSuccess": "¡Contraseña restablecida correctamente! El usuario tendrá que cambiar su contraseña la próxima vez que inicie sesión.",
+    "failedToFetch": "No se han podido cargar los datos",
+    "failedToReset": "No se ha podido restablecer la contraseña",
+    "unexpectedError": "Se ha producido un error inesperado"
+  },
+  "status": {
+    "yes": "Sí",
+    "no": "No",
+    "dash": "-"
+  },
+  "userDetail": {
+    "backToList": "Volver a usuarios",
+    "summary": {
+      "totalApiaries": "Total de colmenares",
+      "totalHives": "Total de colmenas",
+      "totalInspections": "Total de inspecciones",
+      "lastActivity": "Última actividad",
+      "lastInspection": "Última inspección"
+    },
+    "recentActivity": {
+      "title": "Actividad reciente",
+      "period": "Últimos 30 días",
+      "inspections": "Inspecciones",
+      "actions": "Acciones",
+      "byType": "Acciones por tipo"
+    },
+    "apiaryBreakdown": {
+      "title": "Desglose por colmenar",
+      "name": "Nombre del colmenar",
+      "map": "Mapa",
+      "location": "Ubicación",
+      "country": "País",
+      "coordinates": "Coordenadas",
+      "hives": "Colmenas",
+      "inspections": "Inspecciones",
+      "lastInspection": "Última inspección",
+      "noApiaries": "No se han encontrado colmenares para este usuario"
+    }
+  },
+  "accessDenied": "Acceso denegado. Se requieren privilegios de administrador.",
+  "mapPreview": {
+    "title": "Mapa de colmenares",
+    "open": "Abrir mapa ampliado",
+    "openNamed": "Abrir el mapa de {{name}}",
+    "empty": "No hay colmenares con coordenadas para mostrar en el mapa",
+    "failed": "No se ha podido cargar el mapa",
+    "dialogTitle": "Mapa de colmenares",
+    "dialogDescription_one": "{{count}} colmenar",
+    "dialogDescription_other": "{{count}} colmenares",
+    "userDialogTitle": "Colmenares de {{name}}",
+    "apiaryDialogTitle": "{{name}}",
+    "apiaryCount_one": "{{count}} colmenar",
+    "apiaryCount_other": "{{count}} colmenares",
+    "owner": "Propietario"
+  },
+  "feedback": {
+    "title": "Gestión de comentarios",
+    "description": "Gestiona los comentarios de los usuarios y las solicitudes de asistencia",
+    "filterByType": "Filtrar por tipo",
+    "allTypes": "Todos los tipos",
+    "typeSuggestion": "Sugerencia",
+    "filterByStatus": "Filtrar por estado",
+    "allStatuses": "Todos los estados",
+    "statuses": {
+      "NEW": "Nuevo",
+      "REVIEWED": "Revisado",
+      "RESOLVED": "Resuelto"
+    },
+    "loading": "Cargando comentarios…",
+    "empty": "No se han encontrado comentarios",
+    "anonymous": "Anónimo",
+    "fromLine": "De: {{sender}} • {{date}}",
+    "messageLabel": "Mensaje:",
+    "statusLabel": "Estado:",
+    "showing": "Mostrando de {{from}} a {{to}} de {{total}} resultados",
+    "toasts": {
+      "statusUpdated": "Estado del comentario actualizado",
+      "statusUpdateFailed": "No se ha podido actualizar el estado del comentario"
+    }
+  },
+  "frameSizes": {
+    "pendingTitle": "Propuestas de tamaños de cuadro pendientes",
+    "pendingDescription": "Revisa y aprueba los tamaños de cuadro enviados por la comunidad",
+    "noPending": "No hay propuestas pendientes",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "allTitle": "Todos los tamaños de cuadro",
+    "allDescription": "Gestiona los tamaños de cuadro aprobados y rechazados",
+    "empty": "No se han encontrado tamaños de cuadro",
+    "dimensions": "{{width}} × {{height}} × {{depth}}",
+    "builtIn": "Predefinido",
+    "community": "Comunidad",
+    "toasts": {
+      "approved": "Tamaño de cuadro aprobado",
+      "approveFailed": "No se ha podido aprobar el tamaño de cuadro",
+      "rejected": "Tamaño de cuadro rechazado",
+      "rejectFailed": "No se ha podido rechazar el tamaño de cuadro",
+      "deleted": "Tamaño de cuadro eliminado",
+      "deleteFailed": "No se ha podido eliminar el tamaño de cuadro"
+    },
+    "deleteTitle": "¿Eliminar el tamaño de cuadro?",
+    "deleteDescription": "«{{name}}» se quitará de la lista de tamaños de cuadro."
+  },
+  "media": {
+    "title": "Multimedia",
+    "description": "Explora y previsualiza todos los archivos subidos a la plataforma",
+    "totalFiles": "Total de archivos",
+    "spaceUsed": "Espacio utilizado",
+    "byType": "Por tipo",
+    "countAndSize": "{{files}} · {{size}}",
+    "files": "Archivos",
+    "listSummary": "{{total}} en total · página {{page}} de {{pages}}",
+    "searchPlaceholder": "Buscar por nombre de archivo o pie de foto…",
+    "types": {
+      "photo": "Foto",
+      "document": "Documento",
+      "inspection-audio": "Audio de inspección",
+      "quick-check-photo": "Foto de revisión rápida"
+    },
+    "filters": {
+      "all": "Todos los tipos",
+      "photo": "Fotos",
+      "document": "Documentos",
+      "inspection-audio": "Audios de inspección",
+      "quick-check-photo": "Fotos de revisión rápida"
+    },
+    "empty": "No se han encontrado archivos.",
+    "prev": "Anterior",
+    "noInlinePreview": "No hay vista previa integrada para este tipo de archivo.",
+    "previewFailed": "No se ha podido cargar la URL de la vista previa.",
+    "openInNewTab": "Abrir en una pestaña nueva"
+  },
+  "platformMetrics": {
+    "title": "Métricas de la plataforma",
+    "description": "Supervisa el crecimiento de la plataforma y las estadísticas de uso",
+    "totalUsers": "Total de usuarios",
+    "active30d_one": "{{count}} activo (30 días)",
+    "active30d_other": "{{count}} activos (30 días)",
+    "totalApiaries": "Total de colmenares",
+    "totalHives": "Total de colmenas",
+    "totalInspections": "Total de inspecciones",
+    "trendsTitle": "Evolución de las métricas de la plataforma",
+    "trendsDescription": "Sigue el crecimiento de la plataforma y la actividad de los usuarios a lo largo del tiempo",
+    "dateRanges": {
+      "7d": "Últimos 7 días",
+      "30d": "Últimos 30 días",
+      "90d": "Últimos 90 días",
+      "6m": "Últimos 6 meses",
+      "1y": "Último año",
+      "all": "Desde el principio"
+    },
+    "additionalTitle": "Estadísticas adicionales",
+    "additionalDescription": "Otras métricas registradas en la última instantánea",
+    "actions": "Acciones",
+    "queens": "Reinas",
+    "harvests": "Cosechas",
+    "equipmentItems": "Elementos de material",
+    "weatherTitle": "Consultas meteorológicas",
+    "weatherDescription": "Llamadas a la API de Open-Meteo en las últimas 24 horas (según la última instantánea)",
+    "totalFetches": "Total de consultas",
+    "errors": "Errores",
+    "activeUsersTitle": "Usuarios activos",
+    "activeUsersDescription": "Usuarios que han creado inspecciones o acciones en el periodo indicado",
+    "allApiariesTitle": "Todos los colmenares",
+    "allApiariesDescription": "Mapa de todos los colmenares con coordenadas",
+    "map": {
+      "loading": "Cargando el mapa…",
+      "failed": "No se han podido cargar los colmenares",
+      "empty": "No se han encontrado colmenares con coordenadas",
+      "hiveCount_one": "{{count}} colmena",
+      "hiveCount_other": "{{count}} colmenas"
+    },
+    "chart": {
+      "noData": "Todavía no hay datos de métricas disponibles. Los datos aparecerán tras la primera instantánea diaria.",
+      "view": "Vista:",
+      "metrics": {
+        "entities": "Número de entidades",
+        "activity": "Usuarios activos",
+        "weather": "Consultas meteorológicas (24 h)"
+      },
+      "series": {
+        "users": "Usuarios",
+        "apiaries": "Colmenares",
+        "hives": "Colmenas",
+        "inspections": "Inspecciones",
+        "active7Days": "Activos (7 días)",
+        "active30Days": "Activos (30 días)",
+        "weatherFetches": "Consultas meteorológicas",
+        "errors": "Errores"
+      }
+    }
+  },
+  "workerTokens": {
+    "title": "Tokens de workers",
+    "newToken": "Nuevo token",
+    "description": "Tokens de API de larga duración para workers de transcripción y análisis que solicitan las tareas (pull). Los workers los usan para recoger y completar tareas desde una máquina remota (p. ej., Whisper + Ollama en local).",
+    "workersOnline_one": "{{count}} worker en línea",
+    "workersOnline_other": "{{count}} workers en línea",
+    "noWorkersOnline": "Ningún worker en línea",
+    "lastSeenAgo": "· visto por última vez {{time}}",
+    "empty": "Todavía no hay tokens de workers. Crea uno para permitir que un worker remoto recoja tareas.",
+    "prefixValue": "{{prefix}}…",
+    "never": "nunca",
+    "revoked": "Revocado",
+    "online": "En línea",
+    "idle": "Inactivo",
+    "revoke": "Revocar",
+    "copied": "Token copiado al portapapeles",
+    "createdTitle": "Token creado",
+    "createdDescription": "Copia este token ahora. No se volverá a mostrar: solo seguirá visible su prefijo.",
+    "copy": "Copiar",
+    "done": "Hecho",
+    "newTitle": "Nuevo token de worker",
+    "newDescription": "Ponle un nombre al token para identificar qué máquina o worker lo está usando.",
+    "namePlaceholder": "p. ej., ordenador-de-casa",
+    "toasts": {
+      "created": "Token de worker creado",
+      "createFailed": "No se pudo crear el token de worker",
+      "revoked": "Token de worker revocado",
+      "revokeFailed": "No se pudo revocar el token de worker"
+    },
+    "revokeTitle": "¿Revocar el token?",
+    "revokeDescription": "Los workers que usan «{{name}}» ya no podrán recoger tareas. Esta acción no se puede deshacer."
+  },
+  "users": {
+    "registrationClosed": "El registro público está desactivado en este servidor, así que las cuentas nuevas se crean aquí.",
+    "createButton": "Crear usuario",
+    "searchLabel": "Buscar usuarios",
+    "searchPlaceholder": "Buscar por nombre o correo electrónico",
+    "count_one": "{{count}} usuario",
+    "count_other": "{{count}} usuarios",
+    "you": "Tú",
+    "filters": {
+      "allRoles": "Todos los roles",
+      "allStatuses": "Todos los estados",
+      "allCountries": "Todos los países",
+      "noCountry": "Sin país"
+    },
+    "roles": {
+      "USER": "Usuario",
+      "ADMIN": "Administrador"
+    },
+    "status": {
+      "active": "Activo",
+      "banned": "Bloqueado",
+      "mustChangePassword": "Debe cambiar la contraseña"
+    },
+    "table": {
+      "user": "Usuario",
+      "lastLogin": "Último inicio de sesión",
+      "never": "Nunca"
+    },
+    "empty": {
+      "title": "Ningún usuario coincide",
+      "description": "Prueba con otra búsqueda o borra los filtros.",
+      "noUsers": "Crea la primera cuenta con el botón «Crear usuario».",
+      "clear": "Borrar filtros"
+    },
+    "actions": {
+      "menu": "Acciones para {{email}}",
+      "view": "Ver detalles",
+      "makeAdmin": "Hacer administrador",
+      "makeUser": "Quitar el rol de administrador",
+      "ban": "Bloquear usuario",
+      "unban": "Desbloquear usuario",
+      "delete": "Eliminar usuario"
+    },
+    "toasts": {
+      "roleChanged": "{{email}} ahora tiene el rol de {{role}}",
+      "banned": "Se ha bloqueado a {{email}}",
+      "unbanned": "{{email}} ya puede iniciar sesión de nuevo",
+      "deleted": "Se ha eliminado a {{email}}"
+    },
+    "password": {
+      "generate": "Generar",
+      "copy": "Copiar contraseña",
+      "copied": "Contraseña copiada",
+      "copyFailed": "No se ha podido copiar. Selecciona la contraseña y cópiala a mano."
+    },
+    "create": {
+      "title": "Crear usuario",
+      "description": "La cuenta funciona de inmediato, aunque el registro público esté desactivado.",
+      "name": "Nombre",
+      "credential": "¿Cómo va a iniciar sesión?",
+      "credentialPassword": "Contraseña temporal",
+      "credentialSetupLink": "Enlace de configuración por correo",
+      "mailDisabled": "El envío de correo no está configurado en este servidor, así que no se pueden enviar enlaces de configuración.",
+      "passwordHint": "Compártela con esa persona. Elegirá una contraseña nueva la primera vez que inicie sesión.",
+      "setupLinkHint": "Recibirá un correo electrónico con un enlace para elegir su propia contraseña. El enlace caduca en {{hours}} horas.",
+      "submit": "Crear usuario",
+      "createdPassword": "{{email}} ya puede iniciar sesión con esta contraseña temporal. Cópiala ahora; no se volverá a mostrar.",
+      "createdSetupLink": "Se ha enviado un enlace de configuración a {{email}}.",
+      "errors": {
+        "nameRequired": "Introduce un nombre",
+        "emailInvalid": "Introduce una dirección de correo electrónico válida",
+        "emailTaken": "Ya existe un usuario con este correo electrónico"
+      }
+    },
+    "ban": {
+      "title": "¿Bloquear a {{email}}?",
+      "description": "Su sesión se cerrará de inmediato y no podrá iniciar sesión hasta que desbloquees su cuenta.",
+      "reason": "Motivo (opcional)",
+      "reasonPlaceholder": "Solo lo ven los administradores"
+    },
+    "delete": {
+      "title": "¿Eliminar a {{email}}?",
+      "description": "Se eliminarán permanentemente la cuenta y todos sus colmenares, colmenas e inspecciones. No se puede deshacer."
+    },
+    "detail": {
+      "lastLogin": "Último inicio de sesión:",
+      "memberSince": "Miembro desde",
+      "banReason": "Motivo del bloqueo: {{reason}}"
+    }
+  }
+}
