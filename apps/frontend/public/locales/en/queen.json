@@ -26,6 +26,8 @@
     "year": "Year",
     "color": "Color",
     "marking": "Marking",
+    "clipped": "Clipped wing",
+    "wings": "Wings",
     "source": "Source",
     "status": "Status",
     "installationDate": "Installation Date",
@@ -137,6 +139,7 @@
   },
   "detail": {
     "notInHive": "Not in a hive",
+    "wingsClipped": "Clipped",
     "notFound": {
       "title": "Queen not found",
       "description": "She may have been deleted, or she belongs to an apiary you can no longer access.",

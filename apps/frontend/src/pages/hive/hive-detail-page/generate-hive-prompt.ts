@@ -188,6 +188,75 @@ function appendScheduleSection(lines: string[], hive: HiveDetailResponse) {
   lines.push('');
 }
 
+function appendQueenSection(
+  lines: string[],
+  q: HiveDetailResponse['activeQueen'],
+) {
+  lines.push(
+    '## ' +
+      i18n.t('hive:llmPrompt.textArea.queenInformation', {
+        defaultValue: 'Queen Information',
+      }),
+  );
+  if (q) {
+    if (q.status)
+      lines.push(
+        '- ' +
+          i18n.t('hive:llmPrompt.textArea.statusValue', {
+            status: q.status,
+            defaultValue: 'Status: {{status}}',
+          }),
+      );
+    if (q.year)
+      lines.push(
+        '- ' +
+          i18n.t('hive:llmPrompt.textArea.yearValue', {
+            year: q.year,
+            defaultValue: 'Year: {{year}}',
+          }),
+      );
+    if (q.marking)
+      lines.push(
+        '- ' +
+          i18n.t('hive:llmPrompt.textArea.markingValue', {
+            marking: q.marking,
+            defaultValue: 'Marking: {{marking}}',
+          }),
+      );
+    if (q.clipped)
+      lines.push(
+        '- ' +
+          i18n.t('hive:llmPrompt.textArea.wingClipped', {
+            defaultValue: 'Wing clipped: yes',
+          }),
+      );
+    if (q.source)
+      lines.push(
+        '- ' +
+          i18n.t('hive:llmPrompt.textArea.sourceValue', {
+            source: q.source,
+            defaultValue: 'Source: {{source}}',
+          }),
+      );
+    if (q.installedAt) {
+      lines.push(
+        '- ' +
+          i18n.t('hive:llmPrompt.textArea.installedValue', {
+            installedAt: formatDate(q.installedAt),
+            defaultValue: 'Installed: {{installedAt}}',
+          }),
+      );
+    }
+  } else {
+    lines.push(
+      i18n.t('hive:llmPrompt.textArea.noActiveQueenRecorded', {
+        defaultValue: 'No active queen recorded.',
+      }),
+    );
+  }
+  lines.push('');
+}
+
 export function generateHivePrompt(
   hive: HiveDetailResponse,
   inspections: InspectionResponse[] | undefined,
@@ -250,64 +319,7 @@ export function generateHivePrompt(
   }
   lines.push('');
 
-  // Queen info
-  lines.push(
-    '## ' +
-      i18n.t('hive:llmPrompt.textArea.queenInformation', {
-        defaultValue: 'Queen Information',
-      }),
-  );
-  if (hive.activeQueen) {
-    const q = hive.activeQueen;
-    if (q.status)
-      lines.push(
-        '- ' +
-          i18n.t('hive:llmPrompt.textArea.statusValue', {
-            status: q.status,
-            defaultValue: 'Status: {{status}}',
-          }),
-      );
-    if (q.year)
-      lines.push(
-        '- ' +
-          i18n.t('hive:llmPrompt.textArea.yearValue', {
-            year: q.year,
-            defaultValue: 'Year: {{year}}',
-          }),
-      );
-    if (q.marking)
-      lines.push(
-        '- ' +
-          i18n.t('hive:llmPrompt.textArea.markingValue', {
-            marking: q.marking,
-            defaultValue: 'Marking: {{marking}}',
-          }),
-      );
-    if (q.source)
-      lines.push(
-        '- ' +
-          i18n.t('hive:llmPrompt.textArea.sourceValue', {
-            source: q.source,
-            defaultValue: 'Source: {{source}}',
-          }),
-      );
-    if (q.installedAt) {
-      lines.push(
-        '- ' +
-          i18n.t('hive:llmPrompt.textArea.installedValue', {
-            installedAt: formatDate(q.installedAt),
-            defaultValue: 'Installed: {{installedAt}}',
-          }),
-      );
-    }
-  } else {
-    lines.push(
-      i18n.t('hive:llmPrompt.textArea.noActiveQueenRecorded', {
-        defaultValue: 'No active queen recorded.',
-      }),
-    );
-  }
-  lines.push('');
+  appendQueenSection(lines, hive.activeQueen);
 
   // Box configuration
   if (hive.boxes.length > 0) {

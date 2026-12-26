@@ -477,6 +477,7 @@ export class AccountTransferImportRunner {
                 name: q.name ?? null,
                 marking: q.marking ?? null,
                 color: q.color ?? null,
+                clipped: q.clipped ?? false,
                 year: q.year ?? null,
                 source: q.source ?? null,
                 status: q.status as never,

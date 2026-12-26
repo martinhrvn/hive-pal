@@ -500,6 +500,8 @@ model Queen {
   name        String?
   marking     String?
   color       String?
+  // One wing is clipped, so she cannot fly off with a swarm
+  clipped     Boolean     @default(false)
   year        Int?
   source      String?
   status      QueenStatus @default(ACTIVE)

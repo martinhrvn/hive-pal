@@ -401,6 +401,7 @@
       "queenInformation": "Informácie o matke",
       "yearValue": "Rok: {{year}}",
       "markingValue": "Značenie: {{marking}}",
+      "wingClipped": "Zastrihnuté krídlo: áno",
       "sourceValue": "Zdroj: {{source}}",
       "installedValue": "Nasadená: {{installedAt}}",
       "noActiveQueenRecorded": "Žiadna aktívna matka nie je zaznamenaná.",

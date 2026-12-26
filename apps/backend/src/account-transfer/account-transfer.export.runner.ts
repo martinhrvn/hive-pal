@@ -397,6 +397,7 @@ export class AccountTransferExportRunner {
           name: q.name,
           marking: q.marking,
           color: q.color,
+          clipped: q.clipped,
           year: q.year,
           source: q.source,
           status: q.status,

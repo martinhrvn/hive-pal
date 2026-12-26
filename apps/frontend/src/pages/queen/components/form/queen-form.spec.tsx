@@ -13,6 +13,7 @@ const queen = {
   hiveName: 'Volk 7',
   name: 'Bella',
   marking: null,
+  clipped: true,
   color: 'blue',
   year: YEAR,
   source: null,
@@ -92,6 +93,10 @@ test('creates a queen with mating details and trait ratings', async ({
     .getByRole('textbox', { name: 'Mating station' })
     .fill('Bergstation');
 
+  const clipped = page.getByRole('checkbox', { name: 'Clipped wing' });
+  await expect(clipped).not.toBeChecked();
+  await clipped.click();
+
   await page.getByRole('button', { name: 'Rate Gentleness 4 of 5' }).click();
   await page.getByRole('button', { name: 'Rate Hygiene 2 of 5' }).click();
   await page.getByRole('button', { name: 'Clear Hygiene rating' }).click();
@@ -104,6 +109,7 @@ test('creates a queen with mating details and trait ratings', async ({
     hiveId: HIVE_ID,
     year: YEAR,
     status: 'ACTIVE',
+    clipped: true,
     matingType: 'MATING_STATION',
     matingStation: 'Bergstation',
     gentleness: 4,
@@ -164,6 +170,10 @@ test('edits a queen without moving her or losing dates', async ({
     'Old Queen',
   );
 
+  await expect(
+    page.getByRole('checkbox', { name: 'Clipped wing' }),
+  ).toBeChecked();
+
   await page.getByLabel('Breeder').fill('Hans Muster');
   await page.getByRole('button', { name: 'Save Changes' }).click();
 
@@ -176,6 +186,7 @@ test('edits a queen without moving her or losing dates', async ({
   expect(sent[0].body).not.toHaveProperty('hiveId');
   expect(sent[0].body).toMatchObject({
     breeder: 'Hans Muster',
+    clipped: true,
     line: 'Carnica',
     motherQueenId: MOTHER_ID,
     gentleness: 3,

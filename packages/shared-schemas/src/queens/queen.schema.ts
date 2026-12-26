@@ -23,6 +23,7 @@ export const createQueenSchema = z.object({
   name: z.string().optional().nullable(),
   marking: z.string().optional().nullable(),
   color: z.string().optional().nullable(),
+  clipped: z.boolean().optional(),
   year: z.number().nullable(),
   source: z.string().optional().nullable(),
   status: queenStatusSchema.optional().nullable(),
@@ -63,6 +64,7 @@ export const queenResponseSchema = z.object({
   hiveName: z.string().optional().nullable(),
   marking: z.string().optional().nullable(),
   color: z.string().optional().nullable(),
+  clipped: z.boolean().optional(),
   year: z.number().nullable(),
   source: z.string().optional().nullable(),
   status: queenStatusSchema.nullable(),
@@ -94,6 +96,7 @@ export const activeQueenSchema = z.object({
   marking: z.string().nullish(),
   installedAt: z.iso.datetime().optional().or(z.date()).nullable(),
   color: z.string().nullish(),
+  clipped: z.boolean().optional(),
   status: queenStatusSchema.nullish(),
   source: z.string().nullish(),
 });

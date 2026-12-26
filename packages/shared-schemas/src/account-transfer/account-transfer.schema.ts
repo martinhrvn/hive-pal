@@ -117,6 +117,7 @@ const queenExportSchema = z.looseObject({
   name: z.string().nullable().optional(),
   marking: z.string().nullable().optional(),
   color: z.string().nullable().optional(),
+  clipped: z.boolean().optional(),
   year: z.int().nullable().optional(),
   source: z.string().nullable().optional(),
   status: z.string(),

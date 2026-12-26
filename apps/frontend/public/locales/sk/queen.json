@@ -26,6 +26,8 @@
     "year": "Rok",
     "color": "Farba",
     "marking": "Označenie",
+    "clipped": "Zastrihnuté krídlo",
+    "wings": "Krídla",
     "source": "Zdroj",
     "status": "Stav",
     "installationDate": "Dátum inštalácie",
@@ -137,6 +139,7 @@
   },
   "detail": {
     "notInHive": "Nie je v úli",
+    "wingsClipped": "Zastrihnuté",
     "notFound": {
       "title": "Matka sa nenašla",
       "description": "Mohla byť vymazaná alebo patrí do včelnice, ku ktorej už nemáte prístup.",

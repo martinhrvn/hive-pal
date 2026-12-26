@@ -24,6 +24,7 @@ export const createQueenFormSchema = (
       year: z.int().nullable(),
       color: z.string(),
       marking: text(),
+      clipped: z.boolean(),
       status: queenStatusSchema,
       source: text(),
       breeder: text(),
@@ -80,6 +81,7 @@ export const getQueenFormDefaults = ({
   year: queen ? queen.year : new Date().getFullYear(),
   color: queen?.color ?? '',
   marking: queen?.marking ?? '',
+  clipped: queen?.clipped ?? false,
   // A daughter reared from a mother starts out as a virgin
   status: queen?.status ?? (motherQueenId ? 'VIRGIN' : 'ACTIVE'),
   source: queen?.source ?? '',
@@ -110,6 +112,7 @@ export const toQueenPayload = (
   year: values.year,
   color: orNull(values.color),
   marking: orNull(values.marking),
+  clipped: values.clipped,
   status: values.status,
   source: orNull(values.source),
   breeder: orNull(values.breeder),

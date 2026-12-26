@@ -39,6 +39,7 @@ const buildQueenPayload = (
     year: q.year,
     marking: q.marking ?? null,
     color: q.color ?? null,
+    clipped: q.clipped ?? false,
     source: q.source ?? null,
     status: q.status,
     installedAt: q.installedAt.toISOString(),
