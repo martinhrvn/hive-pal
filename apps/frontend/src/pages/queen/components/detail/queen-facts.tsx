@@ -37,6 +37,11 @@ export const QueenFacts = ({ queen }: { queen: QueenDetail }) => {
       value: queen.color && <QueenColorBadge color={queen.color} />,
     },
     { key: 'marking', label: t('fields.marking'), value: queen.marking },
+    {
+      key: 'wings',
+      label: t('fields.wings'),
+      value: queen.clipped ? t('detail.wingsClipped') : null,
+    },
     { key: 'source', label: t('fields.source'), value: queen.source },
     { key: 'breeder', label: t('fields.breeder'), value: queen.breeder },
     { key: 'line', label: t('fields.line'), value: queen.line },

@@ -7,6 +7,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -107,6 +108,21 @@ export const QueenFields = () => {
           name="marking"
           label={t('fields.marking')}
           placeholder={t('form.enterMarking')}
+        />
+        <FormField
+          control={control}
+          name="clipped"
+          render={({ field }) => (
+            <FormItem className="flex items-center gap-2 md:col-span-2">
+              <FormControl>
+                <Checkbox
+                  checked={field.value}
+                  onCheckedChange={checked => field.onChange(checked === true)}
+                />
+              </FormControl>
+              <FormLabel>{t('fields.clipped')}</FormLabel>
+            </FormItem>
+          )}
         />
         <FormField
           control={control}

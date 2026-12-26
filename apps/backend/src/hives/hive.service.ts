@@ -327,6 +327,7 @@ export class HiveService {
                   source: hive.queens[0].source || undefined,
                   marking: hive.queens[0].marking || null,
                   color: hive.queens[0].color,
+                  clipped: hive.queens[0].clipped,
                   status: hive.queens[0].status,
                   installedAt: hive.queens[0].installedAt?.toISOString(),
                 }
@@ -514,6 +515,7 @@ export class HiveService {
             hiveId: activeQueen.hiveId || undefined,
             marking: activeQueen.marking || null,
             color: activeQueen.color,
+            clipped: activeQueen.clipped,
             year: activeQueen.year,
             status: activeQueen.status,
             source: activeQueen.source || undefined,

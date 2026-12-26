@@ -112,6 +112,7 @@ const formatQueenSummary = (q: BulkQueenPayload, t: TFunction): string => {
     );
   if (q.marking)
     parts.push(t('common:bulkAdd.summary.marking', { marking: q.marking }));
+  if (q.clipped) parts.push(t('queen:fields.clipped'));
   parts.push(
     t(`queen:status.${q.status.toLowerCase()}`, { defaultValue: q.status }),
   );

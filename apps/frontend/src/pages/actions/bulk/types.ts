@@ -9,6 +9,7 @@ export interface BulkQueenPayload {
   year: number;
   marking?: string | null;
   color?: string | null;
+  clipped?: boolean;
   source?: string | null;
   status: QueenStatus;
   installedAt: Date;

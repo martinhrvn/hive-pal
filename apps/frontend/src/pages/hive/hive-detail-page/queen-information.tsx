@@ -39,6 +39,12 @@ const VirginPill = ({ status }: { status?: QueenStatus | null }) => {
   );
 };
 
+const ClippedPill = ({ clipped }: { clipped?: boolean }) => {
+  const { t } = useTranslation('queen');
+  if (!clipped) return null;
+  return <StatusPill size="sm">{t('fields.clipped')}</StatusPill>;
+};
+
 const QueenColorDot: React.FC<{
   color?: string | null;
   size?: 'sm' | 'md';
@@ -79,9 +85,7 @@ const QueenActionsMenu: React.FC<{
           variant="ghost"
           size="icon"
           className="h-7 w-7 -my-1 text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800/60"
-          aria-label={t('actions.queenActions', {
-            defaultValue: 'Queen actions',
-          })}
+          aria-label={t('actions.title')}
         >
           <MoreHorizontal className="h-4 w-4" />
         </Button>
@@ -172,7 +176,7 @@ const QueenMobileView: React.FC<{
     <div className="sm:hidden">
       {activeQueen ? (
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted-foreground">
               {t('singular')}
             </span>
@@ -190,6 +194,7 @@ const QueenMobileView: React.FC<{
               </span>
             )}
             <VirginPill status={activeQueen.status} />
+            <ClippedPill clipped={activeQueen.clipped} />
             {activeQueen.installedAt && (
               <span className="text-xs text-muted-foreground">
                 <InstalledDate date={activeQueen.installedAt} />
@@ -262,6 +267,7 @@ export const QueenInformation: React.FC<QueenInformationProps> = ({
                 {activeQueen.year}
               </span>
               <VirginPill status={activeQueen.status} />
+              <ClippedPill clipped={activeQueen.clipped} />
               {activeQueen.installedAt && (
                 <>
                   <span className="text-xs text-muted-foreground">•</span>
@@ -306,6 +312,7 @@ export const QueenInformation: React.FC<QueenInformationProps> = ({
             <QueenColorDot color={activeQueen?.color} size="md" />
             {t('singular')} {activeQueen?.marking}
             <VirginPill status={activeQueen?.status} />
+            <ClippedPill clipped={activeQueen?.clipped} />
           </CardTitle>
 
           <div className="flex items-center space-x-2">

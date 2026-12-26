@@ -255,6 +255,7 @@ export class ContextBuilderService {
       if (q.status) lines.push(`- Status: ${q.status}`);
       if (q.year) lines.push(`- Year: ${q.year}`);
       if (q.marking) lines.push(`- Marking: ${q.marking}`);
+      if (q.clipped) lines.push('- Wing clipped: yes');
       if (q.source) lines.push(`- Source: ${q.source}`);
       if (q.installedAt)
         lines.push(`- Installed: ${this.formatDate(q.installedAt)}`);

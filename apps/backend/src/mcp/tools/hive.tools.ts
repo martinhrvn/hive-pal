@@ -73,7 +73,7 @@ export function registerHiveTools(
     {
       title: 'List queens',
       description:
-        'List queens with their hive, marking, year, origin and status.',
+        'List queens with their hive, marking, clipped wing, year, origin and status.',
       inputSchema: {
         apiaryId: apiaryIdArg,
         hiveId: z.uuid().optional(),
@@ -95,7 +95,7 @@ export function registerHiveTools(
     {
       title: 'Update queen',
       description:
-        'Change a queen record: e.g. set status to ACTIVE once a virgin queen is laying (eggs found), REPLACED or DEAD when she is gone, or update marking, color, year or notes. Moving a queen to another hive is done in the web app.',
+        'Change a queen record: e.g. set status to ACTIVE once a virgin queen is laying (eggs found), REPLACED or DEAD when she is gone, or update marking, color, clipped (wing clipped), year or notes. Moving a queen to another hive is done in the web app.',
       inputSchema: {
         queenId: z.uuid(),
         ...updateQueenSchema.omit({ hiveId: true, motherQueenId: true }).shape,

@@ -86,6 +86,29 @@ describe('Queens (e2e)', () => {
     });
   });
 
+  it('flags a clipped wing and keeps it on unrelated updates', async () => {
+    const plain = await createQueen({ hiveId: hiveB });
+    expect(plain.clipped).toBe(false);
+
+    const queen = await createQueen({
+      hiveId: hiveB,
+      status: 'ACTIVE',
+      clipped: true,
+    });
+    const res = await asMe(http().patch(`/queens/${queen.id}`))
+      .send({ notes: 'Calm' })
+      .expect(200);
+    expect(res.body).toMatchObject({ clipped: true, notes: 'Calm' });
+
+    const hive = await asMe(http().get(`/hives/${hiveB}`))
+      .set('x-apiary-id', apiaryId)
+      .expect(200);
+    expect(hive.body.activeQueen).toMatchObject({
+      id: queen.id,
+      clipped: true,
+    });
+  });
+
   it("makes a virgin queen the hive's queen and dates her status", async () => {
     const laying = await createQueen({ hiveId: hiveC, status: 'ACTIVE' });
     const virgin = await createQueen({

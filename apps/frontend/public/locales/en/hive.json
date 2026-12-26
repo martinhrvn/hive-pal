@@ -447,6 +447,7 @@
       "queenInformation": "Queen Information",
       "yearValue": "Year: {{year}}",
       "markingValue": "Marking: {{marking}}",
+      "wingClipped": "Wing clipped: yes",
       "sourceValue": "Source: {{source}}",
       "installedValue": "Installed: {{installedAt}}",
       "noActiveQueenRecorded": "No active queen recorded.",
