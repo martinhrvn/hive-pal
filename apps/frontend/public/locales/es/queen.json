@@ -1,5 +1,11 @@
 {
   "table": {
     "status": "Estado"
+  },
+  "fields": {
+    "name": "Nombre"
+  },
+  "status": {
+    "active": "Activa"
   }
 }
