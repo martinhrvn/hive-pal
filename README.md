@@ -2,6 +2,7 @@
 
 [![Tests](https://github.com/martinhrvn/hive-pal/actions/workflows/check.yml/badge.svg)](https://github.com/martinhrvn/hive-pal/actions/workflows/check.yml)
 [![Documentation](https://img.shields.io/badge/docs-docs.hivepal.app-f59e0b)](https://docs.hivepal.app)
+[![Discord](https://img.shields.io/badge/discord-join%20the%20chat-5865F2?logo=discord&logoColor=white)](https://discord.gg/GswprNTtxv)
 
 A modern beekeeping management application designed for both mobile and desktop use. Track your apiaries, hives, inspections, and more with our intuitive interface.
 
@@ -194,6 +195,10 @@ pnpm dev
 - **Containerization**: Docker with multi-stage builds
 - **Testing**: Jest, Playwright, Testcontainers
 - **CI/CD**: GitHub Actions
+
+## Community
+
+Join the [Discord server](https://discord.gg/GswprNTtxv) for feature ideas, general beekeeping chat, and anything that doesn't quite fit a [GitHub issue](https://github.com/martinhrvn/hive-pal/issues).
 
 ## License
 
