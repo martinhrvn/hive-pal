@@ -193,12 +193,17 @@ screen.
 
 ## Guides
 
-| File                       | What it shows                                                                                |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| `getting-started.guide.ts` | Sign-up, the apiary switcher, apiary location, first hives, hive layout, settings, dashboard |
-| `harvest.guide.ts`         | Recording a honey harvest from frames to finalized weights                                   |
-| `quick-check.guide.ts`     | Short: a quick check at the hive (tags, note, timeline), portrait                            |
-| `seasons.guide.ts`         | The apiary season schedule, winter without inspections, applying it to hives                 |
+| File                         | What it shows                                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `getting-started.guide.ts`   | Sign-up, the apiary switcher, apiary location, first hives, hive layout, settings, dashboard                 |
+| `harvest.guide.ts`           | Recording a honey harvest from frames to finalized weights                                                   |
+| `quick-check.guide.ts`       | Short: a quick check at the hive (tags, note, timeline), portrait                                            |
+| `seasons.guide.ts`           | The apiary season schedule, winter without inspections, applying it to hives                                 |
+| `varroa-monitoring.guide.ts` | Mite counts, the varroa chart, a treatment with an end date, the apiary's Varroa tab, the withdrawal warning |
+| `honey-lots.guide.ts`        | Traceability fields, lots from several harvests, the public page with its QR code, lot settings              |
+| `bulk-inspections.guide.ts`  | A whole apiary visit on one inspection sheet, from the keyboard                                              |
+| `combine-colonies.guide.ts`  | The combine wizard, and what both hives look like afterwards                                                 |
+| `release-0-21.guide.ts`      | Short: five headline features of v0.21.0 in about a minute, portrait                                         |
 
 `getting-started` skips the mobile pass: arranging hives on the layout is
 native drag and drop, which needs a mouse.

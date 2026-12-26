@@ -1,0 +1,17 @@
+{
+  "title": "Bulk hive inspections in Hive Pal: every hive on one sheet",
+  "summary": "Enter the inspections for a whole apiary visit on one sheet. Set the date and weather once, fill in strength, queen and notes from the keyboard, choose your own columns, and save every inspection together.",
+  "tags": [
+    "hive inspection",
+    "hive inspection sheet",
+    "beekeeping records",
+    "apiary management"
+  ],
+  "hashtags": ["beekeeping", "hiveinspection", "hivepal"],
+  "chapters": {
+    "Bulk inspections": "The inspection sheet",
+    "Set it once": "Date and weather",
+    "Fill it in": "Fill in the sheet",
+    "Save them all": "Save and check"
+  }
+}

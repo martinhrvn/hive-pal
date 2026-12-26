@@ -38,7 +38,7 @@ for conventions. One spec file per line; each file signs up its own user.
 - [ ] `extended/mobile-inspection.spec.ts` — `test.use({ ...devices['Pixel 5'] })`; seed hive; `/hives/:id/inspect/mobile` → steps → save → `/inspections/:id`. Needs `data-testid` on wizard next/save controls.
 - [ ] `extended/hive-actions-dialog.spec.ts` — seed hive; hive detail → add action dialog → Feeding → save → timeline shows "Feeding".
 - [ ] `extended/data-transfer.spec.ts` — `/settings/data-transfer` → "Start export" → job row → poll `GET /api/account-transfer/jobs` until done. `test.skip` when `storageEnabled` is false.
-- [ ] `extended/public-pages.spec.ts` — no fixture. `/tools`, `/tools/syrup-calculator`, `/da/tools/syrup-calculator`, `/features`, `/releases`, `/privacy-policy` → h1 visible; `/xx/tools` and `/no-such-route` → not found; logged-out `/` → landing.
+- [ ] `extended/public-pages.spec.ts` — started: checks that public pages are centred. Still to do, no fixture: `/tools`, `/tools/syrup-calculator`, `/da/tools/syrup-calculator`, `/features`, `/releases`, `/privacy-policy` → h1 visible; `/xx/tools` and `/no-such-route` → not found; logged-out `/` → landing.
 
 ## Tier 3 `@collab` / `@admin`
 

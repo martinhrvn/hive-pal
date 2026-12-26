@@ -5,3 +5,5 @@ export * from './quick-check-dialog.page';
 export * from './box-editor.page';
 export * from './hive-action-sidebar.page';
 export * from './add-action-dialog.page';
+export * from './varroa-count-form.page';
+export * from './combine-wizard.page';

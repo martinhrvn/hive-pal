@@ -167,6 +167,11 @@ export class HiveDetailPage {
     return this.page.getByRole('heading', { level: 1, name });
   }
 
+  /** An entry of the activity timeline (`timeline` is only its header). */
+  timelineEntry(text: string | RegExp): Locator {
+    return this.panel.getByText(text).first();
+  }
+
   /** English tab labels: Overview, Analytics, Boxes, Settings, Queen History. */
   tab(name: string): Locator {
     return this.page.getByRole('tab', { name });

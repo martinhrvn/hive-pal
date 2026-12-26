@@ -14,6 +14,8 @@ export class AddActionDialog {
   /** The treatment form's product picker. */
   readonly productSelect: Locator;
   readonly amountInput: Locator;
+  /** "End of treatment": a button that opens a calendar. */
+  readonly endDateButton: Locator;
   /** Confirms the treatment form, before the dialog's own save. */
   readonly treatmentSaveButton: Locator;
   readonly saveButton: Locator;
@@ -27,6 +29,7 @@ export class AddActionDialog {
       '[data-test="treatment-product-select"]',
     );
     this.amountInput = this.dialog.getByRole('spinbutton', { name: 'Amount' });
+    this.endDateButton = this.dialog.getByLabel('End of treatment (optional)');
     this.treatmentSaveButton = this.dialog.locator(
       '[data-test="treatment-save"]',
     );
@@ -53,6 +56,26 @@ export class AddActionDialog {
     await this.amountInput.fill(String(amount));
   }
 
+  /** Pick the treatment's last day in the calendar. */
+  async pickEndDate(date: Date) {
+    await this.endDateButton.click();
+    const calendar = this.page.locator('[data-slot="calendar"]');
+    const iso = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0'),
+    ].join('-');
+    const day = calendar.locator(`td[data-day="${iso}"]`).getByRole('button');
+    await expect(calendar).toBeVisible();
+    // A month's page can also show the first days of the next one.
+    for (let month = 0; month < 12 && !(await day.isVisible()); month++)
+      await calendar.getByRole('button', { name: /next month/i }).click();
+    await day.click();
+    await this.page.keyboard.press('Escape');
+    await expect(calendar).toBeHidden();
+    await expect(this.dialog).toBeVisible();
+  }
+
   async save() {
     await this.saveButton.click();
     await expect(this.dialog).toBeHidden();
@@ -61,6 +84,11 @@ export class AddActionDialog {
   /** The treatment on the timeline: "Treated with Oxalic Acid (2 g)". */
   timelineTreatment(product: string): Locator {
     return this.page.getByText(new RegExp(`^Treated with ${product} \\(`));
+  }
+
+  /** "In withdrawal until …" in that card, while the hive is in withdrawal. */
+  get withdrawalActive(): Locator {
+    return this.page.locator('[data-test="withdrawal-active"]');
   }
 
   /** The hive's "Applied active ingredients" card. */

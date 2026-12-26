@@ -11,6 +11,8 @@ export class HarvestWizard {
   readonly hiveList: Locator;
   /** "Selected: N hive(s) • M total frames" */
   readonly selectionSummary: Locator;
+  /** Shown when a selected hive's treatment withdrawal is not over. */
+  readonly withdrawalWarning: Locator;
   readonly notesInput: Locator;
   readonly submitButton: Locator;
   readonly cancelButton: Locator;
@@ -21,12 +23,15 @@ export class HarvestWizard {
       .getByRole('button', { name: 'Start Harvest' })
       .first();
     this.dialog = page.getByRole('dialog', { name: 'Start New Harvest' });
-    // The trigger renders the chosen date ("October 17th, 2026").
-    this.dateButton = this.dialog.getByRole('button', { name: /\d{4}$/ });
+    // Named by its label; the chosen date is the button's text.
+    this.dateButton = this.dialog.getByLabel('Harvest Date');
     this.hiveList = this.dialog
       .locator('div.border')
       .filter({ has: page.getByRole('checkbox') });
     this.selectionSummary = this.dialog.getByText(/^Selected:/);
+    this.withdrawalWarning = this.dialog.locator(
+      '[data-test="withdrawal-warning"]',
+    );
     this.notesInput = this.dialog.getByLabel('Notes (Optional)');
     this.submitButton = this.dialog.getByRole('button', {
       name: 'Start Harvest',
