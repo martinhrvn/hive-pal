@@ -35,7 +35,11 @@ RUN pnpm --filter backend bundle
 FROM base AS runtime-deps
 COPY docker/runtime/package.json docker/runtime/pnpm-lock.yaml docker/runtime/.npmrc ./
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts \
- && pnpm rebuild bcrypt \
+ # @prisma/engines downloads the schema-engine binary in its install script.
+ # Without it `prisma migrate deploy` fetches it at startup, which fails for
+ # non-root users and offline hosts.
+ && pnpm rebuild bcrypt @prisma/engines \
+ && ls node_modules/.pnpm/@prisma+engines@*/node_modules/@prisma/engines/schema-engine-* \
  # The Prisma schema targets PostgreSQL only.
  && find node_modules -path '*/@prisma/client/runtime/query_compiler_*' ! -name '*postgresql*' -delete \
  # Alpine uses musl; drop the glibc builds that pnpm installs alongside.
