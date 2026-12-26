@@ -1,1 +1,127 @@
-{}
+{
+  "title": "Política de privacidad",
+  "back": "Atrás",
+  "intro": "Esta política explica qué datos personales trata HRVN s.r.o. cuando visitas hivepal.app, creas una cuenta o usas Hive Pal, y qué derechos tienes.",
+  "operator": "Tratamos los datos personales conforme al Reglamento (UE) 2016/679 (RGPD) y a la Ley eslovaca n.º 18/2018 Coll. de protección de datos personales, en su versión modificada. El operador de este sitio web es HRVN s.r.o.",
+  "controller": {
+    "title": "Responsable del tratamiento y contacto",
+    "content": "El responsable del tratamiento de tus datos personales es HRVN s.r.o. Para cualquier consulta sobre esta política, para ejercer tus derechos o para oponerte al tratamiento, escribe a info@hivepal.app."
+  },
+  "dataProtection": {
+    "title": "Qué tratamos y por qué",
+    "content": "Solo tratamos los datos que necesita cada finalidad y solo durante el tiempo necesario. La base jurídica de cada finalidad se indica entre paréntesis.",
+    "account": {
+      "title": "Datos de la cuenta y de la aplicación",
+      "content": "Cuando te registras, tratamos tu nombre, tu dirección de correo electrónico, un hash de tu contraseña y los colmenares, colmenas, inspecciones, cosechas y demás registros que introduces. Usamos estos datos para prestarte el servicio que has solicitado y proteger tu cuenta (art. 6.1.b) del RGPD)."
+    },
+    "uploads": {
+      "title": "Fotos, documentos y notas de voz",
+      "content": "Las fotos, los documentos y las notas de voz que subes se guardan en nuestro almacenamiento de archivos y solo son visibles para ti y para las personas con las que compartes el colmenar. Las fotos de cámara suelen llevar metadatos incrustados, incluida la posición GPS donde se tomaron. Antes de almacenar una imagen JPEG, PNG o WebP, eliminamos esos metadatos (EXIF, XMP, IPTC); las fotos HEIC se almacenan actualmente tal como se suben (art. 6.1.b) del RGPD)."
+    },
+    "signIn": {
+      "title": "Iniciar sesión con Google o Facebook",
+      "content": "Si decides iniciar sesión con Google o Facebook, ese proveedor confirma tu identidad y nos envía tu nombre, tu dirección de correo electrónico y el identificador de tu cuenta; no recibimos tu contraseña ni ningún otro dato de esa cuenta. El proveedor sabe que has iniciado sesión en Hive Pal y trata esa información conforme a su propia política de privacidad. Usamos los datos para crear y proteger tu cuenta (art. 6.1.b) del RGPD)."
+    },
+    "analytics": {
+      "title": "Analítica del sitio web",
+      "content": "Medimos cómo se usan el sitio público y la aplicación con Umami, que ejecutamos en nuestra propia infraestructura en umami.hrvn.eu. Su rastreador no instala ninguna cookie ni escribe nada en tu dispositivo. Envía la dirección de la página, la página de referencia, el idioma de tu navegador, el tamaño de pantalla y un identificador de sesión de corta duración derivado de un hash con sal de tu dirección IP y tu agente de usuario; no se almacena la dirección IP como tal. Lo usamos para ver qué páginas se utilizan y mejorarlas (interés legítimo, art. 6.1.f) del RGPD). Puedes oponerte en cualquier momento: consulta «Analítica y tu elección»."
+    },
+    "monitoring": {
+      "title": "Supervisión de errores y rendimiento",
+      "content": "Usamos Sentry para los informes de errores y Grafana Faro para medir la velocidad de las páginas. Registran información técnica sobre una solicitud con error o una página lenta: el mensaje de error y la traza de pila, la dirección de la página, el tipo de navegador y de dispositivo y la hora. Ninguno instala cookies. Los usamos para detectar y corregir fallos y mantener la aplicación rápida (interés legítimo, art. 6.1.f) del RGPD)."
+    },
+    "newsletter": {
+      "title": "Novedades del producto",
+      "content": "Si marcaste la casilla del boletín durante el registro o en tu cuenta, usamos tu dirección de correo electrónico para enviarte ocasionalmente novedades del producto y consejos de apicultura. Esto se basa en tu consentimiento (art. 6.1.a) del RGPD), que puedes retirar en cualquier momento en los ajustes de tu cuenta o mediante el enlace para cancelar la suscripción incluido en cada correo."
+    },
+    "logs": {
+      "title": "Registros del servidor y seguridad",
+      "content": "Nuestros servidores conservan registros técnicos de corta duración (dirección IP, hora, dirección solicitada, estado de la respuesta) para mantener el servicio en funcionamiento, diagnosticar fallos y defendernos frente a abusos (interés legítimo, art. 6.1.f) del RGPD)."
+    }
+  },
+  "cookies": {
+    "title": "Cookies y almacenamiento en el dispositivo",
+    "content": "No usamos cookies de publicidad, elaboración de perfiles ni seguimiento entre sitios. No se almacena en tu dispositivo nada que no sea esencial, por lo que no ves ningún banner de consentimiento de cookies. Lo que sí almacenamos:",
+    "session": "Una cookie de sesión, que se crea cuando inicias sesión para que el servidor sepa que estás dentro. Es estrictamente necesaria (art. 6.1.b) del RGPD) y se elimina cuando cierras sesión o caduca.",
+    "ui": "Una cookie sidebar_state que recuerda si la barra lateral de navegación está plegada. Es una preferencia funcional y nunca sale de la aplicación.",
+    "preferences": "Tu tema y el idioma de la interfaz en el almacenamiento local de tu navegador, para que el sitio se abra tal como lo dejaste. Estas preferencias permanecen en tu dispositivo.",
+    "noThirdParties": "No cargamos redes publicitarias, complementos sociales, rastreadores incrustados ni fuentes web de terceros. Las fuentes web y los recursos de la aplicación se sirven desde hivepal.app; los servicios de analítica y supervisión de errores descritos más arriba son los únicos servicios externos que intervienen."
+  },
+  "analyticsChoice": {
+    "title": "Analítica y tu elección",
+    "content": "La analítica se basa en nuestro interés legítimo, por lo que tienes derecho a oponerte. Desactívala a continuación: el rastreador deja de enviar datos inmediatamente y el ajuste se almacena solo en este navegador. Desactivar la analítica no afecta a tu cuenta ni al servicio.",
+    "on": "Analítica activada",
+    "off": "Analítica desactivada",
+    "toggleLabel": "Analítica del sitio web",
+    "note": "La elección se guarda solo en este navegador. Borrar los datos del sitio vuelve a activar la analítica."
+  },
+  "retention": {
+    "title": "Cuánto tiempo conservamos los datos",
+    "content": "Los datos de tu cuenta y de la aplicación se conservan mientras exista tu cuenta y se eliminan o anonimizan cuando la eliminas, salvo que la ley nos obligue a conservarlos durante más tiempo. Los registros de analítica y supervisión se conservan solo durante el tiempo necesario para evaluarlos y, después, se eliminan en el funcionamiento normal de esos sistemas. Los registros del servidor se rotan periódicamente y se conservan solo durante un breve periodo."
+  },
+  "recipients": {
+    "title": "Con quién compartimos los datos",
+    "content": "No vendemos datos personales. Solo los compartimos con encargados del tratamiento que nos ayudan a prestar el servicio —alojamiento, supervisión de errores y envío de correo electrónico— en virtud de contratos de encargo del tratamiento y solo para las finalidades indicadas arriba. Cuando un encargado del tratamiento trata datos fuera del EEE, la transferencia se basa en una decisión de adecuación o en las cláusulas contractuales tipo de la UE. Las autoridades públicas solo reciben datos cuando la ley lo exige."
+  },
+  "rights": {
+    "title": "Tus derechos",
+    "content": "Tienes derecho a acceder a tus datos, a que se rectifiquen o supriman o se limite su tratamiento, a recibirlos en un formato portable, a oponerte al tratamiento basado en el interés legítimo (incluida la analítica) y a retirar tu consentimiento en cualquier momento, sin que ello afecte al tratamiento ya realizado. Escribe a info@hivepal.app y te responderemos en el plazo de un mes.",
+    "complaint": "Si crees que hemos tratado tus datos de forma ilícita, puedes presentar una reclamación ante la autoridad de control eslovaca: Úrad na ochranu osobných údajov Slovenskej republiky, Hraničná 12, 820 07 Bratislava 27, dataprotection.gov.sk."
+  },
+  "children": {
+    "title": "Menores",
+    "content": "Hive Pal no está dirigido a menores. Debes tener al menos 16 años para crear una cuenta. Si crees que un menor de 16 años nos ha facilitado datos personales, escribe a info@hivepal.app y los eliminaremos."
+  },
+  "security": {
+    "title": "Seguridad",
+    "content": "Aplicamos medidas técnicas y organizativas para proteger los datos personales frente a la pérdida, la alteración y el acceso no autorizado, y las revisamos periódicamente."
+  },
+  "changes": {
+    "title": "Cambios en esta política",
+    "content": "Actualizamos esta política cuando cambia lo que hacemos. La fecha que aparece más abajo indica la última revisión."
+  },
+  "deletion": {
+    "title": "Eliminación de tus datos",
+    "content": "Puedes eliminar tu cuenta y todos tus datos en cualquier momento, tanto en la aplicación como enviándonos una solicitud.",
+    "link": "Cómo eliminar tus datos"
+  },
+  "illegalContent": {
+    "title": "Notificación de contenido ilícito",
+    "content": "El contenido que subes permanece privado dentro de tus colmenares y no se publica. Si, aun así, encuentras en Hive Pal contenido que consideras ilícito —por ejemplo, a través de un enlace para compartir—, notifícanoslo a info@hivepal.app, el punto único de contacto conforme al Reglamento de Servicios Digitales de la UE. Indícanos dónde está el contenido y por qué consideras que es ilícito; revisaremos la notificación, actuaremos sin demora indebida y te comunicaremos el resultado. Las autoridades pueden utilizar la misma dirección, en inglés o en eslovaco."
+  },
+  "contact": {
+    "title": "Contacto",
+    "content": "Para cualquier pregunta sobre la protección de datos personales, ponte en contacto con nosotros en:"
+  },
+  "footer": {
+    "company": "HRVN s.r.o.",
+    "lastUpdated": "Última actualización",
+    "lastUpdatedDate": "2026-11-11"
+  },
+  "dataDeletion": {
+    "title": "Eliminación de datos",
+    "intro": "Puedes eliminar tu cuenta de Hive Pal y todos los datos asociados a ella en cualquier momento. Esto incluye los datos que recibimos cuando iniciaste sesión con Facebook o Google: tu nombre, tu dirección de correo electrónico y el identificador de tu cuenta.",
+    "inApp": {
+      "title": "Eliminar tu cuenta en la aplicación",
+      "content": "Inicia sesión, abre Ajustes y elige «{{action}}». Tu cuenta y todos los datos de los que eres propietario (colmenares, colmenas, inspecciones, fotos y cuentas de inicio de sesión vinculadas) se eliminan de inmediato y no se pueden recuperar.",
+      "action": "Ir a Ajustes"
+    },
+    "byEmail": {
+      "title": "Solicitar la eliminación por correo electrónico",
+      "content": "Si ya no puedes iniciar sesión, envía una solicitud de eliminación a",
+      "details": "Envíala desde la dirección de correo electrónico de tu cuenta de Hive Pal o indícanos cuál es la dirección asociada a la cuenta. Eliminamos la cuenta y todos los datos asociados en un plazo de 30 días y lo confirmamos por correo electrónico."
+    },
+    "facebook": {
+      "title": "Eliminación de Hive Pal de Facebook",
+      "content": "En Facebook también puedes eliminar Hive Pal en Configuración y privacidad → Configuración → Aplicaciones y sitios web. Esto impide que Facebook comparta datos con Hive Pal, pero no elimina tu cuenta de Hive Pal. Para eso, utiliza una de las opciones anteriores."
+    },
+    "meta": {
+      "title": "Eliminación de datos - Hive Pal",
+      "description": "Cómo eliminar tu cuenta de Hive Pal y los datos asociados a ella, incluidos los datos del inicio de sesión con Facebook o Google."
+    }
+  },
+  "meta": {
+    "title": "Política de privacidad - Hive Pal",
+    "description": "Lee la política de privacidad de Hive Pal para entender cómo recogemos, utilizamos y protegemos tus datos personales."
+  }
+}
