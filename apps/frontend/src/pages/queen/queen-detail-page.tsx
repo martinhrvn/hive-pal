@@ -79,7 +79,7 @@ export const QueenDetailPage = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteQueen({ id: queen.id, hiveId: queen.hiveId });
+      await deleteQueen({ id: queen.id });
       toast.success(t('delete.success'));
       navigate('/queens');
     } catch {

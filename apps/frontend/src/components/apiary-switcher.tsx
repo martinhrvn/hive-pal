@@ -34,11 +34,11 @@ function SwitcherText({
   title,
   subtitle,
   muted = false,
-}: {
+}: Readonly<{
   title: React.ReactNode;
   subtitle: React.ReactNode;
   muted?: boolean;
-}) {
+}>) {
   return (
     <div
       className={cn(
@@ -70,7 +70,7 @@ function ApiarySwitcherSkeleton() {
   );
 }
 
-function ApiarySwitcherError({ onRetry }: { onRetry: () => void }) {
+function ApiarySwitcherError({ onRetry }: Readonly<{ onRetry: () => void }>) {
   const { t } = useTranslation(['apiary', 'common']);
   return (
     <SidebarMenu>

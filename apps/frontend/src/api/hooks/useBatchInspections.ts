@@ -262,6 +262,8 @@ export const useCreateInspectionAndNext = () => {
       queryClient.invalidateQueries({
         queryKey: ['inspections'],
       });
+      // Hive lists show the last inspection
+      queryClient.invalidateQueries({ queryKey: ['hives'] });
     },
   });
 };

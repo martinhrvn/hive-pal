@@ -20,7 +20,10 @@ import {
 import { useAuth } from '@/context/auth-context';
 import { getInitials } from '@/utils/initials';
 
-function UserIdentity({ name, email }: { name?: string; email: string }) {
+function UserIdentity({
+  name,
+  email,
+}: Readonly<{ name?: string; email: string }>) {
   return (
     <>
       <Avatar className="size-8 rounded-lg">

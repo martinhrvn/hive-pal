@@ -91,15 +91,12 @@ export const useCreateQueen = (callbacks?: { onSuccess: () => void }) => {
       const response = await apiClient.post<QueenResponse>('/api/queens', data);
       return response.data;
     },
-    onSuccess: async data => {
+    onSuccess: async () => {
       callbacks?.onSuccess?.();
       // Also refreshes the mother's daughters list
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: QUEENS_KEYS.all }),
-        data.hiveId &&
-          queryClient.invalidateQueries({
-            queryKey: ['hives', 'detail', data.hiveId],
-          }),
+        queryClient.invalidateQueries({ queryKey: ['hives'] }),
       ]);
     },
   });
@@ -115,14 +112,11 @@ export const useUpdateQueen = () => {
       );
       return response.data;
     },
-    onSuccess: async data => {
+    onSuccess: async () => {
       // Detail, history, lists and lineage of other queens all show these fields
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: QUEENS_KEYS.all }),
-        data.hiveId &&
-          queryClient.invalidateQueries({
-            queryKey: ['hives', 'detail', data.hiveId],
-          }),
+        queryClient.invalidateQueries({ queryKey: ['hives'] }),
       ]);
     },
   });
@@ -137,7 +131,6 @@ export const useRecordQueenTransfer = () => {
     }: {
       queenId: string;
       data: RecordQueenTransfer;
-      fromHiveId?: string | null;
     }) => {
       const response = await apiClient.post<QueenDetail>(
         `/api/queens/${queenId}/transfer`,
@@ -145,14 +138,10 @@ export const useRecordQueenTransfer = () => {
       );
       return response.data;
     },
-    onSuccess: async (data, variables) => {
+    onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: QUEENS_KEYS.all }),
-        ...[data.hiveId, variables.fromHiveId].filter(Boolean).map(hiveId =>
-          queryClient.invalidateQueries({
-            queryKey: ['hives', 'detail', hiveId],
-          }),
-        ),
+        queryClient.invalidateQueries({ queryKey: ['hives'] }),
       ]);
     },
   });
@@ -161,11 +150,11 @@ export const useRecordQueenTransfer = () => {
 export const useDeleteQueen = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id }: { id: string; hiveId?: string | null }) => {
+    mutationFn: async ({ id }: { id: string }) => {
       await apiClient.delete(`/api/queens/${id}`);
       return id;
     },
-    onSuccess: async (id, { hiveId }) => {
+    onSuccess: async id => {
       await Promise.all([
         // Skip the deleted queen's own queries: refetching them would 404
         // while her page is still mounted
@@ -173,10 +162,7 @@ export const useDeleteQueen = () => {
           queryKey: QUEENS_KEYS.all,
           predicate: query => !query.queryKey.includes(id),
         }),
-        hiveId &&
-          queryClient.invalidateQueries({
-            queryKey: ['hives', 'detail', hiveId],
-          }),
+        queryClient.invalidateQueries({ queryKey: ['hives'] }),
       ]);
     },
   });

@@ -30,10 +30,10 @@ export function HiveCardSkeleton() {
 /** Layout-shaped placeholder for the whole home page. */
 export function DashboardSkeleton({
   showHeader = true,
-}: {
+}: Readonly<{
   /** The all-apiaries view has no apiary header. */
   showHeader?: boolean;
-}) {
+}>) {
   return (
     <PageGrid>
       <MainContent>

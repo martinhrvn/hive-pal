@@ -32,10 +32,10 @@ export interface NavItem {
 function NavLinkItem({
   item,
   activeUrl,
-}: {
+}: Readonly<{
   item: NavItem;
   activeUrl: string | undefined;
-}) {
+}>) {
   const { setOpenMobile } = useSidebar();
   const isActive = item.url === activeUrl;
   const content = (
@@ -74,10 +74,10 @@ function NavLinkItem({
 function NavGroupItem({
   item,
   activeUrl,
-}: {
+}: Readonly<{
   item: NavItem;
   activeUrl: string | undefined;
-}) {
+}>) {
   const { setOpenMobile } = useSidebar();
 
   return (
@@ -119,7 +119,7 @@ function NavGroupItem({
   );
 }
 
-export function NavMain({ items }: { items: NavItem[] }) {
+export function NavMain({ items }: Readonly<{ items: NavItem[] }>) {
   const { t } = useTranslation('common');
   const { pathname } = useLocation();
   const activeUrl = findActiveNavUrl(pathname, [
