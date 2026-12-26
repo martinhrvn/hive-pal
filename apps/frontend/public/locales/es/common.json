@@ -5,442 +5,2917 @@
         "liebefelder": {
           "title": "Liebefelder Schätzmethode",
           "body": "Estimate colony strength and bee population by counting covered frame sides in 1/8 increments — the standard method from the Swiss Bee Research Centre."
+        },
+        "syrup": {
+          "title": "Calculadora de jarabe de azúcar",
+          "body": "Cantidades precisas de azúcar y agua para jarabe 1:1, 3:2 o 2:1, para cualquier tamaño de recipiente. Sistema métrico o imperial."
+        },
+        "brood": {
+          "title": "Cronología del desarrollo de la cría",
+          "body": "Visualiza las fases de desarrollo de la cría de reinas, obreras y zánganos, con el recuento de días y las fechas previstas a partir de cualquier día de inicio."
+        },
+        "swarm": {
+          "title": "Gestión de la enjambrazón",
+          "body": "Método Demaree paso a paso para el control de la enjambrazón, con el calendario de seguimiento y un planificador de inspecciones."
+        },
+        "varroa": {
+          "title": "Plan de control de la varroa",
+          "body": "Calendario de tratamientos de toda la temporada para colonias de producción y núcleos, con umbrales de caída de ácaros, además del método «dividir y tratar» explicado paso a paso."
         }
+      },
+      "meta": {
+        "title": "Herramientas apícolas gratuitas — Hive Pal",
+        "description": "Calculadoras y guías de referencia gratuitas y de código abierto para apicultores. Calculadora de jarabe de azúcar, cronología del desarrollo de la cría y procedimientos para gestionar la enjambrazón.",
+        "ogDescription": "Calculadoras y guías de referencia gratuitas para apicultores, sin necesidad de registrarse."
+      },
+      "eyebrow": "Herramientas gratuitas",
+      "title": "Herramientas apícolas, sin necesidad de registrarse",
+      "intro": "Calculadoras y guías de referencia de código abierto que puedes usar directamente en el navegador. Guárdalas en favoritos para tenerlas a mano en el colmenar."
+    },
+    "nav": {
+      "features": "Funciones",
+      "freeTools": "Herramientas gratuitas",
+      "documentation": "Documentación",
+      "releaseNotes": "Novedades de la versión",
+      "github": "GitHub",
+      "signIn": "Iniciar sesión",
+      "startFree": "Empezar gratis",
+      "ariaLabel": "Menú principal"
+    },
+    "footer": {
+      "tagline": "Gestión apícola gratuita y de código abierto. Para que la apicultura sea más sencilla, más productiva y un poco más agradable.",
+      "product": "Producto",
+      "features": "Funcionalidades",
+      "freeTools": "Herramientas gratuitas",
+      "releaseNotes": "Novedades de la versión",
+      "project": "Proyecto",
+      "documentation": "Documentación",
+      "reportIssue": "Informar de un problema",
+      "privacyPolicy": "Política de privacidad",
+      "source": "Código fuente",
+      "github": "GitHub",
+      "signIn": "Iniciar sesión",
+      "createAccount": "Crear cuenta",
+      "copyright": "© 2025 Hive Pal · Licencia MIT",
+      "builtWith": "Hecho con cariño para apicultores de todo el mundo."
+    },
+    "ai": {
+      "eyebrow": "Voz e IA",
+      "title": "Inspecciona con la voz,<br/><accent>no con el teclado</accent>.",
+      "lede": "Hive Pal graba el audio durante las inspecciones, lo transcribe automáticamente y usa la IA para preparar notas estructuradas, para que las tareas tediosas queden hechas mientras aún estás en el colmenar.",
+      "items": {
+        "record": {
+          "title": "Graba en la colmena",
+          "body": "Pulsa el botón de grabar en el móvil, cuenta en voz alta lo que ves en cada cuadro y sigue adelante. Las grabaciones se suben directamente a la inspección, aunque pierdas la cobertura en mitad del colmenar."
+        },
+        "transcribe": {
+          "title": "Transcripción automática",
+          "body": "La conversión de voz a texto con Whisper convierte cada grabación en una transcripción en la que puedes buscar, adjunta a la inspección. Multilingüe de serie."
+        },
+        "draft": {
+          "title": "Notas preparadas por la IA",
+          "body": "Los LLM locales extraen los avistamientos de la reina, los patrones de cría, los tratamientos y las observaciones para dejar la inspección prerrellenada: tú solo tienes que revisarla y guardarla."
+        },
+        "mcp": {
+          "title": "Usa tu propio asistente",
+          "body": "Conecta Claude u otro asistente compatible con MCP a tu Hive Pal. Pregúntale qué colmenas tienen una inspección pendiente o pídele que registre una alimentación por ti, una vez que inicies sesión y apruebes el acceso."
+        }
+      },
+      "assuranceLead": "Tus grabaciones, tus modelos.",
+      "assuranceBody": "El sistema de IA funciona con modelos de código abierto (faster-whisper + Ollama) y puede autoalojarse junto a tus datos, o ejecutarse como proceso remoto (worker) en tu equipo de casa.",
+      "assuranceNote": "Sin necesidad de nube de terceros"
+    },
+    "landing": {
+      "meta": {
+        "title": "Hive Pal — Software de gestión apícola con IA",
+        "description": "Gestiona tus colmenas de forma eficiente con Hive Pal. Graba notas de voz en la colmena y deja que la IA transcriba y prepare tus inspecciones. De código abierto, autoalojable y gratuito para los primeros usuarios.",
+        "ogTitle": "Hive Pal — Software de gestión apícola con IA",
+        "ogDescription": "Plataforma apícola gratuita y de código abierto con inspecciones por voz con IA. Graba audio en el colmenar y deja que la IA prepare automáticamente las notas de tus inspecciones."
+      },
+      "hero": {
+        "badge": "Nuevo · Inspecciones por voz con IA",
+        "title": "Tu <accent>compañero</accent> apícola<br/>de código abierto.",
+        "lede": "Graba notas de voz en la colmena. Deja que la IA transcriba y prepare tus inspecciones automáticamente, para que tengas las manos en los cuadros, no en el teclado.",
+        "ctaSignup": "Registrarse — es gratis",
+        "ctaSelfHost": "Autoalojar",
+        "tagline": "Licencia MIT · autoalojable · prioridad a la voz"
+      },
+      "features": {
+        "label": "Apicultura moderna",
+        "title": "Todo lo que necesitas para <accent>cuidar</accent> tus colmenas.",
+        "lede": "Herramientas profesionales diseñadas por apicultores, para apicultores, para mantener las colonias sanas, productivas y bien documentadas en cada temporada.",
+        "pillars": "Cuatro pilares · integrados en una sola plataforma",
+        "seeAll": "Explorar todas las funciones",
+        "items": {
+          "apiary": {
+            "title": "Gestión de colmenares",
+            "body": "Organiza y sigue varios colmenares con información detallada de ubicación, datos meteorológicos y notas específicas de cada emplazamiento."
+          },
+          "inspections": {
+            "title": "Inspecciones de colmenas",
+            "body": "Programa y registra inspecciones detalladas con listas de comprobación personalizables, fotos y evaluaciones sanitarias."
+          },
+          "queen": {
+            "title": "Seguimiento de reinas",
+            "body": "Controla el rendimiento de las reinas, su crianza y la planificación de las sustituciones para mantener colonias fuertes."
+          },
+          "harvest": {
+            "title": "Gestión de cosechas",
+            "body": "Sigue la producción de miel, las fechas de procesado y los rendimientos en las distintas temporadas y ubicaciones de las colmenas."
+          }
+        }
+      },
+      "run": {
+        "label": "Cómo ejecutarlo",
+        "title": "Alójalo tú mismo o deja que lo <accent>alojemos</accent> por ti.",
+        "lede": "Dos formas de usar Hive Pal: ambas gratuitas y ambas ejecutan el mismo código abierto.",
+        "selfHosted": {
+          "title": "Autoalojado",
+          "badge": "Gratis, para siempre",
+          "body": "Control total sobre tus datos y tu infraestructura. Ejecútalo en tu propio servidor, en tu portátil, en una Raspberry Pi: donde te convenga.",
+          "items": [
+            "Licencia MIT: consulta el código, bifurca y distribuye",
+            "Alójalo dondequiera que funcione Docker",
+            "Tus datos permanecen en tu equipo",
+            "Soporte comunitario a través de GitHub"
+          ],
+          "cta": "Leer la documentación"
+        },
+        "hosted": {
+          "title": "Alojado por nosotros",
+          "badge": "Gratis",
+          "body": "No requiere ninguna configuración. Nosotros gestionamos los servidores, nos ocupamos de las actualizaciones y mantenemos todo en marcha. La misma aplicación de código abierto, solo que en nuestro equipo.",
+          "items": [
+            "Regístrate y a funcionar: sin instalación",
+            "Actualizaciones y copias de seguridad automáticas",
+            "Disponibilidad supervisada, en la medida de lo posible",
+            "Soporte comunitario a través de GitHub"
+          ],
+          "cta": "Registrarse — es gratis"
+        }
+      },
+      "tools": {
+        "label": "Herramientas gratuitas",
+        "title": "Herramientas gratuitas, sin registro.",
+        "lede": "Calculadoras y planificadores prácticos que puedes usar directamente en el navegador: guárdalos en favoritos para tenerlos a mano en el colmenar.",
+        "seeAll": "Ver todas las herramientas",
+        "items": {
+          "syrup": {
+            "title": "Calculadora de jarabe de azúcar",
+            "body": "Cantidades precisas de azúcar y agua para jarabe 1:1, 3:2 o 2:1, para cualquier tamaño de recipiente. Sistema métrico o imperial."
+          },
+          "brood": {
+            "title": "Cronología del desarrollo de la cría",
+            "body": "Visualiza las fases de desarrollo de la cría de reinas, obreras y zánganos, con el recuento de días y las fechas previstas a partir de cualquier día de inicio."
+          },
+          "swarm": {
+            "title": "Gestión de la enjambrazón",
+            "body": "Método Demaree paso a paso para el control de la enjambrazón, con el calendario de seguimiento y un planificador de inspecciones."
+          },
+          "liebefelder": {
+            "title": "Método de estimación de Liebefeld",
+            "body": "Estima la fortaleza de la colonia (abejas, cría, polen y alimento) contando los octavos de superficie del panal, con pautas de evaluación según la temporada."
+          },
+          "varroa": {
+            "title": "Plan de control de la varroa",
+            "body": "Calendario de tratamientos de toda la temporada para colonias de producción y núcleos, con umbrales de caída de ácaros, además del método «dividir y tratar» explicado paso a paso."
+          }
+        }
+      },
+      "cta": {
+        "title": "Dale una <accent>oportunidad</accent>.",
+        "lede": "Regístrate en la versión alojada o hazte con el código fuente y ejecútalo tú mismo. En ambos casos, es gratis.",
+        "signup": "Registrarse gratis",
+        "github": "Ver en GitHub"
       }
-    }
+    },
+    "features": {
+      "meta": {
+        "title": "Funciones — todo lo que Hive Pal ofrece a los apicultores",
+        "description": "Explora todas las funciones de Hive Pal: inspecciones por voz con IA y transcripción automática, gestión de colmenas y reinas, inspecciones por lotes, planificación e informes, seguimiento de cosechas, colaboración y un software de código abierto, autoalojable y centrado en la privacidad.",
+        "ogTitle": "Funciones de Hive Pal — inspecciones por voz con IA y gestión apícola",
+        "ogDescription": "Inspecciones por voz con IA, gestión de colmenas y reinas, planificación, informes, colaboración y autoalojamiento de código abierto. Descubre todo lo que hace Hive Pal."
+      },
+      "hero": {
+        "eyebrow": "Todo en un mismo sitio",
+        "title": "Todo lo que necesitas para <accent>gestionar tus abejas</accent>.",
+        "lede": "Hive Pal reúne en una única plataforma de código abierto las inspecciones con IA centradas en la voz, los registros de colonias y reinas, la planificación, los informes y la colaboración: de uso gratuito y preparada para que la alojes tú.",
+        "ctaSignup": "Registrarse — es gratis",
+        "ctaSelfHost": "Autoalojar",
+        "tagline": "Licencia MIT · autoalojable · prioridad a la voz"
+      },
+      "groups": {
+        "inspections": {
+          "label": "Inspecciones y registro",
+          "title": "Cada inspección, registrada al detalle",
+          "lede": "Registra lo que ves en la colmena con inspecciones estructuradas y repetibles, y vuelve a encontrarlo en cuanto lo necesites.",
+          "items": {
+            "structured": {
+              "title": "Inspecciones estructuradas",
+              "body": "Registra el patrón de cría, las reservas, el temperamento, el espacio y el estado de la reina con campos coherentes, para que las colonias se puedan comparar entre visitas y temporadas."
+            },
+            "quickChecks": {
+              "title": "Revisiones rápidas",
+              "body": "Un flujo de inspección ligero para recorrer rápidamente el colmenar cuando solo necesitas anotar lo esencial y seguir adelante."
+            },
+            "batch": {
+              "title": "Inspecciones por lotes",
+              "body": "Inspecciona todo un colmenar de una sentada: recorre cada colmena en orden sin reabrir cada registro a mano."
+            },
+            "scheduled": {
+              "title": "Inspecciones programadas y recordatorios",
+              "body": "Planifica las próximas visitas y recibe recordatorios de novedades de la versión y de tareas para que no se te escape nada entre sesiones."
+            },
+            "photos": {
+              "title": "Fotos y observaciones",
+              "body": "Adjunta fotos y notas de texto libre a cualquier inspección para documentar signos de enfermedad, el panal o cualquier cosa que merezca una segunda mirada."
+            },
+            "actions": {
+              "title": "Acciones y tratamientos",
+              "body": "Registra la alimentación, los tratamientos y las acciones de manejo como parte de la inspección y crea un historial completo de cada colonia."
+            }
+          }
+        },
+        "colony": {
+          "label": "Gestión de colonias y colmenas",
+          "title": "Organiza colmenares, colmenas y reinas",
+          "lede": "Una visión clara de tu explotación: desde los colmenares hasta cada cuadro y las líneas de tus reinas.",
+          "items": {
+            "apiaries": {
+              "title": "Varios colmenares",
+              "body": "Agrupa las colmenas por ubicación, con notas específicas de cada sitio e información meteorológica local para cada colmenar."
+            },
+            "hiveConfig": {
+              "title": "Configuración de las colmenas",
+              "body": "Lleva un registro de las cajas, los cuadros y la configuración de cada colmena para que la ficha refleje el material real que hay en el colmenar."
+            },
+            "queens": {
+              "title": "Seguimiento de reinas",
+              "body": "Sigue el marcaje, el origen, la línea, el rendimiento y el historial de sustitución de cada reina para mantener las colonias fuertes."
+            },
+            "equipment": {
+              "title": "Planificación del material",
+              "body": "Planifica y lleva la cuenta de las cajas, los cuadros y el material de tus colmenas para saber qué tienes que construir antes de la temporada."
+            },
+            "qrCodes": {
+              "title": "Códigos QR",
+              "body": "Genera e imprime etiquetas QR para las colmenas y escanéalas en el colmenar para ir directamente a la ficha correcta."
+            },
+            "hiveScale": {
+              "title": "Seguimiento con básculas de colmena",
+              "body": "Conecta básculas de colmena para seguir la evolución del peso: la mielada, el consumo y la invernada de un vistazo."
+            }
+          }
+        },
+        "planning": {
+          "label": "Planificación y análisis",
+          "title": "Mira la temporada, no solo el día",
+          "lede": "Convierte tus registros en un plan y en una visión de cómo va tu explotación.",
+          "items": {
+            "calendar": {
+              "title": "Calendario",
+              "body": "Un calendario unificado de inspecciones y tareas programadas en todos tus colmenares, para tener siempre a la vista la semana que viene."
+            },
+            "reports": {
+              "title": "Informes y análisis",
+              "body": "Agrupa tus datos en informes sobre la salud y la productividad de las colonias para detectar a tiempo las tendencias y las colmenas débiles."
+            },
+            "harvest": {
+              "title": "Seguimiento de la cosecha",
+              "body": "Registra las cosechas de miel, las fechas de procesado y los rendimientos por colmena y temporada para medir la producción real."
+            },
+            "assistant": {
+              "title": "Asistente de IA",
+              "body": "Haz preguntas sobre tu colmenar y recibe ayuda para interpretar tus registros, sin salir de la aplicación."
+            },
+            "mcp": {
+              "title": "Compatible con asistentes de IA (MCP)",
+              "body": "Conecta Claude y otros clientes MCP para que consulten los registros de tu colmenar y registren inspecciones, alimentaciones y tareas por ti, una vez que hayas autorizado el acceso."
+            },
+            "bulkActions": {
+              "title": "Acciones en bloque",
+              "body": "Aplica la misma acción a muchas colmenas a la vez en lugar de editarlas una a una."
+            }
+          }
+        },
+        "collaboration": {
+          "label": "Colaboración y acceso compartido",
+          "title": "La apicultura rara vez es un trabajo en solitario",
+          "lede": "Trabaja con las abejas junto a compañeros, asociaciones o apicultores a los que acompañas, y comparte lo importante sin entregar las llaves.",
+          "items": {
+            "sharing": {
+              "title": "Compartir el colmenar",
+              "body": "Invita a otros apicultores a colaborar en un colmenar para que todo el equipo trabaje con los mismos registros."
+            },
+            "inviteLinks": {
+              "title": "Enlaces de invitación",
+              "body": "Comparte un enlace de invitación para que alguien se una rápidamente a un colmenar, sin complicaciones con la gestión manual de cuentas."
+            },
+            "sharedViews": {
+              "title": "Vistas compartidas",
+              "body": "Da acceso de lectura a las colonias o a los datos para que un mentor o una asociación pueda seguirlos sin editarlos."
+            }
+          }
+        },
+        "data": {
+          "label": "Tus datos, tus normas",
+          "title": "Código abierto, privado y portable",
+          "lede": "Hive Pal es software libre que puedes ejecutar tú mismo: tus registros siguen siendo tuyos.",
+          "items": {
+            "openSource": {
+              "title": "Código abierto (MIT)",
+              "body": "Toda la aplicación tiene licencia MIT. Lee el código, haz un fork, audítalo o contribuye al proyecto: sin cajas negras."
+            },
+            "selfHostable": {
+              "title": "Autoalojable",
+              "body": "Ejecútala dondequiera que funcione Docker: en un servidor, un portátil o una Raspberry Pi. La versión alojada usa el mismo código."
+            },
+            "importExport": {
+              "title": "Importación y exportación",
+              "body": "Importa y exporta tus datos libremente. Tu historial apícola nunca queda encerrado en la aplicación."
+            },
+            "privacyAI": {
+              "title": "IA centrada en la privacidad",
+              "body": "El sistema de voz e IA usa modelos abiertos (faster-whisper + Ollama) y puede funcionar en tu propio equipo, sin necesidad de una nube de terceros."
+            },
+            "multilingual": {
+              "title": "Multilingüe",
+              "body": "Usa Hive Pal en tu idioma, con traducciones de la comunidad gestionadas a través de Weblate y que crecen con el tiempo."
+            },
+            "pwa": {
+              "title": "Instalable y lista para usar sin conexión",
+              "body": "Instálala como PWA en tu móvil y sigue trabajando en el colmenar aunque se pierda la señal."
+            }
+          }
+        }
+      },
+      "tools": {
+        "label": "Sin necesidad de registrarse",
+        "title": "Herramientas gratuitas que puedes usar ahora mismo",
+        "lede": "Calculadoras y planificadores que funcionan en el navegador, sin necesidad de cuenta: una muestra de cómo Hive Pal entiende la apicultura.",
+        "seeAll": "Ver todas las herramientas"
+      },
+      "cta": {
+        "title": "¿Te animas a <accent>probarlo</accent>?",
+        "lede": "Regístrate en la versión alojada o hazte con el código fuente y ejecútalo tú mismo. En ambos casos, es gratis.",
+        "signup": "Registrarse gratis",
+        "github": "Ver en GitHub"
+      }
+    },
+    "brand": "Hive Pal"
   },
   "swarmManagement": {
     "pagden": {
-      "badge": "",
-      "title": "",
-      "description": "",
-      "intro": "",
-      "overviewTitle": "",
-      "overviewLead": "",
+      "badge": "Método de referencia",
+      "title": "División Pagden",
+      "description": "Un método clásico de división en el que la reina se traslada a una colmena nueva en el emplazamiento original, mientras la colonia madre con la cría se aparta.",
+      "intro": "La división Pagden es un método probado de control de la enjambrazón y multiplicación de colonias que separa a la reina en puesta de la mayor parte de la cría trasladándola a una colmena nueva colocada en el emplazamiento original. Las pecoreadoras vuelven con la reina, mientras la colonia madre con la cría se coloca cerca y se le deja criar una nueva reina a partir de sus realeras existentes. Haz revisiones de seguimiento hacia los días 7–8, 14–15 y 21–22 para vigilar el desarrollo de las realeras y confirmar que la nueva reina está fecundada y en puesta.",
+      "overviewTitle": "Resumen del método",
+      "overviewLead": "Usa la división Pagden cuando quieras controlar la presión de enjambrazón manteniendo a la reina y la cría en colonias activas, y cuando tengas disponibles un cuerpo de colmena de repuesto y panal labrado.",
       "overviewPoints": [
-        "",
-        "",
-        ""
+        "La reina se traslada a una colmena nueva en el emplazamiento original, de modo que las pecoreadoras vuelven con ella y la nueva colonia se desarrolla rápidamente.",
+        "La colonia madre con la cría se aparta y se deja con sus realeras: criará una nueva reina, lo que permitirá multiplicar las colonias.",
+        "Ambas colonias se mantienen activas y productivas, lo que hace de la división Pagden una buena opción cuando quieres aumentar el número de colonias controlando la enjambrazón."
       ],
-      "prerequisitesTitle": "",
+      "prerequisitesTitle": "Requisitos previos",
       "prerequisites": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Confirma que la colonia es fuerte, con abejas y cría suficientes para justificar la división.",
+        "Localiza a la reina en puesta y retenla con seguridad: tendrás que trasladarla a la colmena nueva.",
+        "Ten listos un fondo de repuesto, una cámara de cría con panal labrado, un excluidor de reina, una entretapa y un techo.",
+        "Prepara un segundo fondo y soporte para la colonia madre con la cría.",
+        "Elige unos días de tiempo estable para que ambas colonias puedan reorganizarse sin una interrupción prolongada."
       ],
-      "stepsTitle": "",
-      "stepsDescription": "",
+      "stepsTitle": "Detalle del método",
+      "stepsDescription": "Sigue estos pasos para realizar la división Pagden",
       "methodDetail": {
         "preparation": {
-          "title": "",
+          "title": "Preparación",
           "items": [
             {
-              "text": ""
+              "text": "Busca una cámara de cría de repuesto con panal labrado (no cera estampada: la cera estampada ralentiza el desarrollo de la nueva colonia)."
             },
             {
-              "text": ""
+              "text": "Prepara un segundo fondo y soporte, situados a unos metros del emplazamiento original."
             }
           ]
         },
         "relocateQueen": {
-          "title": "",
+          "title": "Trasladar a la reina",
           "items": [
             {
-              "text": ""
+              "text": "Inspecciona la colmena original y localiza a la reina en puesta."
             },
             {
-              "text": ""
+              "text": "Toma el cuadro con la reina y colócalo en el centro de la nueva cámara de cría, eliminando cualquier realera de ese cuadro."
             },
             {
-              "text": ""
+              "text": "Completa la nueva cámara con cuadros de panal labrado, asegurándote de que la reina tenga espacio para poner."
             },
             {
-              "text": ""
+              "text": "Coloca la nueva cámara sobre el fondo de la colmena original: las pecoreadoras volverán aquí."
             }
           ]
         },
         "queenCells": {
-          "title": "",
+          "title": "Manejo de la colonia madre",
           "items": [
             {
-              "text": ""
+              "text": "Traslada la colmena original (ahora sin la reina) al segundo fondo, a unos metros de distancia."
             },
             {
-              "text": ""
+              "text": "Inspecciona todos los cuadros de cría y reduce las realeras a una o dos buenas y bien situadas: no las destruyas todas, ya que la colonia madre necesita una realera para criar una nueva reina."
             },
             {
-              "text": ""
+              "text": "Asegúrate de que la colonia madre tenga reservas y espacio suficientes para desarrollarse."
             }
           ]
         },
         "reassembly": {
-          "title": "",
+          "title": "Remontaje",
           "items": [
             {
-              "text": ""
+              "text": "Coloca un excluidor de reina encima de la colmena nueva (con la reina) si quieres añadir alzas para almacenar miel."
             },
             {
-              "text": ""
+              "text": "Añade alzas según sea necesario para el flujo de néctar de la temporada."
             },
             {
-              "text": ""
+              "text": "Coloca la entretapa y el techo en ambas colmenas."
             }
           ]
         }
       },
-      "advantagesTitle": "",
-      "advantagesDescription": "",
+      "advantagesTitle": "Por qué funciona el método",
+      "advantagesDescription": "La división Pagden alivia la presión de enjambrazón separando a la reina de la cría y manteniendo dos colonias productivas.",
       "advantages": [
-        "",
-        "",
-        ""
+        "La reina, en el emplazamiento original, atrae a las pecoreadoras, lo que permite que la nueva colonia se desarrolle rápidamente y mantenga la actividad de pecoreo.",
+        "La colonia madre, con la cría, se desplaza a un lado y se deja con sus realeras, lo que le permite criar una nueva reina y convertirse en una segunda colonia productiva.",
+        "Ambas colonias se mantienen activas y pueden contribuir a la producción de miel o prepararse para el invierno."
       ],
-      "followUpTitle": "",
-      "followUpDayHeader": "",
-      "followUpTaskHeader": "",
+      "followUpTitle": "Calendario de seguimiento",
+      "followUpDayHeader": "Día",
+      "followUpTaskHeader": "Tarea",
       "followUp": [
         {
-          "day": "",
-          "task": ""
+          "day": "Día 7-8",
+          "task": "Inspecciona la colonia madre y reduce las realeras a una o dos, bien situadas y bien formadas. La colonia necesita al menos una para criar una nueva reina."
         },
         {
-          "day": "",
-          "task": ""
+          "day": "Día 14-15",
+          "task": "Comprueba que la realera conservada esté operculada y se esté desarrollando. Busca cualquier realera adicional que se haya iniciado y elimina las sobrantes, dejando solo una."
         },
         {
-          "day": "",
-          "task": ""
+          "day": "Día 21-22",
+          "task": "Haz una revisión final para evaluar ambas colonias y decidir los siguientes pasos de la temporada."
         }
       ],
-      "prosConsTitle": "",
-      "prosTitle": "",
-      "consTitle": "",
+      "prosConsTitle": "Ventajas e inconvenientes",
+      "prosTitle": "Ventajas",
+      "consTitle": "Inconvenientes",
       "pros": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Control eficaz de la enjambrazón que mantiene dos colonias productivas.",
+        "La reina, en el emplazamiento original, atrae a las pecoreadoras, lo que permite un desarrollo rápido.",
+        "Ambas colonias pueden contribuir a la producción de miel.",
+        "Más sencillo que algunos métodos: no requiere apilados complejos ni excluidores de reina.",
+        "Bueno para aumentar el número de colonias controlando al mismo tiempo la presión de enjambrazón."
       ],
       "cons": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Requiere encontrar y trasladar a la reina, lo que exige habilidad y seguridad.",
+        "Requiere un cuerpo de colmena de repuesto con panal labrado y un segundo fondo.",
+        "La colonia madre puede producir una reina virgen que tendrá que fecundarse con éxito.",
+        "Las inspecciones regulares son esenciales para controlar las realeras.",
+        "No es adecuado para principiantes que no estén familiarizados con la manipulación de la reina."
       ],
       "faq": {
-        "title": "",
+        "title": "Preguntas frecuentes",
         "items": [
           {
-            "question": "",
-            "answer": ""
+            "question": "¿Qué es la división Pagden?",
+            "answer": "La división Pagden es un método de control de la enjambrazón en el que la reina en puesta se traslada a una colmena nueva situada en el emplazamiento original, mientras que la colonia madre, con la cría, se desplaza a un lado. Las pecoreadoras regresan junto a la reina y refuerzan la nueva colonia, mientras que la colonia madre se desarrolla y produce una nueva reina."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "¿Cuándo debo usar la división Pagden?",
+            "answer": "Usa la división Pagden en colonias fuertes que muestren una clara presión de enjambrazón cuando quieras controlar la enjambrazón manteniendo dos colonias productivas. Funciona bien cuando tienes material de repuesto y seguridad para encontrar y trasladar a la reina."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "¿Cuál es el mayor riesgo de la división Pagden?",
+            "answer": "El principal riesgo es dejar demasiadas realeras en la colonia madre: la primera reina virgen que nazca puede enjambrar con parte de las abejas si hay otras realeras operculadas. Reduce su número a una o dos, bien situadas, en la revisión de los días 7–8, sacudiendo las abejas de los cuadros para localizarlas todas. No destruyas todas las realeras, ya que la colonia necesita una para criar una nueva reina."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "¿Cuánto tarda la colonia madre en producir una nueva reina?",
+            "answer": "La colonia madre criará una reina de emergencia a partir de las larvas más jóvenes. La nueva reina nace hacia el día 16 y necesita de 1 a 2 semanas para fecundarse y empezar a poner, por lo que la colonia madre suele tener puesta de nuevo entre los días 21 y 28."
           }
         ]
       },
       "planner": {
-        "title": "",
-        "description": "",
-        "selectHiveLabel": "",
-        "selectHivePlaceholder": "",
-        "startDateLabel": "",
-        "startDatePlaceholder": "",
-        "generateButton": "",
-        "saveButton": "",
-        "checkpointPrefix": "",
-        "notesChecklistLabel": "",
-        "savedSuccess": "",
-        "savedPartial": "",
-        "savedError": "",
-        "noHivesMessage": "",
+        "title": "Planificador de inspecciones Pagden",
+        "description": "Genera los puntos de control estándar, ajusta las fechas si es necesario y guárdalos como inspecciones programadas para una colmena.",
+        "selectHiveLabel": "Colmena",
+        "selectHivePlaceholder": "Selecciona una colmena",
+        "startDateLabel": "Fecha de la división Pagden",
+        "startDatePlaceholder": "Elige la fecha de la división",
+        "generateButton": "Generar puntos de control",
+        "saveButton": "Guardar inspecciones programadas",
+        "checkpointPrefix": "Punto de control Pagden:",
+        "notesChecklistLabel": "Lista de comprobación",
+        "savedSuccess": "Puntos de control Pagden guardados como inspecciones programadas: {{count}}.",
+        "savedPartial": "Puntos de control guardados: {{successCount}}; con error: {{failedCount}}. Revisa las próximas inspecciones antes de volver a intentarlo.",
+        "savedError": "No se ha podido guardar el plan Pagden. Es posible que algunas inspecciones no se hayan creado.",
+        "noHivesMessage": "Necesitas al menos una colmena en el colmenar activo antes de poder crear un plan Pagden.",
         "checkpoints": {
           "setup": {
-            "title": "",
-            "summary": "",
+            "title": "División Pagden inicial",
+            "summary": "Traslada la reina a la colmena nueva en el emplazamiento original, desplaza a un lado la colonia madre con la cría y reduce las realeras a una o dos bien situadas.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Localiza y traslada la reina en puesta a la colmena nueva en el emplazamiento original.",
+              "Traslada la colonia madre con la cría a una nueva ubicación, a unos metros de distancia.",
+              "Reduce las realeras de la colonia madre a una o dos, bien formadas y bien situadas: la colonia necesita al menos una para criar una nueva reina."
             ]
           },
           "queenCellCheck": {
-            "title": "",
-            "summary": "",
+            "title": "Revisión de realeras",
+            "summary": "Inspecciona la colonia madre entre los días 7 y 8 y reduce las realeras a una, dejando la mejor situada y bien formada para criar la nueva reina.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Inspecciona todos los cuadros de cría de la colonia madre en busca de realeras.",
+              "Conserva una realera bien situada y bien formada y elimina las demás para reducir el riesgo de enjambrazón secundaria.",
+              "Confirma que la colonia madre tenga reservas y espacio suficientes."
             ]
           },
           "secondQueenCellCheck": {
-            "title": "",
-            "summary": "",
+            "title": "Segunda revisión de realeras",
+            "summary": "Vuelve a revisar aproximadamente una semana después para detectar cualquier realera iniciada tarde y confirmar que la nueva reina se está desarrollando.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Busca de nuevo realeras recién iniciadas o que se te hubieran pasado.",
+              "Comprueba si la colonia madre se está desarrollando con normalidad.",
+              "Anota si la nueva reina está naciendo o ya ha nacido."
             ]
           },
           "colonyReview": {
-            "title": "",
-            "summary": "",
+            "title": "Revisión de la colonia",
+            "summary": "Evalúa ambas colonias, confirma que la nueva reina está poniendo y decide los próximos pasos para la temporada.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Revisa el patrón de puesta y las reservas de la nueva colonia.",
+              "Confirma que la colonia madre tiene una reina en puesta.",
+              "Evalúa el espacio, el patrón de cría y la entrada de néctar en ambas colonias."
             ]
           }
         }
       },
       "warnings": {
         "lateQueenCellCheck": {
-          "title": "",
-          "description": ""
+          "title": "La primera revisión de realeras es posterior al día 8",
+          "description": "Este retraso aumenta el riesgo de que las reinas nazcan antes de que puedas revisar las realeras y reducir su número. Procura que el primer seguimiento esté dentro del plazo de 7 a 8 días."
         },
         "unsafeCheckpointSpacing": {
-          "title": "",
-          "description": ""
+          "title": "El espaciado de los puntos de control parece arriesgado",
+          "description": "Estas inspecciones de seguimiento están demasiado separadas entre sí o demasiado juntas, lo que puede hacer menos fiable el control de las realeras."
         },
         "illogicalScheduleOrder": {
-          "title": "",
-          "description": ""
+          "title": "El orden de los puntos de control ya no es cronológico",
+          "description": "Uno de los puntos de control posteriores está programado en la misma fecha que una visita anterior o antes que ella. Reordena las fechas antes de guardar el plan."
+        }
+      },
+      "meta": {
+        "title": "División Pagden: guía y planificador de control de la enjambrazón — Hive Pal",
+        "description": "Guía de referencia gratuita y planificador de inspecciones para el método Pagden de división para el control de la enjambrazón. Requisitos previos, instrucciones paso a paso, plazos de seguimiento y ventajas e inconvenientes para apicultores de abejas melíferas.",
+        "ogDescription": "Método Pagden de división paso a paso para el control de la enjambrazón de las abejas melíferas, con plazos de seguimiento y un planificador de inspecciones.",
+        "appName": "Guía y planificador del método Pagden de división",
+        "appDescription": "Guía de referencia y planificador de inspecciones para el método Pagden de división para el control de la enjambrazón, con requisitos previos, instrucciones paso a paso, ventajas e inconvenientes y plazos de seguimiento.",
+        "howTo": {
+          "name": "Cómo realizar el método Pagden de división",
+          "description": "Procedimiento Pagden paso a paso para aliviar la presión de enjambrazón trasladando la reina a una colmena nueva en el emplazamiento original y desplazando la colonia madre con la cría.",
+          "steps": [
+            {
+              "name": "Preparación",
+              "text": "Busca una cámara de cría de repuesto con panal labrado y prepara un segundo fondo y un soporte a unos metros de distancia."
+            },
+            {
+              "name": "Trasladar a la reina",
+              "text": "Localiza la reina en puesta y colócala, con su cuadro, en la nueva cámara de cría en el emplazamiento original. Las pecoreadoras volverán con ella."
+            },
+            {
+              "name": "Manejar la colonia madre",
+              "text": "Desplaza la colmena original unos metros. Reduce las realeras a una o dos bien situadas para que la colonia pueda criar una nueva reina."
+            },
+            {
+              "name": "Remontaje",
+              "text": "Añade un excluidor de reina y alzas a la nueva colmena según sea necesario. Coloca la entretapa y el techo en ambas colmenas."
+            },
+            {
+              "name": "Seguimiento a los 7-8 días",
+              "text": "Inspecciona la colonia madre y reduce las realeras a una bien situada."
+            },
+            {
+              "name": "Seguimiento a los 14-15 días",
+              "text": "Comprueba que la realera conservada está operculada y se está desarrollando. Elimina cualquier realera adicional."
+            },
+            {
+              "name": "Seguimiento a los 21-22 días",
+              "text": "Confirma que la nueva reina está fecundada y poniendo en la colonia madre."
+            }
+          ]
         }
       }
     },
     "artificialSwarm": {
-      "badge": "",
-      "title": "",
-      "description": "",
-      "intro": "",
-      "overviewTitle": "",
-      "overviewLead": "",
+      "badge": "Método de referencia",
+      "title": "Enjambre artificial",
+      "description": "Un método de control de la enjambrazón en el que la reina permanece en la colmena madre mientras se crea una nueva colonia en el emplazamiento original con un cuadro que contiene una realera.",
+      "intro": "El método del enjambre artificial es una técnica práctica de control de la enjambrazón cuando no se encuentra a la reina o prefieres no trasladarla. La colonia madre se desplaza a un emplazamiento nuevo y se coloca una colmena nueva en el emplazamiento original con un cuadro de cría que contiene huevos o una realera ya existente, completada con panal labrado. Las pecoreadoras vuelven al emplazamiento original y refuerzan rápidamente la nueva colmena. Haz el seguimiento en torno a los días 7–8, 14–15 y 21–22 para controlar las realeras y vigilar ambas colonias.",
+      "overviewTitle": "Resumen del método",
+      "overviewLead": "Usa el método del enjambre artificial cuando quieras controlar la presión de enjambrazón sin encontrar a la reina, o cuando prefieras mantenerla en la colonia madre mientras creas una nueva unidad.",
       "overviewPoints": [
-        "",
-        "",
-        ""
+        "La reina permanece en la colonia madre, que se desplaza a un lado, a un nuevo emplazamiento.",
+        "Se coloca una colmena nueva en el emplazamiento original con un cuadro de cría que contiene una realera, lo que atrae a las pecoreadoras.",
+        "La nueva colonia se desarrolla a partir de la realera mientras la colonia madre sigue poniendo, lo que crea dos unidades productivas."
       ],
-      "prerequisitesTitle": "",
+      "prerequisitesTitle": "Requisitos previos",
       "prerequisites": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Confirma que la colonia es fuerte, con abejas y cría suficientes para justificar la división.",
+        "Identifica un cuadro con una realera (o uno en el que se desarrolle una realera) para trasladarlo a la nueva colmena.",
+        "Ten listos un fondo de repuesto, una cámara de cría con panal labrado y un techo para la nueva colonia.",
+        "Prepara un segundo emplazamiento para la colonia madre.",
+        "Elige unos días de tiempo estable para que ambas colonias puedan reorganizarse sin una interrupción prolongada."
       ],
-      "stepsTitle": "",
-      "stepsDescription": "",
+      "stepsTitle": "Detalle del método",
+      "stepsDescription": "Sigue estos pasos para realizar el enjambre artificial",
       "methodDetail": {
         "preparation": {
-          "title": "",
+          "title": "Preparación",
           "items": [
             {
-              "text": ""
+              "text": "Busca una cámara de cría de repuesto con panal labrado (no cera estampada: la cera estampada ralentiza el desarrollo de la nueva colonia)."
             },
             {
-              "text": ""
+              "text": "Prepara un segundo fondo y soporte, situados a unos metros del emplazamiento original."
             }
           ]
         },
         "relocateQueen": {
-          "title": "",
+          "title": "Desplazar la colonia madre",
           "items": [
             {
-              "text": ""
+              "text": "Desplaza la colmena original (con la reina) a un nuevo emplazamiento a unos metros de distancia."
             },
             {
-              "text": ""
+              "text": "Inspecciona los cuadros de cría e identifica un cuadro con una realera (o uno en el que se desarrolle una realera)."
             },
             {
-              "text": ""
+              "text": "Destruye cualquier otra realera de los cuadros de cría de la colonia madre."
             }
           ]
         },
         "queenCells": {
-          "title": "",
+          "title": "Instalar la nueva colonia",
           "items": [
             {
-              "text": ""
+              "text": "Coloca la nueva cámara de cría sobre el fondo original de la colmena: las pecoreadoras volverán aquí."
             },
             {
-              "text": ""
+              "text": "Traslada el cuadro con la realera al centro del nuevo cuerpo."
             },
             {
-              "text": ""
+              "text": "Completa el nuevo cuerpo con cuadros de panal labrado, asegurándote de que haya reservas suficientes."
             }
           ]
         },
         "reassembly": {
-          "title": "",
+          "title": "Remontaje",
           "items": [
             {
-              "text": ""
+              "text": "Añade un excluidor de reina sobre la nueva colmena si quieres añadir alzas para almacenar miel."
             },
             {
-              "text": ""
+              "text": "Añade alzas según sea necesario para el flujo de néctar de la temporada."
             },
             {
-              "text": ""
+              "text": "Coloca la entretapa y el techo en ambas colmenas."
             }
           ]
         }
       },
-      "advantagesTitle": "",
-      "advantagesDescription": "",
+      "advantagesTitle": "Por qué funciona el método",
+      "advantagesDescription": "El enjambre artificial alivia la presión de enjambrazón creando una colonia nueva en el emplazamiento original, mientras la reina permanece en la colonia madre.",
       "advantages": [
-        "",
-        "",
-        ""
+        "No se traslada a la reina, lo que simplifica el método cuando cuesta encontrarla o prefieres no manipularla.",
+        "Las pecoreadoras vuelven al emplazamiento original y refuerzan rápidamente la colonia nueva.",
+        "La colonia madre sigue poniendo y se mantiene productiva, contribuyendo a la producción de miel o fortaleciéndose de cara al invierno."
       ],
-      "followUpTitle": "",
-      "followUpDayHeader": "",
-      "followUpTaskHeader": "",
+      "followUpTitle": "Calendario de seguimiento",
+      "followUpDayHeader": "Día",
+      "followUpTaskHeader": "Tarea",
       "followUp": [
         {
-          "day": "",
-          "task": ""
+          "day": "Día 7-8",
+          "task": "Inspecciona la colonia nueva para confirmar que la realera se está desarrollando y comprueba si hay realeras adicionales."
         },
         {
-          "day": "",
-          "task": ""
+          "day": "Día 14-15",
+          "task": "Revisa la colonia nueva en busca de realeras operculadas y confirma que la colonia madre se está estabilizando."
         },
         {
-          "day": "",
-          "task": ""
+          "day": "Día 21-22",
+          "task": "Haz una revisión final para evaluar ambas colonias y decidir los siguientes pasos de la temporada."
         }
       ],
-      "prosConsTitle": "",
-      "prosTitle": "",
-      "consTitle": "",
+      "prosConsTitle": "Ventajas e inconvenientes",
+      "prosTitle": "Ventajas",
+      "consTitle": "Inconvenientes",
       "pros": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Control eficaz de la enjambrazón sin necesidad de encontrar y trasladar a la reina.",
+        "Las pecoreadoras vuelven al emplazamiento original y refuerzan rápidamente la colonia nueva.",
+        "Ambas colonias se mantienen productivas y pueden contribuir a la producción de miel.",
+        "Más sencillo que los métodos que requieren manipular a la reina.",
+        "Bueno para aumentar el número de colonias controlando al mismo tiempo la presión de enjambrazón."
       ],
       "cons": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Requiere identificar un cuadro con una realera adecuada.",
+        "Requiere un cuerpo de colmena de repuesto con panal labrado y un segundo fondo.",
+        "La colonia nueva depende de que la realera se desarrolle bien.",
+        "Las inspecciones regulares son esenciales para vigilar el desarrollo de la realera.",
+        "La colonia madre puede seguir mostrando presión de enjambrazón si no se maneja con cuidado."
       ],
       "faq": {
-        "title": "",
+        "title": "Preguntas frecuentes",
         "items": [
           {
-            "question": "",
-            "answer": ""
+            "question": "¿Qué es el método del enjambre artificial?",
+            "answer": "El método del enjambre artificial es una técnica de control de la enjambrazón en la que la reina permanece en la colonia madre (trasladada a un emplazamiento nuevo), mientras se coloca una colmena nueva en el emplazamiento original con un cuadro que contiene una realera. Las pecoreadoras vuelven a la colmena nueva, que se desarrolla a partir de la realera."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "¿Cuándo debo usar el método del enjambre artificial?",
+            "answer": "Usa el método del enjambre artificial cuando quieras controlar la presión de enjambrazón pero no encuentres a la reina, o cuando prefieras no trasladarla. Funciona bien si tienes material de repuesto y sabes identificar una realera adecuada."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "¿Qué cuadro debo trasladar a la colmena nueva?",
+            "answer": "Traslada a la colmena nueva un cuadro de cría que contenga una realera (o uno en el que se vaya a desarrollar una realera). El cuadro debe tener reservas suficientes y colocarse en el centro del nuevo cuerpo para que la realera se desarrolle correctamente."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "¿Cuánto tarda la reina nueva en empezar a poner?",
+            "answer": "La reina emergerá de la realera hacia el día 16, y la reina nueva necesita 1-2 semanas para fecundarse y empezar a poner. Normalmente, la colonia nueva vuelve a tener puesta entre los días 21 y 28."
           }
         ]
       },
       "planner": {
-        "title": "",
-        "description": "",
-        "selectHiveLabel": "",
-        "selectHivePlaceholder": "",
-        "startDateLabel": "",
-        "startDatePlaceholder": "",
-        "generateButton": "",
-        "saveButton": "",
-        "checkpointPrefix": "",
-        "notesChecklistLabel": "",
-        "savedSuccess": "",
-        "savedPartial": "",
-        "savedError": "",
-        "noHivesMessage": "",
+        "title": "Planificador de inspecciones del enjambre artificial",
+        "description": "Genera los puntos de control estándar, ajusta las fechas si es necesario y guárdalos como inspecciones programadas para una colmena.",
+        "selectHiveLabel": "Colmena",
+        "selectHivePlaceholder": "Selecciona una colmena",
+        "startDateLabel": "Fecha del enjambre artificial",
+        "startDatePlaceholder": "Elige la fecha del enjambre",
+        "generateButton": "Generar puntos de control",
+        "saveButton": "Guardar inspecciones programadas",
+        "checkpointPrefix": "Punto de control del enjambre artificial:",
+        "notesChecklistLabel": "Lista de comprobación",
+        "savedSuccess": "Puntos de control del enjambre artificial guardados como inspecciones programadas: {{count}}.",
+        "savedPartial": "Puntos de control guardados: {{successCount}}; con error: {{failedCount}}. Revisa las próximas inspecciones antes de volver a intentarlo.",
+        "savedError": "No se ha podido guardar el plan del enjambre artificial. Es posible que algunas inspecciones no se hayan creado.",
+        "noHivesMessage": "Necesitas al menos una colmena en el colmenar activo para poder crear un plan de enjambre artificial.",
         "checkpoints": {
           "setup": {
-            "title": "",
-            "summary": "",
+            "title": "Montaje inicial del enjambre artificial",
+            "summary": "Aparta la colonia madre, coloca la colmena nueva en el emplazamiento original con un cuadro que contenga una realera y destruye las demás realeras.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Traslada la colonia madre con la reina a un emplazamiento nuevo.",
+              "Identifica y traslada un cuadro con una realera a la nueva colmena, en el emplazamiento original.",
+              "Destruye todas las demás realeras de los cuadros de cría de la colonia madre."
             ]
           },
           "queenCellCheck": {
-            "title": "",
-            "summary": "",
+            "title": "Revisión de realeras",
+            "summary": "Inspecciona la nueva colonia hacia el día 7 u 8 para confirmar que la realera se desarrolla y comprobar si hay más realeras.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Inspecciona la nueva colonia para confirmar que la realera se está desarrollando.",
+              "Comprueba si se han iniciado otras realeras.",
+              "Confirma que la nueva colonia tiene reservas y espacio suficientes."
             ]
           },
           "secondQueenCellCheck": {
-            "title": "",
-            "summary": "",
+            "title": "Segunda revisión de realeras",
+            "summary": "Vuelve a revisar aproximadamente una semana después para confirmar que la realera está operculada y vigilar la colonia madre.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Confirma que la realera está operculada y se desarrolla con normalidad.",
+              "Comprueba si hay nuevas realeras en la colonia madre.",
+              "Valora el espacio y las reservas de ambas colonias."
             ]
           },
           "colonyReview": {
-            "title": "",
-            "summary": "",
+            "title": "Revisión de la colonia",
+            "summary": "Valora ambas colonias, confirma que la nueva reina está naciendo o poniendo y decide los próximos pasos de la temporada.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Comprueba si en la nueva colonia la reina ha nacido o revisa el patrón de puesta.",
+              "Confirma que la colonia madre se está asentando y que la puesta es normal.",
+              "Evalúa el espacio, el patrón de cría y la entrada de néctar en ambas colonias."
             ]
           }
         }
       },
       "warnings": {
         "lateQueenCellCheck": {
-          "title": "",
-          "description": ""
+          "title": "La primera revisión de realeras es posterior al día 8",
+          "description": "Este retraso aumenta el riesgo de pasar por alto el desarrollo de la realera. Intenta que el primer seguimiento se haga entre los días 7 y 8."
         },
         "unsafeCheckpointSpacing": {
-          "title": "",
-          "description": ""
+          "title": "El espaciado de los puntos de control parece arriesgado",
+          "description": "Estas inspecciones de seguimiento están demasiado separadas entre sí o demasiado juntas, lo que puede hacer que el seguimiento sea menos fiable."
         },
         "illogicalScheduleOrder": {
-          "title": "",
-          "description": ""
+          "title": "El orden de los puntos de control ya no es cronológico",
+          "description": "Uno de los puntos de control posteriores está programado en la misma fecha que una visita anterior o antes que ella. Reordena las fechas antes de guardar el plan."
+        }
+      },
+      "meta": {
+        "title": "Método del enjambre artificial: guía y planificador de control de la enjambrazón — Hive Pal",
+        "description": "Guía de referencia gratuita y planificador de inspecciones para el método del enjambre artificial de control de la enjambrazón. Requisitos previos, instrucciones paso a paso, calendario de seguimiento y ventajas e inconvenientes para apicultores.",
+        "ogDescription": "Método del enjambre artificial paso a paso para el control de la enjambrazón de las abejas melíferas cuando no se encuentra a la reina, con calendario de seguimiento y un planificador de inspecciones.",
+        "appName": "Guía y planificador del método del enjambre artificial",
+        "appDescription": "Guía de referencia y planificador de inspecciones para el método del enjambre artificial de control de la enjambrazón, con requisitos previos, instrucciones paso a paso, ventajas e inconvenientes y calendario de seguimiento.",
+        "howTo": {
+          "name": "Cómo realizar el método del enjambre artificial",
+          "description": "Procedimiento paso a paso del enjambre artificial para apartar la colonia madre y colocar una nueva colmena en el emplazamiento original con un cuadro que contenga una realera.",
+          "steps": [
+            {
+              "name": "Preparación",
+              "text": "Busca una cámara de cría de repuesto con panal labrado y prepara un segundo fondo y un soporte a unos metros de distancia."
+            },
+            {
+              "name": "Desplazar la colonia madre",
+              "text": "Traslada la colmena original (con la reina) a una nueva ubicación. Identifica un cuadro con una realera o huevos y reduce las demás realeras."
+            },
+            {
+              "name": "Instalar la nueva colonia",
+              "text": "Coloca la nueva cámara de cría en el emplazamiento original con el cuadro de cría elegido en el centro y completa el resto con panales labrados."
+            },
+            {
+              "name": "Remontaje",
+              "text": "Añade un excluidor de reina y alzas a la nueva colmena según sea necesario. Coloca la entretapa y el techo en ambas colmenas."
+            },
+            {
+              "name": "Seguimiento a los 7-8 días",
+              "text": "Inspecciona la nueva colonia para confirmar que la realera se está desarrollando y comprobar si hay más realeras."
+            },
+            {
+              "name": "Seguimiento a los 14-15 días",
+              "text": "Confirma que la realera está operculada y se desarrolla. Vigila la colonia madre."
+            },
+            {
+              "name": "Seguimiento a los 21-22 días",
+              "text": "Confirma que la nueva reina está fecundada y poniendo en la nueva colonia."
+            }
+          ]
         }
       }
     },
     "cushmanCredit": {
-      "text": "",
-      "linkLabel": ""
+      "text": "Referencias de los métodos procedentes del sitio web de apicultura de Dave Cushman.",
+      "linkLabel": "Sitio web de apicultura de Dave Cushman"
     },
     "cards": {
       "pagden": {
-        "detail": "",
-        "cta": ""
+        "detail": "Revisa el método, genera un plan de seguimiento y guarda los puntos de control como inspecciones programadas.",
+        "cta": "Abrir la guía",
+        "title": "División Pagden",
+        "description": "La técnica clásica del enjambre artificial. Traslada la reina original a una colmena nueva en el emplazamiento original, para controlar el impulso de enjambrazón y mantener la fortaleza de la colonia."
       },
       "artificialSwarm": {
-        "detail": "",
-        "cta": ""
+        "detail": "Revisa el método, genera un plan de seguimiento y guarda los puntos de control como inspecciones programadas.",
+        "cta": "Abrir la guía",
+        "title": "Enjambre artificial",
+        "description": "Una variante en la que la reina se queda en la colonia madre. Traslada a la colmena nueva, en el emplazamiento original, un cuadro con una realera: resulta útil cuando no se encuentra a la reina."
+      },
+      "available": "Disponible",
+      "comingSoon": "Próximamente",
+      "placeholderCta": "Aún no disponible",
+      "demaree": {
+        "title": "Método Demaree",
+        "description": "Un método de control de la enjambrazón que separa a la reina de la mayor parte de la cría, lo que reduce la congestión y mantiene la colonia fuerte y productiva.",
+        "detail": "Revisa el método, genera un plan de seguimiento y guarda los puntos de control como inspecciones programadas.",
+        "cta": "Abrir la guía"
+      }
+    },
+    "backToOverview": "Volver a Gestión de la enjambrazón",
+    "eyebrow": "Guía para el control de la enjambrazón",
+    "title": "Gestión de la enjambrazón",
+    "intro": "Guías de referencia gratuitas para el control de la enjambrazón de las abejas melíferas. Compara métodos probados como el método Demaree, planifica las inspecciones de seguimiento y reduce el riesgo de perder colonias por enjambrazón durante la intensa temporada de primavera.",
+    "aside": {
+      "title": "Elegir un método",
+      "description": "Usa esta sección para comparar enfoques de control de la enjambrazón y elegir el que se adapte a la configuración de tus colmenas, tu ritmo de trabajo y tu estilo de manejo.",
+      "points": [
+        "Empieza por un método cuyo calendario de seguimiento puedas cumplir sin falta durante la temporada de enjambrazón.",
+        "Prefiere técnicas que encajen con la disposición de la cría que prefieras, el material disponible y tu soltura para encontrar reinas rápidamente.",
+        "Una vez elegido el método, abre la página de su guía para consultar la referencia paso a paso y las herramientas de planificación."
+      ],
+      "criticalTimingTitle": "Momento crítico",
+      "criticalTimingLead": "En el primer seguimiento es cuando más importan los plazos.",
+      "criticalTimingDetail": "Si esa revisión de las realeras se retrasa más allá del plazo recomendado, las reinas pueden estar a punto de nacer y la colonia puede volver rápidamente a la dinámica de enjambrazón."
+    },
+    "demaree": {
+      "badge": "Método de referencia",
+      "title": "Método Demaree",
+      "description": "Un procedimiento Demaree de referencia para colonias fuertes que presentan presión de enjambrazón, con plazos prácticos de seguimiento integrados en un planificador de inspecciones.",
+      "intro": "El método Demaree es una técnica clásica de control de la enjambrazón para colonias fuertes de abejas melíferas que mantiene la colonia intacta al tiempo que alivia la congestión. La reina se queda bajo un excluidor de reina, con panal labrado disponible para la puesta; la mayor parte de la cría se traslada por encima de dos alzas de miel, lo que separa el rastro de feromonas de la reina del nido de cría. Haz los seguimientos en torno a los días 7–8, 14–15 y 21–22 para eliminar las realeras de emergencia antes de que nazcan las reinas.",
+      "overviewTitle": "Resumen del método",
+      "overviewLead": "Usa el método Demaree cuando la colonia sea fuerte, la reina ponga bien y quieras aliviar la presión de enjambrazón sin dividir la colonia de producción en unidades separadas.",
+      "overviewPoints": [
+        "Lee el método completo antes de abrir la colmena y llévalo a cabo de forma coherente, para que los traslados de cría, el orden de los cuerpos y el patrón de regreso de las pecoreadoras contribuyan todos al mismo plan.",
+        "Mantén a la reina en puesta bajo el excluidor, con espacio para seguir poniendo; traslada la mayor parte de la cría arriba y deja espacio por encima para que la congestión no vuelva a producirse de inmediato.",
+        "Una vez terminado el montaje inicial, genera el plan de seguimiento a partir de la fecha real del montaje y toma las alertas como recordatorios para revisar tus plazos, sobre todo en torno a la revisión de realeras de los días 7 a 8."
+      ],
+      "prerequisitesTitle": "Requisitos previos",
+      "prerequisites": [
+        "Comprueba que la colonia sea fuerte y tenga abejas y cría suficientes para justificar el método.",
+        "Confirma que haya una clara presión de enjambrazón, como congestión, realeras con larva o una colonia que se está desarrollando con fuerza durante la mielada.",
+        "Asegúrate de poder encontrar a la reina en puesta y mantenerla con seguridad en la cámara de cría inferior.",
+        "Ten listo un excluidor de reina, con al menos dos alzas de miel disponibles para apilar encima.",
+        "Prepara una cámara de cría de repuesto con panal labrado para poder reorganizar la colonia sin dejar a la reina con poco espacio.",
+        "Elige un periodo de meteorología estable para que la colonia pueda reorganizarse sin una interrupción prolongada."
+      ],
+      "stepsTitle": "Detalle del método",
+      "stepsDescription": "Si en una inspección encuentras realeras inesperadas, sigue los pasos siguientes",
+      "methodDetail": {
+        "preparation": {
+          "title": "Preparación",
+          "items": [
+            {
+              "text": "Busca una cámara de cría de repuesto con cera estampada o panal labrado.",
+              "children": [
+                "Usar cera estampada puede reducir la cosecha de miel, ya que las abejas gastarán muchas reservas en producir cera."
+              ]
+            },
+            {
+              "text": "Retira la cámara o cámaras de cría del fondo y coloca la nueva cámara de cría vacía en la parte inferior."
+            }
+          ]
+        },
+        "huntTheQueen": {
+          "title": "Localización de la reina",
+          "items": [
+            {
+              "text": "Inspecciona la cámara o cámaras de cría antiguas y localiza a la reina."
+            },
+            {
+              "text": "Cógela con el cuadro en el que la hayas encontrado y colócalo en el centro de la nueva cámara, eliminando las realeras que haya en ese cuadro."
+            }
+          ]
+        },
+        "broodManipulation": {
+          "title": "Manejo de la cría",
+          "items": [
+            {
+              "text": "Si trabajas con doble cámara de cría, manipula los cuadros para que toda la cría quede en una sola cámara.",
+              "children": [
+                "Si hay más cuadros de los que caben, añade los restantes a la cámara inferior con la reina y redistribuye los cuadros vacíos."
+              ]
+            },
+            {
+              "text": "Asegúrate de destruir todas las realeras.",
+              "children": [
+                "Con la reina a salvo, puedes sacudir las abejas de los cuadros para asegurarte de encontrarlas todas."
+              ]
+            },
+            {
+              "text": "(Doble cámara de cría) — Ahora deberías tener tres cámaras de cría.",
+              "children": [
+                "Cámara con la reina, casi vacía, directamente sobre el fondo.",
+                "Cámara sin cría: colócala encima de la de la reina para mantener la doble cámara de cría.",
+                "Cámara con toda la cría: déjala aparte por ahora."
+              ]
+            }
+          ]
+        },
+        "reassembly": {
+          "title": "Remontaje",
+          "items": [
+            {
+              "text": "Coloca el excluidor de reina encima de las nuevas cámaras de cría."
+            },
+            {
+              "text": "Añade las alzas (mínimo 2; añade más si hace falta más espacio)."
+            },
+            {
+              "text": "Coloca otro excluidor de reina sobre las alzas."
+            },
+            {
+              "text": "La cámara con toda la cría va ahora encima de las alzas."
+            },
+            {
+              "text": "Coloca la entretapa y el techo, y el trabajo está hecho."
+            }
+          ]
+        }
+      },
+      "advantagesTitle": "Por qué funciona el método",
+      "advantagesDescription": "El método Demaree alivia la presión de enjambrazón redistribuyendo la cría y las pecoreadoras sin dividir la colonia en unidades de trabajo separadas.",
+      "advantages": [
+        "La reina sigue poniendo en la cámara inferior, mientras que en la zona de cría superior se rompe la dinámica que suele favorecer los preparativos de enjambrazón.",
+        "Las pecoreadoras siguen volviendo al emplazamiento original, lo que ayuda a mantener la actividad en la parte inferior y reduce la congestión en la cría trasladada hacia arriba.",
+        "Como la colonia se mantiene unida, el método puede conservar mejor el ritmo de recogida de miel que una división artificial completa."
+      ],
+      "followUpTitle": "Calendario de seguimiento",
+      "followUpDayHeader": "Día",
+      "followUpTaskHeader": "Tarea",
+      "followUp": [
+        {
+          "day": "Día 7-8",
+          "task": "Inspecciona la cámara de cría situada sobre las alzas en busca de realeras y elimina las que se hayan iniciado."
+        },
+        {
+          "day": "Día 14-15",
+          "task": "Revisa de nuevo por si hay realeras iniciadas tarde y confirma que la disposición de la cría sigue encajando con el montaje Demaree."
+        },
+        {
+          "day": "Día 21-22",
+          "task": "Haz una revisión final para decidir si la colonia puede volver a una configuración normal o si aún necesita un seguimiento estrecho de la presión de enjambrazón."
+        }
+      ],
+      "prosConsTitle": "Ventajas e inconvenientes",
+      "prosTitle": "Ventajas",
+      "consTitle": "Inconvenientes",
+      "pros": [
+        "Funciona bien como método de control de la enjambrazón.",
+        "Puede usarse para criar realeras en una colonia con reina durante la cría de reinas, sin necesidad de montar otra colonia.",
+        "La renovación de los panales es sencilla.",
+        "Se pueden labrar buenos panales de cría en la cámara superior.",
+        "El efecto es parecido al de un enjambre artificial, pero la colonia se mantiene unida."
+      ],
+      "cons": [
+        "Como con otros métodos de control de la enjambrazón, una realera que se te pase en la cámara superior puede dar lugar a un enjambre.",
+        "Las colonias resultantes son grandes, así que probablemente no es un buen método para principiantes, ya que hay que sacudir las abejas de todos los panales.",
+        "Puede haber que levantar mucho peso.",
+        "Las inspecciones regulares son esenciales.",
+        "DEBES dominar lo básico."
+      ],
+      "faq": {
+        "title": "Preguntas frecuentes",
+        "items": [
+          {
+            "question": "¿Qué es el método Demaree?",
+            "answer": "El método Demaree es una técnica clásica de control de la enjambrazón que separa verticalmente a la reina en puesta de la mayor parte de la cría dentro de una misma colmena. La reina permanece bajo un excluidor de reina sobre panales en gran parte vacíos; la cría se traslada por encima de dos o más alzas de miel, de modo que la colonia se mantiene unida mientras la presión de enjambrazón disminuye."
+          },
+          {
+            "question": "¿Cuándo debo usar el método Demaree?",
+            "answer": "Usa el método Demaree en colonias fuertes que muestren una clara presión de enjambrazón —congestión intensa, realeras con larva o una colonia que crece con fuerza en plena mielada— cuando quieras mantener la colonia intacta en lugar de dividirla."
+          },
+          {
+            "question": "¿Cuándo debo inspeccionar después del montaje Demaree?",
+            "answer": "Inspecciona los días 7-8, 14-15 y 21-22 después del montaje. La revisión de los días 7-8 es la más crítica: las realeras de emergencia iniciadas durante el impulso de enjambrazón deben eliminarse antes de que se acerque el nacimiento, hacia los días 14-16."
+          },
+          {
+            "question": "¿El método Demaree crea una división o un núcleo aparte?",
+            "answer": "No. A diferencia de un enjambre artificial o de una división Pagden, el método Demaree mantiene todas las abejas en una sola colmena. La colonia sigue siendo una única unidad de trabajo, lo que a menudo conserva mejor el ritmo de recolección de miel que una división."
+          },
+          {
+            "question": "¿Qué material necesito para el método Demaree?",
+            "answer": "Necesitas un excluidor de reina (a veces dos), una cámara de cría de repuesto con panal labrado o cera estampada y al menos dos alzas de miel para apilar entre la reina y la cría trasladada."
+          },
+          {
+            "question": "¿Cuál es el mayor riesgo del método Demaree?",
+            "answer": "Pasar por alto una realera en la cámara de cría superior durante la revisión de los días 7-8 es el mayor riesgo: la colonia aún puede enjambrar si nace una reina virgen por encima del excluidor. Sacudir las abejas de cada cuadro de cría ayuda a localizar todas las realeras."
+          }
+        ]
+      },
+      "meta": {
+        "title": "Método Demaree: guía y planificador de control de la enjambrazón — Hive Pal",
+        "description": "Guía de referencia gratuita y planificador de inspecciones para el método Demaree de control de la enjambrazón. Requisitos previos, instrucciones paso a paso, calendario de seguimiento y ventajas e inconvenientes para apicultores.",
+        "ogDescription": "Método Demaree paso a paso para el control de la enjambrazón de las abejas melíferas, con calendario de seguimiento y un planificador de inspecciones.",
+        "appName": "Guía y planificador del método Demaree de control de la enjambrazón",
+        "appDescription": "Guía de referencia y planificador de inspecciones para el método Demaree de control de la enjambrazón, con requisitos previos, instrucciones paso a paso, ventajas e inconvenientes y calendario de seguimiento.",
+        "howTo": {
+          "name": "Cómo aplicar el método Demaree de control de la enjambrazón",
+          "description": "Procedimiento Demaree paso a paso para aliviar la presión de enjambrazón en una colonia fuerte de abejas melíferas sin dividirla.",
+          "steps": [
+            {
+              "name": "Preparación",
+              "text": "Coloca una cámara de cría de repuesto con panal labrado o cera estampada sobre el fondo, debajo de la cría existente."
+            },
+            {
+              "name": "Localizar a la reina",
+              "text": "Encuentra a la reina en puesta, colócala junto con su cuadro en el centro del nuevo cuerpo inferior y elimina cualquier realera de ese cuadro."
+            },
+            {
+              "name": "Manejo de la cría",
+              "text": "Agrupa los cuadros de cría en la parte superior y destruye todas las realeras. Sacude las abejas de los cuadros para asegurarte de que no se te pasa ninguna realera."
+            },
+            {
+              "name": "Remontaje",
+              "text": "Apila el excluidor de reina, dos o más alzas de miel, un segundo excluidor de reina y la cámara de cría encima. Vuelve a colocar la entretapa y el techo."
+            },
+            {
+              "name": "Seguimiento a los 7-8 días",
+              "text": "Inspecciona la cámara de cría superior en busca de realeras de emergencia y elimina las que se hayan iniciado."
+            },
+            {
+              "name": "Seguimiento a los 14-15 días",
+              "text": "Vuelve a buscar realeras iniciadas tarde y confirma que la disposición de la cría sigue encajando con el montaje Demaree."
+            },
+            {
+              "name": "Seguimiento a los 21-22 días",
+              "text": "Haz una revisión final y decide si la colonia puede volver a la normalidad o si aún necesita un seguimiento estrecho."
+            }
+          ]
+        }
+      }
+    },
+    "planner": {
+      "title": "Planificador de inspecciones Demaree",
+      "description": "Genera los puntos de control estándar, ajusta las fechas si es necesario y guárdalos como inspecciones programadas para una colmena.",
+      "hiveLabel": "Colmena",
+      "hivePlaceholder": "Selecciona una colmena",
+      "startDateLabel": "Fecha del montaje Demaree",
+      "startDatePlaceholder": "Elige la fecha del montaje",
+      "generate": "Generar puntos de control",
+      "selectedHive": "Colmena seleccionada",
+      "emptyState": "Elige una colmena y una fecha del montaje y, después, genera los puntos de control de seguimiento.",
+      "notesLabel": "Notas de la inspección",
+      "notesChecklistLabel": "Lista de comprobación",
+      "checkpointPrefix": "Punto de control Demaree:",
+      "dayOffset_one": "Día {{count}}",
+      "dayOffset_other": "Día {{count}}",
+      "save": "Guardar inspecciones programadas",
+      "saving": "Guardando inspecciones…",
+      "saveSuccess_one": "Se ha guardado {{count}} punto de control Demaree como inspección programada.",
+      "saveSuccess_other": "Se han guardado {{count}} puntos de control Demaree como inspecciones programadas.",
+      "partialSave": "Puntos de control guardados: {{successCount}}; con error: {{failedCount}}. Revisa las próximas inspecciones antes de volver a intentarlo.",
+      "saveError": "No se ha podido guardar el plan Demaree. Es posible que algunas inspecciones no se hayan creado.",
+      "noHives": "Necesitas al menos una colmena en el colmenar activo para poder crear un plan Demaree.",
+      "signInTitle": "Inicia sesión para planificar tus inspecciones",
+      "signInDescription": "Crea una cuenta gratuita para generar puntos de control Demaree, vincularlos a una de tus colmenas y guardarlos como inspecciones programadas.",
+      "signInCta": "Iniciar sesión",
+      "registerCta": "Crear cuenta gratuita",
+      "atAGlanceTitle": "De un vistazo",
+      "atAGlanceDescription": "Resumen rápido de los controles de seguimiento estándar del método Demaree.",
+      "checkpoints": {
+        "setup": {
+          "title": "Montaje inicial Demaree",
+          "summary": "Realiza la reorganización de la cría, confirma que la reina en puesta está debajo del excluidor y deja espacio por encima para la colonia.",
+          "checklist": [
+            "Confirma que la reina en puesta está en la cámara de cría inferior.",
+            "Coloca la cría y las alzas en el orden previsto del método Demaree.",
+            "Anota cualquier detalle que quieras ver en la próxima inspección."
+          ]
+        },
+        "queenCellCheck": {
+          "title": "Revisión de realeras",
+          "summary": "Inspecciona la zona de cría superior hacia el día 7 u 8 y elimina las realeras de emergencia antes de que las reinas estén a punto de nacer.",
+          "checklist": [
+            "Inspecciona cada cuadro de cría por encima del excluidor en busca de realeras.",
+            "Elimina las realeras iniciadas durante el impulso de enjambrazón.",
+            "Confirma que la reina sigue teniendo espacio y actividad en la parte inferior."
+          ]
+        },
+        "secondQueenCellCheck": {
+          "title": "Segunda revisión de realeras",
+          "summary": "Vuelve a revisar aproximadamente una semana después para detectar realeras iniciadas tarde y asegurarte de que el nido de cría se mantiene equilibrado.",
+          "checklist": [
+            "Busca de nuevo realeras recién iniciadas o que se te hubieran pasado.",
+            "Comprueba si hay que reequilibrar la cría y las reservas.",
+            "Anota si la colonia se está estabilizando o si las abejas siguen acumulándose en la parte superior."
+          ]
+        },
+        "colonyReview": {
+          "title": "Revisión de la colonia",
+          "summary": "Confirma que la presión de enjambrazón ha disminuido, decide si normalizar la disposición de los cuerpos y anota los próximos pasos.",
+          "checklist": [
+            "Valora si la colonia puede volver a una disposición más normal.",
+            "Comprueba el espacio, el patrón de cría y la entrada de néctar en todos los cuerpos.",
+            "Programa cualquier inspección adicional que quieras añadir al plan estándar."
+          ]
+        }
+      }
+    },
+    "warnings": {
+      "bannerTitle": "Avisos de calendario",
+      "lateQueenCellCheck": {
+        "title": "La primera revisión de realeras es posterior al día 8",
+        "description": "Este retraso aumenta el riesgo de que las realeras lleguen al nacimiento antes de que las elimines. Intenta mantener el primer seguimiento entre los días 7 y 8."
+      },
+      "unsafeCheckpointSpacing": {
+        "title": "El espaciado de los puntos de control parece arriesgado",
+        "description": "Estas inspecciones de seguimiento están inusualmente separadas o demasiado juntas, lo que puede hacer menos fiables el control de realeras y la revisión de la cría."
+      },
+      "illogicalScheduleOrder": {
+        "title": "El orden de los puntos de control ya no es cronológico",
+        "description": "Uno de los puntos de control posteriores está programado en la misma fecha que una visita anterior o antes que ella. Reordena las fechas antes de guardar el plan."
+      }
+    },
+    "meta": {
+      "title": "Métodos para controlar la enjambrazón de las abejas melíferas — Hive Pal",
+      "description": "Guías de referencia gratuitas sobre métodos de control de la enjambrazón de las abejas melíferas. Compara las técnicas Demaree, Pagden y del enjambre artificial y planifica las inspecciones de seguimiento.",
+      "ogDescription": "Compara métodos probados de control de la enjambrazón de las abejas melíferas y planifica las inspecciones de seguimiento.",
+      "collectionName": "Métodos para controlar la enjambrazón de las abejas melíferas",
+      "collectionDescription": "Guías de referencia sobre métodos de control de la enjambrazón de las abejas melíferas, incluidos el método Demaree, la división Pagden y la técnica del enjambre artificial, con requisitos previos, procedimientos paso a paso y calendario de las inspecciones de seguimiento.",
+      "parts": {
+        "demaree": {
+          "name": "Método Demaree",
+          "description": "Procedimiento de referencia para el método Demaree de control de la enjambrazón, con un planificador de inspecciones."
+        },
+        "pagden": {
+          "name": "División Pagden",
+          "description": "Procedimiento de referencia para el método de división Pagden de control de la enjambrazón, con un planificador de inspecciones."
+        },
+        "artificial": {
+          "name": "Enjambre artificial",
+          "description": "Procedimiento de referencia para el método del enjambre artificial de control de la enjambrazón, con un planificador de inspecciones."
+        }
+      }
+    }
+  },
+  "actions": {
+    "refreshData": "Actualizar datos",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "add": "Añadir",
+    "remove": "Quitar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "export": "Exportar",
+    "import": "Importar",
+    "submit": "Enviar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "view": "Ver",
+    "download": "Descargar",
+    "upload": "Subir",
+    "refresh": "Actualizar",
+    "actions": "Acciones",
+    "createNew": "Crear nuevo",
+    "navigate": "Navegación",
+    "notifications": "Notificaciones",
+    "newHive": "Nueva colmena",
+    "language": "Idioma",
+    "logout": "Cerrar sesión",
+    "newInspection": "Nueva inspección",
+    "scheduleInspection": "Programar inspección",
+    "newQueen": "Nueva reina",
+    "recentInspections": "Inspecciones recientes",
+    "openMenu": "Abrir menú",
+    "deleting": "Eliminando…",
+    "tryAgain": "Reintentar",
+    "resolve": "Resolver",
+    "dismiss": "Descartar"
+  },
+  "feedTypes": {
+    "title": "Tipos de alimento",
+    "description": "Tus propios alimentos (p. ej., un jarabe invertido comercial) con su densidad y contenido de azúcar. Aparecen en el formulario de alimentación junto a los tipos estándar.",
+    "empty": "Todavía no hay tipos de alimento personalizados.",
+    "add": "Añadir tipo de alimento",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej., Apiinvert",
+    "form": "Presentación",
+    "sugarContent": "Contenido de azúcar (% en peso)",
+    "density": "Densidad (g/ml, solo líquidos)",
+    "densityHint": "Deja este campo vacío para los alimentos sólidos: se introducen solo por peso.",
+    "sugarShort": "{{value}} % de azúcar",
+    "densityShort": "{{value}} g/ml",
+    "saveFailed": "No se ha podido guardar el tipo de alimento. ¿El nombre ya está en uso?",
+    "deleteFailed": "No se ha podido eliminar el tipo de alimento.",
+    "forms": {
+      "SYRUP": "Jarabe",
+      "INVERT_SYRUP": "Jarabe invertido",
+      "FONDANT": "Fondant",
+      "CANDY": "Candi",
+      "DRY_SUGAR": "Azúcar seco",
+      "HONEY": "Miel",
+      "PROTEIN": "Alimento proteico",
+      "OTHER": "Otro"
+    }
+  },
+  "navigation": {
+    "home": "Inicio",
+    "dashboard": "Panel",
+    "apiaries": "Colmenares",
+    "hives": "Colmenas",
+    "inspections": "Inspecciones",
+    "queens": "Reinas",
+    "allQueens": "Todas las reinas",
+    "todos": "Tareas",
+    "allTodos": "Todas las tareas",
+    "settings": "Ajustes",
+    "admin": "Administración",
+    "users": "Usuarios",
+    "feedback": "Comentarios",
+    "logout": "Cerrar sesión",
+    "allApiaries": "Todos los colmenares",
+    "createApiary": "Crear colmenar",
+    "allHives": "Todas las colmenas",
+    "allInspections": "Todas las inspecciones",
+    "schedule": "Planificación",
+    "recent": "Recientes",
+    "upcoming": "Próximas",
+    "general": "General",
+    "harvests": "Cosechas",
+    "allHarvests": "Todas las cosechas",
+    "reports": "Informes",
+    "metrics": "Métricas",
+    "files": "Archivos",
+    "calendar": "Calendario",
+    "equipment": "Material",
+    "actions": "Añadir en lote",
+    "tools": "Herramientas",
+    "syrupCalculator": "Calculadora de jarabe",
+    "broodTimeline": "Cronología de la cría",
+    "swarmManagement": "Gestión de la enjambrazón",
+    "liebefelder": "Método Liebefeld",
+    "varroaManagement": "Gestión de la varroa",
+    "documentation": "Documentación",
+    "hivehub": "HiveHub",
+    "treatmentProducts": "Productos de tratamiento",
+    "batchInspections": "Inspecciones por lotes",
+    "frameSizes": "Tamaños de cuadro",
+    "media": "Multimedia",
+    "workerTokens": "Tokens de workers",
+    "userAvatar": "avatar del usuario",
+    "more": "Más",
+    "viewProject": "Ver proyecto",
+    "shareProject": "Compartir proyecto",
+    "deleteProject": "Eliminar proyecto",
+    "brand": "Hive Pal"
+  },
+  "status": {
+    "loading": "Cargando…",
+    "success": "Éxito",
+    "error": "Error",
+    "warning": "Advertencia",
+    "info": "Información",
+    "pending": "Pendiente",
+    "completed": "Completada",
+    "failed": "Fallida",
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "archived": "Archivada"
+  },
+  "scoreLevel": {
+    "good": "Buena",
+    "fair": "Regular",
+    "poor": "Mala"
+  },
+  "messages": {
+    "confirmDelete": "¿Confirmas que quieres eliminar este elemento?",
+    "changesSaved": "Cambios guardados correctamente",
+    "errorOccurred": "Se ha producido un error",
+    "noData": "No hay datos disponibles",
+    "required": "Este campo es obligatorio",
+    "invalidEmail": "Dirección de correo electrónico no válida",
+    "invalidFormat": "Formato no válido",
+    "notificationsComingSoon": "La función de notificaciones llegará pronto"
+  },
+  "releaseNotes": {
+    "title": "Novedades de HivePal",
+    "version": "Versión {{version}}",
+    "released": "Publicada el {{date}}",
+    "newVersionAvailable": "¡Ya está disponible la nueva versión v{{version}}!",
+    "checkLatestFeatures": "Descubre las últimas funciones y mejoras.",
+    "whatsNew": "Novedades",
+    "dismiss": "Descartar"
+  },
+  "time": {
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "tomorrow": "Mañana",
+    "week": "Semana",
+    "month": "Mes",
+    "year": "Año",
+    "date": "Fecha",
+    "time": "Hora",
+    "days": "Días",
+    "hours": "Horas",
+    "minutes": "Minutos",
+    "seconds": "Segundos"
+  },
+  "months": {
+    "selectMonth": "Selecciona un mes",
+    "january": "Enero",
+    "february": "Febrero",
+    "march": "Marzo",
+    "april": "Abril",
+    "may": "Mayo",
+    "june": "Junio",
+    "july": "Julio",
+    "august": "Agosto",
+    "september": "Septiembre",
+    "october": "Octubre",
+    "november": "Noviembre",
+    "december": "Diciembre"
+  },
+  "season": {
+    "title": "Temporadas",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej., Crecimiento primaveral",
+    "unnamedHint": "Se muestra como «Alimentación de otoño» hasta que le pongas un nombre.",
+    "start": "Inicio",
+    "end": "Fin",
+    "pickDay": "Elige un día",
+    "takenHint": "Los días marcados con puntos pertenecen a otra temporada. Si eliges uno, esa temporada se acortará.",
+    "shortened": "«{{name}}» se ha acortado y ahora abarca {{range}}.",
+    "undo": "Deshacer",
+    "editSeason": "Editar «{{name}}»",
+    "done": "Hecho",
+    "add": "Añadir temporada",
+    "remove": "Quitar temporada",
+    "edit": "Editar temporada",
+    "empty": "Aún no hay temporadas. Añade una para definir tu calendario de inspecciones y alimentación.",
+    "activeNow": "Ahora",
+    "inspectionInterval": "Intervalo de inspección (días)",
+    "inspectionIntervalHint": "Déjalo vacío para usar el intervalo de inspección base de la colmena.",
+    "inspectionEvery": "Inspección cada {{days}} días",
+    "inspections": "Inspecciones",
+    "inspectionsHint": "Desactiva esta opción para una temporada sin inspecciones, p. ej., en invierno. No se programará nada ni habrá inspecciones atrasadas hasta que termine.",
+    "noInspections": "Sin inspecciones",
+    "feeding": "Temporada de alimentación",
+    "feedingHint": "Haz el seguimiento de la alimentación respecto a un objetivo durante este periodo.",
+    "feedingTarget": "Objetivo de alimentación (kg de azúcar)",
+    "feedingTargetValue": "Alimentar con {{amount}} kg de azúcar",
+    "overlapTitle": "Las temporadas se solapan",
+    "overlap": "Tanto «{{first}}» como «{{second}}» cubren {{range}}. Una fecha solo puede pertenecer a una temporada.",
+    "unnamed": "Alimentación de otoño",
+    "untitled": "Temporada sin nombre",
+    "noneConfigured": "No hay temporadas configuradas.",
+    "source": {
+      "hive": "Esta colmena",
+      "legacy": "Ajustes anteriores de alimentación de otoño",
+      "apiary": "El colmenar",
+      "default": "Configuración predeterminada de Hive Pal"
+    },
+    "inheritedHint": "Estas temporadas proceden del colmenar. Personalízalas para cambiar las fechas, la alimentación o los intervalos de inspección de esta colmena.",
+    "customHint": "Estas temporadas se aplican solo a esta colmena. Restablécelas para volver a heredar las temporadas del colmenar.",
+    "customise": "Personalizar para esta colmena",
+    "useApiarySeasons": "Usar las temporadas del colmenar",
+    "strip": {
+      "today": "Hoy es {{date}}.",
+      "yearRound": "Todo el año",
+      "yearRoundHint": "Ninguna temporada cubre estos días, así que se aplican los ajustes de todo el año.",
+      "hiveInterval": "Cada colmena usa su propio intervalo de inspección",
+      "fromYearRound": "(todo el año)",
+      "addSeason": "Añadir temporada aquí",
+      "more": "Más opciones",
+      "key": {
+        "inspect": "Inspecciones",
+        "feeding": "Alimentación",
+        "paused": "Sin inspecciones",
+        "yearRound": "Todo el año",
+        "tick": "Una inspección"
+      }
+    }
+  },
+  "unsavedChanges": "Cambios sin guardar",
+  "weather": {
+    "selectHiveToView": "Selecciona una colmena asociada a un colmenar para ver el tiempo",
+    "unableToLoad": "No se han podido cargar los datos meteorológicos",
+    "noWeatherData": "No hay datos meteorológicos disponibles",
+    "currentWeather": "Tiempo actual",
+    "feelsLike": "Sensación térmica de {{temperature}} °C",
+    "humidity": "Humedad",
+    "wind": "Viento",
+    "nextHours": "Próximas 5 horas",
+    "dayForecast": "Previsión de 7 días",
+    "weatherForecast": "Previsión meteorológica"
+  },
+  "settings": {
+    "sso": "Inicio de sesión único (SSO)",
+    "linkedAccounts": {
+      "title": "Cuentas vinculadas",
+      "description": "Otras cuentas que puedes usar para iniciar sesión en Hive Pal",
+      "linked": "Vinculada",
+      "notLinked": "No vinculada",
+      "link": "Vincular",
+      "unlink": "Desvincular",
+      "linkFailed": "No se ha podido vincular tu cuenta de {{provider}}",
+      "unlinkFailed": "No se ha podido desvincular tu cuenta de {{provider}}"
+    },
+    "managePreferences": "Gestiona las preferencias de tu cuenta y de la aplicación",
+    "generalSettings": "Ajustes generales",
+    "configureLanguageRegional": "Configura tus preferencias de idioma y región",
+    "dateFormat": "Formato de fecha",
+    "firstDayOfWeek": "Primer día de la semana",
+    "monday": "Lunes",
+    "sunday": "Domingo",
+    "timeFormat": "Formato de hora",
+    "time24h": "24 horas (17:00)",
+    "time12h": "12 horas (5:00 PM)",
+    "unitsOfMeasurement": "Unidades de medida",
+    "metric": "Métrico (kg, km, °C)",
+    "imperial": "Imperial (lb, millas, °F)",
+    "displayPreferences": "Preferencias de visualización",
+    "customizeAppearance": "Personaliza el aspecto de la aplicación",
+    "theme": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema",
+    "notificationPreferences": "Preferencias de notificaciones",
+    "chooseNotificationMethod": "Elige cómo quieres recibir notificaciones sobre eventos importantes",
+    "emailNotifications": "Notificaciones por correo electrónico",
+    "receiveEmailUpdates": "Recibir novedades por correo electrónico",
+    "pushNotifications": "Notificaciones push",
+    "receiveBrowserNotifications": "Recibir notificaciones push del navegador",
+    "inspectionReminders": "Recordatorios de inspecciones",
+    "upcomingInspectionsNotify": "Recibir avisos de las próximas inspecciones",
+    "harvestReminders": "Recordatorios de cosecha",
+    "harvestSchedulesNotify": "Recibir avisos sobre las cosechas programadas",
+    "newsletter": {
+      "title": "Novedades del producto",
+      "description": "Correos ocasionales sobre las nuevas funciones de Hive Pal y consejos de apicultura. Los cambios se aplican de inmediato.",
+      "label": "Enviarme novedades del producto",
+      "subscribed": "Recibirás novedades del producto.",
+      "unsubscribed": "Ya no recibirás novedades del producto.",
+      "updateFailed": "No se ha podido actualizar tu preferencia de correo electrónico. Inténtalo de nuevo."
+    },
+    "accountSettings": "Ajustes de la cuenta",
+    "manageAccountInfo": "Gestiona la información de tu cuenta",
+    "name": "Nombre",
+    "enterName": "Introduce tu nombre",
+    "email": "Correo electrónico",
+    "enterEmail": "Introduce tu correo electrónico",
+    "password": "Contraseña",
+    "changePassword": "Cambiar la contraseña de tu cuenta",
+    "passkeys": "Claves de acceso",
+    "passkeysDescription": "Inicia sesión sin contraseña con la biometría de tu dispositivo o una clave de seguridad",
+    "passkeyNamePlaceholder": "Nombre (p. ej., Touch ID del MacBook)",
+    "passkeyAdd": "Añadir clave de acceso",
+    "passkeyAdding": "Añadiendo…",
+    "passkeyRemove": "Quitar",
+    "passkeyUnnamed": "Clave de acceso sin nombre",
+    "passkeyAddedOn": "Añadida el {{date}}",
+    "passkeysLoading": "Cargando…",
+    "passkeysEmpty": "Aún no hay claves de acceso.",
+    "passkeysLoadFailed": "No se han podido cargar las claves de acceso",
+    "passkeyAddFailed": "No se ha podido añadir la clave de acceso",
+    "passkeyAddCancelled": "El registro de la clave de acceso se ha cancelado o ha fallado",
+    "passkeyDeleteFailed": "No se ha podido eliminar la clave de acceso",
+    "saveSettings": "Guardar ajustes",
+    "preferencesUpdated": "Tus preferencias se han actualizado correctamente.",
+    "failedToSavePreferences": "No se han podido guardar tus preferencias. Inténtalo de nuevo.",
+    "saving": "Guardando…",
+    "dangerZone": "Zona de peligro",
+    "dangerZoneDescription": "Acciones irreversibles para tu cuenta.",
+    "deleteAccount": "Eliminar cuenta",
+    "deleteAccountDescription": "Elimina permanentemente tu cuenta y todos tus colmenares, colmenas, inspecciones, fotos y demás datos. Esto no se puede deshacer. Exporta antes tus datos si quieres conservar una copia.",
+    "deleteAccountConfirmTitle": "¿Eliminar tu cuenta?",
+    "deleteAccountConfirmDescription": "Esto elimina permanentemente tu cuenta y todos los datos de los que eres propietario. Los colmenares que otras personas han compartido contigo no se ven afectados, y el contenido que aportaste a colmenares de otras personas se conserva, pero anonimizado. Esta acción no se puede deshacer.",
+    "deleteAccountExportReminder": "¿Quieres conservar una copia? Exporta tus datos antes de eliminarla.",
+    "deleteAccountExportLink": "Exportar mis datos",
+    "deleteAccountTypeEmail": "Escribe tu dirección de correo electrónico {{email}} para confirmar:",
+    "deleteAccountButton": "Eliminar mi cuenta",
+    "deleteAccountDeleting": "Eliminando la cuenta…",
+    "accountDeleted": "Tu cuenta se ha eliminado.",
+    "deleteAccountFailed": "No se ha podido eliminar la cuenta. Inténtalo de nuevo.",
+    "data": {
+      "title": "Datos",
+      "description": "Exporta los datos de tu cuenta como copia de seguridad o impórtalos desde una exportación anterior.",
+      "transferTitle": "Exportar e importar",
+      "transferDescription": "Migra entre instancias o conserva tus propias copias de seguridad.",
+      "open": "Abrir"
+    },
+    "dataTransfer": {
+      "title": "Transferencia de datos",
+      "description": "Exporta los datos de tu cuenta como copia de seguridad o importa una exportación anterior en esta cuenta.",
+      "exportDescription": "Descarga un archivo ZIP con todos los colmenares de los que eres propietario y sus datos, incluyendo fotos, documentos y audio.",
+      "startExport": "Iniciar exportación",
+      "exportInProgress": "Exportación en curso…",
+      "importDescription": "Restaura datos desde un ZIP de exportación creado anteriormente. Las importaciones se suman a lo que ya tienes: cada colmenar importado se convierte en un registro nuevo en tu cuenta.",
+      "chooseFile": "Elegir archivo ZIP…",
+      "importInProgress": "Importación en curso…",
+      "recentJobs": "Operaciones recientes",
+      "recentJobsDescription": "Las exportaciones se pueden descargar durante 7 días.",
+      "noJobs": "Aún no hay operaciones.",
+      "columns": {
+        "type": "Tipo",
+        "status": "Estado",
+        "created": "Creada",
+        "progress": "Progreso"
+      },
+      "types": {
+        "EXPORT": "Exportación",
+        "IMPORT": "Importación"
+      },
+      "statuses": {
+        "PENDING": "Pendiente",
+        "RUNNING": "En curso",
+        "COMPLETED": "Completada",
+        "FAILED": "Fallida"
+      },
+      "failed": "Fallida",
+      "expired": "Caducada",
+      "viewSummary": "Ver resumen",
+      "viewError": "Ver error",
+      "confirmImportTitle": "¿Importar datos en tu cuenta?",
+      "confirmImportDescription": "Se añadirán a tu cuenta todos los datos de <bold>{{fileName}}</bold>. Las importaciones se suman a los datos que ya tienes y no se pueden deshacer automáticamente.",
+      "startImport": "Iniciar importación",
+      "jobError": "Error de la operación",
+      "importSummary": "Resumen de la importación",
+      "deleteConfirm": "¿Eliminar esta operación y su archivo almacenado?",
+      "toasts": {
+        "exportStarted": "Exportación iniciada",
+        "exportStartedDescription": "Se está preparando tu exportación. Puede tardar unos minutos.",
+        "exportFailed": "No se ha podido iniciar la exportación",
+        "importStarted": "Importación iniciada",
+        "importStartedDescription": "Se están importando tus datos. Puede tardar unos minutos.",
+        "importFailed": "No se ha podido iniciar la importación",
+        "jobDeleted": "Operación eliminada",
+        "deleteFailed": "No se ha podido eliminar la operación"
+      },
+      "deleteTitle": "¿Eliminar la operación?"
+    }
+  },
+  "feedback": {
+    "title": "Enviar comentarios",
+    "description": "¡Tu opinión nos importa! Ayúdanos a mejorar HivePal compartiendo tus ideas, informando de errores o sugiriendo nuevas funciones.",
+    "sendFeedback": "Enviar comentarios",
+    "type": "Tipo de comentario",
+    "selectType": "Selecciona un tipo de comentario",
+    "typeBug": "Informe de error",
+    "typeSuggestion": "Sugerencia de función",
+    "typeOther": "Otro",
+    "subject": "Asunto",
+    "subjectPlaceholder": "Resumen breve de tu comentario",
+    "message": "Mensaje",
+    "messagePlaceholder": "Proporciona información detallada sobre tu comentario…",
+    "email": "Correo electrónico (opcional)",
+    "emailPlaceholder": "tu@correo.com",
+    "emailDescription": "Indica tu correo electrónico si quieres recibir una respuesta",
+    "submit": "Enviar comentarios",
+    "thankYou": "¡Gracias!",
+    "submittedMessage": "Tu comentario se ha enviado correctamente. Agradecemos tu aportación y lo revisaremos pronto.",
+    "submitAnother": "Enviar otro comentario",
+    "toasts": {
+      "submitted": "¡Gracias por tu comentario!",
+      "submitFailed": "No se ha podido enviar el comentario"
+    }
+  },
+  "alerts": {
+    "count_one": "{{count}} alerta",
+    "count_other": "{{count}} alertas",
+    "activeCount_one": "{{count}} alerta activa",
+    "activeCount_other": "{{count}} alertas activas"
+  },
+  "calendar": {
+    "title": "Calendario",
+    "both": "Ambas",
+    "inspections": "Inspecciones",
+    "actions": "Acciones",
+    "today": "Hoy",
+    "noEventsScheduled": "No hay eventos programados",
+    "sevenDayViewTitle": "{{date}} - Vista de 7 días",
+    "previousWeek": "Semana anterior",
+    "previousDay": "Día anterior",
+    "nextDay": "Día siguiente",
+    "nextWeek": "Semana siguiente",
+    "dayHeader": "{{date}}",
+    "noEvents": "No hay eventos",
+    "overdueInspections": "Inspecciones atrasadas ({{overdueInspectionsSize}})",
+    "viewInspection": "Ver inspección",
+    "unknownHive": "Colmena desconocida",
+    "inspectionCount_one": "{{count}} inspección",
+    "inspectionCount_other": "{{count}} inspecciones",
+    "actionCount_one": "{{count}} acción",
+    "actionCount_other": "{{count}} acciones",
+    "inspectionOf": "Inspección de <hiveLink>{{hiveName}}</hiveLink>",
+    "actionsList": "Acciones: {{types}}",
+    "actionOn": "{{type}} en <hiveLink>{{hiveName}}</hiveLink>"
+  },
+  "quickAdd": {
+    "title": "Añadir entrada",
+    "quickCheck": "Revisión rápida",
+    "inspection": "Inspección",
+    "action": "Acción",
+    "photo": "Foto",
+    "document": "Documento"
+  },
+  "photo": {
+    "title": "Añadir foto",
+    "description": "Sube una foto con un pie de foto opcional.",
+    "caption": "Pie de foto",
+    "optional": "opcional",
+    "captionPlaceholder": "Describe la foto…",
+    "selectPhoto": "Seleccionar una foto",
+    "upload": "Subir foto",
+    "uploading": "Subiendo…",
+    "uploadSuccess": "Foto subida",
+    "uploadFailed": "No se pudo subir la foto",
+    "replace": "Reemplazar",
+    "featurePhoto": "Foto principal",
+    "deleteTitle": "¿Eliminar la foto?",
+    "deleteDescription": "Esta acción no se puede deshacer. La foto se eliminará de forma permanente.",
+    "deleted": "Foto eliminada",
+    "deleteFailed": "No se pudo eliminar la foto",
+    "featureAlt": "Foto de {{name}}",
+    "fileInfo": "{{name}} ({{size}} MB)",
+    "count_one": "{{count}} foto",
+    "count_other": "{{count}} fotos",
+    "lightboxTitle": "Foto",
+    "featurePhotoAlt": "Foto principal"
+  },
+  "document": {
+    "title": "Añadir documento",
+    "description": "Sube un PDF o un documento escaneado.",
+    "titleField": "Título",
+    "titlePlaceholder": "Título del documento",
+    "notes": "Notas",
+    "optional": "opcional",
+    "notesPlaceholder": "Añade notas sobre este documento…",
+    "selectFile": "Selecciona un archivo (PDF, JPEG, PNG)",
+    "upload": "Subir documento",
+    "uploading": "Subiendo…",
+    "uploadSuccess": "Documento subido",
+    "uploadFailed": "No se ha podido subir el documento",
+    "deleteTitle": "¿Eliminar el documento?",
+    "deleteDescription": "Esta acción no se puede deshacer. El documento se eliminará de forma permanente.",
+    "deleted": "Documento eliminado",
+    "deleteFailed": "No se ha podido eliminar el documento"
+  },
+  "files": {
+    "title": "Archivos",
+    "allFiles": "Todos los archivos",
+    "photos": "Fotos",
+    "documents": "Documentos",
+    "audio": "Audio",
+    "search": "Buscar archivos…",
+    "filterByHive": "Filtrar por colmena",
+    "filterByType": "Filtrar por tipo",
+    "noFiles": "Todavía no se ha subido ningún archivo",
+    "name": "Nombre",
+    "type": "Tipo",
+    "hive": "Colmena",
+    "size": "Tamaño",
+    "status": "Estado",
+    "download": "Descargar",
+    "delete": "Eliminar",
+    "sendToAi": "Enviar a la IA",
+    "sendAllPending": "Enviar todo a la IA ({{count}})",
+    "sentToAi": "Se ha iniciado la IA para {{count}} grabaciones",
+    "audioStatus": {
+      "notTranscribed": "No transcrito",
+      "queued": "En cola",
+      "transcribing": "Transcribiendo…",
+      "failed": "La transcripción ha fallado",
+      "transcribed": "Transcrito",
+      "analyzing": "Analizando…",
+      "analysisFailed": "El análisis ha fallado",
+      "ready": "Sugerencias de la IA listas"
+    },
+    "audioDeleteTitle": "¿Eliminar la grabación de audio?",
+    "audioDeleted": "Audio eliminado",
+    "apiary": "Colmenar"
+  },
+  "quickCheck": {
+    "title": "Revisión rápida",
+    "description": "Esta acción no se puede deshacer. Se eliminarán definitivamente esta revisión rápida y sus fotos.",
+    "deleteTitle": "¿Eliminar la revisión rápida?",
+    "deleteDescription": "Esta acción no se puede deshacer. Se eliminarán definitivamente esta revisión rápida y sus fotos.",
+    "deleted": "Revisión rápida eliminada",
+    "deleteFailed": "No se pudo eliminar la revisión rápida",
+    "dialogDescription": "Registra una observación rápida con etiquetas y una nota opcional.",
+    "note": "Nota",
+    "optional": "(opcional)",
+    "notePlaceholder": "¿Qué has observado?",
+    "photos": "Fotos",
+    "photosOptional": "(opcional, máximo 5)",
+    "addPhotos": "Añadir fotos",
+    "save": "Guardar revisión rápida",
+    "saved": "Revisión rápida guardada",
+    "saveFailed": "No se pudo guardar la revisión rápida",
+    "uploadFailed": "No se pudo subir {{name}}",
+    "maxPhotos": "Se permiten 5 fotos como máximo. Puedes añadir {{remaining}} más."
+  },
+  "timeline": {
+    "recentActivity": "Actividad reciente",
+    "noActivity": "Todavía no hay actividad registrada",
+    "noActivityApiary": "Todavía no hay actividad registrada en este colmenar",
+    "noMatchingFilters": "Ningún evento coincide con los filtros seleccionados",
+    "allEvents": "Todos los eventos",
+    "inspections": "Inspecciones",
+    "feeding": "Alimentación",
+    "treatments": "Tratamientos",
+    "harvests": "Cosechas",
+    "notes": "Notas",
+    "quickChecks": "Revisiones rápidas",
+    "other": "Otros",
+    "allTime": "Desde el principio",
+    "lastMonth": "Último mes",
+    "last3Months": "Últimos 3 meses",
+    "last6Months": "Últimos 6 meses",
+    "lastYear": "Último año",
+    "allHives": "Todas las colmenas",
+    "clearFilters": "Borrar filtros",
+    "showMore": "Mostrar {{count}} más",
+    "showLess": "Mostrar menos",
+    "showDetails": "Mostrar detalles",
+    "hideDetails": "Ocultar detalles",
+    "openInspection": "Abrir inspección",
+    "boxConfiguration": "Configuración de cajas",
+    "maintenance": "Mantenimiento",
+    "inspection": "Inspección",
+    "overdue": "Atrasada",
+    "scheduled": "Programada",
+    "cancelled": "Cancelada",
+    "doInspection": "Realizar inspección",
+    "reschedule": "Reprogramar",
+    "inspectHive": "Inspeccionar {{hiveName}}",
+    "strength": "Fortaleza",
+    "honey": "Miel",
+    "queenSeen": "Reina vista",
+    "queenNotSeen": "Reina no vista",
+    "photo": "Foto",
+    "photos": "Fotos",
+    "documents": "Documentos",
+    "fromInspection": "De la inspección",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "filterEventType": "Tipo",
+    "filterDateRange": "Periodo",
+    "filterHive": "Colmena",
+    "undoSplit": "Deshacer la división",
+    "actionLabel": {
+      "feeding": "Alimentación",
+      "fed": "Alimentación: {{amount}} de {{feed}}{{extra}}",
+      "sugarEquivalent": " (≈ {{kg}} kg de azúcar)",
+      "treatment": "Tratamiento",
+      "treatedWith": "Tratada con {{product}} ({{quantity}} {{unit}})",
+      "treatedWithProduct": "Tratada con {{product}}",
+      "frameManagement": "Manejo de cuadros",
+      "addedFrames_one": "Añadido {{count}} cuadro",
+      "addedFrames_other": "Añadidos {{count}} cuadros",
+      "removedFrames_one": "Retirado {{count}} cuadro",
+      "removedFrames_other": "Retirados {{count}} cuadros",
+      "harvest": "Cosecha",
+      "harvested": "Cosecha de {{amount}} {{unit}}",
+      "note": "Nota",
+      "statusChange": "Cambio de estado",
+      "statusChangedTo": "Estado cambiado a {{to}}",
+      "statusChangedFromTo": "Estado cambiado de {{from}} a {{to}}",
+      "split": "División de la colonia",
+      "splitSource_one": "División de la colonia: cedió {{count}} cuadro de cría a una colonia nueva",
+      "splitSource_other": "División de la colonia: cedió {{count}} cuadros de cría a una colonia nueva",
+      "splitTarget_one": "División de la colonia: creada con {{count}} cuadro de cría",
+      "splitTarget_other": "División de la colonia: creada con {{count}} cuadros de cría",
+      "cleaned": "Limpieza de {{component}}",
+      "replaced": "Sustitución de {{component}}",
+      "combineSurvivor": "Unión de colonias: absorbió otra colonia",
+      "combineAbsorbed": "Unión de colonias: se unió a otra colonia",
+      "varroaCount": "Conteo de varroa: {{result}} ({{method}})"
+    }
+  },
+  "syrupCalculator": {
+    "title": "Calculadora de jarabe",
+    "description": "Calcula las cantidades de azúcar y agua para el jarabe de alimentación",
+    "intro": "Calculadora gratuita de jarabe de azúcar para apicultores. Usa jarabe 1:1 (ligero) para estimular en primavera, 3:2 (medio) como alimento polivalente y 2:1 (espeso) para alimentar en otoño y crear reservas de invierno. Elige el tamaño del recipiente y la proporción: los pesos exactos de azúcar y agua se calculan teniendo en cuenta el volumen que desplaza la sacarosa, para que el jarabe resultante llene tu recipiente.",
+    "units": "Unidades",
+    "unitsDescription": "Cambia entre medidas métricas e imperiales",
+    "metric": "Métrico (L, g, kg)",
+    "imperial": "Imperial (qt, gal, lb)",
+    "ratio": "Proporción del jarabe",
+    "ratioDescription": "Proporción de azúcar y agua (azúcar en peso y agua en volumen)",
+    "thin": "Ligero (1:1)",
+    "medium": "Medio (3:2)",
+    "thick": "Espeso (2:1)",
+    "containerSize": "Tamaño del recipiente",
+    "containerDescription": "Volumen total de jarabe que se va a preparar",
+    "customSize": "Personalizado",
+    "results": "Resultados",
+    "water": "Agua",
+    "sugar": "Azúcar",
+    "totalWeight": "Peso total",
+    "instructions": "Instrucciones",
+    "step1": "Mide {{water}} de agua",
+    "step2": "Calienta el agua hasta que esté templada (sin que hierva)",
+    "step3": "Añade {{sugar}} de azúcar blanco granulado",
+    "step4": "Remueve hasta que el azúcar se disuelva por completo",
+    "step5": "Deja que el jarabe se enfríe a temperatura ambiente antes de alimentar",
+    "tips": "Consejos y guía de uso",
+    "tip1Title": "Jarabe ligero (1:1)",
+    "tip1Description": "Ideal para la alimentación de primavera, para estimular la cría y simular un flujo de néctar. Úsalo cuando las abejas necesiten un empujón para desarrollarse.",
+    "tip2Title": "Jarabe medio (3:2)",
+    "tip2Description": "Un buen jarabe polivalente. Funciona bien tanto para la estimulación de primavera como para una alimentación ligera de otoño.",
+    "tip3Title": "Jarabe espeso (2:1)",
+    "tip3Description": "Ideal para la alimentación de otoño, para crear reservas de invierno. Las abejas pueden almacenarlo rápidamente con menos esfuerzo para evaporar el exceso de agua.",
+    "tip4Title": "Consejos generales",
+    "tip4Description": "Usa siempre azúcar blanco granulado: nunca azúcar moreno, melaza ni edulcorantes artificiales. No hiervas el jarabe, ya que puede formarse HMF (hidroximetilfurfural), tóxico para las abejas. Aliméntalas al atardecer para reducir el pillaje.",
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "items": [
+        {
+          "question": "¿Qué proporción de azúcar y agua debo usar para alimentar a las abejas?",
+          "answer": "Usa jarabe 1:1 (partes iguales de azúcar y agua en peso) en primavera para estimular la cría, 3:2 como alimento de uso general y 2:1 (dos partes de azúcar por una de agua) en otoño para crear las reservas de invierno. A las abejas les resulta más fácil convertir el jarabe espeso en reservas operculadas; el jarabe ligero imita un flujo de néctar."
+        },
+        {
+          "question": "¿Cuándo debo alimentar a las abejas con jarabe ligero (1:1)?",
+          "answer": "Alimenta con jarabe 1:1 en primavera o siempre que quieras estimular la cría. Su contenido en agua imita un flujo natural de néctar, lo que anima a la reina a poner y a la colonia a desarrollarse."
+        },
+        {
+          "question": "¿Cuándo debo alimentar a las abejas con jarabe espeso (2:1)?",
+          "answer": "Alimenta con jarabe 2:1 a finales de verano y en otoño para ayudar a las colonias a crear sus reservas de invierno. Al contener menos agua, las abejas gastan menos energía en evaporarla antes de opercular."
+        },
+        {
+          "question": "¿Puedo usar azúcar moreno, miel o melaza para preparar jarabe para las abejas?",
+          "answer": "No. Usa solo azúcar blanco granulado de caña o de remolacha. El azúcar moreno, la melaza y los edulcorantes sin refinar contienen compuestos que provocan disentería en las abejas. La miel de origen desconocido también puede transmitir enfermedades."
+        },
+        {
+          "question": "¿Debo hervir el jarabe de azúcar para las abejas?",
+          "answer": "No. Calienta el agua hasta que esté lo bastante caliente para disolver el azúcar, pero no la hiervas. Al hervir el jarabe de azúcar se produce hidroximetilfurfural (HMF), que es tóxico para las abejas."
+        },
+        {
+          "question": "¿Cuánto azúcar necesito para un litro de jarabe 1:1?",
+          "answer": "Para un litro de jarabe 1:1 ya preparado, necesitas unos 613 g de agua y 613 g de azúcar blanco granulado. Las cantidades exactas dependen de la proporción y del volumen final: esta calculadora las calcula teniendo en cuenta el desplazamiento que produce la sacarosa."
+        }
+      ]
+    },
+    "meta": {
+      "title": "Calculadora de jarabe de azúcar para apicultores — Hive Pal",
+      "description": "Calculadora gratuita de jarabe de azúcar para apicultores. Calcula las cantidades exactas de azúcar y agua para jarabe 1:1, 3:2 o 2:1 para cualquier tamaño de recipiente, en unidades métricas o imperiales.",
+      "ogDescription": "Calculadora gratuita de jarabe de azúcar para abejas. Obtén las cantidades precisas de azúcar y agua para proporciones 1:1, 3:2 o 2:1 para cualquier tamaño de recipiente.",
+      "appName": "Calculadora de jarabe de azúcar",
+      "appDescription": "Calculadora gratuita de jarabe para alimentar a las abejas. Calcula las cantidades exactas de azúcar y agua para proporciones 1:1, 3:2 o 2:1 para cualquier tamaño de recipiente, en unidades métricas o imperiales.",
+      "howTo": {
+        "name": "Cómo preparar jarabe de azúcar para las abejas",
+        "description": "Receta paso a paso para preparar jarabe de azúcar 1:1, 3:2 o 2:1 para alimentar a las abejas melíferas, con las cantidades de azúcar y agua calculadas para cualquier tamaño de recipiente.",
+        "steps": [
+          {
+            "name": "Medir el agua",
+            "text": "Mide {{water}} ({{waterWeight}}) de agua."
+          },
+          {
+            "name": "Calentar el agua",
+            "text": "Calienta el agua hasta que esté templada (sin que hierva)."
+          },
+          {
+            "name": "Añadir el azúcar",
+            "text": "Añade {{sugar}} de azúcar blanco granulado."
+          },
+          {
+            "name": "Remover para disolver",
+            "text": "Remueve hasta que el azúcar se disuelva por completo."
+          },
+          {
+            "name": "Dejar enfriar antes de alimentar",
+            "text": "Deja que el jarabe se enfríe a temperatura ambiente antes de dárselo a las abejas."
+          }
+        ]
+      }
+    }
+  },
+  "liebefelder": {
+    "title": "Método de estimación de Liebefeld",
+    "description": "Estimador de la fortaleza de la colonia",
+    "intro": "El método Liebefeld estima la fortaleza de la colonia valorando la superficie de panal en octavos (pasos de 1/8): qué parte está cubierta de abejas, cría, polen y alimento. Los valores de estimación y las pautas según la época del año se basan en la ficha resumen de estimación de la población de la Dra. Pia Aumeier, de Alemania.",
+    "source": "Fuente: Dra. Pia Aumeier, Alemania",
+    "frameType": {
+      "title": "Tipo de cuadro",
+      "description": "Elige el formato de cuadro que usas en tu colmena: determina los valores de estimación por octavo.",
+      "custom": "Personalizado",
+      "customDescription": "Introduce tus propios valores de estimación para un octavo de una cara de panal.",
+      "names": {
+        "zander": "Zander",
+        "dnm": "Deutsch-Normal",
+        "langstroth": "Langstroth",
+        "dadant": "Dadant"
+      },
+      "customHint": "Introduce las dimensiones de la cara de panal del cuadro. Hive Pal calcula las abejas, los zánganos, las celdillas de cría, el polen y el alimento por cada 1/8 a partir del formato Zander, escalando los valores según la superficie del cuadro.",
+      "customWidth": "Ancho (mm)",
+      "customHeight": "Alto (mm)",
+      "customDerived": "Calculado a partir del Zander ({{dimensions}}), con {{ratio}}× su superficie. Los valores calculados por cada 1/8 se muestran en la tarjeta de referencia."
+    },
+    "counts": {
+      "title": "Conteos — total de octavos",
+      "description": "Suma los octavos de superficie de panal de todas las caras de panal en cada categoría. Un octavo contiene unas {{bees}} abejas ({{frame}}). La cría y las reservas son opcionales: son necesarias para evaluar la división y valorar el alimento.",
+      "decrease": "Disminuir",
+      "increase": "Aumentar"
+    },
+    "fields": {
+      "bees": "Abejas",
+      "beesHint": "superficie de panal cubierta por una capa de abejas, contando ambas caras",
+      "cappedWorkerBrood": "Cría operculada de obreras",
+      "cappedWorkerBroodHint": "emerge en 0–12 días",
+      "openWorkerBrood": "Cría abierta de obreras",
+      "openWorkerBroodHint": "emerge en 13–21 días",
+      "droneBrood": "Cría de zánganos",
+      "droneBroodHint": "operculada 0–14 d, abierta 15–24 d",
+      "pollen": "Polen",
+      "pollenHint": "pan de abeja almacenado",
+      "feed": "Reservas / miel",
+      "feedHint": "reservas operculadas o abiertas"
+    },
+    "result": {
+      "title": "Resultado",
+      "empty": "Introduce arriba tus conteos en octavos para ver la estimación.",
+      "bees": "Abejas",
+      "wabengassen": "Calles entre cuadros",
+      "wabengassenNote": "≈ 1.000 abejas cada una",
+      "strengthField": "Campo de fortaleza",
+      "strengthFieldNote": "para la inspección",
+      "cappedBrood": "Cría operculada de obreras",
+      "openBrood": "Cría abierta de obreras",
+      "droneBrood": "Cría de zánganos",
+      "cells": "celdillas",
+      "pollen": "Polen",
+      "feed": "Reservas / miel",
+      "emergeNote": "En los próximos 12 días nacerán unas {{cells}} abejas de la cría operculada de obreras, es decir, unas {{gassen}} calles entre cuadros más. Amplía la colmena a tiempo."
+    },
+    "evaluation": {
+      "title": "Evaluación estacional",
+      "description": "Compara la colonia medida con los valores de referencia estacionales de la Dra. Pia Aumeier, de Alemania.",
+      "selectPrompt": "Selecciona un contexto para evaluar la colonia.",
+      "enterCountsFirst": "Introduce primero tus conteos arriba.",
+      "contexts": {
+        "split_mid_may": "División para mediados de mayo",
+        "split_end_may": "División para finales de mayo",
+        "split_mid_june": "División para mediados de junio",
+        "winter_aug": "Invernada, mediados de agosto",
+        "winter_oct": "Invernada, finales de octubre"
+      },
+      "checks": {
+        "minBees": "≥ {{min}} abejas (valor medido: ~{{measured}})",
+        "minCappedBrood": "≥ {{min}} celdillas de cría operculada de obreras (valor medido: ~{{measured}})",
+        "minOpenBrood": "≥ {{min}} celdillas de cría abierta de obreras (valor medido: ~{{measured}})"
+      },
+      "splitNote": "Una división de fecundación sin cría (Begattungsableger) creada para mediados de mayo solo necesita ≥ 1.000 abejas y nada de cría.",
+      "winterAug": {
+        "check": "> 15.000 abejas independientemente de la cría (valor medido: ~{{measured}})",
+        "note": "Se aplica a colonias establecidas a mediados de agosto: una colonia así de fuerte cuelga hasta llegar al fondo ocupando más de 5 calles entre cuadros. Las colonias más débiles y en retroceso, y las divisiones de este año, se evalúan en cambio a finales de octubre."
+      },
+      "winterOct": {
+        "ready": "Lista para el invierno: unas {{bees}} abejas en {{gassen}} calles entre cuadros (5 o más calles ocupadas; más de 5.000 abejas).",
+        "minimal": "Fortaleza mínima de invernada: unas {{bees}} abejas en 4 calles entre cuadros (unas 5.000 abejas).",
+        "atRisk": "Gran riesgo de pérdida en invierno: unas {{bees}} abejas en {{gassen}} calles entre cuadros (3 calles ocupadas o menos; menos de 5.000 abejas). Únela o suprímela.",
+        "note": "Haz la evaluación lo más tarde posible, después de una noche fría (≈ 5 °C), contando las calles entre cuadros ocupadas por las abejas."
+      }
+    },
+    "reference": {
+      "title": "Un octavo de una cara de panal ({{frame}}) contiene…",
+      "bees": "Abejas",
+      "drones": "Zánganos",
+      "workerBroodCells": "Cría de obreras (operculada/abierta)",
+      "droneBroodCells": "Cría de zánganos (operculada/abierta)",
+      "pollenG": "Polen",
+      "feedG": "Reservas / miel",
+      "cellsValue": "{{value}} celdillas"
+    },
+    "tips": {
+      "coverage": {
+        "title": "Cómo evaluar la cobertura",
+        "pullFrames": {
+          "title": "Sacar cada cuadro",
+          "description": "Saca un cuadro cada vez. Mira cada cara de frente y estima en octavos qué parte de la superficie del panal está cubierta de abejas, cría, polen o reservas."
+        },
+        "bothSides": {
+          "title": "Contar ambas caras",
+          "description": "Cada cuadro tiene dos caras. Un cuadro totalmente cubierto de abejas por ambas caras suma 16 octavos al total."
+        },
+        "roundDown": {
+          "title": "Redondear a la baja en caso de duda",
+          "description": "Es más seguro subestimar que sobreestimar: redondea al octavo inferior más cercano."
+        }
+      },
+      "emergence": {
+        "title": "¿Cuándo nace la cría?",
+        "capped": {
+          "title": "Cría operculada de obreras",
+          "description": "Todas las obreras que ahora están en celdillas operculadas nacen en un plazo de 0–12 días."
+        },
+        "open": {
+          "title": "Cría abierta de obreras",
+          "description": "Las obreras de las celdillas abiertas nacen en un plazo de 13–21 días."
+        },
+        "drone": {
+          "title": "Cría de zánganos",
+          "description": "Los zánganos de las celdillas operculadas nacen en un plazo de 0–14 días, y los de las celdillas abiertas, en 15–24 días."
+        },
+        "ruleOfThumb": {
+          "title": "Regla práctica",
+          "description": "Unas 1.000 abejas recién emergidas llenan una calle entre cuadros: amplía la colmena antes de que la colonia se quede sin espacio."
+        }
+      },
+      "feed": {
+        "title": "Reservas de alimento necesarias",
+        "yearRound": {
+          "title": "Durante todo el año",
+          "description": "Al menos 1 kg de alimento en todo momento, tanto para las colonias de producción como para las divisiones."
+        },
+        "warmRegion": {
+          "title": "Invernada en región cálida (p. ej., NRW)",
+          "description": "Colonias de producción: 13 kg de azúcar puro = 18 kg / 13 L de jarabe ≈ 8 cuadros Zander llenos. Divisiones: 10 kg de azúcar = 14 kg / 10 L de jarabe ≈ 6 cuadros Zander llenos."
+        },
+        "coolRegion": {
+          "title": "Invernada en región fría (p. ej., BW, Baviera)",
+          "description": "Colonias de producción: 20 kg de azúcar puro = 28 kg / 20 L de jarabe ≈ 12 cuadros Zander llenos. Divisiones: 15 kg de azúcar = 21 kg / 15 L de jarabe ≈ 9 cuadros Zander llenos."
+        },
+        "spring": {
+          "title": "Antes de la mielada de primavera (feb.–mar.)",
+          "description": "En un comienzo de primavera húmedo y frío: deben quedar al menos 10 kg de alimento."
+        }
+      },
+      "development": {
+        "title": "Tiempos de desarrollo hasta la emergencia",
+        "queen": {
+          "title": "Reina — 16 días",
+          "description": "Desde el huevo (enjambrazón o reemplazo natural silencioso): 3 días de huevo + 5 días de larva + 8 días de pupa. Las realeras de emergencia iniciadas a partir de una larva de unos 2 días emergen en solo 11 días. Una reina por colonia."
+        },
+        "worker": {
+          "title": "Obrera — 21 días",
+          "description": "Desde el huevo fecundado: 3 días de huevo + 6 días de larva + 12 días de pupa. Una colonia tiene entre 5.000 y 40.000 obreras."
+        },
+        "drone": {
+          "title": "Zángano — 24 días",
+          "description": "Desde el huevo no fecundado: 3 días de huevo + 7 días de larva + 14 días de pupa. Una colonia tiene entre 0 y 1.000 zánganos."
+        }
+      }
+    },
+    "meta": {
+      "title": "Calculadora de fortaleza de la colonia según el método Liebefeld — Hive Pal",
+      "description": "Calculadora gratuita del método de estimación de Liebefeld (Liebefelder Schätzmethode). Estima la población de abejas, las celdillas de cría, el polen y las reservas de alimento contando octavos de panal, con pautas estacionales de evaluación de la Dra. Pia Aumeier.",
+      "ogDescription": "Estima la fortaleza de la colonia con el método de estimación de Liebefeld (Liebefelder Schätzmethode): abejas, cría, polen y alimento a partir del recuento de octavos de panal (1/8), además de la evaluación estacional de la fortaleza.",
+      "appName": "Calculadora de fortaleza de la colonia según el método Liebefeld",
+      "appDescription": "Calculadora gratuita del método de estimación de Liebefeld (Liebefelder Schätzmethode). Estima la población de abejas, las celdillas de cría, el polen y las reservas de alimento contando octavos de panal, con pautas estacionales de evaluación de la Dra. Pia Aumeier."
+    }
+  },
+  "broodTimeline": {
+    "title": "Cronología del desarrollo de la cría",
+    "description": "Explora las fases de desarrollo de la reina, la obrera y el zángano, del huevo a la abeja adulta",
+    "intro": "Visualiza el desarrollo de la cría de la abeja melífera, del huevo a la adulta. Las reinas emergen en 16 días, las obreras en 21 y los zánganos en 24, repartidos en cuatro fases: huevo, larva, pupa y adulta. Elige una fecha de inicio para proyectar las fechas de operculación y de emergencia y planificar las inspecciones.",
+    "beeType": "Tipo de abeja",
+    "beeTypeDescription": "Selecciona una casta para ver su cronología de desarrollo",
+    "queen": "Reina",
+    "worker": "Obrera",
+    "drone": "Zángano",
+    "compareAll": "Comparar todas",
+    "dateSelector": "Fecha de inicio",
+    "dateSelectorDescription": "Si quieres, selecciona la fecha de puesta de los huevos para ver las fechas del calendario en la cronología",
+    "pickDate": "Elige una fecha",
+    "timeline": "Cronología del desarrollo",
+    "totalDays": "Total: {{days}} días",
+    "daysUnit": "días",
+    "stage": {
+      "egg": "Huevo",
+      "larva": "Larva",
+      "pupa": "Pupa",
+      "adult": "Adulta"
+    },
+    "days": "Días {{start}}–{{end}}",
+    "day": "Día {{day}}",
+    "durationOne": "1 día",
+    "durationOther": "{{count}} días",
+    "queenEggDesc": "Puesto en una cúpula real",
+    "queenLarvaDesc": "Alimentada exclusivamente con jalea real",
+    "queenPupaDesc": "Operculada, se desarrolla rápidamente",
+    "queenAdultDesc": "Emerge y se aparea en pocos días",
+    "workerEggDesc": "Huevo blanco diminuto, erguido en la celdilla",
+    "workerLarvaDesc": "Alimentada con jalea real y después con pan de abeja y miel",
+    "workerPupaDesc": "Celdilla operculada, metamorfosis",
+    "workerAdultDesc": "Emerge como obrera completamente formada",
+    "droneEggDesc": "Celdillas más grandes, huevos no fecundados",
+    "droneLarvaDesc": "Alimentación similar a la de las obreras",
+    "dronePupaDesc": "Operculada, se desarrolla hasta convertirse en zángano",
+    "droneAdultDesc": "Emerge como zángano",
+    "funFacts": "Datos curiosos",
+    "fact1Title": "Reina frente a obrera",
+    "fact1Description": "La única diferencia entre una reina y una obrera es la alimentación. Las larvas alimentadas exclusivamente con jalea real se convierten en reinas y completan su desarrollo en solo 16 días, frente a los 21 de las obreras.",
+    "fact2Title": "Desarrollo del zángano",
+    "fact2Description": "Los zánganos son los que más tardan en desarrollarse (24 días) y proceden de huevos sin fecundar. ¡No tienen padre, pero sí abuelo!",
+    "fact3Title": "La fase de huevo",
+    "fact3Description": "Las tres castas comparten la misma fase de huevo, de 3 días. La reina pone cada huevo en posición vertical en la celdilla; este se va inclinando poco a poco antes de eclosionar.",
+    "fact4Title": "Momento de la operculación",
+    "fact4Description": "Las obreras operculan las realeras el día 8, las celdillas de obrera el día 9 y las de zángano el día 10. Localizar celdillas operculadas ayuda a identificar qué se está desarrollando dentro.",
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "items": [
+        {
+          "question": "¿Cuánto tarda en desarrollarse una abeja melífera?",
+          "answer": "Las reinas nacen a los 16 días, las obreras a los 21 días y los zánganos a los 24 días. Las tres pasan por cuatro fases —huevo (3 días), larva, pupa y adulta—, pero la duración de las fases de larva y pupa varía según la casta."
+        },
+        {
+          "question": "¿Cuándo se operculan las celdillas de cría de obrera?",
+          "answer": "Las celdillas de cría de obrera se operculan el día 9, cuando la larva teje su capullo y entra en la fase de pupa. Las obreras nacen el día 21."
+        },
+        {
+          "question": "¿Cuándo se operculan las realeras y cuándo nacen las reinas?",
+          "answer": "Las realeras se operculan el día 8 y las reinas vírgenes nacen el día 16 desde la puesta del huevo. Las reinas se desarrollan más rápido porque reciben jalea real durante toda la fase larvaria."
+        },
+        {
+          "question": "¿Cuánto tardan en nacer los zánganos?",
+          "answer": "Los zánganos tardan 24 días desde el huevo hasta el nacimiento, el periodo más largo de todas las castas. Las celdillas de zángano se operculan hacia el día 10."
+        }
+      ]
+    },
+    "meta": {
+      "title": "Cronología del desarrollo de la cría de la abeja melífera — Hive Pal",
+      "description": "Cronología gratuita del desarrollo de la cría de reinas, obreras y zánganos. Visualiza cada fase (huevo, larva, pupa y adulta) con su duración en días y calcula las fechas de operculación o nacimiento a partir de cualquier fecha de inicio.",
+      "ogDescription": "Visualiza las fases de la cría de reinas, obreras y zánganos, con su duración en días y las fechas previstas.",
+      "appName": "Cronología del desarrollo de la cría de la abeja melífera",
+      "appDescription": "Visualiza las fases de desarrollo de la cría (huevo, larva, pupa y adulta) de reinas, obreras y zánganos. Calcula las fechas de operculación y nacimiento a partir de cualquier fecha de inicio."
+    }
+  },
+  "varroaManagement": {
+    "eyebrow": "Herramienta gratuita",
+    "title": "Plan de control de la varroa",
+    "intro": "Un calendario de control de la varroa durante toda la temporada para colonias de producción (Wirtschaftsvölker) y núcleos (Ableger), basado en el concepto contrastado de la Dra. Pia Aumeier, el Dr. Gerhard Liebig y el Dr. Otto Boecking. La regla clave: nunca trates según un calendario fijo: mide primero la caída natural de ácaros y trata solo cuando se supere un umbral.",
+    "columns": {
+      "production": {
+        "title": "Colonia de producción",
+        "subtitle": "Wirtschaftsvolk (incluido el enjambre sacudido)"
+      },
+      "nucleus": {
+        "title": "Núcleo",
+        "subtitle": "Ableger (colonia joven)"
+      }
+    },
+    "treatments": {
+      "biotech": "Biotécnico",
+      "lactic": "Ácido láctico",
+      "formic": "Ácido fórmico",
+      "oxalic": "Ácido oxálico"
+    },
+    "legend": {
+      "title": "Leyenda:",
+      "threshold": "recuadro rojo = tratar solo si la caída natural de ácaros por día supera la indicada"
+    },
+    "timeline": {
+      "springSummer": {
+        "time": "Abril – julio",
+        "production": {
+          "badge": "3–4×",
+          "title": "Retirar la cría de zánganos",
+          "items": [
+            "En la floración del cerezo, amplía cada colonia con un excluidor de reina y un alza de miel, y cuelga un cuadro de zánganos vacío en la cámara de cría superior, entre el panal más exterior y los panales labrados.",
+            "Corta el panal del cuadro no antes de los 14 días ni después de los 24: no dejes nunca que emerjan los zánganos. Repítelo todas las veces que puedas de abril a julio."
+          ]
+        },
+        "nucleus": {
+          "badge": "1×",
+          "title": "Pulverizar con ácido láctico",
+          "items": [
+            "En la fase sin cría, justo después de formar el núcleo, pulveriza las abejas de cada panal (por ambas caras, unas 3 pulverizaciones por cara) con ácido láctico al 15 %.",
+            "Si la infestación de varroa es fuerte, repite el tratamiento al cabo de unos días."
+          ],
+          "note": "Ponte guantes, ropa larga y gafas de seguridad. Las colonias pulverizadas no deben destinarse a la producción de miel ese mismo año."
+        }
+      },
+      "endOfJuly": {
+        "time": "Finales de julio",
+        "production": {
+          "monitor": "Tras la última cosecha de miel: coloca la lámina adhesiva de conteo durante exactamente 3 días y cuenta la caída natural de ácaros.",
+          "threshold": {
+            "condition": "Caída natural de ácaros superior a 10 varroas por día:",
+            "action": "1× tratamiento de urgencia"
+          },
+          "note": "Muy rara vez es necesario. Por debajo del umbral, no trates: protege la cría y las abejas."
+        },
+        "nucleus": {
+          "monitor": "Conteo de la caída de ácaros durante 3 días.",
+          "threshold": {
+            "condition": "Caída natural de ácaros superior a 5 varroas por día:",
+            "action": "1× tratamiento de urgencia"
+          },
+          "note": "Muy rara vez es necesario. Por debajo del umbral, no trates."
+        }
+      },
+      "lateAugust": {
+        "time": "Segunda quincena de agosto",
+        "production": {
+          "title": "Iniciar los cuidados de finales de verano",
+          "items": [
+            "Condensa la colonia retirando la cámara de cría inferior (higiene de los panales).",
+            "1× tratamiento con ácido fórmico.",
+            "Después, suministra las reservas de invierno en una única ración grande."
+          ],
+          "note": "Alternativa: deja la colonia sin cría con el método «dividir y tratar» y usa ácido oxálico en lugar de ácido fórmico: consulta la guía detallada que encontrarás más abajo."
+        },
+        "nucleus": {
+          "title": "Sin tratamiento",
+          "items": [
+            "Sigue alimentándola simplemente con raciones pequeñas y deja que la colonia se desarrolle y labre sus panales."
+          ]
+        }
+      },
+      "september": {
+        "time": "Principios – mediados de septiembre",
+        "production": {
+          "monitor": "Cuando termine la alimentación: conteo de la caída de ácaros durante 3 días.",
+          "threshold": {
+            "condition": "Caída natural de ácaros superior a 5 varroas por día:",
+            "action": "1× tratamiento"
+          },
+          "note": "Por debajo del umbral, no hace falta ningún tratamiento más."
+        },
+        "nucleus": {
+          "monitor": "Conteo de la caída de ácaros durante 3 días.",
+          "threshold": {
+            "condition": "Caída natural de ácaros superior a 1 varroa por día:",
+            "action": "1× tratamiento"
+          },
+          "note": "La alimentación de invierno se hace después del tratamiento."
+        }
+      },
+      "novemberDecember": {
+        "time": "Finales de noviembre – mediados de diciembre",
+        "production": {
+          "monitor": "En el periodo invernal sin cría: conteo de la caída de ácaros durante 3 días.",
+          "threshold": {
+            "condition": "Caída natural de ácaros superior a 1 varroa por día:",
+            "action": "1× tratamiento residual contra la varroa"
+          },
+          "note": "Aplica por goteo 30–50 ml de solución de ácido oxálico al 3,5 % sobre las abejas en los espacios entre cuadros ocupados. Por debajo del umbral, no hace falta tratamiento."
+        },
+        "nucleus": {
+          "monitor": "En el periodo invernal sin cría: conteo de la caída de ácaros durante 3 días.",
+          "threshold": {
+            "condition": "Caída natural de ácaros superior a 1 varroa por día:",
+            "action": "1× tratamiento residual contra la varroa"
+          },
+          "note": "Aplica por goteo 30–50 ml de solución de ácido oxálico al 3,5 %. Por debajo del umbral, no hace falta tratamiento."
+        }
+      }
+    },
+    "divideAndTreat": {
+      "title": "Dividir y tratar (Teilen und Behandeln)",
+      "summary": "¿No aguantas más el ácido fórmico? El método «dividir y tratar» deja sin cría una colonia de producción tras la última cosecha de miel, de modo que un único tratamiento con ácido oxálico o láctico, independiente de las condiciones meteorológicas, llega a todos los ácaros. Aquí tienes, paso a paso, el método de la unidad de pecoreadoras y la unidad de cría.",
+      "intro": {
+        "0": "A finales de julio, una colonia de producción fuerte alberga hasta 30.000 abejas y 30.000 celdillas de cría. Cuanta más cría haya, más difícil es obtener un buen resultado del tratamiento con ácido fórmico sin dañar la cría, sobre todo con tiempo fresco y húmedo. El método «dividir y tratar», perfeccionado a partir del sistema de rotación de Celle en el proyecto alemán «Betriebsweisen im Vergleich», evita por completo el problema: la colonia se divide en dos mitades sin cría, cada una de las cuales puede tratarse de forma fiable con ácido oxálico o láctico, independientemente del tiempo.",
+        "1": "Divides la colonia de producción en una unidad de pecoreadoras con reina y una unidad de cría huérfana. Solo necesitas un fondo de repuesto, una entretapa o una lámina de plástico, una tapa y una jaula para la reina con tapón de candi o de nube. Con cinco visitas al colmenar y unos 15 minutos de trabajo en total, desparasitas la colonia en dos pasos, permites la renovación completa de los panales y, si quieres, crías de paso una reina joven y una colonia nueva."
+      },
+      "concepts": {
+        "flightling": {
+          "title": "Unidad de pecoreadoras (Flugling)",
+          "subtitle": "Colonia de pecoreadoras con reina",
+          "points": [
+            "El alza de miel cosechada, con sus abejas, colocada sobre el fondo original en el emplazamiento original: todas las pecoreadoras vuelven a ella.",
+            "Se queda con la reina vieja, enjaulada con un tapón de candi hasta que las obreras la liberan.",
+            "Sin cría desde el principio: todos los ácaros están sobre las abejas, así que un solo tratamiento el día X+2 llega a todos ellos.",
+            "Dos días después de la división alberga hasta dos tercios de las abejas; la reina ya está liberada y ha vuelto a poner."
+          ]
+        },
+        "broodling": {
+          "title": "Unidad de cría (Brutling)",
+          "subtitle": "Colonia de cría huérfana",
+          "points": [
+            "Las dos cámaras de cría sobre un fondo nuevo: directamente encima de la unidad de pecoreadoras (con la misma orientación de vuelo) o a unos metros de distancia.",
+            "Contiene toda la cría y aproximadamente el 90 % de los ácaros, pero pierde sus pecoreadoras, que se van a la unidad de pecoreadoras.",
+            "Cría una reina de emergencia a partir de las larvas más jóvenes; en aproximadamente el 90 % de los casos queda fecundada con éxito.",
+            "Sin cría el día X+21, una vez que ha emergido toda la cría de obreras: es el momento de tratar."
+          ]
+        }
+      },
+      "stepsTitle": "Paso a paso",
+      "steps": {
+        "preparation": {
+          "day": "Antes del día X",
+          "title": "Preparación",
+          "items": [
+            "Entre mediados de julio y mediados de agosto, cosecha la miel de verano. Llévate a casa el excluidor de reina e introduce la lámina adhesiva para el conteo de la caída de ácaros.",
+            "Si es posible, vuelve a colocar el alza de miel ya extraída un día después y deja que las abejas la limpien durante dos o tres días.",
+            "Cuenta la caída natural de ácaros de los 2–3 días que la lámina estuvo puesta: no debería superar los 30 ácaros por día. Las colonias más infestadas pueden colapsar antes del día X+21: trátalas con ácido fórmico en su lugar."
+          ]
+        },
+        "dayZero": {
+          "day": "Día X",
+          "title": "Divide la colonia",
+          "items": [
+            "Con buen tiempo, desmonta la colonia. Coloca el alza de miel, con las abejas dentro, sobre el fondo original de la colonia: así se convierte en la unidad de pecoreadoras. Si no contiene nada de alimento, cuelga dentro un cuadro de reservas (1–2 kg, que suele estar en un lateral de la cámara de cría superior).",
+            "Busca la reina en la cámara de cría (suele estar en el cuerpo superior), enjaúlala con un tapón de candi o de nube y cuelga la jaula en la unidad de pecoreadoras.",
+            "¿No encuentras a la reina o las abejas están demasiado defensivas? Cuelga en su lugar un cuadro de cría abierta en la unidad de pecoreadoras e intercámbialo por la reina dos días después: es mucho más fácil encontrarla en la unidad de cría, ya con muchas menos abejas. El día X+21 pasa entonces a ser X+23.",
+            "Coloca las dos cámaras de cría (los panales más viejos abajo) sobre un fondo nuevo, directamente encima de la unidad de pecoreadoras y orientadas en el mismo sentido, o a varios metros de distancia: así se convierte en la unidad de cría. Nunca justo al lado de la unidad de pecoreadoras, o las pecoreadoras derivarán de vuelta hacia la unidad más grande.",
+            "Reduce las piqueras de ambas unidades a unos 2 cm: la unidad de cría no tiene ni reina ni pecoreadoras durante unos días y es muy propensa al pillaje.",
+            "Nunca des alimento líquido el día de la división: desencadena el pillaje."
+          ]
+        },
+        "dayTwo": {
+          "day": "Día X+2",
+          "title": "Trata la unidad de pecoreadoras",
+          "items": [
+            "Hasta dos tercios de las abejas están ahora en la unidad de pecoreadoras; la reina está libre y poniendo.",
+            "A primera hora de la mañana, mientras las abejas están apiñadas, aplica por goteo 100–200 ml de solución de ácido oxálico al 3,5 %; o mejor, saca todos los cuadros durante el día y pulveriza las abejas con solución de ácido oxálico al 3 % (en verano, pulverizar funciona mejor que el goteo).",
+            "Basta un solo tratamiento: aproximadamente el 90 % de los ácaros están en la cría y sobre las abejas nodrizas, es decir, en la unidad de cría.",
+            "Si no se espera una mielada tardía, alimenta ahora la unidad de pecoreadoras con hasta 6 litros de jarabe; después, nada más hasta octubre, para no frenar el desarrollo de la cría."
+          ]
+        },
+        "dayTwentyOne": {
+          "day": "Día X+21",
+          "title": "Trata la unidad de cría",
+          "items": [
+            "Toda la cría de obreras ya ha emergido, así que la unidad de cría está sin cría. La reina de emergencia ya suele haber emergido, pero aún no pone: no busques huevos innecesariamente.",
+            "Desmonta la unidad de cría y condénsala en un solo cuerpo: retira los panales viejos (clásicamente, los 10 más viejos, los de abajo) y sacude sus abejas dentro de la unidad de cría o delante de su piquera. Si los panales de cría contienen miel de bosque o de brezo, puedes cosecharlos todos y pasar la colonia a cera estampada, añadiendo un cuadro de reservas.",
+            "Trata la unidad de cría igual que antes la de pecoreadoras: aplica ácido oxálico por goteo o pulverización en el estado sin cría.",
+            "Aquí suele hacer falta un segundo tratamiento cuatro días después: si caen más de 5.000 ácaros en la semana siguiente al tratamiento, vuelve a tratar de inmediato.",
+            "Alimenta la unidad después del tratamiento, o espera hasta confirmar que la reina joven está poniendo; una reina en puesta reduce el riesgo de pillaje."
+          ]
+        },
+        "dayTwentyEight": {
+          "day": "Día X+28",
+          "title": "Revisa la reina joven",
+          "items": [
+            "¿Hizo la semana pasada tiempo favorable para los vuelos de fecundación (20 °C, soleado y sin viento)? Entonces 9 de cada 10 unidades de cría tienen ahora una reina joven en puesta: busca huevos.",
+            "Si no hay reina en puesta, deshaz la unidad de cría sacudiendo sus abejas de los panales delante de la piquera de la unidad de pecoreadoras."
+          ]
+        },
+        "october": {
+          "day": "Octubre",
+          "title": "Reunirlas o invernarlas por separado",
+          "items": [
+            "Si quieres una sola colonia fuerte: coloca simplemente la unidad de cría encima de la unidad de pecoreadoras, sin papel de periódico. Por regla general sobrevive la reina de la colonia superior; para asegurarte de que sobreviva una reina concreta, retira antes la otra. Una reunión tardía da colonias de invierno muy robustas con una reina joven al frente.",
+            "Si conservas ambas unidades, alimenta cada una para que entre en invierno con al menos 15 kg de reservas (unos 15 litros de jarabe si los panales están vacíos), idealmente repartida en una porción temprana y otra tardía."
+          ]
+        }
+      },
+      "advantagesTitle": "¿Por qué dividir y tratar?",
+      "advantages": [
+        "Control de la varroa independiente de la meteorología, en las fechas que elijas, sin preocuparte por la evaporación del ácido fórmico.",
+        "Higiene completa de los panales y renovación de panales en la misma operación.",
+        "Se puede cosechar miel incluso de cámaras de cría bloqueadas por miel (incluida la miel tardía de bosque o de brezo).",
+        "Sin realeras de emergencia indeseadas que buscar y destruir, a diferencia de enjaular a la reina durante semanas.",
+        "Sin riesgo para la reina por semanas de enjaulado: aproximadamente una de cada cinco reinas enjauladas es rechazada por sus obreras tras liberarla; este método lo evita por completo.",
+        "Normalmente, colonias de invierno excepcionalmente fuertes con reinas jóvenes cuando ambas mitades se reúnen en octubre.",
+        "Como alternativa, una colonia más, gratis, en julio/agosto en lugar de reunirlas."
+      ],
+      "caution": {
+        "title": "Cuándo no usarlo",
+        "body": "Cuenta la caída natural de ácaros antes de dividir. Por encima de unos 30 ácaros al día, la cría está tan infestada que las abejas de la unidad de cría mueren poco después de emerger y la unidad de cría colapsa antes del día X+21: trata esas colonias de inmediato con ácido fórmico en lugar de dividirlas.",
+        "robbing": "Y nunca des alimento líquido el día de la división: la unidad de cría, huérfana y con pocas guardianas, sería pillada de inmediato."
+      }
+    },
+    "monitoring": {
+      "title": "Medir la caída natural de ácaros (Gemülldiagnose)",
+      "summary": "Cada decisión de tratamiento de este plan depende de un solo número: la caída natural de ácaros por día. Así se mide correctamente.",
+      "intro": "Demasiado pronto, demasiado a menudo, demasiado tarde: el tratamiento contra la varroa a finales de verano rara vez se ajusta bien a las necesidades de la colonia. Quien registra la caída natural de ácaros con una lámina adhesiva adecuada sabe exactamente cómo está cada colonia, combate el ácaro con precisión y evita sorpresas desagradables.",
+      "items": [
+        "Usa un fondo sanitario de rejilla (malla de 3 mm) bajo el que se pueda deslizar una lámina adhesiva sin que puedan pasar las abejas.",
+        "Retira cualquier reductor de piquera o protección antirratones antes del diagnóstico.",
+        "Introduce la lámina durante exactamente 3 días antes de cada tratamiento previsto (la primera vez: a finales de julio, antes del primer tratamiento).",
+        "Saca la lámina y cuenta los ácaros marrón oscuro y marrón claro: usa una lupa si hace falta.",
+        "Divide el conteo entre 3: esa es la caída natural de ácaros por día, el número al que se refieren todos los umbrales del plan."
+      ],
+      "conversionTitle": "Qué significa un ácaro muerto al día",
+      "conversion": [
+        "Finales de julio – mediados de agosto: unos 150–250 ácaros vivos en la colonia",
+        "Principios – mediados de septiembre: unos 250–350 ácaros vivos",
+        "Finales de noviembre: unos 500 ácaros vivos"
+      ],
+      "note": "No dejes la lámina puesta permanentemente: atrae hormigas y polillas de la cera y solo debe estar puesta para el diagnóstico (o durante un tratamiento con ácido fórmico). Lavar muestras de abejas es más laborioso y no es más fiable que el diagnóstico a partir de los residuos del fondo."
+    },
+    "aside": {
+      "thresholdsTitle": "Umbrales de tratamiento",
+      "thresholdsDescription": "El tratamiento es urgente con una caída natural de ácaros superior a … por día:",
+      "periodHeader": "Cuándo",
+      "productionHeader": "Prod.",
+      "nucleusHeader": "Núcleo",
+      "thresholdRows": [
+        {
+          "period": "Mediados de julio – mediados de agosto (tras la cosecha)",
+          "production": "10 /día",
+          "nucleus": "5 /día"
+        },
+        {
+          "period": "Principios de septiembre – mediados de septiembre (tras la alimentación)",
+          "production": "5 /día",
+          "nucleus": "1 /día"
+        },
+        {
+          "period": "Mediados de noviembre – principios de diciembre",
+          "production": "1 /día",
+          "nucleus": "1 /día"
+        }
+      ],
+      "thresholdsNote": "Caída natural de ácaros por día, medida durante exactamente 3 días con una lámina adhesiva bajo un fondo sanitario.",
+      "principleTitle": "¡No trates a ciegas!",
+      "principleBody": "El factor de éxito de la receta: registrar la caída natural de ácaros con fondos sanitarios y láminas adhesivas en lugar de tratar según un calendario fijo. Cada tratamiento se ajusta a la infestación real y al desarrollo de la colonia. Utilizado en todo el país desde 2008 en 140 colmenares de aficionados, profesionales e institutos, este enfoque mantuvo las pérdidas de colonias en el 7 % o menos, sin productos químicos durante la mielada y sin varroicidas que formen residuos o generen resistencias.",
+      "sourceTitle": "Fuente",
+      "sourceBody": "Concepto de la Dra. Pia Aumeier, desarrollado con el Dr. Gerhard Liebig y el Dr. Otto Boecking en la Ruhr-Universität Bochum en el proyecto «Imkerberatung NRW»; método «dividir y tratar» tal como se publicó en Deutsches Bienen-Journal (DNB 07/2017)."
+    },
+    "meta": {
+      "title": "Plan de control de la varroa: calendario para colonias de producción y núcleos — Hive Pal",
+      "description": "Calendario gratuito de tratamiento contra la varroa para toda la temporada para colonias de producción y núcleos. Umbrales de caída de ácaros, retirada de la cría de zánganos, momentos de aplicación del ácido fórmico y el oxálico y el método «dividir y tratar» explicado paso a paso.",
+      "ogDescription": "Cuándo tratar cada colonia contra la varroa: calendario basado en umbrales más el método «dividir y tratar».",
+      "appName": "Plan de control de la varroa para colonias de producción y núcleos",
+      "appDescription": "Calendario de tratamiento contra la varroa para toda la temporada para colonias de producción y núcleos, basado en umbrales de caída natural de ácaros, con una guía paso a paso de «dividir y tratar».",
+      "howTo": {
+        "name": "Cómo mantener la varroa bajo control durante la temporada",
+        "description": "Plan de control de la varroa en cinco pasos que combina la retirada de cría de zánganos, la formación de núcleos, el seguimiento de la caída de ácaros, el ácido fórmico y el ácido oxálico en periodos sin cría.",
+        "steps": [
+          {
+            "name": "De abril a julio: retirar la cría de zánganos",
+            "text": "Retira la cría operculada de zánganos de las colonias de producción de 3 a 4 veces entre abril y julio."
+          },
+          {
+            "name": "De abril a julio: tratar los núcleos nuevos con ácido láctico",
+            "text": "Pulveriza una vez los núcleos con ácido láctico al 15 % en la fase sin cría posterior a su formación."
+          },
+          {
+            "name": "Finales de julio: seguir la caída de ácaros tras la cosecha",
+            "text": "Cuenta la caída natural de ácaros durante exactamente 3 días. Trata con ácido fórmico solo si se superan los 10 ácaros/día (colonia de producción) o los 5 ácaros/día (núcleo)."
+          },
+          {
+            "name": "Agosto/septiembre: cuidados de final de verano",
+            "text": "Condensa la colonia de producción, trátala una vez con ácido fórmico, aliméntala y vuelve a comprobar la caída de ácaros, o déjala sin cría con el método de «dividir y tratar» y usa en su lugar ácido oxálico."
+          },
+          {
+            "name": "De finales de noviembre a mediados de diciembre: ácido oxálico",
+            "text": "En el periodo invernal sin cría, aplica una vez ácido oxálico por goteo si la caída natural de ácaros supera 1 ácaro/día."
+          }
+        ]
+      }
+    }
+  },
+  "reports": {
+    "title": "Informes",
+    "selectApiary": "Selecciona un colmenar para ver los informes",
+    "tabs": {
+      "overview": "Resumen",
+      "charts": "Gráficos",
+      "trends": "Tendencias"
+    },
+    "honeyProduction": "Producción de miel",
+    "feedingTotals": "Totales de alimentación",
+    "healthScores": "Puntuaciones de salud",
+    "hiveComparison": "Comparación de colmenas",
+    "table": {
+      "hiveName": "Colmena",
+      "honey": "Miel",
+      "sugarFed": "Azúcar suministrado",
+      "overall": "General",
+      "population": "Población",
+      "stores": "Reservas",
+      "queen": "Reina",
+      "lastInspection": "Última inspección",
+      "kgValue": "{{value}} kg",
+      "notAvailable": "N/D"
+    },
+    "charts": {
+      "hiveScoreTrends": "Tendencias de puntuación de las colmenas",
+      "sugarKg": "Azúcar (kg)",
+      "honeyKg": "Miel (kg)",
+      "noInspectionData": "No hay datos de inspecciones disponibles para el periodo seleccionado",
+      "scoreType": "Tipo de puntuación:"
+    },
+    "periods": {
+      "1month": "1 mes",
+      "3months": "3 meses",
+      "6months": "6 meses",
+      "ytd": "Desde principios de año",
+      "1year": "1 año",
+      "all": "Desde el principio"
+    },
+    "filters": {
+      "period": "Periodo",
+      "selectPeriod": "Selecciona un periodo"
+    },
+    "export": {
+      "title": "Exportación",
+      "csv": "Exportar como CSV",
+      "pdf": "Exportar como PDF",
+      "success": "Informe exportado correctamente",
+      "error": "No se ha podido exportar el informe"
+    },
+    "widget": {
+      "title": "Estadísticas del colmenar",
+      "viewReports": "Ver informes",
+      "apiaryDetails": "Detalles del colmenar",
+      "noApiary": "Selecciona un colmenar para ver las estadísticas"
+    },
+    "treatmentTotals": "Principios activos aplicados (sumando todos los productos)",
+    "treatmentTotalsEmpty": "No hay tratamientos registrados en este periodo.",
+    "feedingTotalsDescription": "Azúcar total suministrado por colmena (kg)",
+    "honeyProductionDescription": "Miel total cosechada por colmena (kg)"
+  },
+  "footer": {
+    "privacyPolicy": "Política de privacidad",
+    "dataDeletion": "Eliminación de datos",
+    "copyright": "© {{year}} HRVN s.r.o."
+  },
+  "bulkAdd": {
+    "title": "Añadir en lote",
+    "loading": "Cargando colmenas…",
+    "sections": {
+      "when": "Cuándo",
+      "hives": "Colmenas",
+      "what": "Qué",
+      "queue": "Cola"
+    },
+    "tabs": {
+      "actions": "Acciones",
+      "inspections": "Inspecciones",
+      "queens": "Reinas"
+    },
+    "hives": {
+      "filterPlaceholder": "Filtrar colmenas",
+      "selectAll": "Seleccionar todas",
+      "clearVisible": "Deseleccionar visibles",
+      "noMatches": "Ninguna colmena coincide con «{{filter}}»"
+    },
+    "datePlaceholder": "Elige una fecha",
+    "applyHint": "Se aplicará a {{count}} colmena el {{date}}",
+    "applyHintPlural": "Se aplicará a {{count}} colmenas el {{date}}",
+    "selectHivesHint": "Selecciona al menos una colmena a la izquierda",
+    "addToQueue": {
+      "action": "Añadir acción a la cola",
+      "queen": "Añadir reina a la cola"
+    },
+    "queue": {
+      "clear": "Vaciar",
+      "emptyTitle": "La cola está vacía",
+      "emptyBody": "Crea algo a la izquierda y añádelo a la cola.",
+      "submit": "Enviar",
+      "submitOne": "Enviar {{count}} elemento",
+      "submitMany": "Enviar {{count}} elementos",
+      "submitting": "Enviando…"
+    },
+    "kind": {
+      "action": "Acción",
+      "queen": "Reina"
+    },
+    "edit": {
+      "title": "Editar acción",
+      "hive": "Colmena",
+      "type": "Tipo",
+      "date": "Fecha",
+      "cancel": "Cancelar",
+      "save": "Guardar cambios"
+    },
+    "summary": {
+      "year": "Año {{year}}",
+      "marking": "Marca «{{marking}}»"
+    },
+    "errors": {
+      "noHives": "Selecciona al menos una colmena",
+      "emptyAction": "Añade al menos una acción para enviarla a la cola",
+      "emptyQueen": "Rellena primero los datos de la reina",
+      "noItems": "No hay elementos que enviar"
+    },
+    "toast": {
+      "addedOne": "Se ha añadido {{count}} elemento a la cola",
+      "addedMany": "Se han añadido {{count}} elementos a la cola",
+      "actionUpdated": "Acción actualizada",
+      "createdOne": "Se ha creado {{count}} elemento: {{breakdown}}",
+      "createdMany": "Se han creado {{count}} elementos: {{breakdown}}",
+      "partial": "Creados: {{success}}; fallidos: {{failed}}. Los elementos que han fallado se quedan en la cola.",
+      "breakdown": {
+        "actionOne": "{{count}} acción",
+        "actionMany": "{{count}} acciones",
+        "queenOne": "{{count}} reina",
+        "queenMany": "{{count}} reinas"
+      }
+    }
+  },
+  "pwa": {
+    "updateAvailable": "Hay una versión nueva disponible",
+    "reload": "Recargar"
+  },
+  "actionTypes": {
+    "feeding": "Alimentación",
+    "treatment": "Tratamiento",
+    "frame": "Cuadros",
+    "harvest": "Cosecha",
+    "boxConfiguration": "Configuración de cajas",
+    "maintenance": "Mantenimiento",
+    "note": "Nota",
+    "other": "Otro",
+    "statusChange": "Cambio de estado",
+    "split": "División",
+    "weighing": "Pesaje",
+    "combine": "Unión",
+    "varroaCount": "Conteo de varroa"
+  },
+  "table": {
+    "columns": "Columnas",
+    "toggleColumns": "Mostrar u ocultar columnas",
+    "resetColumns": "Restablecer columnas por defecto",
+    "search": "Buscar",
+    "noResults": "Sin resultados",
+    "clearSearch": "Borrar búsqueda",
+    "sortAscending": "Ordenar de forma ascendente",
+    "sortDescending": "Ordenar de forma descendente",
+    "clearSort": "Borrar ordenación",
+    "noMatches": "Nada coincide con estos filtros",
+    "clearFilters": "Borrar filtros"
+  },
+  "treatmentProducts": {
+    "title": "Productos de tratamiento",
+    "subtitle": "Define tus propios productos de tratamiento y su composición en principios activos.",
+    "add": "Añadir producto",
+    "noComposition": "Sin composición definida",
+    "withdrawalDays": "Tiempo de espera: {{d}} días",
+    "withdrawalUnknown": "Tiempo de espera: no disponible",
+    "editTitle": "Editar producto",
+    "dialogHint": "Indica la forma física y los principios activos con su concentración.",
+    "name": "Nombre",
+    "form": "Forma física",
+    "method": "Modo de aplicación (opcional)",
+    "defaultUnit": "Unidad de cantidad",
+    "withdrawal": "Tiempo de espera (días)",
+    "composition": "Principios activos",
+    "addIngredient": "Añadir principio activo",
+    "density": "Densidad (g/ml)",
+    "densityHint": "La densidad es necesaria para convertir entre la unidad de cantidad y una concentración expresada en otra unidad.",
+    "advanced": "Opciones avanzadas",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "deleteTitle": "¿Eliminar el producto de tratamiento?",
+    "deleteDesc": "Se eliminará tu producto personalizado. No se puede deshacer.",
+    "toasts": {
+      "created": "Producto de tratamiento creado",
+      "createFailed": "No se pudo crear el producto",
+      "updated": "Producto de tratamiento actualizado",
+      "updateFailed": "No se pudo actualizar el producto",
+      "deleted": "Producto de tratamiento eliminado",
+      "deleteFailed": "No se pudo eliminar el producto",
+      "ingredientAdded": "Principio activo añadido",
+      "ingredientAddFailed": "No se pudo añadir el principio activo"
+    },
+    "loading": "Cargando…",
+    "namePlaceholder": "VarroMed",
+    "ingredientPlaceholder": "Principio activo"
+  },
+  "imageDisplay": {
+    "label": "Imágenes: {{mode}}",
+    "modes": {
+      "banner": "Banner",
+      "side": "Lateral",
+      "hidden": "Ocultas"
+    }
+  },
+  "releasesPage": {
+    "meta": {
+      "title": "Novedades de la versión - Hive Pal",
+      "description": "Mantente al día de las últimas funciones, mejoras y correcciones de errores de Hive Pal. Descubre las novedades de cada versión."
+    },
+    "brand": "Hive Pal",
+    "openSource": "Código abierto",
+    "home": "Inicio",
+    "github": "GitHub",
+    "signIn": "Iniciar sesión",
+    "startFree": "Empezar gratis",
+    "backToHome": "Volver al inicio",
+    "title": "Novedades de la versión",
+    "intro": "Mantente al día de las últimas funciones, mejoras y correcciones de errores de Hive Pal. Sigue nuestro desarrollo en <githubLink>GitHub</githubLink>.",
+    "versionBadge": "v{{version}}",
+    "latest": "Última versión",
+    "empty": "No hay novedades de versión disponibles.",
+    "footer": {
+      "tagline": "Plataforma gratuita y de código abierto para la gestión apícola. Hace la apicultura más sencilla, más productiva y más agradable.",
+      "documentation": "Documentación",
+      "reportIssue": "Informar de un problema",
+      "copyright": "© 2025 Hive Pal. Publicado bajo licencia MIT. Todos los derechos reservados."
+    }
+  },
+  "breadcrumbs": {
+    "queen": "Reina",
+    "details": "Detalles",
+    "inspectionFrom": "Inspección del {{date}}",
+    "harvestFrom": "Cosecha del {{date}}"
+  },
+  "pageTitles": {
+    "home": "Hive Pal - Software moderno de gestión apícola"
+  },
+  "errorPage": {
+    "notFound": {
+      "title": "Página no encontrada",
+      "message": "No hemos podido encontrar la página que buscabas.",
+      "pageTitle": "Página no encontrada - Hive Pal",
+      "heading": "No encontrada"
+    },
+    "heading": "Error",
+    "title": "Algo ha salido mal",
+    "message": "Tenemos problemas para cargar esta página. Inténtalo de nuevo o vuelve al inicio.",
+    "code": "Error {{code}}",
+    "tryAgain": "Reintentar",
+    "backToHome": "Volver al inicio",
+    "persists": "Si el problema continúa, comprueba tu conexión a internet o inténtalo de nuevo más tarde."
+  },
+  "publicLayout": {
+    "brand": "Hive Pal",
+    "logoAlt": "Logotipo de Hive Pal",
+    "openSource": "Código abierto",
+    "liebefelder": "Método Liebefeld",
+    "docs": "Documentación",
+    "signIn": "Iniciar sesión",
+    "startFree": "Empezar gratis",
+    "tagline": "Plataforma gratuita y de código abierto para la gestión apícola.",
+    "freeTools": "Herramientas gratuitas",
+    "project": "Proyecto",
+    "documentation": "Documentación",
+    "releaseNotes": "Novedades de la versión",
+    "github": "GitHub",
+    "privacyPolicy": "Política de privacidad",
+    "copyright": "© {{year}} Hive Pal. Publicado bajo licencia MIT."
+  },
+  "frameSizeToasts": {
+    "submitted": "Tamaño de cuadro enviado para su revisión",
+    "submitFailed": "No se ha podido enviar el tamaño de cuadro",
+    "updated": "Tamaño de cuadro actualizado",
+    "updateFailed": "No se ha podido actualizar el tamaño de cuadro"
+  },
+  "frameSizes": {
+    "title": "Mis tamaños de cuadro",
+    "description": "Tamaños de cuadro personalizados que has creado. Al editar uno, se actualiza cada caja que lo usa.",
+    "empty": "Todavía no tienes tamaños de cuadro personalizados: añade uno al editar las cajas de una colmena.",
+    "emptyCta": "Ir a las colmenas",
+    "dimensions": "{{width}} × {{height}} × {{depth}} mm",
+    "statusShared": "Compartido",
+    "statusPending": "Pendiente de revisión",
+    "statusRejected": "Rechazado"
+  },
+  "frameSizeEdit": {
+    "title": "Editar tamaño de cuadro",
+    "description": "Corrige el nombre o las dimensiones. El cambio se aplica a cada caja que use este tamaño de cuadro.",
+    "sharedNotice": "Este tamaño está aprobado y compartido con la comunidad, así que el cambio también se aplica a las cajas de otros apicultores.",
+    "name": "Nombre",
+    "width": "Ancho (mm)",
+    "height": "Alto (mm)",
+    "depth": "Profundidad (mm)"
+  },
+  "audioRecorder": {
+    "notSupported": "Este navegador no admite la grabación de audio.",
+    "preview": "Vista previa de la grabación",
+    "discard": "Descartar",
+    "save": "Guardar grabación",
+    "paused": "En pausa",
+    "recording": "Grabando…",
+    "start": "Iniciar grabación",
+    "hint": "Graba notas de audio para esta inspección",
+    "empty": "No hay grabaciones de audio"
+  },
+  "fab": {
+    "addInspection": "Añadir inspección",
+    "open": "Abrir acciones rápidas",
+    "close": "Cerrar acciones rápidas"
+  },
+  "qrScanner": {
+    "title": "Escanear código QR",
+    "description": "Apunta con la cámara a un código QR de una colmena para acceder a ella",
+    "cameraUnavailable": "El acceso a la cámara no está disponible en este navegador."
+  },
+  "temperatureField": {
+    "placeholder": "Introduce la temperatura"
+  },
+  "numericField": {
+    "increment": "Aumentar el valor",
+    "decrement": "Disminuir el valor"
+  },
+  "pagination": {
+    "label": "Paginación",
+    "pageOf": "Página {{page}} de {{pages}}"
+  },
+  "varroa": {
+    "title": "Conteo de varroa",
+    "method": "Método",
+    "methods": {
+      "NATURAL_DROP": "Caída natural",
+      "SUGAR_ROLL": "Azúcar glas",
+      "ALCOHOL_WASH": "Lavado con alcohol",
+      "CO2": "CO₂",
+      "OTHER": "Otro"
+    },
+    "mites": "Ácaros contados",
+    "sampleSize": "Abejas de la muestra",
+    "sampleSizeHint": "½ taza de abejas son unas 300 abejas.",
+    "days": "Días que estuvo puesta la lámina",
+    "daysHint": "Hive Pal divide el conteo entre los días para obtener los ácaros por día.",
+    "otherHint": "Usa el tamaño de la muestra si se indica; si no, los días.",
+    "percent": "{{value}} % de infestación",
+    "perDay": "{{value}} ácaros/día",
+    "mitesCount_one": "{{count}} ácaro",
+    "mitesCount_other": "{{count}} ácaros",
+    "aboveThreshold": "Igual o superior al umbral de tratamiento del {{threshold}} %",
+    "notesOptional": "Notas (opcional)",
+    "notesPlaceholder": "Añade notas sobre este conteo",
+    "guide": {
+      "title": "Cómo se hace: {{method}}",
+      "NATURAL_DROP": {
+        "steps": [
+          "Desliza una lámina adhesiva bajo el fondo sanitario. Retira antes los reductores de piquera.",
+          "Déjala puesta 3 días.",
+          "Cuenta los ácaros de la lámina e introduce el conteo y los días."
+        ],
+        "note": "Los ácaros por día no se pueden comparar directamente con el % de infestación de una muestra de abejas."
+      },
+      "SUGAR_ROLL": {
+        "steps": [
+          "Saca un cuadro de cría abierta y asegúrate de que la reina no esté en él.",
+          "Pon ½ taza de abejas (unas 300) en un frasco con tapa de malla y añade 2 cucharadas de azúcar glas.",
+          "Haz rodar el frasco durante un minuto para que las abejas queden cubiertas y déjalo reposar 2 minutos a la sombra.",
+          "Sacude el azúcar a través de la malla sobre una superficie blanca, pulverízalo con agua y cuenta los ácaros.",
+          "Ácaros ÷ abejas × 100 = % de infestación. 9 ácaros en 300 abejas son un 3 %."
+        ],
+        "note": "Las abejas sobreviven y vuelven a la colmena. Con tiempo húmedo, el azúcar se apelmaza y no se detectan todos los ácaros."
+      },
+      "ALCOHOL_WASH": {
+        "steps": [
+          "Saca un cuadro de cría abierta y asegúrate de que la reina no esté en él.",
+          "Sacude o recoge ½ taza de abejas (unas 300) en un frasco con tapa de malla.",
+          "Cubre las abejas con alcohol de 70 % (o líquido limpiaparabrisas) y agita durante un minuto aproximadamente.",
+          "Vierte el líquido a través de la malla sobre una bandeja blanca y cuenta los ácaros.",
+          "Ácaros ÷ abejas × 100 = % de infestación. 9 ácaros en 300 abejas son un 3 %, un umbral de tratamiento habitual."
+        ],
+        "note": "Las abejas de la muestra mueren, pero es el conteo más fiable."
+      },
+      "CO2": {
+        "steps": [
+          "Saca un cuadro de cría abierta y asegúrate de que la reina no esté en él.",
+          "Recoge ½ taza de abejas (unas 300) en un comprobador de varroa por CO₂.",
+          "Aplica una descarga breve de CO₂ y agita durante un minuto aproximadamente para que se desprendan los ácaros.",
+          "Cuenta los ácaros y deja que las abejas vuelvan a la colmena."
+        ]
       }
     }
   }
