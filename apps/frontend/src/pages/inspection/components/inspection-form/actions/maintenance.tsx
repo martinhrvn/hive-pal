@@ -5,6 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { useFormContext } from 'react-hook-form';
+import type { MaintenanceComponent, MaintenanceStatus } from 'shared-schemas';
+import {
+  maintenanceComponentLabel,
+  maintenanceStatusLabel,
+} from '@/lib/action-meta';
 import { InspectionFormData } from '../schema';
 import { ActionViewRenderer } from './action-view-container';
 
@@ -15,33 +20,8 @@ export type MaintenanceActionType = {
   notes?: string;
 };
 
-type MaintenanceComponent = 'BOX' | 'BOTTOM_BOARD' | 'COVER';
-type MaintenanceStatus = 'CLEANED' | 'REPLACED';
-
-const COMPONENTS: { id: MaintenanceComponent; fallbackLabel: string }[] = [
-  { id: 'BOX', fallbackLabel: 'Box' },
-  { id: 'BOTTOM_BOARD', fallbackLabel: 'Bottom Board' },
-  { id: 'COVER', fallbackLabel: 'Cover' },
-];
-
-const STATUSES: { id: MaintenanceStatus; fallbackLabel: string }[] = [
-  { id: 'CLEANED', fallbackLabel: 'Cleaned' },
-  { id: 'REPLACED', fallbackLabel: 'Replaced' },
-];
-
-const COMPONENT_LABELS: Record<string, string> = Object.fromEntries(
-  COMPONENTS.map(({ id, fallbackLabel }) => [id, fallbackLabel]),
-);
-
-const STATUS_LABELS: Record<string, string> = Object.fromEntries(
-  STATUSES.map(({ id, fallbackLabel }) => [id, fallbackLabel]),
-);
-
-export const getMaintenanceComponentLabel = (component: string): string =>
-  COMPONENT_LABELS[component] ?? component;
-
-export const getMaintenanceStatusLabel = (status: string): string =>
-  STATUS_LABELS[status] ?? status;
+const COMPONENTS: MaintenanceComponent[] = ['BOX', 'BOTTOM_BOARD', 'COVER'];
+const STATUSES: MaintenanceStatus[] = ['CLEANED', 'REPLACED'];
 
 type MaintenanceActionProps = {
   action?: MaintenanceActionType;
@@ -69,17 +49,6 @@ export const MaintenanceForm: React.FC<MaintenanceActionProps> = ({
   );
   const [notes, setNotes] = useState<string>(initial?.notes ?? '');
 
-  const componentI18nKeys: Record<MaintenanceComponent, string> = {
-    BOX: t('inspection:form.actions.maintenance_section.box'),
-    BOTTOM_BOARD: t('inspection:form.actions.maintenance_section.bottomBoard'),
-    COVER: t('inspection:form.actions.maintenance_section.cover'),
-  };
-
-  const statusI18nKeys: Record<MaintenanceStatus, string> = {
-    CLEANED: t('inspection:form.actions.maintenance_section.cleaned'),
-    REPLACED: t('inspection:form.actions.maintenance_section.replaced'),
-  };
-
   return (
     <div className={'grid grid-cols-1 md:grid-cols-2 gap-4 mt-5'}>
       <h3 className="md:col-span-2 col-span-1 text-lg font-bold">
@@ -91,7 +60,7 @@ export const MaintenanceForm: React.FC<MaintenanceActionProps> = ({
           {t('inspection:form.actions.maintenance_section.component')}
         </label>
         <div className="flex flex-wrap gap-4">
-          {COMPONENTS.map(({ id, fallbackLabel }) => (
+          {COMPONENTS.map(id => (
             <Pill
               key={id}
               color={'blue'}
@@ -101,7 +70,7 @@ export const MaintenanceForm: React.FC<MaintenanceActionProps> = ({
                 setComponent(component === id ? null : id);
               }}
             >
-              {componentI18nKeys[id] || fallbackLabel}
+              {maintenanceComponentLabel(id, t)}
             </Pill>
           ))}
         </div>
@@ -110,7 +79,7 @@ export const MaintenanceForm: React.FC<MaintenanceActionProps> = ({
       <div className="lg:col-span-2 flex flex-col gap-4">
         <label>{t('inspection:form.actions.maintenance_section.status')}</label>
         <div className="flex flex-wrap gap-4">
-          {STATUSES.map(({ id, fallbackLabel }) => (
+          {STATUSES.map(id => (
             <Pill
               key={id}
               color={'blue'}
@@ -120,7 +89,7 @@ export const MaintenanceForm: React.FC<MaintenanceActionProps> = ({
                 setStatus(status === id ? null : id);
               }}
             >
-              {statusI18nKeys[id] || fallbackLabel}
+              {maintenanceStatusLabel(id, t)}
             </Pill>
           ))}
         </div>
@@ -172,16 +141,6 @@ export const MaintenanceView: React.FC<MaintenanceActionProps> = ({
 
   if (!action) return null;
 
-  const componentLabel =
-    t(
-      `inspection:form.actions.maintenance_section.${action.component === 'BOTTOM_BOARD' ? 'bottomBoard' : action.component === 'COVER' ? 'cover' : 'box'}`,
-    ) || getMaintenanceComponentLabel(action.component);
-
-  const statusLabel =
-    t(
-      `inspection:form.actions.maintenance_section.${action.status === 'CLEANED' ? 'cleaned' : 'replaced'}`,
-    ) || getMaintenanceStatusLabel(action.status);
-
   const handleSave = (updatedAction: MaintenanceActionType) => {
     onSave(updatedAction);
     setIsEditing(false);
@@ -194,8 +153,10 @@ export const MaintenanceView: React.FC<MaintenanceActionProps> = ({
       title={t('inspection:form.actions.maintenance_section.title')}
       badges={
         <>
-          <Badge>{componentLabel}</Badge>
-          <Badge variant="outline">{statusLabel}</Badge>
+          <Badge>{maintenanceComponentLabel(action.component, t)}</Badge>
+          <Badge variant="outline">
+            {maintenanceStatusLabel(action.status, t)}
+          </Badge>
         </>
       }
       notes={action.notes}

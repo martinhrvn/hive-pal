@@ -87,4 +87,12 @@ export default tseslint.config(
       'react-refresh/only-export-components': 'off',
     },
   },
+  {
+    // The gallery entry point mounts the app itself, so it has no exports for
+    // Fast Refresh to track.
+    files: ['playwright/gallery/main.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 );

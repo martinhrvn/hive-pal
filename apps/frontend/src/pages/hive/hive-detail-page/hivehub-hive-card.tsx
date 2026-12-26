@@ -18,23 +18,19 @@ import {
 } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import {
+  hiveHubDeviceName,
   useHiveHubSlotsForHive,
   type HiveHubSlotRef,
 } from '@/pages/hivescale/hivehub-links';
 import {
-  HiveHubInspectionStatusBadge,
   formatInspectionTime,
   inspectionCoversSlot,
   useHiveHubInspectionStatus,
-} from '@/pages/hivescale/hivehub-inspection-card';
-import {
-  HiveHubInspectionControl,
-  hiveHubDeviceName,
-} from '@/pages/hivescale/hivehub-inspection-prompt';
-import {
-  HiveScaleSeverityPill,
-  sortAlerts,
-} from '@/pages/hivescale/hivescale-insights-card';
+} from '@/pages/hivescale/hivehub-inspection';
+import { HiveHubInspectionStatusBadge } from '@/pages/hivescale/hivehub-inspection-card';
+import { HiveHubInspectionControl } from '@/pages/hivescale/hivehub-inspection-prompt';
+import { sortAlerts } from '@/pages/hivescale/hivescale-insights';
+import { HiveScaleSeverityPill } from '@/pages/hivescale/hivescale-insights-card';
 
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);

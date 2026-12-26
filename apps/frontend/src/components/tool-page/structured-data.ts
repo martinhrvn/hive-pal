@@ -76,6 +76,27 @@ export function buildHowToJsonLd({ name, description, steps }: HowToInput) {
   };
 }
 
+export interface FaqItem {
+  readonly question: string;
+  readonly answer: string;
+}
+
+/**
+ * Builds an `FAQPage` schema.org node from the same items shown on the page.
+ * Google requires FAQ structured data to match visible content, so the visible
+ * `ToolFaq` and this JSON-LD must always be generated from one source.
+ */
+export function buildFaqJsonLd(items: readonly FaqItem[]) {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: items.map(item => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
+}
+
 /** Wraps the given nodes in the `@context` / `@graph` envelope. */
 export function buildStructuredData(...nodes: readonly object[]) {
   return { '@context': 'https://schema.org', '@graph': nodes };

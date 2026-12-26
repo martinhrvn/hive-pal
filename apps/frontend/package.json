@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "lint:i18n:prune": "eslint . --prune-suppressions",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"public/locales/**/*.json\"",
     "preview": "vite preview --outDir dist/client",

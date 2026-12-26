@@ -102,10 +102,10 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { severityConfig } from './hivescale-insights';
 import {
   HiveScaleAlertList,
   HiveScaleSeverityPill,
-  severityConfig,
 } from './hivescale-insights-card';
 
 const numberOrDash = (value: number | null | undefined, digits = 1) =>

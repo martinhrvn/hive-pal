@@ -84,7 +84,14 @@ export const UserWizardPage = () => {
       // No apiaries - start from welcome
       setStep(0);
     }
-  }, [apiaries, hives, apiariesLoading, hivesLoading, setActiveApiaryId]);
+  }, [
+    apiaries,
+    hives,
+    apiariesLoading,
+    hivesLoading,
+    pendingMemberships,
+    setActiveApiaryId,
+  ]);
 
   const handleApiarySubmit = async (data: ApiaryFormData) => {
     try {

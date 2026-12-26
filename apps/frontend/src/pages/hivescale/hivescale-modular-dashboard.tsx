@@ -79,7 +79,7 @@ import {
   type HiveScaleDateRange,
   type HiveScaleDateRangePreset,
 } from './hivescale-date-range';
-import { severityConfig } from './hivescale-insights-card';
+import { severityConfig } from './hivescale-insights';
 import { BeeLoadingMessages } from './hivescale-loading-messages';
 import { HiveScaleInsightsHistoryDialog } from './hivescale-insights-history-dialog';
 import {

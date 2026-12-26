@@ -33,10 +33,10 @@ import {
   type HiveScaleInsightAlert,
   type HiveScaleMeasurement,
 } from '@/api/hooks/useHiveScale';
+import { sortAlerts } from './hivescale-insights';
 import {
   HiveScaleAlertList,
   HiveScaleSeverityPill,
-  sortAlerts,
 } from './hivescale-insights-card';
 import { HiveScaleInsightsHistoryDialog } from './hivescale-insights-history-dialog';
 import {

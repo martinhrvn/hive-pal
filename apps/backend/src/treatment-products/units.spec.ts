@@ -192,8 +192,16 @@ describe('computeTreatmentIngredientMasses — full product', () => {
     const res = computeTreatmentIngredientMasses(30, 'ml', {
       density: null,
       ingredients: [
-        { activeIngredientId: 'formic', concentration: 5, concentrationUnit: 'mg/ml' },
-        { activeIngredientId: 'oxalic', concentration: 44, concentrationUnit: 'mg/ml' },
+        {
+          activeIngredientId: 'formic',
+          concentration: 5,
+          concentrationUnit: 'mg/ml',
+        },
+        {
+          activeIngredientId: 'oxalic',
+          concentration: 44,
+          concentrationUnit: 'mg/ml',
+        },
       ],
     });
     expect(res.formic).toEqual({ mg: 150, incomplete: false });

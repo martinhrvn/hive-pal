@@ -4,11 +4,11 @@ export { TipsCard } from './tips-card';
 export type { TipItem } from './tips-card';
 export { CalloutCard } from './callout-card';
 export { DotList } from './dot-list';
-export { ToolFaq, buildFaqJsonLd } from './tool-faq';
-export type { FaqItem } from './tool-faq';
+export { ToolFaq } from './tool-faq';
 export {
+  buildFaqJsonLd,
   buildHowToJsonLd,
   buildStructuredData,
   buildWebApplicationJsonLd,
 } from './structured-data';
-export type { HowToStepItem, ToolKind } from './structured-data';
+export type { FaqItem, HowToStepItem, ToolKind } from './structured-data';
