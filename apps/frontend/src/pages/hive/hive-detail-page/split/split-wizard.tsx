@@ -67,11 +67,8 @@ const SplitWizardForm = ({
 
   return (
     <ColonyWizard
-      title={
-        <>
-          <Split className="h-4 w-4" /> {t('split.titlePrefix')} — {hive.name}
-        </>
-      }
+      icon={<Split />}
+      title={`${t('split.titlePrefix')}: ${hive.name}`}
       steps={[
         t('split.stepHives'),
         t('split.stepQueen'),
@@ -84,17 +81,19 @@ const SplitWizardForm = ({
       onCancel={onClose}
       confirmButton={
         <Button onClick={handleConfirm} disabled={split.isPending}>
-          <Split className="mr-1.5 h-4 w-4" />
+          <Split />
           {split.isPending ? t('split.splitting') : t('split.titlePrefix')}
         </Button>
       }
     >
-      {step === 0 && <HivesStep hive={hive} form={form} apiaries={apiaries} />}
-      {step === 1 && <QueenStep hive={hive} form={form} />}
-      {step === 2 && <DetailsStep form={form} />}
-      {step === 3 && (
+      {step === 0 ? (
+        <HivesStep hive={hive} form={form} apiaries={apiaries} />
+      ) : null}
+      {step === 1 ? <QueenStep hive={hive} form={form} /> : null}
+      {step === 2 ? <DetailsStep form={form} /> : null}
+      {step === 3 ? (
         <SummaryStep hive={hive} form={form} apiaries={apiaries} />
-      )}
+      ) : null}
     </ColonyWizard>
   );
 };

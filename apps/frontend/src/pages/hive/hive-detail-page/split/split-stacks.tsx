@@ -99,12 +99,12 @@ export const SplitStacks = ({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 rounded-none"
+            className="size-11"
             aria-label={t('split.fewerFrames')}
             onClick={frames.remove}
             disabled={!frames.remove}
           >
-            <Minus className="size-4" />
+            <Minus />
           </Button>
           <output
             className="text-center font-semibold tabular-nums"
@@ -116,12 +116,12 @@ export const SplitStacks = ({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 rounded-none"
+            className="size-11"
             aria-label={t('split.moreFrames')}
             onClick={frames.add}
             disabled={!frames.add}
           >
-            <Plus className="size-4" />
+            <Plus />
           </Button>
         </div>
       </StackPair>

@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
 /**
@@ -41,7 +42,8 @@ export const ColonyWizardDialog = ({
 );
 
 interface ColonyWizardProps {
-  title: ReactNode;
+  icon: ReactNode;
+  title: string;
   steps: string[];
   step: number;
   onStepChange: (step: number) => void;
@@ -54,6 +56,7 @@ interface ColonyWizardProps {
 
 /** Title, step progress, the current step and the navigation buttons. */
 export const ColonyWizard = ({
+  icon,
   title,
   steps,
   step,
@@ -67,7 +70,10 @@ export const ColonyWizard = ({
   return (
     <>
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">{title}</DialogTitle>
+        <DialogTitle className="flex items-center gap-2 [&>svg]:size-4 [&>svg]:shrink-0">
+          {icon}
+          {title}
+        </DialogTitle>
       </DialogHeader>
 
       <ol className="flex gap-1.5">
@@ -85,7 +91,7 @@ export const ColonyWizard = ({
             />
             <span
               className={cn(
-                'text-[11px]',
+                'text-xs',
                 i === step
                   ? 'font-semibold text-foreground'
                   : 'text-muted-foreground',
@@ -97,7 +103,7 @@ export const ColonyWizard = ({
         ))}
       </ol>
 
-      <div className="min-h-[200px] py-2">{children}</div>
+      <div className="min-h-50 py-2">{children}</div>
 
       <DialogFooter className="gap-2 sm:justify-between">
         {step === 0 ? (
@@ -134,6 +140,33 @@ export const WizardQuestion = ({
   </div>
 );
 
+/** A labelled form control, with an optional line of help under it. */
+export const WizardField = ({
+  id,
+  label,
+  hint,
+  children,
+}: {
+  /** The id of the control in `children`. */
+  id: string;
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}) => (
+  <div className="space-y-1.5">
+    <Label htmlFor={id}>{label}</Label>
+    {children}
+    {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+  </div>
+);
+
+/** Stands in for a step's controls when there is nothing to choose from. */
+export const WizardNotice = ({ children }: { children: ReactNode }) => (
+  <div className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
+    {children}
+  </div>
+);
+
 export const ChoiceOption = ({
   selected,
   onSelect,
@@ -153,20 +186,19 @@ export const ChoiceOption = ({
     disabled={disabled}
     aria-pressed={selected}
     className={cn(
-      'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors',
-      selected ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
-      disabled && 'cursor-not-allowed opacity-60',
+      'flex w-full items-start gap-3 rounded-md border p-3 text-left transition-[color,background-color,border-color,transform]',
+      'outline-hidden focus-visible:ring-2 focus-visible:ring-ring enabled:active:scale-[0.98]',
+      'disabled:cursor-not-allowed disabled:opacity-60',
+      selected ? 'border-primary bg-primary/5' : 'enabled:hover:bg-muted/50',
     )}
   >
     <span
       className={cn(
-        'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border',
+        'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border',
         selected ? 'border-primary' : 'border-muted-foreground/40',
       )}
     >
-      {selected ? (
-        <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-      ) : null}
+      {selected ? <span className="size-2.5 rounded-full bg-primary" /> : null}
     </span>
     <span>
       <span className="block text-sm font-medium">{title}</span>
@@ -185,13 +217,15 @@ export const WizardSummary = ({
 }) => (
   <div className="space-y-3">
     <h4 className="text-sm font-medium">{title}</h4>
-    <dl className="divide-y rounded-lg border text-sm">{children}</dl>
+    <dl className="divide-y rounded-md border text-sm">{children}</dl>
   </div>
 );
 
 export const SummaryRow = ({ k, v }: { k: string; v: ReactNode }) => (
   <div className="flex justify-between gap-4 px-3.5 py-2.5">
-    <dt className="text-muted-foreground">{k}</dt>
-    <dd className="text-right font-medium">{v}</dd>
+    <dt className="min-w-0 break-words text-muted-foreground">{k}</dt>
+    <dd className="max-w-2/3 shrink-0 break-words text-right font-medium">
+      {v}
+    </dd>
   </div>
 );

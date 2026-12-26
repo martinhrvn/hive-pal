@@ -149,3 +149,55 @@ test('draws both hives as they will stand', async ({ mount, page }) => {
   await expect(thisHive).toHaveText('Volk 7Honey8/10Brood9/10');
   await expect(otherHive).toHaveText('Volk 9Brood6/10Brood7/10');
 });
+
+test('does not claim there are no hives while they load', async ({
+  mount,
+  page,
+}) => {
+  let release = () => {};
+  const released = new Promise<void>(resolve => (release = resolve));
+  await page.route(
+    url => url.pathname === '/api/hives',
+    async route => {
+      await released;
+      await route.fulfill({ json: [] });
+    },
+  );
+  await mount(STORY);
+
+  const none = page.getByText('There is no other active hive');
+  await expect(page.getByRole('status', { name: 'Loading...' })).toBeVisible();
+  await expect(none).toHaveCount(0);
+  release();
+  await expect(none).toBeVisible();
+});
+
+test('offers to try again when the hives cannot be loaded', async ({
+  mount,
+  page,
+}) => {
+  let fail = true;
+  await page.route(
+    url => url.pathname === '/api/hives',
+    route =>
+      fail
+        ? route.fulfill({ status: 500, json: {} })
+        : route.fulfill({
+            json: [
+              {
+                id: OTHER_HIVE_ID,
+                name: 'Volk 9',
+                status: 'ACTIVE',
+                boxes: [],
+              },
+            ],
+          }),
+  );
+  await mount(STORY);
+
+  await expect(page.getByText('could not be loaded')).toBeVisible();
+  await expect(page.getByText('There is no other active hive')).toHaveCount(0);
+  fail = false;
+  await page.getByRole('button', { name: 'Try Again' }).click();
+  await expect(page.getByLabel('Combine with')).toBeVisible();
+});

@@ -236,7 +236,7 @@
     "provenanceFrom": "Split from",
     "provenanceFromTitle": "This hive was split from {{name}}",
     "provenanceOffspring": "Offspring",
-    "toastDone": "Split done — created „{{name}}“"
+    "toastDone": "Split done: created “{{name}}”"
   },
   "manage": {
     "title": "Manage Hive",
@@ -771,6 +771,7 @@
     "otherHiveLabel": "Combine with",
     "otherHivePlaceholder": "Select a hive",
     "noCandidates": "There is no other active hive in this apiary to combine with.",
+    "hivesLoadError": "The hives of this apiary could not be loaded.",
     "survivorQuestion": "Which hive continues?",
     "survivorDesc": "{{absorbed}} is merged into it and archived.",
     "queenQuestion": "Which queen was kept?",

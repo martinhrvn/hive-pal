@@ -667,7 +667,7 @@
     "provenanceFrom": "Oddelené z úľa",
     "provenanceFromTitle": "Tento úľ vznikol oddelením z úľa {{name}}",
     "provenanceOffspring": "Oddelky",
-    "toastDone": "Delenie hotové — vytvorený úľ „{{name}}“"
+    "toastDone": "Delenie hotové: vytvorený úľ „{{name}}“"
   },
   "treatmentSummary": {
     "title": "Aplikované účinné látky",
@@ -791,6 +791,7 @@
     "otherHiveLabel": "Spojiť s",
     "otherHivePlaceholder": "Vyberte úľ",
     "noCandidates": "Na tomto stanovišti nie je iný aktívny úľ, s ktorým by sa dal spojiť.",
+    "hivesLoadError": "Úle na tomto stanovišti sa nepodarilo načítať.",
     "survivorQuestion": "Ktorý úľ zostáva?",
     "survivorDesc": "{{absorbed}} sa k nemu pripojí a archivuje sa.",
     "queenQuestion": "Ktorá matka zostala?",

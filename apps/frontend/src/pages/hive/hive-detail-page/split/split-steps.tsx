@@ -5,7 +5,6 @@ import {
   type HiveDetailResponse,
 } from 'shared-schemas';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
@@ -18,6 +17,8 @@ import { useDateFormat } from '@/hooks/use-date-format';
 import {
   ChoiceOption,
   SummaryRow,
+  WizardField,
+  WizardNotice,
   WizardQuestion,
   WizardSummary,
 } from '../colony-wizard/colony-wizard';
@@ -39,25 +40,19 @@ export const HivesStep = ({ hive, form, apiaries }: StepWithApiariesProps) => {
   const { frames } = form;
 
   if (frames.framesBefore === 0) {
-    return (
-      <p className="py-6 text-sm text-muted-foreground">
-        {t('hive:split.noBroodBox')}
-      </p>
-    );
+    return <WizardNotice>{t('hive:split.noBroodBox')}</WizardNotice>;
   }
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-        <div className="space-y-1.5">
-          <Label htmlFor="split-name">{t('hive:split.nameLabel')}</Label>
+        <WizardField id="split-name" label={t('hive:split.nameLabel')}>
           <Input
             id="split-name"
             value={form.name}
             onChange={e => form.setEditedName(e.target.value)}
           />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="split-date">{t('hive:split.dateLabel')}</Label>
+        </WizardField>
+        <WizardField id="split-date" label={t('hive:split.dateLabel')}>
           <Input
             id="split-date"
             type="date"
@@ -65,13 +60,12 @@ export const HivesStep = ({ hive, form, apiaries }: StepWithApiariesProps) => {
             max={form.today}
             onChange={e => e.target.value && form.setDateStr(e.target.value)}
           />
-        </div>
+        </WizardField>
       </div>
-      {apiaries.length > 1 && (
-        <div className="space-y-1.5">
-          <Label htmlFor="split-apiary">{t('hive:split.apiaryLabel')}</Label>
+      {apiaries.length > 1 ? (
+        <WizardField id="split-apiary" label={t('hive:split.apiaryLabel')}>
           <Select value={form.apiaryId} onValueChange={form.setApiaryId}>
-            <SelectTrigger id="split-apiary">
+            <SelectTrigger id="split-apiary" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -84,8 +78,8 @@ export const HivesStep = ({ hive, form, apiaries }: StepWithApiariesProps) => {
               ))}
             </SelectContent>
           </Select>
-        </div>
-      )}
+        </WizardField>
+      ) : null}
       <WizardQuestion title={t('hive:split.framesQuestion')} />
       <SplitStacks
         hiveName={hive.name}
@@ -120,10 +114,11 @@ export const QueenStep = ({ hive, form }: StepProps) => {
           desc={t('hive:split.queenMovesDesc', { hive: hive.name })}
         />
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="split-queen-source">
-          {t('hive:split.queenSourceLabel', { hive: form.queenlessName })}
-        </Label>
+      <WizardField
+        id="split-queen-source"
+        label={t('hive:split.queenSourceLabel', { hive: form.queenlessName })}
+        hint={t(`hive:split.queenSourceHint.${form.queenSource}`)}
+      >
         <Select
           value={form.queenSource}
           onValueChange={value =>
@@ -141,15 +136,13 @@ export const QueenStep = ({ hive, form }: StepProps) => {
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">
-          {t(`hive:split.queenSourceHint.${form.queenSource}`)}
-        </p>
-      </div>
-      {form.queenSource === 'QUEEN_CELL' && (
-        <div className="space-y-1.5">
-          <Label htmlFor="split-cell-capped">
-            {t('hive:split.cellCappedLabel')}
-          </Label>
+      </WizardField>
+      {form.queenSource === 'QUEEN_CELL' ? (
+        <WizardField
+          id="split-cell-capped"
+          label={t('hive:split.cellCappedLabel')}
+          hint={t('queen:form.estimateHint')}
+        >
           <Input
             id="split-cell-capped"
             type="date"
@@ -157,14 +150,10 @@ export const QueenStep = ({ hive, form }: StepProps) => {
             max={form.today}
             onChange={e => form.setCellCappedOn(e.target.value)}
           />
-          <p className="text-xs text-muted-foreground">
-            {t('queen:form.estimateHint')}
-          </p>
-        </div>
-      )}
-      {form.queenSource === 'MATED' && (
-        <div className="space-y-1.5">
-          <Label htmlFor="split-queen-year">{t('queen:fields.year')}</Label>
+        </WizardField>
+      ) : null}
+      {form.queenSource === 'MATED' ? (
+        <WizardField id="split-queen-year" label={t('queen:fields.year')}>
           <Input
             id="split-queen-year"
             inputMode="numeric"
@@ -172,8 +161,8 @@ export const QueenStep = ({ hive, form }: StepProps) => {
             value={form.queenYear}
             onChange={e => form.setQueenYear(e.target.value.replace(/\D/g, ''))}
           />
-        </div>
-      )}
+        </WizardField>
+      ) : null}
     </div>
   );
 };
@@ -183,8 +172,18 @@ export const DetailsStep = ({ form }: { form: SplitForm }) => {
   const { formatDate } = useDateFormat();
   return (
     <div className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="split-follow-up">{t('hive:split.followUpLabel')}</Label>
+      <WizardField
+        id="split-follow-up"
+        label={t('hive:split.followUpLabel')}
+        hint={
+          form.followUpDays > 0
+            ? t('hive:split.followUpHint', {
+                date: formatDate(form.followUpDate),
+                hive: form.queenlessName,
+              })
+            : t('hive:split.followUpNoneHint')
+        }
+      >
         <Input
           id="split-follow-up"
           type="number"
@@ -195,17 +194,8 @@ export const DetailsStep = ({ form }: { form: SplitForm }) => {
           }
           className="w-24 tabular-nums"
         />
-        <p className="text-xs text-muted-foreground">
-          {form.followUpDays > 0
-            ? t('hive:split.followUpHint', {
-                date: formatDate(form.followUpDate),
-                hive: form.queenlessName,
-              })
-            : t('hive:split.followUpNoneHint')}
-        </p>
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="split-notes">{t('hive:split.notesLabel')}</Label>
+      </WizardField>
+      <WizardField id="split-notes" label={t('hive:split.notesLabel')}>
         <Textarea
           id="split-notes"
           value={form.notes}
@@ -213,7 +203,7 @@ export const DetailsStep = ({ form }: { form: SplitForm }) => {
           placeholder={t('hive:split.notesPlaceholder')}
           rows={3}
         />
-      </div>
+      </WizardField>
     </div>
   );
 };
