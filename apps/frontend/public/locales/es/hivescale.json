@@ -1,53 +1,56 @@
 {
   "common": {
-    "never": "Never",
-    "loading": "Loading…",
-    "unavailable": "Unavailable",
-    "saving": "Saving…",
-    "insight": "Insight",
-    "scale1": "Scale 1",
-    "scale2": "Scale 2",
-    "unknownError": "unknown error"
+    "never": "Nunca",
+    "loading": "Cargando…",
+    "unavailable": "No disponible",
+    "saving": "Guardando…",
+    "insight": "Análisis",
+    "scale1": "Báscula 1",
+    "scale2": "Báscula 2",
+    "unknownError": "error desconocido",
+    "fileInfo": "{{name}} ({{size}} KB)",
+    "kgValue": "{{value}} kg",
+    "celsiusValue": "{{value}} °C"
   },
   "loading": {
-    "fallback": "Loading…",
+    "fallback": "Cargando…",
     "messages": [
-      "Data bee-ing prepared...",
-      "Gathering fresh hive insights...",
-      "Worker bees are sorting the combs...",
-      "Extracting the sweet stuff...",
-      "Buzzing through your data...",
-      "Foraging for information...",
-      "Honey, we're processing your request...",
-      "The hive mind is thinking...",
-      "Uncapping the latest data...",
-      "Bee patient, results are on the way...",
-      "Pollinating your dashboard...",
-      "Waggle dance in progress...",
-      "Checking the queen's records...",
-      "Swarming through the database...",
-      "Building the comb, one cell at a time...",
-      "Hive got your data right here...",
-      "Beehind the scenes magic happening...",
-      "Cross-pollinating datasets...",
-      "Preparing a fresh batch of hive metrics..."
+      "Preparando tus datos entre zumbidos…",
+      "Recopilando las últimas novedades de la colmena…",
+      "Las obreras están ordenando los panales…",
+      "Extrayendo lo dulce…",
+      "Zumbando entre tus datos…",
+      "Pecoreando en busca de información…",
+      "Dulzura, estamos procesando tu solicitud…",
+      "La mente de la colmena está pensando…",
+      "Desoperculando los datos más recientes…",
+      "Paciencia de abeja, los resultados están en camino…",
+      "Polinizando tu panel…",
+      "Danza del meneo en curso…",
+      "Revisando los registros de la reina…",
+      "Enjambrando por la base de datos…",
+      "Construyendo el panal, celdilla a celdilla…",
+      "Aquí tienes tus datos, directos de la colmena…",
+      "Magia entre bastidores de la colmena…",
+      "Polinizando conjuntos de datos de forma cruzada…",
+      "Preparando una nueva tanda de métricas de la colmena…"
     ]
   },
   "page": {
     "title": "HiveHub",
     "subtitle": "Peso, clima, sonido, tráfico y alertas de tus dispositivos HiveHub.",
-    "refresh": "Refresh",
-    "refreshing": "Refreshing…",
-    "refreshError": "Could not refresh HiveHub data.",
-    "removeConfirm": "Remove {{name}} from your HivePal account? You can add it again with the claim code when no other users still have access.",
-    "removeSuccess": "HiveHub device removed from your account.",
-    "removeSuccessShared": "Ya no tienes acceso a este dispositivo HiveHub. Otros usuarios lo conservan, por lo que su código de reclamación sigue en uso.",
-    "releaseConfirm": "¿Liberar {{name}} por completo? Todos los usuarios pierden el acceso y el dispositivo vuelve a poder reclamarse con su código. Se conservan las lecturas.",
-    "releaseSuccess": "Dispositivo HiveHub liberado. Puede reclamarse de nuevo con su código de reclamación.",
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando…",
+    "refreshError": "No se han podido actualizar los datos de HiveHub.",
+    "removeConfirm": "¿Quitar {{name}} de tu cuenta de HivePal? Podrás volver a añadirlo con el código de vinculación cuando ningún otro usuario siga teniendo acceso.",
+    "removeSuccess": "Dispositivo HiveHub quitado de tu cuenta.",
+    "removeSuccessShared": "Ya no tienes acceso a este dispositivo HiveHub. Otros usuarios lo conservan, por lo que su código de vinculación sigue en uso.",
+    "releaseConfirm": "¿Liberar {{name}} por completo? Todos los usuarios pierden el acceso y el dispositivo vuelve a poder vincularse con su código de vinculación. Se conservan las lecturas.",
+    "releaseSuccess": "Dispositivo HiveHub liberado. Puede vincularse de nuevo con su código de vinculación.",
     "unavailableTitle": "HiveHub no está accesible",
     "inspectionActiveTitle": "El modo inspección está activado",
     "inspectionActiveBody": "Las lecturas se ocultan mientras las colmenas están abiertas, para que sacar cuadros no genere falsas alertas.",
-    "openInspections": "Inspecciones en curso",
+    "openInspections": "Abrir inspecciones",
     "tabs": {
       "overview": "Resumen",
       "inspections": "Inspecciones",
@@ -57,24 +60,24 @@
     }
   },
   "setup": {
-    "title": "Devices",
-    "removeScale": "Remove scale",
+    "title": "Dispositivos",
+    "removeScale": "Quitar báscula",
     "releaseScale": "Liberar dispositivo",
-    "noDevices": "No devices claimed yet — open the setup to add one.",
+    "noDevices": "Todavía no has vinculado ningún dispositivo — abre la configuración para añadir uno.",
     "selectDevice": "Dispositivo HiveHub",
-    "noDevicesYet": "Aún no has reclamado ningún dispositivo HiveHub. Reclama uno con el código que muestra el hub en su portal de configuración."
+    "noDevicesYet": "Todavía no has vinculado ningún dispositivo HiveHub. Vincula uno con el código que muestra el hub en su portal de configuración."
   },
   "claim": {
-    "title": "Claim HiveHub device",
-    "description": "Claim codes are sent by the firmware with measurements until the device is claimed.",
-    "claimCode": "Claim code",
-    "displayName": "Display name",
-    "displayNamePlaceholder": "Hive scale north",
-    "claim": "Claim device",
-    "claiming": "Claiming…",
-    "success": "HiveHub device claimed.",
+    "title": "Vincular dispositivo HiveHub",
+    "description": "Los códigos de vinculación los envía el firmware junto con las mediciones hasta que se vincula el dispositivo.",
+    "claimCode": "Código de vinculación",
+    "displayName": "Nombre visible",
+    "displayNamePlaceholder": "Báscula norte",
+    "claim": "Vincular dispositivo",
+    "claiming": "Vinculando…",
+    "success": "Dispositivo HiveHub vinculado.",
     "errors": {
-      "missingCode": "Enter the claim code printed/configured for the device."
+      "missingCode": "Introduce el código de vinculación impreso en el dispositivo o configurado para él."
     },
     "hive1Name": "Nombre de la colmena 1",
     "hive2Name": "Nombre de la colmena 2",
@@ -82,13 +85,13 @@
   },
   "mapping": {
     "title": "Colmenas",
-    "hiveNamePlaceholder": "Select or type a hive name",
+    "hiveNamePlaceholder": "Selecciona o escribe el nombre de una colmena",
     "save": "Guardar colmenas",
     "success": "Posiciones de colmena guardadas en HiveHub.",
-    "slotsDescription": "Pon nombre a cada posición de colmena y vincúlala a una colmena de HivePal. El vínculo permite que las inspecciones, la página de la colmena y los correos de alerta sepan a qué colonia corresponde una posición. Un punto verde marca las posiciones que el hub notifica actualmente.",
+    "slotsDescription": "Pon nombre a cada posición de colmena y vincúlala a una colmena de HivePal. El vínculo permite que las inspecciones, la página de la colmena y los correos de alerta sepan a qué colonia corresponde una posición. Un punto verde marca las posiciones que el hub está comunicando.",
     "mapSlot": "Asignar posición {{slot}}",
     "add": "Añadir",
-    "reporting": "Notificada por el hub",
+    "reporting": "Comunicada por el hub",
     "unknownHive": "Colmena no encontrada",
     "mappedCount": "{{count}}/{{total}} posiciones asignadas",
     "dialogTitle": "Posición de colmena {{slot}}",
@@ -101,152 +104,153 @@
     "applySlot": "Aplicar"
   },
   "status": {
-    "title": "Device status",
-    "deviceId": "Device ID",
-    "role": "Role",
-    "lastMeasurement": "Last measurement",
-    "sharing": "Sharing",
-    "sharingHint": "Grant admin or viewer access.",
-    "shareWithUser": "Share with different user",
-    "email": "Mail-address",
-    "viewer": "Viewer",
-    "admin": "Admin",
-    "sharing_progress": "Sharing…",
-    "grantAccess": "Grant access",
-    "shareSuccess": "HiveHub access shared.",
-    "accessRevoked": "Access revoked.",
-    "revokeAccess": "Revoke access",
+    "title": "Estado del dispositivo",
+    "deviceId": "ID del dispositivo",
+    "role": "Rol",
+    "lastMeasurement": "Última medición",
+    "sharing": "Compartir",
+    "sharingHint": "Concede acceso de administrador o lector.",
+    "shareWithUser": "Compartir con otro usuario",
+    "email": "Dirección de correo electrónico",
+    "viewer": "Lector",
+    "admin": "Administrador",
+    "sharing_progress": "Compartiendo…",
+    "grantAccess": "Conceder acceso",
+    "shareSuccess": "Acceso a HiveHub compartido.",
+    "accessRevoked": "Acceso revocado.",
+    "revokeAccess": "Revocar acceso",
     "errors": {
-      "missingEmail": "Enter the email address of an existing HivePal user."
+      "missingEmail": "Introduce la dirección de correo electrónico de un usuario existente de HivePal."
     },
     "lastSeen": "Última conexión",
-    "claimedAt": "Reclamado",
+    "claimedAt": "Vinculado el",
     "roles": {
       "owner": "Propietario",
-      "admin": "Admin",
+      "admin": "Administrador",
       "viewer": "Lector"
-    }
+    },
+    "emailPlaceholder": "user@example.com"
   },
   "calibration": {
-    "title": "Calibration",
-    "subtitle": "Guided fast-mode calibration for the raw scale readings.",
-    "instructionsAria": "Show scale calibration instructions",
-    "raw": "Raw {{value}}",
-    "notCapturedYet": "Not captured yet",
-    "rawCapture": "{{raw}} raw · {{time}}",
-    "openWizard": "Open calibration wizard",
-    "viewerNotice": "Viewer access can read measurements but cannot change calibration.",
-    "noConfig": "No config returned.",
+    "title": "Calibración",
+    "subtitle": "Calibración guiada en modo rápido para las lecturas en bruto de las básculas.",
+    "instructionsAria": "Mostrar instrucciones de calibración de la báscula",
+    "raw": "En bruto {{value}}",
+    "notCapturedYet": "Aún sin capturar",
+    "rawCapture": "{{raw}} en bruto · {{time}}",
+    "openWizard": "Abrir asistente de calibración",
+    "viewerNotice": "El acceso de lector permite consultar las mediciones, pero no cambiar la calibración.",
+    "noConfig": "No se ha devuelto ninguna configuración.",
     "workflow": {
-      "title": "Simple workflow",
-      "step1": "Start calibration mode and wait for fast readings.",
-      "step2": "Capture the empty scale reading.",
-      "step3": "Place a known weight and enter its kg value.",
-      "step4": "Capture the weighted reading and save.",
-      "step5": "The app stops calibration mode after saving."
+      "title": "Procedimiento sencillo",
+      "step1": "Inicia el modo de calibración y espera a que lleguen lecturas rápidas.",
+      "step2": "Captura la lectura de la báscula vacía.",
+      "step3": "Coloca un peso conocido e introduce su valor en kg.",
+      "step4": "Captura la lectura con el peso y guarda.",
+      "step5": "La app detiene el modo de calibración después de guardar."
     },
     "mode": {
-      "title": "Fast calibration mode",
-      "activeBadge": "Active",
-      "activeDescription": "Active: new raw readings should arrive every few seconds.",
-      "queuedBadge": "Queued",
-      "queuedDescription": "Queued: waiting for the device to wake up once.",
-      "offBadge": "Off",
-      "offDescription": "Off: the scale is using normal battery-saving sleep."
+      "title": "Modo rápido de calibración",
+      "activeBadge": "Activo",
+      "activeDescription": "Activo: deberían llegar nuevas lecturas en bruto cada pocos segundos.",
+      "queuedBadge": "En cola",
+      "queuedDescription": "En cola: a la espera de que el dispositivo se despierte una vez.",
+      "offBadge": "Desactivado",
+      "offDescription": "Desactivado: la báscula usa el modo de reposo normal para ahorrar batería."
     },
     "wizard": {
-      "title": "Scale calibration wizard",
-      "description": "Follow the steps in order. The app uses only fresh raw readings from calibration mode, then saves and stops fast mode automatically.",
-      "alertActiveTitle": "Fast readings are active",
-      "alertActiveDescription": "Latest reading: {{time}}.",
-      "alertQueuedTitle": "Calibration mode is queued",
-      "alertQueuedDescription": "The device needs one normal wake-up before it can receive the command.",
-      "alertStartTitle": "Start calibration mode first",
-      "alertStartDescription": "This disables the annoying deep-sleep delay for about 10 minutes.",
-      "starting": "Starting…",
-      "fastModeActive": "Fast mode active",
-      "startFastMode": "Start fast mode",
-      "stopping": "Stopping…",
-      "stopFastMode": "Stop fast mode",
-      "whichScale": "Which scale are you calibrating?",
-      "latestRaw": "Latest raw {{value}}",
-      "emptyScale": "Empty scale",
-      "emptyScaleHint": "Remove weight from {{scaleName}}, then wait for one fast reading.",
-      "captured": "Captured: {{value}}",
-      "captureEmptyRaw": "Capture empty raw",
-      "knownWeight": "Known weight",
-      "knownWeightHint": "Place the weight and enter its value in kg.",
-      "weightKg": "Weight / kg",
-      "captureWeightRaw": "Capture weight raw",
-      "saveResult": "Save result",
-      "saveResultHint": "The factor is calculated automatically.",
+      "title": "Asistente de calibración de la báscula",
+      "description": "Sigue los pasos en orden. La app usa solo lecturas en bruto recientes del modo de calibración; después guarda y detiene el modo rápido automáticamente.",
+      "alertActiveTitle": "Las lecturas rápidas están activas",
+      "alertActiveDescription": "Última lectura: {{time}}.",
+      "alertQueuedTitle": "El modo de calibración está en cola",
+      "alertQueuedDescription": "El dispositivo necesita despertarse una vez de forma normal antes de poder recibir el comando.",
+      "alertStartTitle": "Inicia primero el modo de calibración",
+      "alertStartDescription": "Esto desactiva durante unos 10 minutos el molesto retraso del modo de reposo profundo.",
+      "starting": "Iniciando…",
+      "fastModeActive": "Modo rápido activo",
+      "startFastMode": "Iniciar modo rápido",
+      "stopping": "Deteniendo…",
+      "stopFastMode": "Detener modo rápido",
+      "whichScale": "¿Qué báscula estás calibrando?",
+      "latestRaw": "Último valor en bruto {{value}}",
+      "emptyScale": "Báscula vacía",
+      "emptyScaleHint": "Retira el peso de {{scaleName}} y espera una lectura rápida.",
+      "captured": "Valor capturado: {{value}}",
+      "captureEmptyRaw": "Capturar valor bruto en vacío",
+      "knownWeight": "Peso conocido",
+      "knownWeightHint": "Coloca el peso e introduce su valor en kg.",
+      "weightKg": "Peso / kg",
+      "captureWeightRaw": "Capturar valor bruto con peso",
+      "saveResult": "Guardar resultado",
+      "saveResultHint": "El factor se calcula automáticamente.",
       "offset": "Offset",
-      "factorRawPerKg": "Factor / raw per kg",
-      "saveAndStop": "Save and stop fast mode",
-      "noChangeTitle": "No usable raw change detected",
-      "noChangeDescription": "Check that the known weight is on the correct scale and wait for another fast reading."
+      "factorRawPerKg": "Factor / valor bruto por kg",
+      "saveAndStop": "Guardar y desactivar el modo rápido",
+      "noChangeTitle": "No se ha detectado un cambio aprovechable en el valor bruto",
+      "noChangeDescription": "Comprueba que el peso conocido está en la báscula correcta y espera otra lectura rápida."
     },
     "advanced": {
-      "title": "Advanced manual settings",
-      "sendInterval": "Send interval seconds",
-      "manualValues": "{{scaleName}} manual values",
-      "latestRawHint": "Latest raw: {{value}}. Weight is calculated as (raw - offset) / factor.",
-      "offsetLabel": "Offset / empty raw reading",
-      "useLatest": "Use latest",
-      "knownWeightLabel": "Known weight / kg",
-      "calculate": "Calculate",
-      "factorLabel": "Factor / raw counts per kg",
-      "saveManual": "Save manual config",
-      "configVersion": "Config version {{version}}. Use advanced settings only for fine tuning or recovery."
+      "title": "Ajustes manuales avanzados",
+      "sendInterval": "Intervalo de envío en segundos",
+      "manualValues": "Valores manuales de {{scaleName}}",
+      "latestRawHint": "Último valor bruto: {{value}}. El peso se calcula como (raw - offset) / factor.",
+      "offsetLabel": "Offset / lectura bruta en vacío",
+      "useLatest": "Usar el último valor",
+      "knownWeightLabel": "Peso conocido / kg",
+      "calculate": "Calcular",
+      "factorLabel": "Factor / cuentas brutas por kg",
+      "saveManual": "Guardar configuración manual",
+      "configVersion": "Versión de configuración {{version}}. Usa los ajustes avanzados solo para el ajuste fino o la recuperación."
     },
     "toasts": {
-      "modeQueued": "Calibration mode queued. The scale will switch to fast readings when it wakes up.",
-      "stopQueued": "Calibration mode stop queued.",
-      "startModeFirst": "Start calibration mode and wait until fast readings are active.",
-      "captureEmptyFirst": "Capture the empty scale first.",
-      "enterKnownWeightFirst": "Enter the known weight in kg first.",
-      "waitForNewReading": "Wait for a new fast reading after placing the known weight, then capture again.",
-      "emptyCaptured": "{{scaleName}} empty reading captured.",
-      "weightedCaptured": "{{scaleName}} weighted reading captured.",
-      "calibrationSaved": "{{scaleName}} calibration saved.",
-      "configUpdated": "HiveHub config updated.",
-      "offsetSet": "{{scaleName}} offset set to latest raw reading.",
-      "factorCalculated": "{{scaleName}} factor calculated: {{factor}}"
+      "modeQueued": "Modo de calibración en cola. La báscula pasará a lecturas rápidas cuando se despierte.",
+      "stopQueued": "Detención del modo de calibración en cola.",
+      "startModeFirst": "Inicia el modo de calibración y espera a que las lecturas rápidas estén activas.",
+      "captureEmptyFirst": "Captura primero la lectura en vacío.",
+      "enterKnownWeightFirst": "Introduce primero el peso conocido en kg.",
+      "waitForNewReading": "Espera una nueva lectura rápida tras colocar el peso conocido y vuelve a capturar.",
+      "emptyCaptured": "Lectura en vacío de {{scaleName}} capturada.",
+      "weightedCaptured": "Lectura con peso de {{scaleName}} capturada.",
+      "calibrationSaved": "Calibración de {{scaleName}} guardada.",
+      "configUpdated": "Configuración de HiveHub actualizada.",
+      "offsetSet": "Offset de {{scaleName}} fijado en la última lectura bruta.",
+      "factorCalculated": "Factor de {{scaleName}} calculado: {{factor}}"
     },
     "errors": {
-      "sendInterval": "Use a whole-number interval of at least 60 seconds.",
-      "offsetsWhole": "Scale offsets must be whole raw-count numbers.",
-      "factorsNonZero": "Scale factors must be non-zero numbers.",
-      "noLatestRaw": "No latest raw reading available for {{scaleName}} yet.",
-      "validOffset": "Enter a valid offset for {{scaleName}} first.",
-      "knownWeight": "Enter a known weight greater than 0 kg for {{scaleName}}.",
-      "factorNotCalculated": "{{scaleName}} factor could not be calculated. Check the latest raw, offset, and known weight."
+      "sendInterval": "Usa un intervalo entero de al menos 60 segundos.",
+      "offsetsWhole": "Los valores de offset de las básculas deben ser números enteros de cuentas brutas.",
+      "factorsNonZero": "Los factores de las básculas deben ser números distintos de cero.",
+      "noLatestRaw": "Todavía no hay ninguna lectura bruta reciente disponible para {{scaleName}}.",
+      "validOffset": "Introduce primero un offset válido para {{scaleName}}.",
+      "knownWeight": "Introduce un peso conocido mayor que 0 kg para {{scaleName}}.",
+      "factorNotCalculated": "No se ha podido calcular el factor de {{scaleName}}. Comprueba el último valor bruto, el offset y el peso conocido."
     },
     "tempco": {
-      "title": "Compensation de température",
-      "description": "Les capteurs de charge dérivent avec la température. Le backend lisse la température avec une moyenne mobile exponentielle (EMA) pour amortir les transitoires courts (p. ex. le lever du soleil), puis corrige le poids rapporté à la lecture sous la forme raw − coeff · (EMA(temp) − ref) ; le poids brut n’est jamais modifié.",
-      "enableAria": "Activer la compensation de température",
-      "sourceLabel": "Source de température",
+      "title": "Compensación de temperatura",
+      "description": "Las células de carga derivan con la temperatura. El backend suaviza la temperatura con una media móvil exponencial (EMA) para amortiguar los transitorios breves (p. ej., el amanecer) y después, al consultarlo, corrige el peso mostrado como raw − coeff · (EMA(temp) − ref); el peso bruto nunca se modifica.",
+      "enableAria": "Activar la compensación de temperatura",
+      "sourceLabel": "Fuente de temperatura",
       "source": {
-        "ambient": "Ambiante (SHT4x)",
-        "hive1": "Sonde ruche 1",
-        "hive2": "Sonde ruche 2"
+        "ambient": "Ambiente (SHT4x)",
+        "hive1": "Sonda de la colmena 1",
+        "hive2": "Sonda de la colmena 2"
       },
-      "sourceHint": "La température ambiante suit de près le corps du capteur en régime stable et constitue la valeur par défaut recommandée.",
-      "refLabel": "Température de référence / °C",
-      "coeffLabel": "Coefficient {{scaleName}} / kg par °C",
-      "autoFit": "Ajustement automatique depuis l’historique",
-      "fitting": "Ajustement…",
-      "save": "Enregistrer la compensation de température",
+      "sourceHint": "La temperatura ambiente sigue de cerca el cuerpo de la célula en régimen estacionario y es la opción predeterminada recomendada.",
+      "refLabel": "Temperatura de referencia / °C",
+      "coeffLabel": "Coeficiente de {{scaleName}} / kg por °C",
+      "autoFit": "Ajustar automáticamente a partir del historial",
+      "fitting": "Ajustando…",
+      "save": "Guardar la compensación de temperatura",
       "errors": {
-        "refTemp": "La température de référence doit être un nombre (°C).",
-        "coeff": "Les coefficients de température doivent être des nombres (kg/°C)."
+        "refTemp": "La temperatura de referencia debe ser un número (°C).",
+        "coeff": "Los coeficientes de temperatura deben ser números (kg/°C)."
       },
       "toasts": {
-        "saved": "Paramètres de compensation de température enregistrés.",
-        "fitFailed": "Impossible d’ajuster {{scaleName}} : {{reason}}",
-        "noSignal": "signal de température/poids insuffisant.",
-        "fitApplied": "{{scaleName}} : {{coeff}} kg/°C à {{refTemp}}°C (R²={{r2}}, n={{n}}). Appliqué et activé."
+        "saved": "Ajustes de compensación de temperatura guardados.",
+        "fitFailed": "No se pudo ajustar {{scaleName}}: {{reason}}",
+        "noSignal": "señal de temperatura/peso insuficiente.",
+        "fitApplied": "{{scaleName}}: {{coeff}} kg/°C a {{refTemp}} °C (R²={{r2}}, n={{n}}). Aplicado y activado."
       }
     },
     "perHive": {
@@ -254,16 +258,16 @@
       "hiveNamed": "Colmena {{index}} · {{name}}",
       "hiveLabel": "Colmena",
       "knownWeightPlaceholder": "p. ej. 10",
-      "manualSaveHint": "Cambia de colmena para editar otra báscula; todos los cambios se envían juntos al guardar. Las colmenas 3 y siguientes solo se escriben si han cambiado.",
+      "manualSaveHint": "Cambia de colmena para editar otra báscula; todos los cambios se envían juntos al guardar. Las colmenas 3 y siguientes solo se escriben si se han modificado.",
       "tempco": {
-        "refHint": "La temperatura a la que las básculas marcan el peso real, es decir, aquella a la que se taró y calibró su rango. Ahí la corrección es cero; el ajuste no la modifica salvo que lo pidas.",
+        "refHint": "La temperatura a la que las básculas marcan el peso real, es decir, aquella a la que se hizo la tara y la calibración de fondo de escala. Ahí la corrección es cero; el ajuste no la modifica salvo que lo pidas.",
         "lookbackLabel": "Periodo de ajuste / días",
         "setRefTemp": "Establecer también la temperatura de referencia",
-        "setRefTempHint": "Sustituye la referencia por la temperatura media de la ventana ajustada. Déjalo desactivado si la báscula se calibró a una temperatura conocida.",
+        "setRefTempHint": "Sustituye la referencia por la temperatura media de la ventana de ajuste. Déjalo desactivado si la báscula se calibró a una temperatura conocida.",
         "fitOnly": "Solo ajustar (vista previa)",
         "fitAndApply": "Ajustar y aplicar",
         "fitSummary": "{{scaleName}}: {{coeff}} kg/°C, R² {{r2}} en {{n}} lecturas de {{min}}–{{max}} °C (media de la ventana {{mean}} °C).",
-        "lowRSquared": "R² inferior a 0,5: la temperatura explica poco de esta deriva. Ajusta sobre un periodo con carga constante y una amplia oscilación día/noche.",
+        "lowRSquared": "R² inferior a 0,5: la temperatura explica poco de esta deriva. Haz el ajuste en un periodo con carga constante y una amplia oscilación día/noche.",
         "autoFitHint": "El ajuste automático hace una regresión del peso almacenado de la colmena seleccionada durante el periodo elegido frente a la temperatura seleccionada suavizada con EMA. «Solo ajustar» rellena el coeficiente para que lo revises antes de guardar; «Ajustar y aplicar» lo guarda y activa la compensación. Para un buen ajuste, elige un periodo en el que la carga física sea constante y la temperatura varíe.",
         "errors": {
           "lookback": "El periodo debe ser un número entero de días entre 1 y 90."
@@ -275,20 +279,20 @@
     }
   },
   "firmware": {
-    "type": "Firmware type",
-    "selectType": "Select firmware type",
-    "version": "Version",
-    "binary": "Firmware binary",
-    "upload": "Upload firmware",
-    "uploading": "Uploading…",
-    "success": "Firmware {{version}} ({{target}}) uploaded and registered.",
+    "type": "Tipo de firmware",
+    "selectType": "Selecciona el tipo de firmware",
+    "version": "Versión",
+    "binary": "Archivo binario del firmware",
+    "upload": "Subir firmware",
+    "uploading": "Subiendo…",
+    "success": "Firmware {{version}} ({{target}}) subido y registrado.",
     "notice": {
-      "noPermission": "Only device owners and admins can upload firmware. Your role is “{{role}}”.",
-      "selectDevice": "Select a claimed device to upload firmware."
+      "noPermission": "Solo los propietarios y administradores del dispositivo pueden subir firmware. Tu rol es «{{role}}».",
+      "selectDevice": "Selecciona un dispositivo vinculado para subir firmware."
     },
     "errors": {
-      "missingFile": "Choose a firmware binary (.bin) to upload.",
-      "missingVersion": "Enter a version, e.g. 0.6.3."
+      "missingFile": "Elige un archivo binario de firmware (.bin) para subirlo.",
+      "missingVersion": "Introduce una versión, p. ej. 0.6.3."
     },
     "update": {
       "title": "Actualización de firmware",
@@ -314,8 +318,8 @@
       "badgePending": "Actualización pendiente de aprobación",
       "badgeApproved": "Actualización aprobada",
       "badgeUpToDate": "Actualizado",
-      "approveFlash": "Aprobar y flashear {{version}}",
-      "approveConfirm": "¿Aprobar el firmware {{version}} y flashearlo de forma inalámbrica (OTA)?\n\nEl HiveHub lo instala en su próxima conexión y se reinicia. Un dispositivo remoto que falle a mitad de la actualización puede requerir acceso físico para recuperarlo.",
+      "approveFlash": "Aprobar e instalar {{version}}",
+      "approveConfirm": "¿Aprobar el firmware {{version}} e instalarlo de forma inalámbrica?\n\nEl HiveHub lo instala en su próxima conexión y se reinicia. Un dispositivo remoto que falle a mitad de la actualización puede requerir acceso físico para recuperarlo.",
       "otherBoards": "También subido para otra placa (no aplicado a este dispositivo {{board}}): {{releases}}. Una versión solo llega a un dispositivo cuya placa coincide; comprueba la placa al subirla.",
       "otherBoardsUnknown": "También subido para otra placa (no aplicado a este dispositivo): {{releases}}. Una versión solo llega a un dispositivo cuya placa coincide; comprueba la placa al subirla."
     },
@@ -336,13 +340,13 @@
       "alreadyQueued": "Ya hay una retransmisión en cola para este nodo",
       "queueing": "Poniendo en cola…",
       "relayAnyway": "Retransmitir de todos modos",
-      "confirm": "¿Retransmitir {{name}} {{version}} a {{hive}}?\n\nEl HiveHub lo recoge en su próximo ciclo de envío, normalmente en unos 10 minutos o según el intervalo de envío de este dispositivo. Después transmite la imagen por BLE durante unos minutos y el nodo se reinicia con ella. El nodo debe estar activo y dentro del alcance; si no, la retransmisión falla y hay que volver a ponerla en cola.",
+      "confirm": "¿Retransmitir {{name}} {{version}} a {{hive}}?\n\nEl HiveHub lo recoge en su próximo ciclo de envío, normalmente en unos 10 minutos o según el intervalo de envío de este dispositivo. Después transmite la imagen por BLE durante unos minutos y el nodo se reinicia con ella. El nodo debe estar despierto y dentro del alcance; si no, la retransmisión falla y hay que volver a ponerla en cola.",
       "queued": "Retransmisión de {{version}} en cola para {{hive}}.",
       "queuedFrom": "Retransmisión en cola para {{hive}} ({{current}} → {{version}}).",
       "hiveinside": {
         "name": "HiveInside",
         "title": "Nodos HiveInside",
-        "description": "Firmware que anuncia cada nodo dentro de la colmena. Subir una imagen de HiveInside solo registra la versión: nada llega a un nodo hasta que pulsas «Retransmitir al nodo». La versión mostrada aquí es lo que confirma que la actualización se ha completado.",
+        "description": "Firmware que anuncia cada nodo dentro de la colmena. Subir una imagen de HiveInside solo registra la versión: nada llega a un nodo hasta que pulsas «Retransmitir al nodo». La versión mostrada aquí es lo que confirma que la actualización se ha aplicado.",
         "relay": "Retransmitir al nodo",
         "unnamed": "No anuncia un nombre propio (HiveInside anterior a 0.5.0)",
         "noRelease": "Aún no se ha subido ninguna versión de HiveInside: sube una abajo para retransmitirla."
@@ -350,7 +354,7 @@
       "beecounter": {
         "name": "HiveTraffic",
         "title": "Contadores HiveTraffic",
-        "description": "Firmware que notifica cada contador HiveTraffic. Subir una imagen de HiveTraffic solo registra la versión: nada llega a un contador hasta que pulsas «Retransmitir al contador». Los contadores anteriores a la v0.1.0 aproximadamente no notifican versión, pero se pueden actualizar igualmente.",
+        "description": "Firmware que notifica cada contador HiveTraffic. Subir una imagen de HiveTraffic solo registra la versión: nada llega a un contador hasta que pulsas «Retransmitir al contador». Los contadores anteriores aproximadamente a la v0.1.0 no notifican versión, pero se pueden actualizar igualmente.",
         "relay": "Retransmitir al contador",
         "unnamed": "No notifica nombre ni dirección",
         "noRelease": "Aún no se ha subido ninguna versión de HiveTraffic: sube una abajo para retransmitirla.",
@@ -368,17 +372,17 @@
         "beecounter": "Contador HiveTraffic"
       },
       "boards": {
-        "auto": "Automático (según el nombre del archivo)",
+        "auto": "Automática (según el nombre del archivo)",
         "esp32": "ESP32 (clásico de 30 pines)",
         "esp32-c6": "ESP32-C6",
         "nrf54lm20a": "nRF54LM20A"
       },
       "boardHint": {
-        "hivehub": "El firmware del hub debe indicar su placa: elige una, o deja automático si el archivo se llama como hivehub_esp32-c6_0.30.5.bin.",
+        "hivehub": "El firmware del hub debe indicar su placa: elige una, o deja la automática si el archivo tiene un nombre como hivehub_esp32-c6_0.30.5.bin.",
         "hiveinside": "HiveInside solo existe para el nRF54LM20A. Sube el archivo de compilación tal cual (p. ej. hiveinside_nrf54lm20a_1.4.0.bin) y el destino y la versión se rellenan a partir de su nombre.",
         "beecounter": "El contador HiveTraffic es un ESP32-C6. Sube la imagen de la aplicación (p. ej. beecounter_esp32-c6_0.7.1.bin), no una imagen de fábrica combinada."
       },
-      "detected": "{{name}}: se ha rellenado {{fields}}.",
+      "detected": "{{name}}: se ha rellenado lo siguiente: {{fields}}.",
       "nothingDetected": "{{name}}: no se ha reconocido destino, placa ni versión en el nombre; indícalos abajo.",
       "detectedTarget": "destino «{{target}}»",
       "detectedBoard": "placa {{board}}",
@@ -388,170 +392,170 @@
     }
   },
   "sdData": {
-    "title": "Import SD card data",
-    "description": "Upload the data you downloaded from the scale in AP mode. Re-uploading the same file is safe — existing readings are skipped automatically.",
-    "file": "SD backup file",
-    "accepts": "Accepts measurements.ndjson or the hivescale-sd-data.tar download.",
-    "upload": "Upload SD data",
-    "importing": "Importing…",
-    "importSuccess_one": "Imported {{count}} new reading ({{duplicates}} duplicates skipped).",
-    "importSuccess_other": "Imported {{count}} new readings ({{duplicates}} duplicates skipped).",
+    "title": "Importar datos de la tarjeta SD",
+    "description": "Sube los datos que descargaste de la báscula en modo AP. Volver a subir el mismo archivo no tiene riesgo: las lecturas existentes se omiten automáticamente.",
+    "file": "Archivo de copia de seguridad de la SD",
+    "accepts": "Se acepta measurements.ndjson o la descarga hivescale-sd-data.tar.",
+    "upload": "Subir datos de la SD",
+    "importing": "Importando…",
+    "importSuccess_one": "{{count}} lectura nueva importada (duplicados omitidos: {{duplicates}}).",
+    "importSuccess_other": "{{count}} lecturas nuevas importadas (duplicados omitidos: {{duplicates}}).",
     "notice": {
-      "noPermission": "Only device owners and admins can import SD data. Your role is “{{role}}”.",
-      "selectDevice": "Select a claimed device to import its SD card data."
+      "noPermission": "Solo los propietarios del dispositivo y los administradores pueden importar datos de la SD. Tu rol es «{{role}}».",
+      "selectDevice": "Selecciona un dispositivo vinculado para importar los datos de su tarjeta SD."
     },
     "errors": {
-      "missingFile": "Choose the .ndjson backup or the .tar SD download to upload."
+      "missingFile": "Elige la copia de seguridad .ndjson o la descarga .tar de la SD para subirla."
     },
     "result": {
-      "imported": "{{inserted}} new readings imported, {{duplicates}} duplicates skipped.",
-      "parsed_one": "Parsed {{count}} record",
-      "parsed_other": "Parsed {{count}} records",
-      "skipped_one": " · {{count}} unreadable line skipped.",
-      "skipped_other": " · {{count}} unreadable lines skipped."
+      "imported": "Lecturas nuevas importadas: {{inserted}}; duplicados omitidos: {{duplicates}}.",
+      "parsed_one": "Se ha procesado {{count}} registro",
+      "parsed_other": "Se han procesado {{count}} registros",
+      "skipped_one": " · {{count}} línea ilegible omitida.",
+      "skipped_other": " · {{count}} líneas ilegibles omitidas."
     },
     "mismatch": {
       "title": "Archivo de otro hub",
       "description": "Este archivo lo grabó otro hub, no {{device}}.",
       "fileDevices_one": "ID de dispositivo en el archivo:",
-      "fileDevices_other": "ID de dispositivos en el archivo:",
+      "fileDevices_other": "ID de los dispositivos en el archivo:",
       "fileDevices_many": "ID de dispositivos en el archivo:",
-      "hint": "Impórtalo de todos modos solo si la tarjeta SD pertenece realmente a este dispositivo (por ejemplo, tras sustituir la placa del hub).",
+      "hint": "De todos modos, impórtalo solo si la tarjeta SD pertenece realmente a este dispositivo (por ejemplo, tras sustituir la placa del hub).",
       "cancel": "Cancelar",
-      "force": "Importar en este dispositivo de todos modos"
+      "force": "Importar de todos modos en este dispositivo"
     }
   },
   "panel": {
-    "ambientTemperature": "Ambient temperature",
-    "ambientHumidity": "Ambient humidity",
-    "batteryCharge": "Battery charge",
-    "solarInput": "Solar input",
-    "charging": "Charging",
+    "ambientTemperature": "Temperatura ambiente",
+    "ambientHumidity": "Humedad ambiente",
+    "batteryCharge": "Carga de la batería",
+    "solarInput": "Entrada solar",
+    "charging": "Cargando",
     "general": {
       "title": "General",
-      "description": "Ambient & power"
+      "description": "Ambiente y energía"
     },
-    "wirelessSensorsBattery": "Wireless sensors battery",
+    "wirelessSensorsBattery": "Batería de los sensores inalámbricos",
     "sensorTypes": {
       "hiveHeart": "HiveHeart",
-      "inHive": "In-hive sensor",
-      "scale": "Scale"
+      "inHive": "Sensor interior",
+      "scale": "Báscula"
     }
   },
   "diagram": {
     "range": {
-      "all": "All",
-      "from": "From",
-      "to": "To"
+      "all": "Todo",
+      "from": "Desde",
+      "to": "Hasta"
     },
     "marker": {
-      "inspection": "Inspection"
+      "inspection": "Inspección"
     }
   },
   "sound": {
     "bands": {
       "subBass": {
-        "label": "Sub-bass"
+        "label": "Subgraves"
       },
       "hum": {
-        "label": "Hum"
+        "label": "Zumbido"
       },
       "piping": {
-        "label": "Piping"
+        "label": "Canto de reinas"
       },
       "stress": {
-        "label": "Stress"
+        "label": "Estrés"
       },
       "high": {
-        "label": "High"
+        "label": "Agudos"
       }
     }
   },
   "insights": {
-    "allClear": "All clear",
-    "confidence": "Confidence {{value}}%",
-    "source": "Source: {{source}}",
-    "hiveChannel": "Hive {{channel}}",
+    "allClear": "Todo en orden",
+    "confidence": "Confianza {{value}} %",
+    "source": "Fuente: {{source}}",
+    "hiveChannel": "Colmena {{channel}}",
     "severity": {
-      "critical": "Critical",
-      "warning": "Warning",
-      "watch": "Watch",
-      "info": "Info"
+      "critical": "Crítica",
+      "warning": "Advertencia",
+      "watch": "Vigilancia",
+      "info": "Información"
     },
     "tooltip": {
-      "ariaLabel": "Which tests are performed?",
-      "title": "Tests performed",
-      "description": "Each detector runs on every measurement pass against the last 14 days of weight and hive-temperature data.",
-      "fullDocs": "Full documentation"
+      "ariaLabel": "¿Qué pruebas se realizan?",
+      "title": "Pruebas realizadas",
+      "description": "Cada detector se ejecuta en cada pasada de medición sobre los datos de peso y temperatura de la colmena de los últimos 14 días.",
+      "fullDocs": "Documentación completa"
     },
     "detectors": [
       {
-        "title": "Pre-swarm watch (Phase 1)",
-        "detail": "24h brood-nest temperature std-dev ≥ 1.5× the 7-day baseline → watch."
+        "title": "Vigilancia previa a la enjambrazón (fase 1)",
+        "detail": "Desviación estándar de la temperatura del nido de cría en 24 h ≥ 1,5× la referencia de 7 días → vigilancia."
       },
       {
-        "title": "Imminent swarm (Phase 2)",
-        "detail": "Brood temp ≥ 1.5 °C above 4h baseline, still rising ≥ 0.5 °C/h, above 36.5 °C → warning."
+        "title": "Enjambrazón inminente (fase 2)",
+        "detail": "Temperatura de la cría ≥ 1,5 °C por encima de la referencia de 4 h, sigue subiendo ≥ 0,5 °C/h y por encima de 36,5 °C → advertencia."
       },
       {
-        "title": "Swarm event (Phase 3)",
-        "detail": "Weight drop ≥ 1.5 kg within ≤ 30 min. Daytime (09–17) → critical, otherwise warning."
+        "title": "Salida del enjambre (fase 3)",
+        "detail": "Caída de peso ≥ 1,5 kg en ≤ 30 min. De día (09–17) → crítica; en otro horario, advertencia."
       },
       {
-        "title": "Queenlessness (fallback, no audio)",
-        "detail": "Active season + 7d hive-temp std-dev > 1.0 °C AND |weight change| < 0.2 kg → warning."
+        "title": "Colmena huérfana (método alternativo, sin audio)",
+        "detail": "Temporada activa + desviación estándar de la temperatura de la colmena en 7 días > 1,0 °C Y |variación de peso| < 0,2 kg → advertencia."
       },
       {
-        "title": "Robbing",
-        "detail": "Sustained weight loss ≥ 0.4 kg/h for ≥ 30 min, no swarm signature. Late afternoon (15–19) → warning, else watch."
+        "title": "Pillaje",
+        "detail": "Pérdida de peso sostenida ≥ 0,4 kg/h durante ≥ 30 min, sin patrón de enjambre. A última hora de la tarde (15–19) → advertencia; en otro horario, vigilancia."
       },
       {
-        "title": "Foraging intensity",
-        "detail": "24h weight delta: ≥ 1.0 kg = strong flow (info), ≥ 0.2 kg = moderate (info), ≤ −0.2 kg = negative (watch)."
+        "title": "Intensidad de pecoreo",
+        "detail": "Variación de peso en 24 h: ≥ 1,0 kg = flujo intenso (información), ≥ 0,2 kg = flujo moderado (información), ≤ −0,2 kg = variación negativa (vigilancia)."
       },
       {
-        "title": "Brood cycle / colony state",
-        "detail": "24h hive-temp std-dev < 0.5 °C around 34–35 °C = active brood (info); > 2.0 °C = broodless / weak (watch)."
+        "title": "Ciclo de cría / estado de la colonia",
+        "detail": "Desviación estándar de la temperatura de la colmena en 24 h < 0,5 °C en torno a 34–35 °C = cría activa (información); > 2,0 °C = sin cría / débil (vigilancia)."
       },
       {
-        "title": "Absconding / collapse trend",
-        "detail": "14d weight loss > 100 g/day AND widening daily temp std-dev (positive slope) → watch."
+        "title": "Abandono de la colmena / tendencia al colapso",
+        "detail": "Pérdida de peso en 14 días > 100 g/día Y desviación estándar diaria de la temperatura cada vez mayor (pendiente positiva) → vigilancia."
       },
       {
-        "title": "Winter survival risk (Oct–Feb)",
-        "detail": "Min hive temp 7d < ambient mean + 2 °C, or weight loss > 300 g/week. Both → warning, one → watch."
+        "title": "Riesgo para la supervivencia invernal (oct.–feb.)",
+        "detail": "Temperatura mínima de la colmena en 7 días < media ambiental + 2 °C, o pérdida de peso > 300 g/semana. Ambas → advertencia; una sola → vigilancia."
       },
       {
-        "title": "Harvest window",
-        "detail": "Earlier 7d gain > 2 kg/week, now < 0.3 kg/week for ≥ 4 days → info."
+        "title": "Ventana de cosecha",
+        "detail": "Ganancia previa de 7 días > 2 kg/semana, ahora < 0,3 kg/semana durante ≥ 4 días → información."
       }
     ]
   },
   "history": {
-    "button": "History",
-    "title": "Insights history",
-    "description": "Past and current sensor-based alerts, including ones that have since resolved. Newest first.",
-    "summary": "{{count}} shown · {{active}} active",
-    "loadError": "Failed to load history: {{message}}",
-    "firstSeen": "First seen {{time}}",
-    "lastSeen": "Last seen {{time}}",
-    "resolvedAt": "Resolved {{time}}",
-    "peakConfidence": "Peak confidence {{value}}%",
-    "updates_one": "{{count}} update",
-    "updates_other": "{{count}} updates",
+    "button": "Historial",
+    "title": "Historial de análisis",
+    "description": "Alertas basadas en sensores, pasadas y actuales, incluidas las que ya se han resuelto. Las más recientes primero.",
+    "summary": "{{count}} mostradas · {{active}} activas",
+    "loadError": "No se pudo cargar el historial: {{message}}",
+    "firstSeen": "Vista por primera vez {{time}}",
+    "lastSeen": "Vista por última vez {{time}}",
+    "resolvedAt": "Resuelta {{time}}",
+    "peakConfidence": "Confianza máxima {{value}} %",
+    "updates_one": "{{count}} actualización",
+    "updates_other": "{{count}} actualizaciones",
     "status": {
-      "active": "Active",
-      "resolved": "Resolved"
+      "active": "Activa",
+      "resolved": "Resuelta"
     },
     "filter": {
-      "all": "All alerts",
-      "active": "Active only",
-      "resolved": "Resolved only"
+      "all": "Todas las alertas",
+      "active": "Solo activas",
+      "resolved": "Solo resueltas"
     },
     "empty": {
-      "title": "No history yet",
-      "description": "No alerts have been recorded for this device.",
-      "descriptionFiltered": "No alerts have been recorded for this device matching this filter."
+      "title": "Aún no hay historial",
+      "description": "No se han registrado alertas para este dispositivo.",
+      "descriptionFiltered": "No se han registrado alertas para este dispositivo que coincidan con este filtro."
     }
   },
   "inspectionMode": {
@@ -559,7 +563,7 @@
     "description": "Mientras el modo inspección está activado, HiveHub sigue midiendo pero excluye las lecturas de los gráficos, análisis y alertas, para que sacar cuadros no se confunda con un enjambre.",
     "status": {
       "active": "Activo desde {{time}}",
-      "pending": "Pendiente de que lo recoja el hub",
+      "pending": "Pendiente de que el hub lo recoja",
       "off": "Desactivado"
     },
     "pendingHint": "Solicitado: el hub lo recoge en su próxima conexión.",
@@ -576,9 +580,9 @@
     "stopping": "Deteniendo…",
     "cancel": "Cancelar",
     "noteLabel": "Nota (opcional)",
-    "notePlaceholder": "p. ej. Añadido un alza melaria",
+    "notePlaceholder": "p. ej. He añadido un alza de miel",
     "viewerHint": "Solo los propietarios y administradores pueden iniciar o detener el modo inspección.",
-    "loadFailed": "No se pudo cargar el estado de la inspección.",
+    "loadFailed": "No se pudo cargar el estado del modo inspección.",
     "startDialog": {
       "title": "Iniciar modo inspección",
       "description": "Las lecturas de las colmenas seleccionadas se ocultan hasta que detengas el modo inspección o se agote el tiempo.",
@@ -629,7 +633,7 @@
     "prompt": {
       "message": "Esta colmena está supervisada por el HiveHub {{device}} ({{hive}}). Inicia el modo inspección para que abrir la colmena no genere falsas alertas.",
       "active": "El modo inspección está activado para {{hive}} en el HiveHub {{device}}.",
-      "pending": "Modo inspección solicitado para {{hive}} en el HiveHub {{device}}: el hub lo recoge en su próxima conexión.",
+      "pending": "Modo inspección solicitado para {{hive}} en el HiveHub {{device}}: el hub lo recibirá en su próxima conexión.",
       "activeOther": "El modo inspección está activado para otras colmenas en el HiveHub {{device}}, pero no para {{hive}}. Detenlo primero para iniciar uno para esta colmena."
     },
     "card": {
@@ -645,22 +649,22 @@
   },
   "traffic": {
     "title": "Contadores de abejas HiveTraffic",
-    "description": "Modo nocturno y bancos de emisores de cada contador HiveTraffic emparejado con este hub. Los emisores IR son, con diferencia, la mayor partida del consumo de un contador, así que estos ajustes deciden si puede funcionar con una alimentación autónoma.",
+    "description": "Modo nocturno y bancos de emisores para cada contador HiveTraffic emparejado con este hub. Los emisores IR son, con diferencia, lo que más consume en un contador, así que estos ajustes deciden si puede funcionar con una alimentación autónoma.",
     "readOnly": "Solo los propietarios y administradores del dispositivo pueden cambiar estos ajustes. Tu rol es «{{role}}».",
     "hiveFallback": "Colmena {{slot}}",
     "noChanges": "No hay cambios que guardar",
-    "saved": "Ajustes de los contadores de abejas guardados. Los contadores los recogen en la próxima conexión.",
-    "appliesToAll": "Se aplica a todos los contadores HiveTraffic emparejados con este dispositivo. El contador recibe el cambio en el próximo ciclo de envío del hub.",
+    "saved": "Ajustes de los contadores de abejas guardados. Los contadores los recibirán en la próxima conexión.",
+    "appliesToAll": "Se aplica a todos los contadores HiveTraffic emparejados con este dispositivo. Se avisa al contador en el próximo ciclo de envío del hub.",
     "status": {
-      "title": "Contadores ahora",
-      "none": "Ningún contador HiveTraffic aparece en la última lectura.",
+      "title": "Contadores ahora mismo",
+      "none": "Ningún contador HiveTraffic ha enviado datos en la última lectura.",
       "counting": "Contando",
       "nightIdle": "Reposo nocturno",
-      "nightIdleFor_one": "Reposo nocturno · quedan {{count}} min",
+      "nightIdleFor_one": "Reposo nocturno · queda {{count}} min",
       "nightIdleFor_other": "Reposo nocturno · quedan {{count}} min",
       "nightIdleFor_many": "Reposo nocturno · quedan {{count}} min",
       "banksRunning": "Bancos de emisores activos: {{banks}}",
-      "banksUnknown": "Bancos de emisores no notificados (firmware del contador anterior a 0.3.0)",
+      "banksUnknown": "Sin datos de los bancos de emisores (firmware del contador anterior a 0.3.0)",
       "applied": "Bancos aplicados",
       "pending": "Bancos pendientes de la próxima conexión"
     },
@@ -675,7 +679,7 @@
       "wrapsMidnight": "La franja pasa la medianoche: desde las {{start}} hasta las {{end}} de la mañana siguiente.",
       "timezone": "Zona horaria",
       "tzCustom": "Cadena TZ POSIX",
-      "timezoneHelp": "El reloj del hub funciona en UTC. Sin la zona horaria correcta, la franja se desplaza según tu diferencia con UTC y se desvía una hora con cada cambio de horario de verano.",
+      "timezoneHelp": "El reloj del hub funciona en UTC. Sin la zona horaria correcta, la franja queda desplazada según tu desfase respecto a UTC y se desvía una hora con cada cambio de hora.",
       "tzPresets": {
         "cet": "Europa central (Berlín, París, Madrid, Viena)",
         "uk": "Reino Unido / Irlanda",
@@ -687,8 +691,8 @@
         "utc": "UTC (sin hora local)",
         "custom": "Personalizada…"
       },
-      "maxTraffic": "Aplazar por encima de (pasos por ciclo)",
-      "maxTrafficHelp": "Aplaza el modo nocturno mientras se hayan contado más pasos que este número (entradas + salidas) en el último ciclo de envío, para no cortar a una colonia que sigue volando tarde en una noche de verano. 0 = solo según el reloj.",
+      "maxTraffic": "Aplazar si se superan (pasos por ciclo)",
+      "maxTrafficHelp": "Aplaza el modo nocturno mientras en el último ciclo de envío se hayan contado más pasos (entradas + salidas) de los indicados, para no dejar de contar una colonia que sigue volando hasta tarde en una tarde de verano. Con 0, solo se tiene en cuenta el reloj.",
       "save": "Guardar modo nocturno"
     },
     "banks": {
@@ -698,45 +702,45 @@
       "current_one": "{{count}} banco encendido · unos {{ma}} mA en la línea de 3,3 V del contador",
       "current_other": "{{count}} bancos encendidos · unos {{ma}} mA en la línea de 3,3 V del contador",
       "current_many": "{{count}} bancos encendidos · unos {{ma}} mA en la línea de 3,3 V del contador",
-      "help": "Un banco apagado no cuenta en absoluto sus canales, así que los totales bajan aproximadamente en proporción; no compares un contador reducido con su propio historial. Al menos un banco debe permanecer encendido; desempareja un contador que no deba contar nada.",
+      "help": "Un banco apagado no cuenta ninguno de sus canales, así que los totales bajan aproximadamente en proporción; no compares un contador con menos canales activos con su propio historial. Al menos un banco debe permanecer encendido; desempareja un contador que no deba contar nada.",
       "firmwareNote": "Requiere firmware del contador 0.3.0 o posterior. El ajuste se vuelve a enviar tras cada reinicio del contador.",
       "save": "Guardar bancos de emisores"
     },
     "errors": {
       "loadFailed": "No se pudo cargar la configuración del dispositivo.",
       "saveFailed": "No se pudieron guardar los ajustes de los contadores de abejas",
-      "invalidTime": "Introduce una hora de inicio y de fin válidas (HH:MM).",
+      "invalidTime": "Introduce horas de inicio y de fin válidas (HH:MM).",
       "invalidMaxTraffic": "El umbral de aplazamiento debe ser un número entero igual o mayor que 0.",
       "emptyWindow": "El inicio y el fin del modo nocturno son iguales: la franja nunca se aplicaría.",
-      "noBank": "Al menos un banco de emisores debe permanecer encendido; desempareja el contador en su lugar."
+      "noBank": "Al menos un banco de emisores debe permanecer encendido; en su lugar, desempareja el contador."
     }
   },
   "hubAccess": {
     "title": "Acceso al hub",
-    "description": "Accede al hub in situ sin abrir la caja y define cuánto puede durar una inspección.",
+    "description": "Accede al hub in situ sin abrir la carcasa y define cuánto puede durar una inspección.",
     "readOnly": "Solo los propietarios y administradores del dispositivo pueden cambiar estos ajustes. Tu rol es «{{role}}».",
     "noChanges": "No hay cambios que guardar",
     "cancel": "Cancelar",
     "ap": {
       "title": "Punto de acceso de configuración",
-      "description": "Abre la red Wi-Fi HiveHub-Setup del hub, igual que una pulsación corta del botón de configuración: cambiar la Wi-Fi, emparejar sensores o descargar los datos de la tarjeta SD.",
+      "description": "Abre la red Wi-Fi HiveHub-Setup del hub, igual que una pulsación corta del botón de configuración: cambiar la red Wi-Fi, emparejar sensores o descargar los datos de la tarjeta SD.",
       "lastCheckIn": "Última conexión: {{time}}",
       "open": "Abrir punto de acceso de configuración",
       "confirmTitle": "¿Abrir el punto de acceso de configuración?",
-      "confirmTiming_one": "La solicitud queda en cola. El hub duerme entre ciclos, así que el punto de acceso se abre tras su próxima conexión, como máximo dentro de {{count}} minuto.",
-      "confirmTiming_other": "La solicitud queda en cola. El hub duerme entre ciclos, así que el punto de acceso se abre tras su próxima conexión, como máximo dentro de {{count}} minutos.",
+      "confirmTiming_one": "La solicitud queda en cola. El hub duerme entre ciclos, así que el punto de acceso se abre tras su próxima conexión, en {{count}} minuto como máximo.",
+      "confirmTiming_other": "La solicitud queda en cola. El hub duerme entre ciclos, así que el punto de acceso se abre tras su próxima conexión, en {{count}} minutos como máximo.",
       "confirmTiming_many": "La solicitud queda en cola. El hub duerme entre ciclos, así que el punto de acceso se abre tras su próxima conexión, como máximo dentro de {{count}} minutos.",
-      "confirmTimingUnknown": "La solicitud queda en cola. El hub duerme entre ciclos, así que el punto de acceso se abre tras su próxima conexión, como máximo dentro de un intervalo de envío.",
+      "confirmTimingUnknown": "La solicitud queda en cola. El hub duerme entre ciclos, así que el punto de acceso se abre tras su próxima conexión, en un intervalo de envío como máximo.",
       "confirmOffline": "Mientras el punto de acceso está abierto, el hub está desconectado de la Wi-Fi y no envía lecturas.",
       "confirmTimeout": "Se cierra solo al agotarse el tiempo del portal de configuración si nadie se conecta, así que actívalo solo cuando haya alguien junto a la colmena.",
-      "confirm": "Poner punto de acceso en cola",
+      "confirm": "Poner el punto de acceso en cola",
       "queueing": "Poniendo en cola…",
       "queued": "Punto de acceso en cola. Se abre tras la próxima conexión del hub.",
       "failed": "No se pudo poner en cola el punto de acceso"
     },
     "inspection": {
       "title": "Tiempo máximo de inspección",
-      "description": "Una red de seguridad: una inspección termina sola tras estos minutos, para que una pulsación olvidada del botón no oculte indefinidamente los datos de una colmena. Por defecto 60.",
+      "description": "Una red de seguridad: una inspección termina sola después de este número de minutos, para que una pulsación olvidada del botón no deje en blanco los datos de una colmena indefinidamente. Por defecto 60.",
       "label": "Tiempo máximo (minutos, 1–1440)",
       "save": "Guardar tiempo máximo",
       "saved": "Tiempo máximo de inspección guardado",
@@ -754,7 +758,7 @@
       "description": "Descarga las lecturas almacenadas como copia de seguridad NDJSON.",
       "from": "Desde (opcional)",
       "to": "Hasta (opcional)",
-      "rangeHelp": "Deja ambos vacíos para exportarlo todo. Las fechas abarcan días completos en tu hora local.",
+      "rangeHelp": "Deja los dos campos vacíos para exportarlo todo. Las fechas abarcan días completos según tu hora local.",
       "hives": "Colmenas (opcional)",
       "allHives": "Se incluyen todas las colmenas.",
       "someHives_one": "Solo se incluye {{count}} colmena seleccionada. El recuento de abajo abarca todas las lecturas del periodo.",
@@ -767,25 +771,25 @@
       "count_many": "{{count}} lecturas",
       "span": "Del {{first}} al {{last}}",
       "download": "Descargar",
-      "formatHelp": "Una lectura JSON por línea. El archivo se puede volver a importar con la importación de tarjeta SD.",
+      "formatHelp": "Una lectura JSON por línea. El archivo se puede volver a importar mediante la función de importación de datos de la tarjeta SD.",
       "noPermission": "Solo los propietarios y administradores del dispositivo pueden exportar datos. Tu rol es «{{role}}»."
     },
     "delete": {
       "title": "Eliminar lecturas de un periodo",
-      "description": "Elimina lecturas espurias, por ejemplo los picos de peso que un hub registra al arrancar antes de que sus básculas estén calibradas y que, de lo contrario, distorsionan los gráficos y los análisis.",
+      "description": "Elimina lecturas espurias, por ejemplo, los picos de peso que un hub registra al arrancar antes de que sus básculas estén calibradas y que, de lo contrario, distorsionan los gráficos y los análisis.",
       "warningTitle": "No se puede deshacer",
-      "warning": "Las lecturas eliminadas se pierden para siempre. Exporta antes el periodo si puedes necesitarlo.",
+      "warning": "Las lecturas eliminadas se pierden para siempre. Exporta antes el periodo por si pudieras necesitarlo.",
       "start": "Inicio",
       "end": "Fin",
-      "claimCode": "Código de reclamación",
-      "claimCodeHelp": "El código de reclamación del hub, como segunda confirmación.",
+      "claimCode": "Código de vinculación",
+      "claimCodeHelp": "El código de vinculación del hub, como segunda confirmación.",
       "review": "Revisar eliminación",
       "confirmTitle": "¿Eliminar estas lecturas?",
       "confirmRange": "Del {{start}} al {{end}}.",
       "confirmCount_one": "Se eliminará permanentemente {{count}} lectura.",
       "confirmCount_other": "Se eliminarán permanentemente {{count}} lecturas.",
       "confirmCount_many": "Se eliminarán permanentemente {{count}} lecturas.",
-      "confirmIrreversible": "No se puede deshacer.",
+      "confirmIrreversible": "Esta acción no se puede deshacer.",
       "countFailed": "No se pudieron contar las lecturas de este periodo.",
       "confirm_one": "Eliminar {{count}} lectura",
       "confirm_other": "Eliminar {{count}} lecturas",
@@ -796,16 +800,16 @@
       "success_many": "{{count}} lecturas eliminadas.",
       "noPermission": "Solo el propietario del dispositivo puede eliminar lecturas. Tu rol es «{{role}}».",
       "errors": {
-        "missingRange": "Elige un inicio y un fin.",
+        "missingRange": "Elige el inicio y el fin.",
         "invalidRange": "El fin debe ser igual o posterior al inicio.",
-        "missingClaimCode": "Introduce el código de reclamación del hub."
+        "missingClaimCode": "Introduce el código de vinculación del hub."
       }
     }
   },
   "alertSettings": {
     "title": "Alertas de HiveHub por correo",
     "description": "Recibe un correo cuando HiveHub detecte algo en tus colmenas: enjambrazón, pillaje, una colonia huérfana y más.",
-    "enable": "Enviarme correos sobre alertas de HiveHub",
+    "enable": "Avisarme por correo de las alertas de HiveHub",
     "minSeverity": "Gravedad mínima",
     "minSeverityHelp": "Las alertas por debajo de este nivel nunca se envían por correo.",
     "severity": {
@@ -815,9 +819,9 @@
     },
     "help": {
       "schedule": "HivePal comprueba si hay alertas nuevas cada 15 minutos.",
-      "once": "Cada alerta se envía una vez cuando aparece y de nuevo solo si empeora.",
+      "once": "Cada alerta se envía por correo una vez cuando aparece y de nuevo solo si empeora.",
       "scope": "Abarca todos los dispositivos HiveHub a los que tienes acceso.",
-      "email": "Requiere que el correo esté configurado en el servidor de HivePal."
+      "email": "Requiere que el envío de correos esté configurado en el servidor de HivePal."
     },
     "saved": "Ajustes de alertas guardados",
     "saveFailed": "No se pudieron guardar los ajustes de alertas",
@@ -825,13 +829,13 @@
   },
   "health": {
     "title": "Estado de los sensores",
-    "description": "Estado de cada sensor según lo notifica {{name}}.",
+    "description": "Estado de cada sensor según informa {{name}}.",
     "descriptionAt": "Estado de los sensores de la última conexión · {{ago}}.",
     "noData": "Aún no se ha notificado el estado de los sensores; aparece en cuanto el dispositivo envía su primera lectura.",
     "hubHeading": "Hub",
     "hiveIndex": "Colmena {{n}}",
-    "noHiveSensors": "No se han notificado sensores para esta colmena.",
-    "faultNote": "El hub notifica sus propios subsistemas como correcto/fallo; no envía ningún código de error para ellos, así que cada fallo de arriba indica qué ha fallado. El contador de piquera sí notifica un código de estado, que se muestra con el fallo siempre que se haya leído.",
+    "noHiveSensors": "No hay sensores notificados para esta colmena.",
+    "faultNote": "El hub notifica sus propios subsistemas como «OK» o «fallo»: no envía ningún código de error para ellos, así que cada fallo anterior indica qué ha fallado. El contador de piquera sí notifica un código de estado, que se muestra junto al fallo siempre que se haya leído uno.",
     "summary": {
       "noData": "Sin datos de sensores",
       "allOk": "Todo OK",
@@ -842,12 +846,12 @@
     "state": {
       "ok": "OK",
       "fault": "Fallo",
-      "notFitted": "No instalado",
+      "notFitted": "Sin instalar",
       "notHeard": "Sin señal"
     },
     "hub": {
-      "sht_ok": "Temp./humedad ambiente (SHT40)",
-      "rtc_ok": "Reloj de tiempo real",
+      "sht_ok": "Temperatura/humedad ambiente (SHT40)",
+      "rtc_ok": "Reloj en tiempo real",
       "sd_ok": "Tarjeta SD",
       "mic_ok": "Micrófono",
       "mic_left_ok": "Micrófono · izquierdo",
@@ -857,13 +861,13 @@
     },
     "hubReason": {
       "sht_ok": "El sensor ambiental no devolvió una lectura válida en este ciclo, así que esta conexión no incluye temperatura ni humedad ambiente. Suele deberse a un fallo del bus I²C o del cableado; un sensor que nunca se detectó al arrancar se muestra igual.",
-      "rtc_ok": "El reloj de tiempo real no respondió en el bus I²C. Las marcas de tiempo recurren a la hora de red, así que una lectura tomada sin conexión puede tener una fecha incorrecta.",
-      "sd_ok": "La tarjeta SD no se montó en este ciclo: falta, no se puede leer o hay un fallo de SPI/cableado. Mientras persista, las lecturas no se almacenan en la tarjeta.",
+      "rtc_ok": "El reloj en tiempo real no respondió en el bus I²C. Las marcas de tiempo usan entonces la hora de la red, así que una lectura tomada sin conexión puede tener una fecha incorrecta.",
+      "sd_ok": "La tarjeta SD no estaba montada en este ciclo: falta, no se puede leer o hay un fallo de SPI/cableado. Mientras persista, las lecturas no se almacenan temporalmente en la tarjeta.",
       "mic_ok": "La captura del micrófono no devolvió muestras utilizables, así que esta conexión no incluye bandas acústicas.",
       "mic_left_ok": "El micrófono izquierdo no devolvió muestras utilizables.",
       "mic_right_ok": "El micrófono derecho no devolvió muestras utilizables.",
       "battery_monitor_ok": "El medidor de batería no respondió en el bus I²C: faltan la tensión y el estado de carga de la batería en esta conexión.",
-      "solar_monitor_ok": "El monitor solar no respondió en el bus I²C: faltan la tensión, la corriente y la potencia solar en esta conexión."
+      "solar_monitor_ok": "El monitor solar no respondió en el bus I²C: faltan la tensión, la corriente y la potencia solares en esta conexión."
     },
     "sensor": {
       "scale": "Báscula",
@@ -872,24 +876,24 @@
       "hiveheart": "HiveHeart"
     },
     "reason": {
-      "scale": "Hay una báscula configurada para esta colmena, pero no produjo ninguna lectura utilizable en este ciclo, así que esta conexión no incluye peso para ella.",
+      "scale": "Hay una báscula configurada para esta colmena, pero no produjo ninguna lectura utilizable en este ciclo, así que esta conexión no incluye su peso.",
       "inHive": "No se recibió ningún anuncio del {{kind}} emparejado durante el escaneo BLE de este ciclo: fuera de alcance, batería agotada o apagado.",
       "inHiveKindFallback": "sensor interior",
       "node": "Nodo {{node}}.",
       "lastHeard": "Última señal {{ago}}.",
       "notHeardInRange": "Sin señal en el periodo cargado.",
-      "counter": "El contador de piquera no respondió a su lectura GATT en este ciclo: fuera de alcance, apagado u ocupado cuando HiveHub lo llamó.",
+      "counter": "El contador de piquera no respondió a la lectura por GATT en este ciclo: fuera de alcance, apagado u ocupado cuando HiveHub lo llamó.",
       "counterNode": "Contador {{node}}.",
       "lastAnswered": "Última respuesta {{ago}}.",
       "notAnsweredInRange": "No ha respondido en el periodo cargado.",
-      "statusThen": "Estado entonces: {{status}}.",
+      "statusThen": "Estado en ese momento: {{status}}.",
       "expandersThen_one": "{{count}} de 3 expansores de puertos respondía entonces.",
       "expandersThen_other": "{{count}} de 3 expansores de puertos respondían entonces.",
       "expandersThen_many": "{{count}} de 3 expansores de puertos respondían entonces.",
       "hiveheart": "No se recibió señal del HiveHeart en este ciclo: fuera de alcance, batería agotada o apagado."
     },
     "counter": {
-      "nightIdle": "reposo del modo nocturno",
+      "nightIdle": "reposo en modo nocturno",
       "nightIdleBadge": "Reposo nocturno",
       "otherBits": "bits específicos del contador {{hex}}",
       "noFlags": "ningún indicador activado",
@@ -913,12 +917,12 @@
   },
   "hubStatus": {
     "title": "Estado del hub",
-    "description": "Enlace, reloj y alimentación del propio HiveHub.",
+    "description": "Enlace ascendente, reloj y alimentación del propio HiveHub.",
     "noData": "Aún no se ha recibido ninguna lectura de este hub.",
     "staleWarning": "Sin lecturas desde hace {{ago}}: el hub se ha saltado varias conexiones.",
     "badge": {
-      "live": "En directo",
-      "stale": "Desactualizado",
+      "live": "Actualizado",
+      "stale": "Sin actualizar",
       "inspection": "Inspección en curso",
       "calibration": "Modo calibración"
     },
@@ -929,8 +933,8 @@
     },
     "row": {
       "signal": "Señal",
-      "transport": "Transporte",
-      "timeSource": "Fuente de hora",
+      "transport": "Tipo de conexión",
+      "timeSource": "Fuente de la hora",
       "lastSeen": "Última conexión",
       "lastReading": "Última lectura",
       "firmware": "Firmware",
@@ -941,7 +945,7 @@
       "solarPower": "Potencia solar",
       "solarCurrent": "Corriente solar",
       "solarBus": "Tensión del panel (bus)",
-      "solarLoad": "Tensión de carga"
+      "solarLoad": "Tensión de la carga"
     },
     "signalQuality": {
       "excellent": "Excelente",
@@ -954,23 +958,23 @@
       "cellular": "Móvil"
     },
     "rtc": {
-      "ok": "RTC OK",
+      "ok": "RTC correcto",
       "fault": "Fallo del RTC"
     },
     "batteryAlertActive": "Batería baja"
   },
   "hiveCards": {
-    "empty": "Este dispositivo aún no ha notificado ninguna colmena.",
+    "empty": "Este dispositivo aún no ha enviado datos de ninguna colmena.",
     "hiveIndex": "Colmena {{n}}",
     "weight": "Peso",
     "temperature": "Temperatura",
     "humidity": "Humedad",
     "delta24h": "24 h {{value}} kg",
-    "lastReported": "Última notificación {{ago}}",
+    "lastReported": "Último envío {{ago}}",
     "inspection": "Inspección",
     "insightsLoading": "Cargando análisis",
     "insightsUnavailable": "Análisis no disponibles",
-    "noSensors": "No se han notificado sensores",
+    "noSensors": "Ningún sensor ha enviado datos",
     "traffic": "Entradas {{in}} · Salidas {{out}}",
     "trafficTitle": "Abejas que entraron/salieron en el último intervalo",
     "alerts_one": "{{count}} alerta activa",
@@ -989,7 +993,7 @@
   },
   "audio": {
     "title": "Audio de la colmena",
-    "description": "Pide al nodo HiveInside de una colmena que grabe y escúchalo aquí. El hub recoge la solicitud en su próximo despertar, así que la grabación aparece dentro de un intervalo de envío y no de inmediato.",
+    "description": "Pide al nodo HiveInside de una colmena que grabe y escucha la grabación aquí. El hub recoge la solicitud en su próximo despertar, así que la grabación aparece antes de que pase un intervalo de envío, no de inmediato.",
     "noNodes": "No hay ningún nodo HiveInside emparejado con este hub. Solo HiveInside tiene micrófono: una baliza HolyIot o RuuviTag no puede grabar.",
     "hive": "Colmena",
     "hiveFallback": "Colmena {{slot}}",
@@ -1002,17 +1006,17 @@
     "record": "Grabar",
     "nextWake": "Llega al hub en su próximo despertar.",
     "viewerNote": "Un propietario o administrador puede solicitar una grabación.",
-    "lengthHint": "Más corto suele ser mejor: 10–20 segundos bastan para oír lo que señaló un análisis, y cuesta menos batería y menos tiempo con la colmena sin señal; un nodo conectado ni emite anuncios ni toma muestras.",
+    "lengthHint": "Más corto suele ser mejor: 10–20 segundos bastan para oír lo que señaló un análisis, consume menos batería y deja la colmena menos tiempo sin señal; un nodo conectado ni emite anuncios ni toma muestras.",
     "requestSuccess": "Grabación solicitada. Llega al hub en su próximo despertar.",
     "requestError": "No se pudo poner en cola la solicitud: {{message}}",
     "listTitle": "Grabaciones",
     "onlySelectedHive": "Solo {{name}}",
-    "loadError": "No se pudieron listar las grabaciones: {{message}}",
+    "loadError": "No se pudieron cargar las grabaciones: {{message}}",
     "empty": "Aún no hay grabaciones. Pide a una colmena que grabe y aparecerá aquí. Una sesión son 10–60 segundos de audio a 16 kHz descargados del nodo por BLE.",
     "requestedLength_one": "{{count}} s solicitado",
     "requestedLength_other": "{{count}} s solicitados",
     "requestedLength_many": "{{count}} s solicitados",
-    "requestedBy": "Solicitado por {{name}}",
+    "requestedBy": "Solicitada por {{name}}",
     "status": {
       "requested": "Esperando al hub",
       "streaming": "Grabando…",
@@ -1040,7 +1044,7 @@
     },
     "quality": {
       "length": "Duración",
-      "dropped": "Perdidas",
+      "dropped": "Perdidos",
       "gaps": "Huecos",
       "hubBuffer": "Búfer del hub",
       "clipping": "Saturación",
@@ -1048,11 +1052,11 @@
       "cause": {
         "dropped": "el nodo no pudo enviar el audio con suficiente rapidez",
         "gaps": "se perdieron paquetes en la transmisión inalámbrica",
-        "hubBuffer": "la subida del hub se quedó atrás respecto a su búfer"
+        "hubBuffer": "la subida del hub no dio abasto con su búfer"
       },
-      "gapNote": "El audio a ambos lados de un hueco es real, pero la unión no. Causa: {{causes}}.",
+      "gapNote": "El audio a ambos lados de un hueco es auténtico, pero la unión no lo es. Causa: {{causes}}.",
       "clippingNote": "Baja la ganancia para obtener una grabación más limpia.",
-      "unknownNote": "El hub nunca informó sobre esta sesión, así que nada comprobó si el audio está completo. Lo que hay se puede reproducir."
+      "unknownNote": "El hub no llegó a informar de esta sesión, así que no se comprobó si el audio está completo. Lo que hay se reproduce."
     }
   },
   "dashboard": {
@@ -1070,20 +1074,20 @@
     },
     "header": {
       "title": "Mi panel",
-      "description": "Widgets configurables. Las colmenas seleccionadas arriba controlan los gráficos por colmena.",
-      "editDescription": "Modo edición: arrastra el asa para mover los widgets y la esquina para cambiar su tamaño en una cuadrícula de 4 columnas.",
+      "description": "Widgets configurables por el usuario. Las colmenas seleccionadas arriba controlan los gráficos por colmena.",
+      "editDescription": "Modo de edición: arrastra el asa para mover los widgets y la esquina para cambiar su tamaño en una cuadrícula de 4 columnas.",
       "edit": "Editar panel",
       "done": "Listo",
       "addWidget": "Añadir widget",
       "reset": "Restablecer",
-      "editBanner": "El modo edición del panel está activo. Usa el asa de la cabecera de cada widget para moverlo y arrastra la esquina inferior derecha para cambiar el ancho o el alto. Los cambios de diseño se guardan automáticamente para este dispositivo HiveHub.",
+      "editBanner": "El modo de edición del panel está activo. Usa el asa de la cabecera de cada widget para moverlo y arrastra la esquina inferior derecha para cambiar el ancho o el alto. Los cambios de diseño se guardan automáticamente para este dispositivo HiveHub.",
       "dropEnd": "Suelta aquí para mover un widget al final del panel.",
       "noWidgets": "Aún no hay widgets. Añade una plantilla para crear tu panel.",
       "restoreDefaults": "Restaurar valores predeterminados"
     },
     "overview": {
       "title": "Resumen de colmenas",
-      "description": "Estado compacto de las colmenas asignadas. Selecciona mosaicos para controlar los widgets del panel de abajo.",
+      "description": "Estado resumido de las colmenas asignadas. Selecciona mosaicos para controlar los widgets siguientes del panel.",
       "lastData": "Últimos datos",
       "hivesOnline": "Colmenas en línea",
       "hubFirmware": "FW HiveHub",
@@ -1099,7 +1103,7 @@
       "weight": "Peso",
       "temperature": "Temp.",
       "humidity": "HR",
-      "empty": "Asigna las posiciones de HiveHub a colmenas de HivePal en el panel de configuración del dispositivo para ver aquí los mosaicos de resumen."
+      "empty": "Asigna las posiciones de HiveHub a colmenas de HivePal en el panel de configuración del dispositivo para ver aquí los mosaicos del resumen."
     },
     "sensors": {
       "scale": "báscula",
@@ -1112,29 +1116,29 @@
       "move": "Mover {{title}}",
       "moveHint": "Arrastra para mover este widget",
       "remove": "Quitar {{title}}",
-      "resize": "Cambiar tamaño de {{title}}",
+      "resize": "Cambiar el tamaño de {{title}}",
       "resizeHint": "Arrastra para cambiar el tamaño de este widget"
     },
     "addWidget": {
       "title": "Añadir widget",
-      "description": "Empieza con una plantilla. El widget usará las colmenas seleccionadas en la cuadrícula de resumen cuando corresponda.",
+      "description": "Parte de una plantilla. El widget usará las colmenas seleccionadas en la cuadrícula de resumen cuando corresponda.",
       "defaultSize": "Tamaño predeterminado {{w}} x {{h}}"
     },
     "widgets": {
       "weightComparison": {
         "title": "Comparación de peso",
-        "description": "Compara las colmenas seleccionadas en el periodo actual."
+        "description": "Compara las colmenas seleccionadas en el intervalo de fechas actual."
       },
       "dailyMaxWeight": {
         "title": "Peso máximo diario",
-        "description": "Peso compensado más alto por día de las colmenas seleccionadas."
+        "description": "Peso compensado más alto por día para las colmenas seleccionadas."
       },
       "climate": {
         "title": "Clima de la colmena",
         "description": "Temperatura y humedad de las colmenas seleccionadas."
       },
       "power": {
-        "title": "Estado de la alimentación",
+        "title": "Estado de la energía",
         "description": "Carga de la batería, tensión de la batería y aporte solar."
       },
       "beeTraffic": {
@@ -1143,7 +1147,7 @@
       },
       "soundRms": {
         "title": "Sonido / bandas acústicas",
-        "description": "RMS acústico por colmena y bandas FFT/HiveHeart cuando están disponibles."
+        "description": "RMS acústico por colmena y bandas FFT/HiveHeart cuando estén disponibles."
       },
       "hiveHeartSpectrum": {
         "title": "Espectro HiveHeart",
@@ -1155,19 +1159,19 @@
       },
       "configurableDiagram": {
         "title": "Diagrama configurable",
-        "description": "Elige las métricas de colmena, sonido, tráfico, clima y dispositivo que quieres representar."
+        "description": "Elige las métricas de colmena, sonido, tráfico, clima y dispositivo que quieres mostrar en el gráfico."
       },
       "temperatureHeatmap": {
         "title": "Mapa de calor de temperatura",
         "description": "Resumen compacto de la temperatura de todas las colmenas."
       },
       "insights": {
-        "title": "Feed de análisis",
-        "description": "Alertas activas y fragmentos de evidencias."
+        "title": "Alertas y análisis",
+        "description": "Alertas activas y los datos que las respaldan."
       },
       "dataQuality": {
         "title": "Calidad de los datos",
-        "description": "Disponibilidad de sensores y lecturas que faltan."
+        "description": "Disponibilidad de sensores y lecturas faltantes."
       }
     },
     "metricGroups": {
@@ -1236,10 +1240,11 @@
     "axisScale": {
       "auto": "auto",
       "setBound": "Establecer {{bound}} de {{axis}}",
-      "clearHint": "Déjalo vacío y pulsa Intro para usar auto",
-      "tickTitle": "Haz clic para establecer {{bound}}; vacíalo para auto",
+      "clearHint": "Déjalo vacío y pulsa Intro para volver al modo automático",
+      "tickTitle": "Haz clic para establecer {{bound}}; bórralo para volver al modo automático",
       "reset": "restablecer",
-      "help": "Haz clic en la etiqueta más baja o más alta del eje Y para editarla. Vacía el valor para usar auto."
+      "help": "Haz clic en la etiqueta más baja o más alta del eje Y para editarla. Borra el valor para volver al modo automático.",
+      "bounds": "y_min {{min}} · y_max {{max}}"
     },
     "chart": {
       "downloadCsv": "Descargar CSV"
@@ -1252,8 +1257,8 @@
     "empty": {
       "noData": "No hay datos para las colmenas y el periodo seleccionados.",
       "climate": "No hay datos climáticos para el periodo seleccionado.",
-      "power": "No hay datos de alimentación para el periodo seleccionado.",
-      "beeTraffic": "No hay datos de contador de abejas para las colmenas seleccionadas.",
+      "power": "No hay datos de energía para el periodo seleccionado.",
+      "beeTraffic": "No hay datos del contador de abejas para las colmenas seleccionadas.",
       "sound": "No hay datos acústicos por colmena para las colmenas seleccionadas.",
       "vibration": "No hay datos de vibración ni de bandas del acelerómetro para las colmenas seleccionadas.",
       "configurable": "Selecciona al menos una métrica con datos para las colmenas y el periodo seleccionados.",
@@ -1264,7 +1269,7 @@
     "soundFootnote": "Muestra primero las lecturas acústicas por colmena. Los datos antiguos de los micrófonos izquierdo/derecho se asignan a los nombres de colmena configurados para las posiciones 1 y 2 cuando no hay un bloque acústico por colmena.",
     "heatmap": {
       "low": "baja <33 °C",
-      "optimal": "cría óptima 33–36 °C",
+      "optimal": "óptima para la cría 33–36 °C",
       "high": "alta >36 °C"
     },
     "insights": {
@@ -1285,8 +1290,9 @@
     "hiveHeart": {
       "level": "nivel",
       "dominant": "frecuencia dominante {{hz}} Hz",
-      "noDominant": "no se ha notificado frecuencia dominante",
-      "footnote": "Niveles relativos 0–15 (no dBFS) de la última lectura del periodo. Las líneas discontinuas marcan la frecuencia dominante que notifica HiveHeart; los encabezados Subgraves/Zumbido/Canto de reinas/Estrés son aproximados y abarcan varios rangos."
-    }
+      "noDominant": "no se indica ninguna frecuencia dominante",
+      "footnote": "Niveles relativos 0–15 (no dBFS) de la última lectura del periodo. Las líneas discontinuas marcan la frecuencia dominante que indica HiveHeart; los encabezados Subgraves/Zumbido/Canto de reinas/Estrés son aproximados y abarcan varios rangos."
+    },
+    "widgetSize": "{{w}} x {{h}}"
   }
 }
