@@ -18,7 +18,7 @@
     "marking": "Marcaje",
     "source": "Origen",
     "status": "Estado",
-    "installationDate": "Fecha de instalación",
+    "installationDate": "Fecha de introducción",
     "replacedDate": "Fecha de sustitución (opcional)",
     "installedOn": "Introducida el {{date}}",
     "via": "vía {{source}}",
