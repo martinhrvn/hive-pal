@@ -119,6 +119,10 @@ describe('Colony combine (e2e)', () => {
   it('combines two hives: archives the absorbed one, stacks boxes, retires the other queen and writes a COMBINE pair', async () => {
     const a = await makeHive('Survivor A', { boxCount: 2 });
     const b = await makeHive('Absorbed A', { boxCount: 1 });
+    await prisma.hive.update({
+      where: { id: b.hive.id },
+      data: { positionRow: 1, positionCol: 2 },
+    });
 
     const res = await combine(a.hive.id, {
       absorbedHiveId: b.hive.id,
@@ -133,7 +137,11 @@ describe('Colony combine (e2e)', () => {
     const absorbed = await prisma.hive.findUniqueOrThrow({
       where: { id: b.hive.id },
     });
-    expect(absorbed.status).toBe('ARCHIVED');
+    expect(absorbed).toMatchObject({
+      status: 'ARCHIVED',
+      positionRow: null,
+      positionCol: null,
+    });
 
     // The absorbed box sits on top of the survivor's two boxes.
     const movedBox = await prisma.box.findUniqueOrThrow({

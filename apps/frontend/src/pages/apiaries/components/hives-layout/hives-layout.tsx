@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/dashboard/empty-state';
 import { useHivesWithBoxes, useUpdateHive } from '@/api/hooks';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
+import { cellKey, groupHivesByCell } from '@/lib/hive-cells';
 import { cn } from '@/lib/utils';
 import { HiveCard } from './hive-card';
 
@@ -125,23 +126,19 @@ export const HivesLayout = ({
   const { mutate: updateHive } = useUpdateHive();
   const [draggedHiveId, setDraggedHiveId] = useState<string | null>(null);
 
-  // Organize hives by position. Only ARCHIVED hives are hidden: every other
-  // status, dead hives included, can stand on the grid.
   const { hivesGrid, unpositionedHives, rows, cols, isEmpty } = useMemo(() => {
-    const grid: Record<string, HiveWithBoxesResponse> = {};
-    const unpositioned: HiveWithBoxesResponse[] = [];
+    const { cells, unpositioned } = groupHivesByCell(rawHives ?? []);
+    const grid = new Map<string, HiveWithBoxesResponse>();
     let maxRow = 0;
     let maxCol = 0;
 
-    for (const hive of rawHives ?? []) {
-      if (hive.status === 'ARCHIVED') continue;
-      if (hive.positionRow != null && hive.positionCol != null) {
-        grid[`${hive.positionRow}-${hive.positionCol}`] = hive;
-        maxRow = Math.max(maxRow, hive.positionRow);
-        maxCol = Math.max(maxCol, hive.positionCol);
-      } else {
-        unpositioned.push(hive);
-      }
+    // A cell shows one hive. Any others placed there wait with the unpositioned
+    // hives, where they can be seen and dragged to a free cell.
+    for (const [key, [hive, ...others]] of cells) {
+      grid.set(key, hive);
+      unpositioned.push(...others);
+      maxRow = Math.max(maxRow, hive.positionRow ?? 0);
+      maxCol = Math.max(maxCol, hive.positionCol ?? 0);
     }
 
     // Start with 5x5 and keep one free row and column past the outermost
@@ -151,7 +148,7 @@ export const HivesLayout = ({
       unpositionedHives: unpositioned,
       rows: Math.max(INITIAL_ROWS, maxRow + 2),
       cols: Math.max(INITIAL_COLS, maxCol + 2),
-      isEmpty: unpositioned.length === 0 && Object.keys(grid).length === 0,
+      isEmpty: unpositioned.length === 0 && grid.size === 0,
     };
   }, [rawHives]);
 
@@ -218,7 +215,7 @@ export const HivesLayout = ({
         <div className="grid w-fit gap-2" style={gridStyle(cols)}>
           {Array.from({ length: rows }, (_, row) =>
             Array.from({ length: cols }, (_, col) => {
-              const hive = hivesGrid[`${row}-${col}`];
+              const hive = hivesGrid.get(cellKey(row, col));
               if (!hive) {
                 return (
                   <EmptyCell

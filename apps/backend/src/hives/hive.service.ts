@@ -20,6 +20,7 @@ import {
 import { CustomLoggerService } from '../logger/logger.service';
 import { Box as PrismaBox } from '@/prisma/client';
 import { HiveCreatedEvent, HiveUpdatedEvent } from '../events/hive.events';
+import { OFF_LAYOUT, hiveStatusData } from './layout-position';
 import {
   diffBoxLayouts,
   hasLayoutChanges,
@@ -577,8 +578,10 @@ export class HiveService {
     }
 
     // Moving the hive to another apiary requires write access to the target.
-    if (updateHiveDto.apiaryId && updateHiveDto.apiaryId !== currentApiaryId) {
-      await this.assertApiaryWritable(updateHiveDto.apiaryId, filter);
+    const targetApiaryId = updateHiveDto.apiaryId ?? currentApiaryId;
+    const changesApiary = targetApiaryId !== currentApiaryId;
+    if (changesApiary) {
+      await this.assertApiaryWritable(targetApiaryId, filter);
     }
 
     // Extract boxes and featurePhotoId from updateHiveDto to handle separately
@@ -586,13 +589,17 @@ export class HiveService {
       boxes: _,
       featurePhotoId,
       installationDate,
+      status,
       ...hiveUpdateData
     } = updateHiveDto;
 
     const updatedHive = await this.prisma.hive.update({
       where: { id },
       data: {
+        // The old cell means nothing in another apiary's layout.
+        ...(changesApiary && OFF_LAYOUT),
         ...hiveUpdateData,
+        ...(status && hiveStatusData(status)),
         // A partial update (a layout move, a settings save) leaves the date alone.
         ...(installationDate !== undefined && {
           installationDate: new Date(installationDate),
@@ -688,7 +695,7 @@ export class HiveService {
     await this.assertHiveWritable(id, filter);
 
     const deletedHive = await this.prisma.hive.update({
-      data: { status: 'ARCHIVED' },
+      data: hiveStatusData(HiveStatus.ARCHIVED),
       where: { id },
     });
     this.logger.log(`Hive with ID: ${id} removed successfully`);

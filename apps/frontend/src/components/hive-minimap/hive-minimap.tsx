@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { HiveWithBoxesResponse } from 'shared-schemas';
+import { cellKey, groupHivesByCell } from '@/lib/hive-cells';
 import { cn } from '@/lib/utils';
 import { useHivesWithBoxes } from '@/api/hooks';
 import { Snowflake } from 'lucide-react';
@@ -75,40 +76,30 @@ export const HiveMinimap = ({
     includeInactive: true,
   });
 
-  // Index positioned (non-archived) hives by grid cell.
-  const { hivesGrid, minRow, minCol, maxRow, maxCol, hasHives } =
-    useMemo(() => {
-      const grid: Record<string, HiveWithBoxesResponse> = {};
-      let minRowNum = Infinity;
-      let minColNum = Infinity;
-      let maxRowNum = -1;
-      let maxColNum = -1;
+  const { cells, minRow, minCol, maxRow, maxCol, hasHives } = useMemo(() => {
+    const hivesByCell = groupHivesByCell(rawHives ?? []).cells;
+    let minRowNum = Infinity;
+    let minColNum = Infinity;
+    let maxRowNum = -1;
+    let maxColNum = -1;
 
-      for (const hive of rawHives ?? []) {
-        if (
-          hive.status === 'ARCHIVED' ||
-          hive.positionRow == null ||
-          hive.positionCol == null
-        ) {
-          continue;
-        }
-        grid[`${hive.positionRow}-${hive.positionCol}`] = hive;
-        minRowNum = Math.min(minRowNum, hive.positionRow);
-        minColNum = Math.min(minColNum, hive.positionCol);
-        maxRowNum = Math.max(maxRowNum, hive.positionRow);
-        maxColNum = Math.max(maxColNum, hive.positionCol);
-      }
+    for (const [{ positionRow = 0, positionCol = 0 }] of hivesByCell.values()) {
+      minRowNum = Math.min(minRowNum, positionRow);
+      minColNum = Math.min(minColNum, positionCol);
+      maxRowNum = Math.max(maxRowNum, positionRow);
+      maxColNum = Math.max(maxColNum, positionCol);
+    }
 
-      const hasPositionedHives = maxRowNum >= 0;
-      return {
-        hivesGrid: grid,
-        minRow: hasPositionedHives ? minRowNum : 0,
-        minCol: hasPositionedHives ? minColNum : 0,
-        maxRow: hasPositionedHives ? maxRowNum : 0,
-        maxCol: hasPositionedHives ? maxColNum : 0,
-        hasHives: hasPositionedHives,
-      };
-    }, [rawHives]);
+    const hasPositionedHives = maxRowNum >= 0;
+    return {
+      cells: hivesByCell,
+      minRow: hasPositionedHives ? minRowNum : 0,
+      minCol: hasPositionedHives ? minColNum : 0,
+      maxRow: hasPositionedHives ? maxRowNum : 0,
+      maxCol: hasPositionedHives ? maxColNum : 0,
+      hasHives: hasPositionedHives,
+    };
+  }, [rawHives]);
 
   if (isLoading) {
     return <Skeleton className={cn('h-32 w-full rounded-xl', className)} />;
@@ -117,10 +108,7 @@ export const HiveMinimap = ({
   if (!hasHives) {
     return (
       <Card className={cn('p-4 text-sm text-muted-foreground', className)}>
-        {t(
-          'layout.minimapEmpty',
-          'No hives are placed on the layout yet. Arrange them from the apiary page.',
-        )}
+        {t('layout.minimapEmpty')}
       </Card>
     );
   }
@@ -142,20 +130,21 @@ export const HiveMinimap = ({
             const actualRow = rowIndex + minRow;
             return Array.from({ length: gridCols }, (_, colIndex) => {
               const actualCol = colIndex + minCol;
-              const key = `${actualRow}-${actualCol}`;
-              const hive = hivesGrid[key];
+              const key = cellKey(actualRow, actualCol);
 
               return (
                 <div
                   key={key}
                   className="flex min-h-20 items-center justify-center"
                 >
-                  {hive && (
+                  {/* Usually one; hives sharing a cell are shown side by side. */}
+                  {cells.get(key)?.map(hive => (
                     <MinimapHive
+                      key={hive.id}
                       hive={hive}
                       isHighlighted={hive.id === highlightedHiveId}
                     />
-                  )}
+                  ))}
                 </div>
               );
             });

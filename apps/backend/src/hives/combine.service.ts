@@ -19,6 +19,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
 import { apiaryWriteScope } from '../common';
 import { HiveUpdatedEvent } from '../events/hive.events';
+import { hiveStatusData } from './layout-position';
 import { installStatus } from './split.service';
 
 /** Only living colonies can be united. */
@@ -189,7 +190,7 @@ export class CombineService {
       // 4. The absorbed colony no longer exists on its own.
       await tx.hive.update({
         where: { id: absorbed.id },
-        data: { status: HiveStatus.ARCHIVED },
+        data: hiveStatusData(HiveStatus.ARCHIVED),
       });
 
       // 5. The matched COMBINE action pair.
