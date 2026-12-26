@@ -1,1 +1,49 @@
-{}
+{
+  "list": {
+    "title": "Tareas",
+    "caption": "Lleva el control de las tareas de este colmenar.",
+    "empty": "Aún no hay tareas.",
+    "emptyOpen": "No hay tareas pendientes. ¡Buen trabajo!",
+    "showCompleted": "Mostrar completadas",
+    "captionAll": "Lleva el control de las tareas de todos los colmenares."
+  },
+  "quickAdd": {
+    "placeholder": "Añade una tarea…",
+    "button": "Añadir",
+    "error": "No se ha podido añadir la tarea"
+  },
+  "hive": {
+    "title": "Tareas",
+    "empty": "No hay tareas para esta colmena."
+  },
+  "edit": {
+    "title": "Editar tarea",
+    "description": "Actualiza los detalles de esta tarea.",
+    "success": "Tarea actualizada",
+    "error": "No se ha podido actualizar la tarea"
+  },
+  "delete": {
+    "success": "Tarea eliminada",
+    "error": "No se ha podido eliminar la tarea",
+    "confirmTitle": "¿Eliminar esta tarea?",
+    "confirmDescription": "Esta acción no se puede deshacer."
+  },
+  "fields": {
+    "title": "Título",
+    "description": "Descripción",
+    "dueDate": "Fecha límite",
+    "hive": "Colmena"
+  },
+  "form": {
+    "titlePlaceholder": "¿Qué hay que hacer?",
+    "descriptionPlaceholder": "Añade más detalles…",
+    "hivePlaceholder": "Selecciona una colmena",
+    "noHive": "Sin colmena"
+  },
+  "validation": {
+    "titleRequired": "El título es obligatorio"
+  },
+  "actions": {
+    "toggleComplete": "Marcar o desmarcar como completada"
+  }
+}
