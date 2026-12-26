@@ -1,1 +1,67 @@
-{}
+{
+  "title": "¡Te damos la bienvenida a Hive-Pal!",
+  "subtitle": "Vamos a configurar tu entorno apícola",
+  "steps": {
+    "welcome": "Bienvenida",
+    "createApiary": "Crear colmenar",
+    "addHive": "Añadir la primera colmena",
+    "complete": "Finalizar"
+  },
+  "welcome": {
+    "title": "Empieza tu aventura apícola",
+    "description": "¡Te damos la bienvenida a Hive-Pal, tu asistente digital de apicultura! Te guiaremos en la configuración de tu primer colmenar y tu primera colmena para que puedas empezar.",
+    "action": "Empezar",
+    "logoAlt": "Logotipo de Hive-Pal"
+  },
+  "apiary": {
+    "title": "Crea tu primer colmenar",
+    "description": "Un colmenar es el lugar donde se encuentran tus colmenas. Vamos a crear el primero."
+  },
+  "hive": {
+    "title": "Añade tu primera colmena",
+    "description": "Ahora vamos a añadir tu primera colmena a tu nuevo colmenar: {{apiaryName}}.",
+    "skip": "Omitir por ahora"
+  },
+  "complete": {
+    "title": "¡Enhorabuena!",
+    "description": "Has configurado correctamente tu primer colmenar y tu primera colmena. ¡Ya puedes empezar a llevar el seguimiento de tu actividad apícola con Hive-Pal!",
+    "action": "Ir al panel"
+  },
+  "nudges": {
+    "addHive": {
+      "title": "Parece que acabas de llegar",
+      "description": "Añade tu primera colmena para empezar a registrar inspecciones y actividad.",
+      "action": "Añadir colmena"
+    },
+    "addLocation": {
+      "title": "Consulta el tiempo de tu colmenar",
+      "description": "Añade la ubicación de tu colmenar para acceder a la información y las previsiones meteorológicas.",
+      "action": "Añadir ubicación"
+    }
+  },
+  "empty": {
+    "noApiary": {
+      "title": "Crea tu primer colmenar",
+      "description": "Un colmenar es el lugar donde se encuentran tus colmenas. Crea uno para empezar.",
+      "action": "Crear colmenar",
+      "guided": "¿Prefieres una configuración guiada?"
+    },
+    "noHives": {
+      "title": "Aún no hay colmenas",
+      "description": "Añade tu primera colmena a este colmenar para empezar a seguirla.",
+      "action": "Añadir tu primera colmena",
+      "descriptionAll": "Añade una colmena a cualquiera de tus colmenares para empezar a seguirla."
+    },
+    "noLocation": {
+      "title": "Añade una ubicación para consultar el tiempo",
+      "description": "Indica la ubicación de tu colmenar para consultar la información y las previsiones meteorológicas.",
+      "action": "Añadir ubicación",
+      "dismiss": "Descartar"
+    },
+    "pendingApproval": {
+      "title": "En espera de aprobación",
+      "description_one": "Has solicitado unirte a un colmenar. Su propietario revisará tu solicitud en breve.",
+      "description_other": "Has solicitado unirte a {{count}} colmenares. Sus propietarios revisarán tus solicitudes en breve."
+    }
+  }
+}
