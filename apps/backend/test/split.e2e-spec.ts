@@ -406,4 +406,226 @@ describe('Colony split (e2e)', () => {
     });
     expect(motherBox.frameCount).toBe(6);
   });
+
+  // Posts a split and returns the response body.
+  async function split(hiveId: string, body: Record<string, unknown>) {
+    const res = await request(app.getHttpServer())
+      .post(`/hives/${hiveId}/split`)
+      .set('Cookie', authCookie)
+      .set('x-apiary-id', apiaryId)
+      .send({
+        date: '2026-07-01T12:00:00.000Z',
+        newHiveName: 'Daughter',
+        queenDisposition: 'STAYED_WITH_SOURCE',
+        ...body,
+      })
+      .expect(201);
+    return res.body as { splitId: string; newHiveId: string };
+  }
+
+  const undo = (hiveId: string, splitId: string) =>
+    request(app.getHttpServer())
+      .delete(`/hives/${hiveId}/splits/${splitId}`)
+      .set('Cookie', authCookie)
+      .set('x-apiary-id', apiaryId);
+
+  const addBroodBox = (
+    hiveId: string,
+    position: number,
+    variant?: 'DADANT' | 'LANGSTROTH_DEEP',
+  ) =>
+    prisma.box.create({
+      data: {
+        hiveId,
+        position,
+        frameCount: 10,
+        maxFrameCount: 10,
+        type: 'BROOD',
+        variant,
+      },
+    });
+
+  it('undo returns the frames to the boxes they came from', async () => {
+    const { hive, box: lower } = await makeSourceHive('Two boxes', 10);
+    const upper = await addBroodBox(hive.id, 1);
+
+    const { splitId, newHiveId } = await split(hive.id, {
+      framesMoved: [
+        { boxId: upper.id, count: 4 },
+        { boxId: lower.id, count: 1 },
+      ],
+    });
+    const frames = async (hiveId: string) =>
+      (
+        await prisma.box.findMany({
+          where: { hiveId },
+          orderBy: { position: 'asc' },
+        })
+      ).map((b) => b.frameCount);
+    expect(await frames(hive.id)).toEqual([9, 6]);
+    expect(await frames(newHiveId)).toEqual([5]);
+
+    // Editing the boxes recreates them with new ids; undo falls back to their
+    // position in the stack.
+    await prisma.box.delete({ where: { id: upper.id } });
+    const recreated = await addBroodBox(hive.id, 1);
+    await prisma.box.update({
+      where: { id: recreated.id },
+      data: { frameCount: 6 },
+    });
+
+    await undo(hive.id, splitId).expect(200);
+    expect(await frames(hive.id)).toEqual([10, 10]);
+  });
+
+  it('undo of a split without per-box data fills the lowest brood box', async () => {
+    const { hive, box: lower } = await makeSourceHive('Older split', 10);
+    const upper = await addBroodBox(hive.id, 1);
+    const { splitId } = await split(hive.id, {
+      framesMoved: [{ boxId: lower.id, count: 3 }],
+    });
+    await prisma.$executeRaw`UPDATE "SplitAction" SET "framesByBox" = NULL WHERE "splitId" = ${splitId}`;
+
+    await undo(hive.id, splitId).expect(200);
+    const boxes = await prisma.box.findMany({ where: { hiveId: hive.id } });
+    expect(boxes.find((b) => b.id === lower.id)?.frameCount).toBe(10);
+    expect(boxes.find((b) => b.id === upper.id)?.frameCount).toBe(10);
+  });
+
+  it('rejects mixing frame sizes and over-moving in several entries', async () => {
+    const { hive, box } = await makeSourceHive('Mixed', 10);
+    await prisma.box.update({
+      where: { id: box.id },
+      data: { variant: 'DADANT' },
+    });
+    const other = await addBroodBox(hive.id, 1, 'LANGSTROTH_DEEP');
+
+    for (const framesMoved of [
+      [
+        { boxId: box.id, count: 1 },
+        { boxId: other.id, count: 1 },
+      ],
+      [
+        { boxId: box.id, count: 6 },
+        { boxId: box.id, count: 6 },
+      ],
+    ]) {
+      await request(app.getHttpServer())
+        .post(`/hives/${hive.id}/split`)
+        .set('Cookie', authCookie)
+        .set('x-apiary-id', apiaryId)
+        .send({
+          date: new Date().toISOString(),
+          newHiveName: 'Daughter',
+          framesMoved,
+          queenDisposition: 'STAYED_WITH_SOURCE',
+        })
+        .expect(400);
+    }
+  });
+
+  it('a queen cell is recorded as a virgin queen and checked after 18 days', async () => {
+    const { hive, box } = await makeSourceHive('Cell', 10);
+    const { newHiveId, splitId } = await split(hive.id, {
+      framesMoved: [{ boxId: box.id, count: 3 }],
+      queenSource: 'QUEEN_CELL',
+      newQueen: { cellCappedAt: '2026-06-28T12:00:00.000Z' },
+    });
+
+    const queen = await prisma.queen.findFirstOrThrow({
+      where: { hiveId: newHiveId },
+      include: { movements: true },
+    });
+    expect(queen).toMatchObject({
+      status: 'VIRGIN',
+      year: 2026,
+      installedAt: new Date('2026-07-01T12:00:00.000Z'),
+      statusChangedAt: new Date('2026-07-01T12:00:00.000Z'),
+      cellCappedAt: new Date('2026-06-28T12:00:00.000Z'),
+    });
+    expect(queen.movements).toHaveLength(1);
+    const todo = await prisma.todo.findFirstOrThrow({
+      where: { hiveId: newHiveId },
+    });
+    expect(todo.dueDate?.toISOString()).toBe('2026-07-19T12:00:00.000Z');
+
+    // The source is exposed on the timeline entry; re-dating moves the queen.
+    const actions = await request(app.getHttpServer())
+      .get('/actions')
+      .query({ hiveId: newHiveId, type: 'SPLIT' })
+      .set('Cookie', authCookie)
+      .set('x-apiary-id', apiaryId)
+      .expect(200);
+    const [action] = actions.body as {
+      id: string;
+      details: { queenSource: string };
+    }[];
+    expect(action.details.queenSource).toBe('QUEEN_CELL');
+    await request(app.getHttpServer())
+      .put(`/actions/${action.id}`)
+      .set('Cookie', authCookie)
+      .set('x-apiary-id', apiaryId)
+      .send({ date: '2026-06-30T12:00:00.000Z' })
+      .expect(200);
+    const redated = await prisma.queen.findUniqueOrThrow({
+      where: { id: queen.id },
+    });
+    expect(redated.installedAt?.toISOString()).toBe('2026-06-30T12:00:00.000Z');
+
+    // Once she has mated, undoing would lose her: it needs a confirmation.
+    await prisma.queen.update({
+      where: { id: queen.id },
+      data: { status: 'ACTIVE' },
+    });
+    await undo(hive.id, splitId).expect(409);
+  });
+
+  it('records a mated queen on the mother and reminds in the apiary of the mother', async () => {
+    const { hive, box } = await makeSourceHive('Requeened', 10);
+    const oldQueen = await prisma.queen.create({
+      data: { hiveId: hive.id, status: 'ACTIVE' },
+    });
+    const targetApiary = await prisma.apiary.create({
+      data: getRandomApiary({ userId, name: 'Out Apiary' }),
+    });
+    const { splitId, newHiveId } = await split(hive.id, {
+      framesMoved: [{ boxId: box.id, count: 3 }],
+      apiaryId: targetApiary.id,
+      queenDisposition: 'MOVED_TO_NEW',
+      queenSource: 'MATED',
+      newQueen: { year: 2025 },
+    });
+
+    const [newQueen] = await prisma.queen.findMany({
+      where: { hiveId: hive.id },
+    });
+    expect(newQueen).toMatchObject({ status: 'ACTIVE', year: 2025 });
+    const todo = await prisma.todo.findFirstOrThrow({
+      where: { hiveId: { in: [hive.id, newHiveId] } },
+    });
+    expect(todo).toMatchObject({
+      hiveId: hive.id,
+      apiaryId,
+      dueDate: new Date('2026-07-08T12:00:00.000Z'),
+    });
+
+    // Undo brings the old queen back and removes the new one.
+    await undo(hive.id, splitId).expect(200);
+    const queens = await prisma.queen.findMany({ where: { hiveId: hive.id } });
+    expect(queens.map((q) => q.id)).toEqual([oldQueen.id]);
+    expect(await prisma.queen.count({ where: { id: newQueen.id } })).toBe(0);
+  });
+
+  it('adds no queen record when the colony raises its own', async () => {
+    const { hive, box } = await makeSourceHive('Own queen', 10);
+    const { newHiveId } = await split(hive.id, {
+      framesMoved: [{ boxId: box.id, count: 3 }],
+      queenSource: 'RAISES_OWN',
+    });
+    expect(await prisma.queen.count({ where: { hiveId: newHiveId } })).toBe(0);
+    const todo = await prisma.todo.findFirstOrThrow({
+      where: { hiveId: newHiveId },
+    });
+    expect(todo.dueDate?.toISOString()).toBe('2026-07-25T12:00:00.000Z');
+  });
 });

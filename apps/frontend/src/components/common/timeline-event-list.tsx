@@ -975,6 +975,22 @@ const DocumentEntry: React.FC<{ document: DocumentResponse }> = ({
   );
 };
 
+/** On the side a split left queenless: where its next queen comes from. */
+const SplitQueenSourceLine: React.FC<{ action: ActionResponse }> = ({
+  action,
+}) => {
+  const { t } = useTranslation('hive');
+  if (action.details.type !== ActionType.SPLIT) return null;
+  const { role, queenDisposition, queenSource } = action.details;
+  const queenlessRole = queenDisposition === 'MOVED_TO_NEW' ? 'SOURCE' : 'NEW';
+  if (!queenSource || role !== queenlessRole) return null;
+  return (
+    <div className="mt-0.5 text-xs text-muted-foreground">
+      {t('split.newQueenRow')}: {t(`split.queenSource.${queenSource}`)}
+    </div>
+  );
+};
+
 const ActionEntry: React.FC<{ action: ActionResponse }> = ({ action }) => {
   const { t } = useTranslation(['common', 'hive']);
   const { onActionClick, onEditAction, onDeleteAction, onUndoSplit } =
@@ -1013,6 +1029,7 @@ const ActionEntry: React.FC<{ action: ActionResponse }> = ({ action }) => {
             </StatusPill>
           )}
         </div>
+        <SplitQueenSourceLine action={action} />
         {action.notes && (
           <div className="text-xs text-muted-foreground mt-0.5">
             {action.notes}

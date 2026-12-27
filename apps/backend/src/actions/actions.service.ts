@@ -25,6 +25,7 @@ import {
   getBuiltinFeedType,
   UpdateAction,
   UserPreferences,
+  SplitQueenSource,
 } from 'shared-schemas';
 
 const boxesSchema = z
@@ -880,6 +881,24 @@ export class ActionsService {
           });
         }
 
+        // So does the installation of a queen the split added, unless she has
+        // changed status since.
+        const newQueenId = existingAction.splitAction?.newQueenId;
+        if (newQueenId) {
+          await tx.queen.updateMany({
+            where: { id: newQueenId, statusChangedAt: existingAction.date },
+            data: { installedAt: newDate, statusChangedAt: newDate },
+          });
+          await tx.queenMovement.updateMany({
+            where: {
+              queenId: newQueenId,
+              fromHiveId: null,
+              movedAt: existingAction.date,
+            },
+            data: { movedAt: newDate },
+          });
+        }
+
         // Shift the follow-up reminder (it lives on the queenless side — one of
         // the two hives) by the same amount the split moved.
         const deltaMs = newDate.getTime() - existingAction.date.getTime();
@@ -1428,6 +1447,8 @@ export class ActionsService {
             framesMoved: prismaAction.splitAction.framesMoved,
             queenDisposition: prismaAction.splitAction.queenDisposition as
               'STAYED_WITH_SOURCE' | 'MOVED_TO_NEW' | 'NEW_IS_QUEENLESS',
+            queenSource: prismaAction.splitAction
+              .queenSource as SplitQueenSource | null,
           },
         };
 

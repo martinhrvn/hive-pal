@@ -16,6 +16,21 @@ import { BoxVariantEnum, BoxTypeEnum } from 'shared-schemas';
 /** Natural wood colour for boxes without a colour of their own. */
 export const DEFAULT_BOX_COLOR = '#CD853F';
 
+/** Above this relative luminance white text on a box is too faint to read. */
+const LIGHT_BOX_LUMINANCE = 0.4;
+
+/** Whether a box colour (`#rrggbb`) is light enough to need dark text. */
+export function isLightBoxColor(color: string): boolean {
+  if (!/^#[\da-f]{6}$/i.test(color)) return false;
+  const [r, g, b] = [1, 3, 5].map(start => {
+    const channel = Number.parseInt(color.slice(start, start + 2), 16) / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > LIGHT_BOX_LUMINANCE;
+}
+
 type BoxHeightContext = 'hive-card' | 'minimap' | 'detail';
 
 /**

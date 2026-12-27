@@ -957,6 +957,9 @@ model SplitAction {
   counterpartHiveId String? // The other hive in this split (null-safe if it is later deleted)
   framesMoved       Int     // Number of (brood) frames moved from mother to daughter
   queenDisposition  String  // 'STAYED_WITH_SOURCE' | 'MOVED_TO_NEW' | 'NEW_IS_QUEENLESS'
+  queenSource       String? // 'RAISES_OWN' | 'QUEEN_CELL' | 'VIRGIN' | 'MATED' | 'UNDECIDED'; null on older splits
+  newQueenId        String? // Queen record the split created on the queenless side
+  framesByBox       Json?   // [{ boxId, position, count }] taken from the mother; null on older splits
 
   @@index([splitId])
 }
