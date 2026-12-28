@@ -51,13 +51,14 @@ test('moves a queen to a hive picked on the map of another apiary', async ({
     queen: { id: 'queen', name: 'Bella', hiveId: 'here', hiveName: 'Volk 1' },
   });
 
-  await expect(page.getByRole('combobox', { name: 'Move to hive' })).toHaveText(
-    'Remove from hive',
-  );
-  await page.getByRole('tab', { name: 'Map' }).click();
+  const field = page.getByRole('combobox', { name: 'Move to hive' });
+  await expect(field).toHaveText('Remove from hive');
+  await field.click();
+  await page.getByRole('button', { name: 'Show the map of Forest' }).click();
   await page.getByRole('button', { name: 'Volk 2' }).click();
+  await expect(field).toContainText('Volk 2');
 
-  // Only the map scrolls sideways, not the dialog
+  // The wide map doesn't stretch the dialog
   const overflow = await page
     .getByRole('dialog')
     .evaluate(dialog => dialog.scrollWidth - dialog.clientWidth);

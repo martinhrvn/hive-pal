@@ -328,13 +328,11 @@
     "removeFailed": "Could not remove the hive from the layout. Try again."
   },
   "picker": {
-    "list": "List",
-    "map": "Map",
     "placeholder": "Select a hive",
+    "search": "Search hives or apiaries",
     "noHives": "No hives to choose from.",
-    "noLayout": "This apiary has no layout yet. Pick a hive here:",
-    "selected": "Selected: {{hive}}",
-    "selectedInApiary": "Selected: {{hive}} ({{apiary}})"
+    "showMap": "Show the map of {{apiary}}",
+    "backToList": "Back to the list"
   },
   "equipment": {
     "currentHives": "Current Hives",

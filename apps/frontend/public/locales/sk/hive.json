@@ -265,13 +265,11 @@
     "removeFailed": "Úľ sa nepodarilo odstrániť z rozloženia. Skúste to znova."
   },
   "picker": {
-    "list": "Zoznam",
-    "map": "Mapa",
     "placeholder": "Vybrať úľ",
+    "search": "Hľadať úle alebo včelnice",
     "noHives": "Nie sú k dispozícii žiadne úle.",
-    "noLayout": "Táto včelnica zatiaľ nemá rozloženie. Vyberte úľ tu:",
-    "selected": "Vybraté: {{hive}}",
-    "selectedInApiary": "Vybraté: {{hive}} ({{apiary}})"
+    "showMap": "Zobraziť mapu včelnice {{apiary}}",
+    "backToList": "Späť na zoznam"
   },
   "equipment": {
     "currentHives": "Aktuálne úle",

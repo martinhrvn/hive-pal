@@ -1,11 +1,17 @@
 import type { ApiaryResponse, HiveResponse } from 'shared-schemas';
+import { normaliseText } from './search-text';
 
 type PickerApiary = Pick<ApiaryResponse, 'id' | 'name' | 'role'>;
-type PickerHive = Pick<HiveResponse, 'id' | 'name' | 'apiaryId'>;
+type PickerHive = Pick<
+  HiveResponse,
+  'id' | 'name' | 'apiaryId' | 'positionRow' | 'positionCol'
+>;
 
 export type HiveGroup = {
   apiary: PickerApiary;
   hives: PickerHive[];
+  /** Whether any of the hives has a place on the apiary's layout. */
+  hasLayout: boolean;
 };
 
 // Hives are often numbered: "Hive 2" comes before "Hive 10".
@@ -45,15 +51,40 @@ export const groupHivesByApiary = ({
   const activeFirst = (apiary: PickerApiary) =>
     apiary.id === activeApiaryId ? 0 : 1;
 
-  return apiaries
+  const groups = apiaries
     .filter(apiary => !editableOnly || apiary.role !== 'VIEWER')
     .flatMap(apiary => {
       const group = hivesByApiary.get(apiary.id);
-      return group ? [{ apiary, hives: group.sort(byName) }] : [];
-    })
-    .sort(
-      (a, b) =>
-        activeFirst(a.apiary) - activeFirst(b.apiary) ||
-        byName(a.apiary, b.apiary),
+      if (!group) return [];
+      group.sort(byName);
+      const hasLayout = group.some(
+        hive => hive.positionRow != null && hive.positionCol != null,
+      );
+      return [{ apiary, hives: group, hasLayout }];
+    });
+  groups.sort(
+    (a, b) =>
+      activeFirst(a.apiary) - activeFirst(b.apiary) ||
+      byName(a.apiary, b.apiary),
+  );
+  return groups;
+};
+
+/**
+ * The hives whose name matches the search. An apiary whose own name matches
+ * keeps all of its hives.
+ */
+export const filterHiveGroups = (
+  groups: HiveGroup[],
+  search: string,
+): HiveGroup[] => {
+  const needle = normaliseText(search.trim());
+  if (needle === '') return groups;
+  return groups.flatMap(group => {
+    if (normaliseText(group.apiary.name).includes(needle)) return [group];
+    const hives = group.hives.filter(hive =>
+      normaliseText(hive.name).includes(needle),
     );
+    return hives.length > 0 ? [{ ...group, hives }] : [];
+  });
 };

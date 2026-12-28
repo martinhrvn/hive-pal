@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { TriangleAlert } from 'lucide-react';
 import { isCurrentQueenStatus } from 'shared-schemas';
 import { useHive } from '@/api/hooks';
-import { HivePicker } from '@/components/common/hive-picker';
+import { HiveSelect } from '@/components/common/hive-select';
 import {
   FormControl,
   FormField,
@@ -44,7 +44,7 @@ export const HivePickerFields = () => {
           <FormItem>
             <FormLabel>{t('fields.hive')}</FormLabel>
             <FormControl>
-              <HivePicker
+              <HiveSelect
                 scope="editable"
                 value={field.value}
                 onValueChange={field.onChange}

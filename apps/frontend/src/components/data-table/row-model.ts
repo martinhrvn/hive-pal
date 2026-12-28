@@ -4,6 +4,7 @@ import type {
   PaginationState,
   SortingState,
 } from './types';
+import { normaliseText } from '@/lib/search-text';
 
 export const DEFAULT_PAGE_SIZE = 25;
 
@@ -76,13 +77,6 @@ export function sortRows<T>(
     .map(entry => entry.row);
 }
 
-/** Lower-cases and strips diacritics so "vcely" finds "Včely". */
-const normalise = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-
 /**
  * Keeps rows where any filterable column's text contains the search term.
  * Only string and number accessor values are searched.
@@ -92,7 +86,7 @@ export function filterRows<T>(
   globalFilter: string,
   columns: DataTableColumn<T>[],
 ): T[] {
-  const needle = normalise(globalFilter.trim());
+  const needle = normaliseText(globalFilter.trim());
   if (needle === '') return [...rows];
 
   const accessors = columns
@@ -105,7 +99,7 @@ export function filterRows<T>(
       const value = accessorFn(row);
       return (
         (typeof value === 'string' || typeof value === 'number') &&
-        normalise(String(value)).includes(needle)
+        normaliseText(String(value)).includes(needle)
       );
     }),
   );

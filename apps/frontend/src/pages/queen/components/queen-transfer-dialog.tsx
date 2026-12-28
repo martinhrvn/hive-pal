@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import type { QueenResponse } from 'shared-schemas';
 import { useRecordQueenTransfer } from '@/api/hooks';
 import { DatePickerPopover } from '@/components/common/date-picker-popover';
-import { HivePicker } from '@/components/common/hive-picker';
+import { HiveSelect } from '@/components/common/hive-select';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -69,7 +69,7 @@ const TransferForm = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="min-w-0 space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor={ids.hive}>{t('transfer.moveTo')}</Label>
@@ -83,7 +83,7 @@ const TransferForm = ({
                 : t('transfer.currentlyIn', { hive: queen.hiveName })}
             </p>
           )}
-          <HivePicker
+          <HiveSelect
             id={ids.hive}
             value={toHiveId}
             onValueChange={setToHiveId}
