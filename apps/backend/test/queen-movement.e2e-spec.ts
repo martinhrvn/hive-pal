@@ -4,6 +4,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { AccountTransferExportRunner } from '../src/account-transfer/account-transfer.export.runner';
 import { AccountTransferImportRunner } from '../src/account-transfer/account-transfer.import.runner';
 import { setupApp, setupApiary, setupHive, setupUser } from './fixtures/setup';
+import { stubStorage } from './fixtures/storage';
 
 type Movement = {
   id: string;
@@ -296,6 +297,7 @@ describe('Queen movements (e2e)', () => {
   });
 
   it('exports and imports queens, moves and mothers across apiaries', async () => {
+    stubStorage(app);
     const owner = await setupUser(app);
     const asOwner = (req: request.Test) => req.set('Cookie', owner.authCookie);
     const from = await setupApiary(app, owner.userId);
@@ -324,10 +326,11 @@ describe('Queen movements (e2e)', () => {
       data: { userId: owner.userId, type: 'EXPORT' },
     });
     await app.get(AccountTransferExportRunner).run(exportJob.id, owner.userId);
-    const { resultStorageKey } =
+    const { status, resultStorageKey } =
       await prisma.accountTransferJob.findUniqueOrThrow({
         where: { id: exportJob.id },
       });
+    expect(status).toBe('COMPLETED');
     const importJob = await prisma.accountTransferJob.create({
       data: {
         userId: owner.userId,
