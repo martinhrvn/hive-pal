@@ -41,11 +41,11 @@ const movements = [
   },
 ];
 
-async function mockApi(page: Page) {
+async function mockApi(page: Page, historyReady?: Promise<void>) {
   const sent: unknown[] = [];
   await page.route(
     url => url.pathname.startsWith('/api/'),
-    route => {
+    async route => {
       const request = route.request();
       const { pathname, searchParams } = new URL(request.url());
       if (request.method() === 'POST') {
@@ -64,6 +64,7 @@ async function mockApi(page: Page) {
         });
       }
       if (pathname === '/api/queens/queen/history') {
+        await historyReady;
         return route.fulfill({ json: { movements } });
       }
       const apiaryId = searchParams.get('apiaryId');
@@ -127,4 +128,23 @@ test('adds a move from the past to her history only', async ({
   await expect
     .poll(() => sent)
     .toEqual([expect.objectContaining({ toHiveId: 'there' })]);
+});
+
+test('waits for her history before a move can be saved', async ({
+  mount,
+  page,
+}) => {
+  let showHistory = () => {};
+  await mockApi(page, new Promise(resolve => (showHistory = resolve)));
+  await mount(STORY, { queen });
+
+  const field = page.getByRole('combobox', { name: 'Move to hive' });
+  await field.click();
+  await page.getByRole('option', { name: 'Volk 2' }).click();
+  const submit = page.getByRole('button', { name: 'Transfer queen' });
+  await expect(submit).toBeDisabled();
+  await expect(page.getByText(/In Volk 1 since/)).toHaveCount(0);
+
+  showHistory();
+  await expect(submit).toBeEnabled();
 });

@@ -6,6 +6,7 @@ import { DatePickerPopover } from '@/components/common/date-picker-popover';
 import { HiveSelect } from '@/components/common/hive-select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { useDateFormat } from '@/hooks/use-date-format';
 import { cn } from '@/lib/utils';
 
@@ -28,8 +29,7 @@ export const MoveNote = ({
 }) => {
   const Icon = tone === 'warning' ? TriangleAlert : Info;
   return (
-    <p
-      role="status"
+    <output
       className={cn(
         'flex gap-2 rounded-md p-3 text-sm',
         tone === 'warning'
@@ -39,7 +39,7 @@ export const MoveNote = ({
     >
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
       <span>{children}</span>
-    </p>
+    </output>
   );
 };
 
@@ -152,7 +152,7 @@ export const MoveTextFields = ({
       </div>
       <div className="space-y-2">
         <Label htmlFor={`${id}-notes`}>{t('transfer.notes')}</Label>
-        <Input
+        <Textarea
           id={`${id}-notes`}
           value={notes}
           onChange={e => onNotesChange(e.target.value)}

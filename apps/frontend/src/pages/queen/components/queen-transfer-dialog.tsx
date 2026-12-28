@@ -43,7 +43,7 @@ const TransferForm = ({
   const [reason, setReason] = useState('');
   const [notes, setNotes] = useState('');
 
-  const { data: history } = useQueenHistory(queen.id);
+  const { data: history, isLoading } = useQueenHistory(queen.id);
   const movements = history?.movements ?? [];
   const { mutateAsync: recordTransfer, isPending } = useRecordQueenTransfer();
 
@@ -52,12 +52,14 @@ const TransferForm = ({
   const since = recordedSince ? new Date(recordedSince) : currentHiveSince;
   // Dated before her latest move, it tells where she was, not where she is
   const isPast = since !== undefined && movedAt < since;
-  const conflict = isPast
-    ? findMoveConflict(movements, {
-        place: { hiveId: toHiveId || null, hiveName: null },
-        movedAt,
-      })
-    : null;
+  // While saving, the refreshed history already has this move in it
+  const conflict =
+    isPast && !isPending
+      ? findMoveConflict(movements, {
+          place: { hiveId: toHiveId || null, hiveName: null },
+          movedAt,
+        })
+      : null;
   // She may have lived in her present hive before, but can't move there now
   const excludeHiveId =
     isPast && movements.length > 0 ? undefined : queen.hiveId;
@@ -85,6 +87,9 @@ const TransferForm = ({
     }
   };
 
+  let submitLabel = isPast ? t('timeline.addPast') : t('transfer.submit');
+  if (isPending) submitLabel = t('transfer.submitting');
+
   let currently: string | null = null;
   if (queen.hiveName) {
     currently = queen.apiaryName
@@ -109,7 +114,7 @@ const TransferForm = ({
           date={movedAt}
           onDateChange={setMovedAt}
         />
-        {queen.hiveName && !recordedSince && (
+        {queen.hiveName && !recordedSince && !isLoading && (
           <MoveDateField
             label={t('timeline.currentSince', { hive: queen.hiveName })}
             placeholder={t('timeline.unknownDate')}
@@ -140,12 +145,11 @@ const TransferForm = ({
         >
           {t('common:actions.cancel')}
         </Button>
-        <Button type="submit" disabled={isPending || isNoOp || !!conflict}>
-          {isPending
-            ? t('transfer.submitting')
-            : isPast
-              ? t('timeline.addPast')
-              : t('transfer.submit')}
+        <Button
+          type="submit"
+          disabled={isLoading || isPending || isNoOp || !!conflict}
+        >
+          {submitLabel}
         </Button>
       </DialogFooter>
     </form>

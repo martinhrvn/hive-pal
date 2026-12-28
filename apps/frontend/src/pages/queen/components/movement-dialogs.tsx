@@ -142,31 +142,33 @@ const EditForm = ({
   );
 };
 
+type MovementDialogProps = {
+  /** As she was when the dialog opened, see `QueenTimeline`. */
+  queen: QueenDetail;
+  movement: QueenMovement;
+  open: boolean;
+  onClose: () => void;
+};
+
 export const EditMovementDialog = ({
   queen,
   movement,
+  open,
   onClose,
-}: {
-  queen: QueenDetail;
-  /** The move to edit; closed without one. */
-  movement: QueenMovement | null;
-  onClose: () => void;
-}) => {
+}: MovementDialogProps) => {
   const { t } = useTranslation('queen');
   return (
-    <Dialog open={!!movement} onOpenChange={open => !open && onClose()}>
+    <Dialog open={open} onOpenChange={isOpen => !isOpen && onClose()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('timeline.edit.title')}</DialogTitle>
         </DialogHeader>
-        {movement && (
-          <EditForm
-            key={movement.id}
-            queen={queen}
-            movement={movement}
-            onDone={onClose}
-          />
-        )}
+        <EditForm
+          key={movement.id}
+          queen={queen}
+          movement={movement}
+          onDone={onClose}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -175,19 +177,15 @@ export const EditMovementDialog = ({
 export const DeleteMovementDialog = ({
   queen,
   movement,
+  open,
   onClose,
-}: {
-  queen: QueenDetail;
-  /** The move to delete; closed without one. */
-  movement: QueenMovement | null;
-  onClose: () => void;
-}) => {
+}: MovementDialogProps) => {
   const { t } = useTranslation('queen');
   const { mutateAsync: deleteMovement, isPending } = useDeleteQueenMovement();
 
   let description = t('timeline.delete.past');
   const [latest, before] = queenStays(queen.movements);
-  if (movement && latest?.id === movement.id) {
+  if (latest?.id === movement.id) {
     description =
       before && !isOutsideHive(before)
         ? t('timeline.delete.latest', { hive: before.hiveName })
@@ -195,7 +193,6 @@ export const DeleteMovementDialog = ({
   }
 
   const handleDelete = async () => {
-    if (!movement) return;
     try {
       await deleteMovement({ queenId: queen.id, movementId: movement.id });
       toast.success(t('timeline.delete.success'));
@@ -209,8 +206,8 @@ export const DeleteMovementDialog = ({
 
   return (
     <DeleteConfirmDialog
-      open={!!movement}
-      onOpenChange={open => !open && onClose()}
+      open={open}
+      onOpenChange={isOpen => !isOpen && onClose()}
       onConfirm={handleDelete}
       isPending={isPending}
       title={t('timeline.delete.title')}

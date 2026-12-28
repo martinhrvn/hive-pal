@@ -150,8 +150,7 @@
     "noDaughters": "Zatiaľ žiadne dcéry.",
     "addDaughter": "Pridať dcéru",
     "noMovements": {
-      "title": "Zatiaľ žiadne presuny",
-      "description": "Presuny medzi úľmi sa zobrazia tu."
+      "title": "Zatiaľ žiadne presuny"
     },
     "approxDate": "približne {{date}}",
     "overline": "Matka",

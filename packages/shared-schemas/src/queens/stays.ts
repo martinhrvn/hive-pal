@@ -122,8 +122,9 @@ export const findMoveConflict = (
   const at = move.movedAt.getTime();
   const all = oldestFirst(movements);
   const others = all.filter(m => m.id !== move.movementId);
-  const next = others.find(m => Date.parse(m.movedAt) > at);
-  const previous = others.filter(m => Date.parse(m.movedAt) <= at).at(-1);
+  const earlier = others.filter(m => Date.parse(m.movedAt) <= at);
+  const previous = earlier.at(-1);
+  const next = others.at(earlier.length);
 
   let before: HiveRef = { hiveId: null, hiveName: null };
   if (previous) before = toPlace(previous);

@@ -18,6 +18,7 @@ import {
   type QueenStay,
 } from 'shared-schemas';
 import { StatusPill } from '@/components/common/status-pill';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -130,6 +131,74 @@ const MovementMenu = ({
   );
 };
 
+const TimelineStay = ({
+  stay,
+  queen,
+  fromOtherApiary,
+  onAction,
+}: {
+  stay: Stay;
+  queen: QueenDetail;
+  fromOtherApiary: boolean;
+  /** Omitted for viewers. */
+  onAction?: (action: MovementAction) => void;
+}) => {
+  const { t } = useTranslation('queen');
+  const { arrival } = stay;
+  return (
+    <li className="group relative flex gap-3 pb-6 last:pb-0">
+      <span
+        aria-hidden
+        className="absolute top-4 bottom-0 left-1.5 w-px -translate-x-1/2 bg-border group-last:hidden"
+      />
+      <span
+        aria-hidden
+        className={cn(
+          'relative mt-1.5 size-3 shrink-0 rounded-full border-2',
+          stay.isLatest
+            ? 'border-honey bg-honey'
+            : 'border-muted-foreground/50 bg-card',
+        )}
+      />
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="break-words">
+            <StayPlace stay={stay} />
+          </p>
+          {fromOtherApiary && (
+            <StatusPill size="sm" tone="info">
+              {t('timeline.apiaryChanged')}
+            </StatusPill>
+          )}
+          {arrival?.reason === NOT_RECORDED && (
+            <StatusPill size="sm" tone="warning">
+              {t('timeline.checkDate')}
+            </StatusPill>
+          )}
+        </div>
+        <p className="text-sm tabular-nums text-muted-foreground">
+          <StayPeriod stay={stay} queen={queen} />
+        </p>
+        {arrival?.reason && (
+          <p className="text-sm">{movementReason(t, arrival.reason)}</p>
+        )}
+        {arrival?.notes && (
+          <p className="whitespace-pre-line text-sm text-foreground/80">
+            {arrival.notes}
+          </p>
+        )}
+      </div>
+      {onAction && arrival && (
+        <MovementMenu
+          movement={arrival}
+          canDelete={!arrival.isLinked && queen.movements.length > 1}
+          onAction={onAction}
+        />
+      )}
+    </li>
+  );
+};
+
 /** Stays she began by coming from another apiary. */
 const staysAfterApiaryChange = (stays: Stay[]) => {
   const changed = new Set<string>();
@@ -152,10 +221,19 @@ export const QueenTimeline = ({
   onTransfer?: () => void;
 }) => {
   const { t } = useTranslation('queen');
-  const [action, setAction] = useState<MovementAction | null>(null);
+  // Keeps the queen as she was when it opened: saving refreshes her before the
+  // dialog has closed, which would change its text on the way out.
+  const [dialog, setDialog] = useState<
+    (MovementAction & { queen: QueenDetail }) | null
+  >(null);
+  const [isOpen, setIsOpen] = useState(false);
   const stays = queenStays(queen.movements);
   const fromOtherApiary = staysAfterApiaryChange(stays);
-  const closeAction = () => setAction(null);
+  const openAction = (action: MovementAction) => {
+    setDialog({ ...action, queen });
+    setIsOpen(true);
+  };
+  const closeDialog = () => setIsOpen(false);
 
   return (
     <Card>
@@ -173,94 +251,47 @@ export const QueenTimeline = ({
       </CardHeader>
       <CardContent>
         {stays.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <div className="space-y-1">
-              <p className="font-medium">{t('detail.noMovements.title')}</p>
-              <p className="text-sm text-muted-foreground">
-                {t('detail.noMovements.description')}
-              </p>
-            </div>
+          <InlineEmptyState
+            icon={<Route />}
+            message={t('detail.noMovements.title')}
+          >
             {onTransfer && (
               <Button variant="outline" size="sm" onClick={onTransfer}>
                 <ArrowLeftRight className="size-4" />
                 {t('actions.transferQueen')}
               </Button>
             )}
-          </div>
+          </InlineEmptyState>
         ) : (
           <ol>
             {stays.map(stay => (
-              <li
+              <TimelineStay
                 key={stay.id}
-                className="group relative flex gap-3 pb-6 last:pb-0"
-              >
-                <span
-                  aria-hidden
-                  className="absolute top-4 bottom-0 left-[5px] w-px bg-border group-last:hidden"
-                />
-                <span
-                  aria-hidden
-                  className={cn(
-                    'relative mt-1.5 size-[11px] shrink-0 rounded-full border-2',
-                    stay.isLatest
-                      ? 'border-honey bg-honey'
-                      : 'border-muted-foreground/50 bg-card',
-                  )}
-                />
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <p className="break-words">
-                      <StayPlace stay={stay} />
-                    </p>
-                    {fromOtherApiary.has(stay.id) && (
-                      <StatusPill size="sm" tone="info">
-                        {t('timeline.apiaryChanged')}
-                      </StatusPill>
-                    )}
-                    {stay.arrival?.reason === NOT_RECORDED && (
-                      <StatusPill size="sm" tone="warning">
-                        {t('timeline.checkDate')}
-                      </StatusPill>
-                    )}
-                  </div>
-                  <p className="text-sm tabular-nums text-muted-foreground">
-                    <StayPeriod stay={stay} queen={queen} />
-                  </p>
-                  {stay.arrival?.reason && (
-                    <p className="text-sm">
-                      {movementReason(t, stay.arrival.reason)}
-                    </p>
-                  )}
-                  {stay.arrival?.notes && (
-                    <p className="whitespace-pre-line text-sm text-foreground/80">
-                      {stay.arrival.notes}
-                    </p>
-                  )}
-                </div>
-                {onTransfer && stay.arrival && (
-                  <MovementMenu
-                    movement={stay.arrival}
-                    canDelete={
-                      !stay.arrival.isLinked && queen.movements.length > 1
-                    }
-                    onAction={setAction}
-                  />
-                )}
-              </li>
+                stay={stay}
+                queen={queen}
+                fromOtherApiary={fromOtherApiary.has(stay.id)}
+                onAction={onTransfer && openAction}
+              />
             ))}
           </ol>
         )}
       </CardContent>
-      <EditMovementDialog
-        queen={queen}
-        movement={action?.type === 'edit' ? action.movement : null}
-        onClose={closeAction}
-      />
-      <DeleteMovementDialog
-        queen={queen}
-        movement={action?.type === 'delete' ? action.movement : null}
-        onClose={closeAction}
-      />
+      {dialog && (
+        <>
+          <EditMovementDialog
+            queen={dialog.queen}
+            movement={dialog.movement}
+            open={isOpen && dialog.type === 'edit'}
+            onClose={closeDialog}
+          />
+          <DeleteMovementDialog
+            queen={dialog.queen}
+            movement={dialog.movement}
+            open={isOpen && dialog.type === 'delete'}
+            onClose={closeDialog}
+          />
+        </>
+      )}
     </Card>
   );
 };

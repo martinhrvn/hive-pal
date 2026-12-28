@@ -213,7 +213,9 @@ describe('Queen movements (e2e)', () => {
   });
 
   it('leaves one current queen when several move in at once', async () => {
-    const [target, ...sources] = await makeHives(...Array(9).fill(home));
+    const [target, ...sources] = await makeHives(
+      ...Array.from({ length: 9 }, () => home),
+    );
     const queens = await Promise.all(sources.map((hive) => makeQueen(hive)));
 
     const results = await Promise.all(

@@ -150,8 +150,7 @@
     "noDaughters": "No daughters recorded yet.",
     "addDaughter": "Add daughter",
     "noMovements": {
-      "title": "No movements yet",
-      "description": "Transfers between hives will show up here."
+      "title": "No movements yet"
     },
     "approxDate": "about {{date}}",
     "overline": "Queen",

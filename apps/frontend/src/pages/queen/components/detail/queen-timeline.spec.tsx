@@ -144,7 +144,7 @@ test('edits a move, sending only what changed', async ({ mount, page }) => {
   // The deleted hive can't be selected, but isn't mistaken for "no hive"
   const field = page.getByRole('combobox', { name: 'Move to hive' });
   await expect(field).toHaveText('Old box');
-  await page.getByLabel('Notes (optional)').fill('Strong again');
+  await page.getByLabel('Notes (optional)').fill('Strong\nagain');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect
     .poll(() => sent)
@@ -152,7 +152,7 @@ test('edits a move, sending only what changed', async ({ mount, page }) => {
       {
         method: 'PATCH',
         path: '/api/queens/queen/movements/m3',
-        body: { notes: 'Strong again' },
+        body: { notes: 'Strong\nagain' },
       },
     ]);
 });
@@ -218,4 +218,14 @@ test('keeps the dialog open when the hive has another queen', async ({
   await page.getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('button', { name: 'Delete' })).toBeEnabled();
   await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('offers a transfer when there are no moves yet', async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page);
+  await mount(STORY, { queen: { ...queen, movements: [] } });
+  await expect(page.getByText('No movements yet')).toBeVisible();
+  await expect(page.getByRole('button')).toHaveText(['Transfer Queen']);
 });
