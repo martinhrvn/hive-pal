@@ -9,13 +9,6 @@ keywords: [beekeeping weather, apiary weather, weather monitoring, bee colony we
 
 Monitor weather conditions and their impact on your apiaries.
 
-## Video Tutorial
-<div style={{textAlign: 'center', margin: '2rem 0'}}>
-  <div style={{padding: '1rem', background: '#f0f0f0', borderRadius: '8px'}}>
-    [Video: Weather Features - Coming Soon]
-  </div>
-</div>
-
 ## Current Conditions
 
 ### Live Weather

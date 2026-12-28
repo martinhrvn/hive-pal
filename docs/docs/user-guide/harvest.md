@@ -9,6 +9,10 @@ keywords: [honey harvest tracking, harvest management, honey yield, beekeeping h
 
 Track and manage honey harvests across multiple hives with proportional yield calculation.
 
+## Video Tutorial
+
+<YouTube id="CgC4Ea0SJXE" title="Recording a honey harvest in Hive Pal: from frames to kilos, hive by hive" />
+
 ## Starting a Harvest
 
 To begin recording a harvest:
@@ -58,6 +62,8 @@ All four are optional. You can change them at any time, even after the harvest i
 ## Lots
 
 A lot is the honey you put into jars, taken from one harvest or several. Lots have their own page under **Harvests → Lots** in the side menu. A harvest can be in one lot at a time.
+
+<YouTube id="aumVec23CCw" title="Honey lot numbers and QR codes in Hive Pal: from harvest to jar" />
 
 ### Creating a lot
 

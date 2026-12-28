@@ -12,11 +12,9 @@ An apiary is your main context in Hive-Pal. All data displayed throughout the ap
 
 ## Video Tutorial
 
-<div style={{textAlign: 'center', margin: '2rem 0'}}>
-  <div style={{padding: '1rem', background: '#f0f0f0', borderRadius: '8px'}}>
-    [Video: Apiary Management - Coming Soon]
-  </div>
-</div>
+Creating an account, your first apiary and its hives:
+
+<YouTube id="VVYVvFwiPXk" title="Getting started with Hive Pal: account, apiary and hives in 5 minutes" />
 
 ## Understanding Apiaries
 
@@ -89,6 +87,8 @@ The top section of your dashboard shows a visual grid layout of all hives in the
 - Changes apply immediately
 
 ### Seasons
+
+<YouTube id="fwT9KVhOLmo" title="Seasons in Hive Pal: one schedule for the apiary and its hives" />
 
 Owners can open the **Seasons** tab on the apiary to define the shared schedule for its
 hives. A strip at the top shows the whole year: each season as a coloured segment and

@@ -1,44 +1,59 @@
-# Guide ideas
+# Guide coverage and ideas
 
-A plan for covering every major part of Hive Pal with a video. **Guides** are
-full desktop walkthroughs (16:9, no length limit, chapters). **Shorts** are one
-task in the mobile pass (9:16, about 60 s), cut from the same flow where
-possible. How to write and record them: `README.md` and the `living-guide` skill.
+What we have, and a plan for covering every major part of Hive Pal with a
+video. **Guides** are full desktop walkthroughs (16:9, no length limit,
+chapters). **Shorts** are one task in the mobile pass (9:16, about 60 s), cut
+from the same flow where possible. How to write and record them: `README.md` and the `living-guide` skill.
 
-Status: ✅ recorded · 🟡 needs app or fixture work first · 🎥 mixes in real
-footage (see below) · blank = ready to write.
+Status of finished guides: ✅ done, published on
+[YouTube](https://www.youtube.com/@HivePal) (the ✅ links to the video) ·
+🎬 recorded, not uploaded. Notes on ideas: 🟡 needs app or fixture work first ·
+🎥 mixes in real footage (see below) · neither = ready to write.
 
 Priority: **P1** is what every new user meets, **P2** is regular seasonal
 work, **P3** is power features and the long tail.
 
 ## Done
 
-| File                         | Format   | Covers                                                                                                                       |
-| ---------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `getting-started.guide.ts`   | Guide ✅ | Sign-up, apiary, first hives, hive layout, settings, dashboard tour                                                          |
-| `harvest.guide.ts`           | Guide ✅ | Recording a harvest: frames, weights, split between hives, finalize                                                          |
-| `quick-check.guide.ts`       | Short ✅ | Quick check at the hive: tags, note, timeline                                                                                |
-| `mobile-inspection.guide.ts` | Short    | Full inspection in the mobile wizard: counters, queen, photo and note, review (script done; voice pending)                   |
-| `brood-timeline.guide.ts`    | Short    | Queen cell timing on the free brood timeline: emergence date, castes compared (script done; voice pending)                   |
-| `syrup-calculator.guide.ts`  | Short    | The free syrup calculator: 2:1 for autumn, 1:1 for spring, how much sugar and water (script done; voice pending)             |
-| `varroa-treatment.guide.ts`  | Short    | Logging a treatment from Add Entry: product, amount, timeline, active ingredients (script done; voice pending)               |
-| `hives.guide.ts`             | Guide    | Creating a hive, alerts, todos, analytics, the box editor in detail, sidebar actions, archiving (script done; voice pending) |
-| `varroa-monitoring.guide.ts` | Guide    | Mite count, chart, alert, treatment with withdrawal, the apiary's Varroa tab, thresholds (script done; voice pending)        |
-| `honey-lots.guide.ts`        | Guide    | Harvest traceability, lot numbers, public page and QR code, lot settings (script done; voice pending)                        |
-| `bulk-inspections.guide.ts`  | Guide    | The inspection sheet in Bulk Add: shared weather, keyboard entry, columns (script done; voice pending)                       |
-| `combine-colonies.guide.ts`  | Guide    | Combine wizard: hives, queens, boxes, summary; the archived hive (script done; voice pending)                                |
-| `release-0-21.guide.ts`      | Short    | What’s new in v0.21.0: varroa, seasons, bulk inspections, combining, honey lots (script done; voice pending)                 |
+Checked against the channel on 2026-12-28. After uploading a guide, move it here
+from the idea tables (or change 🎬 to ✅) and link the video.
+
+### Guides
+
+| File                         | Status                             | Covers                                                                                                                                    |
+| ---------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `getting-started.guide.ts`   | [✅](https://youtu.be/VVYVvFwiPXk) | Sign-up, apiary, first hives, hive layout, settings, dashboard tour                                                                       |
+| `hives.guide.ts`             | [✅](https://youtu.be/OnMu6LpIyqc) | Creating a hive, alerts, todos, analytics, the box editor in detail, sidebar actions, archiving                                           |
+| `seasons.guide.ts`           | [✅](https://youtu.be/fwT9KVhOLmo) | Seasonal inspection and feeding schedules, a winter without inspections, hives following the apiary                                       |
+| `bulk-inspections.guide.ts`  | [✅](https://youtu.be/Zvf34TRdmVk) | The inspection sheet in Bulk Add: shared weather, keyboard entry, columns                                                                 |
+| `varroa-monitoring.guide.ts` | [✅](https://youtu.be/Y3xYf7Lo-jo) | Mite count, chart, alert, treatment with withdrawal, the apiary's Varroa tab, thresholds                                                  |
+| `combine-colonies.guide.ts`  | [✅](https://youtu.be/QQm4pYIKSAY) | Combine wizard: hives, queens, boxes, summary; the archived hive. The wizard has since been redrawn (#379), so check whether to re-record |
+| `harvest.guide.ts`           | [✅](https://youtu.be/CgC4Ea0SJXE) | Recording a harvest: frames, weights, split between hives, finalize                                                                       |
+| `honey-lots.guide.ts`        | [✅](https://youtu.be/aumVec23CCw) | Harvest traceability, lot numbers, public page and QR code, lot settings                                                                  |
+
+### Shorts
+
+| File                         | Status                             | Covers                                                                              |
+| ---------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| `quick-check.guide.ts`       | [✅](https://youtu.be/sL78wRpEzcU) | Quick check at the hive: tags, note, timeline                                       |
+| `mobile-inspection.guide.ts` | 🎬                                 | Full inspection in the mobile wizard: counters, queen, photo and note, review       |
+| `varroa-treatment.guide.ts`  | 🎬                                 | Logging a treatment from Add Entry: product, amount, timeline, active ingredients   |
+| `brood-timeline.guide.ts`    | [✅](https://youtu.be/n3BsNSfFozQ) | Queen cell timing on the free brood timeline: emergence date, castes compared       |
+| `syrup-calculator.guide.ts`  | [✅](https://youtu.be/-MIn10YPMkk) | The free syrup calculator: 2:1 for autumn, 1:1 for spring, how much sugar and water |
+| `release-0-21.guide.ts`      | [✅](https://youtu.be/bIDhwM7kpb4) | What’s new in v0.21.0: varroa, seasons, bulk inspections, combining, honey lots     |
 
 ## Hives
 
-| Idea                        | Format | P   | Flow                                                                     | Notes                                                                                            |
-| --------------------------- | ------ | --- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Splitting a colony          | Guide  | P2  | Split wizard: frames → new hive → queen → confirm; both hives afterwards |                                                                                                  |
-| Split in 60 seconds         | Short  | P2  | Same flow, one pass                                                      |                                                                                                  |
-| Hive status changes         | Short  | P3  | Mark a hive dead, sold, combined; what happens to it in lists            |                                                                                                  |
-| QR codes for your hives     | Guide  | P2  | Print QR labels, then scan one with the + button to jump to the hive     | 🎥 Film printing, sticking the label on a hive and scanning it; the app part is a recorded guide |
-| Scan, inspect, done         | Short  | P2  | Scan a hive's QR code on the phone → quick check                         | 🎥 Phone footage of the scan, then the recorded quick check                                      |
-| Hive summary for an AI chat | Short  | P3  | "LLM prompt" dialog: copy a hive's history into ChatGPT/Claude           |                                                                                                  |
+| Idea                        | Format | P   | Flow                                                                                                              | Notes                                                                                            |
+| --------------------------- | ------ | --- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Splitting a colony**      | Guide  | P2  | Split wizard: move frames box by box → where the new queen comes from → reminder → confirm; both hives afterwards | Spring; pairs with combining and the queen cell Short                                            |
+| Split in 60 seconds         | Short  | P2  | Same flow, one pass                                                                                               |                                                                                                  |
+| Hive status changes         | Short  | P3  | Mark a hive dead, sold, combined; what happens to it in lists                                                     |                                                                                                  |
+| QR codes for your hives     | Guide  | P2  | Print QR labels, then scan one with the + button to jump to the hive                                              | 🎥 Film printing, sticking the label on a hive and scanning it; the app part is a recorded guide |
+| Scan, inspect, done         | Short  | P2  | Scan a hive's QR code on the phone → quick check                                                                  | 🎥 Phone footage of the scan, then the recorded quick check                                      |
+| Hive summary for an AI chat | Short  | P3  | "LLM prompt" dialog: copy a hive's history into ChatGPT/Claude                                                    |                                                                                                  |
+| Two colonies become one     | Short  | P3  | The combine wizard in one pass                                                                                    | Cut from `combine-colonies`                                                                      |
+| Weigh your hives by hand    | Short  | P3  | Record a weighing on a hive, see it on the weight chart                                                           | No scale hardware needed                                                                         |
 
 ## Inspections
 
@@ -50,6 +65,9 @@ work, **P3** is power features and the long tail.
 | Scheduling inspections     | Guide  | P2  | Schedule one, see it on the calendar and dashboard, reminders in settings, turn it into a real inspection                |                                                                                                                     |
 | Batch inspections          | Guide  | P3  | A batch across several hives in one apiary visit; batch list and detail                                                  |                                                                                                                     |
 | Reading inspection history | Short  | P2  | Inspection list: filters, recent vs upcoming, open one                                                                   | Needs seeded inspections                                                                                            |
+| Ratings or counts?         | Short  | P3  | The apiary's inspection type: subjective ratings or data-driven frame counts, and how the form changes                   |                                                                                                                     |
+| Six inspections, one sheet | Short  | P2  | Fill in the Bulk Add inspection sheet from the keyboard                                                                  | Cut from `bulk-inspections`; desktop UI, so check that it reads in 9:16                                             |
+| No inspections in winter   | Short  | P2  | Add a winter season with inspections turned off; nothing is overdue until spring                                         | Cut from `seasons`                                                                                                  |
 
 ## Actions and treatments
 
@@ -57,10 +75,18 @@ work, **P3** is power features and the long tail.
 | --------------------------- | ------ | --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | **Feeding your bees**       | Guide  | P2  | Log a feeding (syrup type, amount), feeding section on the hive, totals in reports; syrup calculator tie-in |                                                                          |
 | Log a feeding               | Short  | P2  | + button → feeding → save                                                                                   |                                                                          |
-| Varroa treatments           | Guide  | P2  | Treatment products, logging a treatment, treatment summary on the hive, varroa management tool              |                                                                          |
+| Your own treatment products | Short  | P3  | Treatment products page: add a product with its active ingredient, then use it in a treatment               | Logging, summary and monitoring are already covered                      |
 | Bulk Add                    | Guide  | P2  | Pick a date and hives, build an action / queen entry, the queue, apply                                      | Great for "fed all twelve hives today"; inspections have their own guide |
 | Same feeding, every hive    | Short  | P2  | Bulk Add the autumn feeding to all hives at once                                                            |                                                                          |
 | Notes, photos and documents | Short  | P3  | Quick add a photo or note; where it shows up (timeline, Files)                                              | 🟡 Photo upload: use a fixture image file                                |
+| Count your mites            | Short  | P2  | Mite count → percentage → the chart and the alert                                                           | Cut from `varroa-monitoring`; pairs with the treatment Short             |
+
+## Harvest
+
+| Idea                          | Format | P   | Flow                                               | Notes                                                      |
+| ----------------------------- | ------ | --- | -------------------------------------------------- | ---------------------------------------------------------- |
+| A QR code for your honey jars | Short  | P2  | Harvest → lot number → public page → QR code       | Cut from `honey-lots`; 🎥 a label on a real jar would help |
+| Record a harvest              | Short  | P2  | Frames per hive → total weight → each hive's share | Cut from `harvest`                                         |
 
 ## Queens
 
@@ -72,14 +98,15 @@ work, **P3** is power features and the long tail.
 
 ## Planning and overview
 
-| Idea                    | Format | P   | Flow                                                                            | Notes                                   |
-| ----------------------- | ------ | --- | ------------------------------------------------------------------------------- | --------------------------------------- |
-| **Reports**             | Guide  | P2  | Overview, charts, trends: honey, feeding totals, health scores, hive comparison | Needs a season of seeded data           |
-| Calendar                | Short  | P2  | What's on the calendar, past work by day, upcoming inspections                  |                                         |
-| Todos                   | Short  | P2  | Add a todo to a hive, see it on the hive and the todo list, tick it off         |                                         |
-| Equipment planning      | Guide  | P3  | Equipment settings, target multiplier, what to buy before spring                |                                         |
-| Several apiaries        | Guide  | P3  | Second apiary, switching, the all-apiaries view, moving a hive                  |                                         |
-| Weather for your apiary | Short  | P3  | Location pin, forecast on the dashboard and in inspections                      | Weather mock exists (`weather-mock.ts`) |
+| Idea                          | Format | P   | Flow                                                                            | Notes                                          |
+| ----------------------------- | ------ | --- | ------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Reports**                   | Guide  | P2  | Overview, charts, trends: honey, feeding totals, health scores, hive comparison | Needs a season of seeded data                  |
+| Calendar                      | Short  | P2  | What's on the calendar, past work by day, upcoming inspections                  |                                                |
+| Todos                         | Short  | P2  | Add a todo to a hive, see it on the hive and the todo list, tick it off         |                                                |
+| Equipment planning            | Guide  | P3  | Equipment settings, target multiplier, what to buy before spring                |                                                |
+| Several apiaries              | Guide  | P3  | Second apiary, switching, the all-apiaries view, moving a hive                  |                                                |
+| Hive Pal in your calendar app | Short  | P3  | Subscribe to the iCal feed from another calendar                                | 🎥 The calendar app side is a screen recording |
+| Weather for your apiary       | Short  | P3  | Location pin, forecast on the dashboard and in inspections                      | Weather mock exists (`weather-mock.ts`)        |
 
 ## Free tools
 
@@ -130,6 +157,12 @@ the MCP tools with the token so the "after" state in the app is real.
 | Share your season   | Short  | P3  | Share dialog: preview image, link, revoke                 |                                                            |
 | Beekeeping together | Guide  | P3  | Invite someone to an apiary, join page, what they can see | 🟡 Needs a second user in the same run                     |
 
+## Self-hosting
+
+| Idea                   | Format | P   | Flow                                                                                              | Notes                                                                                               |
+| ---------------------- | ------ | --- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Host Hive Pal yourself | Guide  | P2  | Docker Compose file, the required variables, `docker compose up`, first sign-in, where backups go | 🎥 Terminal recording, then the sign-up as a guide; follow `docs/docs/self-hosting/docker-setup.md` |
+
 ## Account and data
 
 | Idea                   | Format | P   | Flow                                                         | Notes                                                                   |
@@ -165,14 +198,22 @@ Footage to collect:
 
 ## Suggested order
 
-1. **Connect Claude to Hive Pal** (guide) and **Ask Claude about your
-   hives** (short): the feature that sets Hive Pal apart.
-1. **Your first inspection** (guide) + **Inspecting on your phone** (short):
-   the core loop after getting started.
-1. **Your hive at a glance**: extend `seedDemo` with a season of history,
-   which the reports, calendar and inspection-history videos reuse.
-1. **Feeding your bees**, **Bulk Add**, **Varroa treatments**: autumn work.
-1. **Keeping track of queens**, **Splitting a colony**: spring work.
-1. Free-tool Shorts: cheap to make, no account, useful for marketing.
+1. Upload the two finished Shorts: **Inspecting on your phone** and **Log a
+   varroa treatment**.
+1. **Your first inspection** (guide): the core loop after getting started, and
+   the biggest gap.
+1. **Connect Claude to Hive Pal** (guide) and **Ask Claude about your hives**
+   (short): the feature that sets Hive Pal apart.
+1. Before spring: **Splitting a colony** (guide and short), **Keeping track of
+   queens**, and the swarm management Shorts.
+1. Extend `seedDemo` with a season of history, then record **Reports**,
+   **Calendar** and **Reading inspection history** on top of it.
+1. **Feeding your bees** and **Bulk Add**: before autumn feeding.
 1. The 🟡 ones, once their fixture work is done: voice inspections first,
    since that is the landing page's headline feature.
+
+## Videos in the docs
+
+After uploading a guide, embed it on the matching page in `docs/docs/` with
+`<YouTube id="…" title="…" />` (add `short` for a Short). All uploaded videos
+are embedded except the release one.

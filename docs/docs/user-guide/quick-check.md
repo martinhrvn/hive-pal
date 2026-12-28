@@ -16,6 +16,8 @@ A **Quick Check** records a lightweight observation about a hive without the det
 
 ## Recording a Quick Check
 
+<YouTube id="sL78wRpEzcU" title="Log a hive check in seconds with Hive Pal" short />
+
 1. Open a hive's detail page and choose **Quick Check** from the side menu (or the quick-action button).
 2. Tap one or more **Observation** tags to describe what you see:
    - *Calm, Defensive, Aggressive, Nervous*

@@ -9,13 +9,6 @@ keywords: [beekeeping equipment, equipment inventory, hive equipment tracking, b
 
 Comprehensive equipment tracking and management system that spans across all your apiaries. Plan your inventory needs, track equipment location and condition, and generate shopping lists based on your operation's growth targets.
 
-## Video Tutorial
-<div style={{textAlign: 'center', margin: '2rem 0'}}>
-  <div style={{padding: '1rem', background: '#f0f0f0', borderRadius: '8px'}}>
-    [Video: Equipment Management System - Coming Soon]
-  </div>
-</div>
-
 ## System Overview
 
 The equipment management system provides centralized tracking across all your apiaries with intelligent capacity planning and automated shopping list generation.

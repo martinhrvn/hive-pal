@@ -12,11 +12,7 @@ Manage your hives with comprehensive tools for tracking status, configuration, a
 
 ## Video Tutorial
 
-<div style={{textAlign: 'center', margin: '2rem 0'}}>
-  <div style={{padding: '1rem', background: '#f0f0f0', borderRadius: '8px'}}>
-    [Video: Hive Management - Coming Soon]
-  </div>
-</div>
+<YouTube id="OnMu6LpIyqc" title="Managing your hives in Hive Pal: setup, boxes, frame sizes and analytics" />
 
 ## Overview Tab
 
@@ -99,6 +95,12 @@ Visualize hive metrics over time:
 - Queen performance
 
 ![Analytics Dashboard](/img/screenshots/hive/analytics.png)
+
+### Varroa Monitoring
+
+Record a mite count, follow it on the chart, log a treatment and compare every hive on the apiary's **Varroa** tab:
+
+<YouTube id="Y3xYf7Lo-jo" title="Varroa monitoring in Hive Pal: count, treat, and see if it worked" />
 
 ## Box Configurator Tab
 
@@ -192,6 +194,12 @@ are saved.
 - **Complete Profiles**: Fill all relevant fields
 - **Photo Documentation**: Visual progress tracking
 - **Timely Inspections**: Follow your schedule
+
+## Combining Colonies
+
+To unite two colonies, open one of the hives and choose **Combine colonies** under Hive Actions. You pick which hive continues and which queen stays. The other hive is archived.
+
+<YouTube id="QQm4pYIKSAY" title="Combining two bee colonies in Hive Pal: one hive, both histories" />
 
 ## Related Features
 
