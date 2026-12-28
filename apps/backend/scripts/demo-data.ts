@@ -169,6 +169,10 @@ export async function seedDemoData(
     home: defaultApiary?.id ?? randomUUID(),
     outyard: randomUUID(),
   };
+  const apiaryNames = {
+    home: defaultApiary?.name ?? 'Home Apiary',
+    outyard: 'Orchard Outyard',
+  };
   const demoSeasons = [
     {
       id: randomUUID(),
@@ -272,6 +276,7 @@ export async function seedDemoData(
     queens.push({
       id: queenId,
       hiveId,
+      apiaryId: apiaryIds[spec.apiary],
       year: queenYear,
       color: markingColor(queenYear),
       marking: 'Dot',
@@ -290,6 +295,9 @@ export async function seedDemoData(
       id: randomUUID(),
       queenId,
       toHiveId: hiveId,
+      toHiveName: spec.name,
+      toApiaryId: apiaryIds[spec.apiary],
+      toApiaryName: apiaryNames[spec.apiary],
       movedAt: queenInstalled,
       reason: 'Initial installation',
     });
@@ -300,6 +308,7 @@ export async function seedDemoData(
       queens.push({
         id: oldQueenId,
         hiveId,
+        apiaryId: apiaryIds[spec.apiary],
         year: thisYear - 3,
         color: markingColor(thisYear - 3),
         source: 'Package',
@@ -311,6 +320,9 @@ export async function seedDemoData(
         id: randomUUID(),
         queenId: oldQueenId,
         toHiveId: hiveId,
+        toHiveName: spec.name,
+        toApiaryId: apiaryIds[spec.apiary],
+        toApiaryName: apiaryNames[spec.apiary],
         movedAt: installed,
         reason: 'Initial installation',
       });

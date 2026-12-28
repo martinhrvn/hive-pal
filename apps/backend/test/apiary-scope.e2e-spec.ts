@@ -199,7 +199,12 @@ describe('Optional apiary scope (e2e)', () => {
   describe('queens', () => {
     it('transfers a queen to a hive in another writable apiary and back', async () => {
       const queen = await prisma.queen.create({
-        data: { hiveId: hiveA, year: 2025, installedAt: new Date() },
+        data: {
+          hiveId: hiveA,
+          apiaryId: apiaryA,
+          year: 2025,
+          installedAt: new Date(),
+        },
       });
 
       const moved = await asMe(
@@ -234,7 +239,7 @@ describe('Optional apiary scope (e2e)', () => {
 
     it('refuses to move a queen that lives in a view-only apiary', async () => {
       const queen = await prisma.queen.create({
-        data: { hiveId: hiveC, year: 2025 },
+        data: { hiveId: hiveC, apiaryId: apiaryC, year: 2025 },
       });
       await asMe(
         request(app.getHttpServer()).post(`/queens/${queen.id}/transfer`),

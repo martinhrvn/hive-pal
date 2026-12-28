@@ -181,7 +181,7 @@
     "removeHiveConfirmation": "Archivovať tento úľ? Skryje sa z aktívneho zobrazenia a všetky jeho údaje zostanú zachované.",
     "deletePermanently": "Natrvalo odstrániť",
     "deletePermanentlyTitle": "Natrvalo odstrániť tento úľ?",
-    "deletePermanentlyDescription": "Odstráni sa úľ a všetky jeho údaje: prehliadky, matky, fotografie, dokumenty, zvukové nahrávky, váženia a jeho podiel na minulých medobraniach. Túto akciu nie je možné vrátiť späť. Ak chcete zachovať históriu, úľ radšej archivujte.",
+    "deletePermanentlyDescription": "Odstráni sa úľ a všetky jeho údaje: prehliadky, fotografie, dokumenty, zvukové nahrávky, váženia a jeho podiel na minulých medobraniach. Odstránia sa aj matky, ktoré žili iba v tomto úli; matky, ktoré žili aj v inom úli alebo majú dcéry, zostanú zachované bez úľa. Túto akciu nie je možné vrátiť späť. Ak chcete zachovať históriu, úľ radšej archivujte.",
     "deletePermanentlyTypeName": "Pre potvrdenie zadajte názov úľa {{name}}:",
     "deletePermanentlyButton": "Odstrániť úľ",
     "deletePermanentlyDeleting": "Odstraňuje sa úľ...",

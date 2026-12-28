@@ -16,11 +16,11 @@ import {
   OtherQueenFate,
 } from 'shared-schemas';
 import { PrismaService } from '../prisma/prisma.service';
+import { QueenMovementService } from '../queens/queen-movement.service';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
 import { apiaryWriteScope } from '../common';
 import { HiveUpdatedEvent } from '../events/hive.events';
 import { hiveStatusData } from './layout-position';
-import { installStatus } from './split.service';
 
 /** Only living colonies can be united. */
 const COMBINABLE_STATUSES: ReadonlySet<string> = new Set([
@@ -54,6 +54,7 @@ export class CombineService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly queenMovements: QueenMovementService,
   ) {}
 
   private async createCombineAction(
@@ -120,6 +121,8 @@ export class CombineService {
         );
       }
 
+      const combineId = randomUUID();
+
       // 2. Queens: keep one of the two current queens, retire the other.
       const currentQueens = await tx.queen.findMany({
         where: {
@@ -140,22 +143,13 @@ export class CombineService {
       const otherQueens = currentQueens.filter((q) => q.id !== keptQueen?.id);
 
       if (keptQueen && keptQueen.hiveId === absorbed.id) {
-        await tx.queenMovement.create({
-          data: {
-            queenId: keptQueen.id,
-            fromHiveId: absorbed.id,
-            toHiveId: survivor.id,
-            movedAt: date,
-            reason: 'Colony combine',
-          },
-        });
-        await tx.queen.update({
-          where: { id: keptQueen.id },
-          data: {
-            hiveId: survivor.id,
-            installedAt: date,
-            ...installStatus(keptQueen.status, date),
-          },
+        await this.queenMovements.record(tx, {
+          queenId: keptQueen.id,
+          toHiveId: survivor.id,
+          movedAt: date,
+          reason: 'Colony combine',
+          cause: { combineId },
+          isLatest: true,
         });
       }
       if (otherQueens.length > 0) {
@@ -194,7 +188,6 @@ export class CombineService {
       });
 
       // 5. The matched COMBINE action pair.
-      const combineId = randomUUID();
       const shared = {
         date,
         combineId,

@@ -111,14 +111,23 @@ export const queenMovementSchema = z.object({
   movedAt: z.iso.datetime(),
   reason: z.string().nullable(),
   notes: z.string().nullable(),
+  // Made by a split or combine: hive and date can only be changed there
+  isLinked: z.boolean(),
 });
 
 export const recordQueenTransferSchema = z.object({
   toHiveId: z.uuid().nullable(),
+  // A date before her latest move adds to her history without moving her now
   movedAt: z.iso.datetime().optional(),
+  // When she came to her current hive, used if that was never recorded
+  currentHiveSince: z.iso.datetime().optional(),
   reason: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
 });
+
+export const updateQueenMovementSchema = recordQueenTransferSchema
+  .omit({ currentHiveSince: true })
+  .partial();
 
 export const queenDetailSchema = queenResponseSchema.extend({
   name: z.string().nullable().optional(),
@@ -137,4 +146,5 @@ export type QueenRef = z.infer<typeof queenRefSchema>;
 export type QueenResponse = z.infer<typeof queenResponseSchema>;
 export type QueenMovement = z.infer<typeof queenMovementSchema>;
 export type RecordQueenTransfer = z.infer<typeof recordQueenTransferSchema>;
+export type UpdateQueenMovement = z.infer<typeof updateQueenMovementSchema>;
 export type QueenDetail = z.infer<typeof queenDetailSchema>;

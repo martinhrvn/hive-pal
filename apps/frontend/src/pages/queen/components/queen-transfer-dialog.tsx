@@ -26,6 +26,16 @@ import {
 
 const REMOVE_FROM_HIVE = 'none';
 
+/**
+ * The calendar returns midnight. Keep the time the dialog opened, so that a
+ * move made today comes after anything recorded earlier today.
+ */
+const atTimeOf = (day: Date, time: Date) => {
+  const result = new Date(time);
+  result.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
+  return result;
+};
+
 type QueenTransferDialogProps = {
   queen: QueenResponse;
   open: boolean;
@@ -138,7 +148,7 @@ const TransferForm = ({
           <DatePickerPopover
             id={ids.date}
             date={movedAt}
-            onDateChange={date => date && setMovedAt(date)}
+            onDateChange={date => date && setMovedAt(atTimeOf(date, movedAt))}
           />
         </div>
 

@@ -5,30 +5,34 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  ChangedHive,
+  INITIAL_INSTALLATION,
+  QueenMovementService,
+} from './queen-movement.service';
 import { PrometheusService } from '../health/prometheus/prometheus.service';
 import { Prisma } from '@/prisma/client';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
-import { apiaryReadScope, apiaryWriteScope } from '../common';
+import {
+  apiaryReadScope,
+  apiaryWriteAccessWhere,
+  apiaryWriteScope,
+} from '../common';
 import { HiveUpdatedEvent } from '../events/hive.events';
 import {
   CURRENT_QUEEN_STATUSES,
   CreateQueen,
   QueenResponse,
   UpdateQueen,
+  UpdateQueenMovement,
   RecordQueenTransfer,
   QueenDetail,
-  isCurrentQueenStatus,
-  queenStatusOnInstall,
+  QueenStatus,
 } from 'shared-schemas';
 
 const queenInclude = {
-  hive: {
-    select: {
-      name: true,
-      apiaryId: true,
-      apiary: { select: { name: true } },
-    },
-  },
+  hive: { select: { name: true, apiaryId: true } },
+  apiary: { select: { name: true } },
 } satisfies Prisma.QueenInclude;
 
 const queenRefSelect = {
@@ -56,6 +60,7 @@ export class QueensService {
     private readonly prisma: PrismaService,
     private readonly prometheus: PrometheusService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly movements: QueenMovementService,
   ) {}
 
   private mapQueenToResponse(queen: QueenWithHive): QueenResponse {
@@ -64,8 +69,8 @@ export class QueensService {
       hiveId: queen.hiveId,
       name: queen.name,
       hiveName: queen.hive?.name ?? null,
-      apiaryId: queen.hive?.apiaryId ?? null,
-      apiaryName: queen.hive?.apiary?.name ?? null,
+      apiaryId: queen.apiaryId,
+      apiaryName: queen.apiary?.name ?? null,
       marking: queen.marking,
       color: queen.color,
       clipped: queen.clipped,
@@ -155,42 +160,65 @@ export class QueensService {
   }
 
   /**
-   * Scope for a queen: its current hive's apiary, or (for a queen no longer in
-   * a hive) an apiary it was moved from/to. Read scope honours the selected
-   * apiary as a filter; write scope requires OWNER/EDITOR on the queen's
-   * current apiary (or on a former one when the queen has no hive).
+   * Scope for a queen: the apiary she belongs to. Reading also covers former
+   * apiaries, whose hive histories she is part of; writing does not.
    */
   private queenScopeWhere(
     filter: ApiaryScopeFilter,
     mode: 'read' | 'write',
   ): Prisma.QueenWhereInput {
-    const apiary =
-      mode === 'write' ? apiaryWriteScope(filter) : apiaryReadScope(filter);
-    const viaMovements: Prisma.QueenWhereInput = {
-      movements: {
-        some: {
-          OR: [{ fromHive: { apiary } }, { toHive: { apiary } }],
-        },
-      },
-    };
+    if (mode === 'write') return { apiary: apiaryWriteScope(filter) };
+    const apiary = apiaryReadScope(filter);
     return {
       OR: [
-        { hive: { apiary } },
-        mode === 'write' ? { hiveId: null, ...viaMovements } : viaMovements,
+        { apiary },
+        {
+          movements: {
+            some: { OR: [{ fromHive: { apiary } }, { toHive: { apiary } }] },
+          },
+        },
       ],
     };
+  }
+
+  /** The apiary of a queen created without a hive: the selected one. */
+  private async resolveHomeApiary(filter: ApiaryScopeFilter): Promise<string> {
+    const apiary =
+      filter.apiaryId &&
+      (await this.prisma.apiary.findFirst({
+        where: {
+          id: filter.apiaryId,
+          ...apiaryWriteAccessWhere(filter.userId),
+        },
+        select: { id: true },
+      }));
+    if (!apiary) {
+      throw new BadRequestException(
+        'A queen without a hive needs a selected apiary you can edit',
+      );
+    }
+    return apiary.id;
+  }
+
+  private async assertWritableQueen(id: string, filter: ApiaryScopeFilter) {
+    const queen = await this.prisma.queen.findFirst({
+      where: { id, ...this.queenScopeWhere(filter, 'write') },
+    });
+    if (!queen) throw new NotFoundException(`Queen with ID ${id} not found`);
+    return queen;
   }
 
   private async assertWritableHive(hiveId: string, filter: ApiaryScopeFilter) {
     const hive = await this.prisma.hive.findFirst({
       where: { id: hiveId, apiary: apiaryWriteScope(filter) },
-      select: { id: true },
+      select: { id: true, apiaryId: true },
     });
     if (!hive) {
       throw new NotFoundException(
         `Hive with ID ${hiveId} not found or you cannot edit its apiary`,
       );
     }
+    return hive;
   }
 
   async create(
@@ -200,54 +228,48 @@ export class QueensService {
     if (createQueenDto.motherQueenId) {
       await this.assertValidMother(createQueenDto.motherQueenId, null, filter);
     }
-    if (createQueenDto.hiveId) {
-      const hive = await this.prisma.hive.findFirst({
-        where: { id: createQueenDto.hiveId, apiary: apiaryWriteScope(filter) },
-      });
-      if (!hive) {
-        throw new NotFoundException(
-          `Hive with ID ${createQueenDto.hiveId} not found or does not belong to this apiary`,
-        );
-      }
-      if (isCurrentQueenStatus(createQueenDto.status)) {
-        await this.markAllActiveQueensAsReplaced(createQueenDto.hiveId);
-      }
-    }
+    const { hiveId } = createQueenDto;
+    const apiaryId = hiveId
+      ? (await this.assertWritableHive(hiveId, filter)).apiaryId
+      : await this.resolveHomeApiary(filter);
+    const installedAt = toOptionalDate(createQueenDto.installedAt) ?? null;
 
-    const queen = await this.prisma.queen.create({
-      data: {
-        hiveId: createQueenDto.hiveId,
-        name: createQueenDto.name,
-        marking: createQueenDto.marking,
-        color: createQueenDto.color,
-        clipped: createQueenDto.clipped,
-        year: createQueenDto.year,
-        source: createQueenDto.source,
-        status: createQueenDto.status ?? 'ACTIVE',
-        installedAt: createQueenDto.installedAt
-          ? new Date(createQueenDto.installedAt)
-          : null,
-        replacedAt: createQueenDto.replacedAt
-          ? new Date(createQueenDto.replacedAt)
-          : null,
-        motherQueenId: createQueenDto.motherQueenId,
-        ...this.profileData(createQueenDto),
+    const { queen, changedHives } = await this.prisma.$transaction(
+      async (tx) => {
+        const { id } = await tx.queen.create({
+          data: {
+            apiaryId,
+            name: createQueenDto.name,
+            marking: createQueenDto.marking,
+            color: createQueenDto.color,
+            clipped: createQueenDto.clipped,
+            year: createQueenDto.year,
+            source: createQueenDto.source,
+            status: createQueenDto.status ?? 'ACTIVE',
+            installedAt,
+            replacedAt: toOptionalDate(createQueenDto.replacedAt),
+            motherQueenId: createQueenDto.motherQueenId,
+            ...this.profileData(createQueenDto),
+          },
+        });
+        const changedHives = hiveId
+          ? await this.movements.record(tx, {
+              queenId: id,
+              toHiveId: hiveId,
+              movedAt: installedAt ?? new Date(),
+              reason: INITIAL_INSTALLATION,
+              status: 'keep',
+            })
+          : [];
+        const queen = await tx.queen.findUniqueOrThrow({
+          where: { id },
+          include: queenInclude,
+        });
+        return { queen, changedHives };
       },
-      include: queenInclude,
-    });
+    );
 
-    if (createQueenDto.hiveId) {
-      await this.prisma.queenMovement.create({
-        data: {
-          queenId: queen.id,
-          fromHiveId: null,
-          toHiveId: createQueenDto.hiveId,
-          movedAt: queen.installedAt ?? new Date(),
-          reason: 'Initial installation',
-        },
-      });
-    }
-
+    this.notifyHivesChanged(changedHives, filter.userId);
     this.prometheus.incrementQueensCreated();
     return this.mapQueenToResponse(queen);
   }
@@ -257,39 +279,13 @@ export class QueensService {
     params?: { status?: string; hiveId?: string },
   ): Promise<QueenResponse[]> {
     // Selected apiary as a filter, or every apiary the user can access.
-    const apiaryWhere = apiaryReadScope(filter);
-    const apiaryFilter = { hive: { apiary: apiaryWhere } };
-
-    let where: Record<string, unknown>;
-    if (params?.hiveId) {
-      where = { ...apiaryFilter, hiveId: params.hiveId };
-    } else {
-      // Include queens currently in this user's hives, and queens removed from a hive
-      // (hiveId=null) that still have movement history tied to this user's apiaries.
-      where = {
-        OR: [
-          apiaryFilter,
-          {
-            hiveId: null,
-            movements: {
-              some: {
-                OR: [
-                  { fromHive: { apiary: apiaryWhere } },
-                  { toHive: { apiary: apiaryWhere } },
-                ],
-              },
-            },
-          },
-        ],
-      };
-    }
-
-    if (params?.status) {
-      where = { AND: [where, { status: params.status }] };
-    }
-
+    // Includes queens of these apiaries that are not in a hive.
     const queens = await this.prisma.queen.findMany({
-      where,
+      where: {
+        apiary: apiaryReadScope(filter),
+        ...(params?.hiveId && { hiveId: params.hiveId }),
+        ...(params?.status && { status: params.status as QueenStatus }),
+      },
       include: queenInclude,
     });
     return queens.map((queen) => this.mapQueenToResponse(queen));
@@ -309,49 +305,66 @@ export class QueensService {
     updateQueenDto: UpdateQueen,
     filter: ApiaryScopeFilter,
   ): Promise<QueenResponse> {
-    const existingQueen = await this.prisma.queen.findFirst({
-      where: { id, ...this.queenScopeWhere(filter, 'write') },
-    });
-    if (!existingQueen)
-      throw new NotFoundException(`Queen with ID ${id} not found`);
+    const existingQueen = await this.assertWritableQueen(id, filter);
 
-    // Re-parenting the queen requires write access to the target hive's apiary.
-    if (
-      updateQueenDto.hiveId &&
-      updateQueenDto.hiveId !== existingQueen.hiveId
-    ) {
-      await this.assertWritableHive(updateQueenDto.hiveId, filter);
-    }
+    const { hiveId } = updateQueenDto;
+    const movesHive = hiveId !== undefined && hiveId !== existingQueen.hiveId;
+    // Moving the queen requires write access to the target hive's apiary.
+    if (movesHive && hiveId) await this.assertWritableHive(hiveId, filter);
     if (updateQueenDto.motherQueenId) {
       await this.assertValidMother(updateQueenDto.motherQueenId, id, filter);
     }
 
     const statusChanged =
       !!updateQueenDto.status && updateQueenDto.status !== existingQueen.status;
+    const installedAt = toOptionalDate(updateQueenDto.installedAt);
+    const redatesInstall =
+      installedAt !== undefined &&
+      installedAt?.getTime() !== existingQueen.installedAt?.getTime();
 
-    const updatedQueen = await this.prisma.queen.update({
-      where: { id },
-      data: {
-        hiveId: updateQueenDto.hiveId,
-        name: updateQueenDto.name,
-        marking: updateQueenDto.marking,
-        color: updateQueenDto.color,
-        clipped: updateQueenDto.clipped,
-        year: updateQueenDto.year,
-        source: updateQueenDto.source,
-        status: updateQueenDto.status ?? undefined,
-        statusChangedAt: statusChanged ? new Date() : undefined,
-        installedAt: toOptionalDate(updateQueenDto.installedAt),
-        replacedAt: toOptionalDate(updateQueenDto.replacedAt),
-        motherQueenId: updateQueenDto.motherQueenId,
-        ...this.profileData(updateQueenDto),
+    const { updatedQueen, changedHives } = await this.prisma.$transaction(
+      async (tx) => {
+        await tx.queen.update({
+          where: { id },
+          data: {
+            name: updateQueenDto.name,
+            marking: updateQueenDto.marking,
+            color: updateQueenDto.color,
+            clipped: updateQueenDto.clipped,
+            year: updateQueenDto.year,
+            source: updateQueenDto.source,
+            status: updateQueenDto.status ?? undefined,
+            statusChangedAt: statusChanged ? new Date() : undefined,
+            replacedAt: toOptionalDate(updateQueenDto.replacedAt),
+            motherQueenId: updateQueenDto.motherQueenId,
+            ...this.profileData(updateQueenDto),
+          },
+        });
+        // Where she is and since when belong to her movement history
+        let changedHives: ChangedHive[] = [];
+        if (movesHive) {
+          changedHives = await this.movements.record(tx, {
+            queenId: id,
+            toHiveId: hiveId,
+            movedAt: (redatesInstall && installedAt) || new Date(),
+            isLatest: true,
+            status: 'keep',
+          });
+        } else if (redatesInstall) {
+          await this.movements.setInstalledAt(tx, id, installedAt);
+        }
+        const updatedQueen = await tx.queen.findUniqueOrThrow({
+          where: { id },
+          include: queenInclude,
+        });
+        return { updatedQueen, changedHives };
       },
-      include: queenInclude,
-    });
-    if (statusChanged && updatedQueen.hiveId && updatedQueen.hive) {
-      this.notifyHiveChanged(
-        updatedQueen.hiveId,
-        updatedQueen.hive.apiaryId,
+    );
+
+    this.notifyHivesChanged(changedHives, filter.userId);
+    if (statusChanged && !movesHive && updatedQueen.hiveId) {
+      this.notifyHivesChanged(
+        [{ id: updatedQueen.hiveId, apiaryId: updatedQueen.apiaryId }],
         filter.userId,
       );
     }
@@ -359,11 +372,7 @@ export class QueensService {
   }
 
   async remove(id: string, filter: ApiaryScopeFilter) {
-    const existingQueen = await this.prisma.queen.findFirst({
-      where: { id, ...this.queenScopeWhere(filter, 'write') },
-    });
-    if (!existingQueen)
-      throw new NotFoundException(`Queen with ID ${id} not found`);
+    await this.assertWritableQueen(id, filter);
     return this.prisma.queen.delete({ where: { id } });
   }
 
@@ -372,89 +381,62 @@ export class QueensService {
     dto: RecordQueenTransfer,
     filter: ApiaryScopeFilter,
   ): Promise<QueenDetail> {
-    const movedAt = dto.movedAt ? new Date(dto.movedAt) : new Date();
-    // Hives whose current queen changed, to re-check their alerts afterwards
-    const changedHives: { id: string; apiaryId: string | null }[] = [];
+    // The user must be able to write to the queen's apiary and to the target's.
+    // The selected apiary is not a constraint: transfers may cross apiaries.
+    await this.assertWritableQueen(queenId, filter);
+    if (dto.toHiveId) await this.assertWritableHive(dto.toHiveId, filter);
 
-    await this.prisma.$transaction(async (tx) => {
-      // The user must be able to write to the queen's current apiary (or, for a
-      // queen no longer in a hive, to an apiary in its movement history). The
-      // selected apiary is not a constraint: transfers may cross apiaries.
-      const queen = await tx.queen.findFirst({
-        where: { id: queenId, ...this.queenScopeWhere(filter, 'write') },
-        include: { hive: { select: { apiaryId: true } } },
-      });
-      if (!queen)
-        throw new NotFoundException(`Queen with ID ${queenId} not found`);
-      if (queen.hive && queen.hiveId) {
-        changedHives.push({ id: queen.hiveId, apiaryId: queen.hive.apiaryId });
-      }
+    return this.changeHistory(queenId, filter, (tx) =>
+      this.movements.record(tx, {
+        queenId,
+        toHiveId: dto.toHiveId,
+        movedAt: dto.movedAt ? new Date(dto.movedAt) : new Date(),
+        currentHiveSince: dto.currentHiveSince
+          ? new Date(dto.currentHiveSince)
+          : undefined,
+        reason: dto.reason,
+        notes: dto.notes,
+      }),
+    );
+  }
 
-      if (dto.toHiveId) {
-        // The target may be in any apiary the user can write to.
-        const targetHive = await tx.hive.findFirst({
-          where: { id: dto.toHiveId, apiary: apiaryWriteScope(filter) },
-        });
-        if (!targetHive) {
-          throw new NotFoundException(
-            `Target hive with ID ${dto.toHiveId} not found or you cannot edit its apiary`,
-          );
-        }
-        changedHives.push({ id: targetHive.id, apiaryId: targetHive.apiaryId });
-        const currentQueenInTarget = await tx.queen.findFirst({
-          where: {
-            hiveId: dto.toHiveId,
-            status: { in: [...CURRENT_QUEEN_STATUSES] },
-          },
-        });
-        if (currentQueenInTarget && currentQueenInTarget.id !== queenId) {
-          await tx.queen.update({
-            where: { id: currentQueenInTarget.id },
-            data: {
-              status: 'REPLACED',
-              replacedAt: movedAt,
-              statusChangedAt: movedAt,
-            },
-          });
-        }
-      }
+  async updateMovement(
+    queenId: string,
+    movementId: string,
+    dto: UpdateQueenMovement,
+    filter: ApiaryScopeFilter,
+  ): Promise<QueenDetail> {
+    await this.assertWritableQueen(queenId, filter);
+    if (dto.toHiveId) await this.assertWritableHive(dto.toHiveId, filter);
 
-      await tx.queenMovement.create({
-        data: {
-          queenId,
-          fromHiveId: queen.hiveId,
-          toHiveId: dto.toHiveId,
-          movedAt,
-          reason: dto.reason,
-          notes: dto.notes,
-        },
-      });
+    return this.changeHistory(queenId, filter, (tx) =>
+      this.movements.edit(tx, queenId, movementId, {
+        toHiveId: dto.toHiveId,
+        movedAt: dto.movedAt ? new Date(dto.movedAt) : undefined,
+        reason: dto.reason,
+        notes: dto.notes,
+      }),
+    );
+  }
 
-      // Only update installedAt/status when moving TO a hive; removing from a hive
-      // should not overwrite installedAt with the removal timestamp or keep status ACTIVE.
-      if (dto.toHiveId) {
-        const status = queenStatusOnInstall(queen.status);
-        await tx.queen.update({
-          where: { id: queenId },
-          data: {
-            hiveId: dto.toHiveId,
-            installedAt: movedAt,
-            status,
-            statusChangedAt: status === queen.status ? undefined : movedAt,
-          },
-        });
-      } else {
-        await tx.queen.update({
-          where: { id: queenId },
-          data: { hiveId: null },
-        });
-      }
-    });
+  async removeMovement(
+    queenId: string,
+    movementId: string,
+    filter: ApiaryScopeFilter,
+  ): Promise<QueenDetail> {
+    await this.assertWritableQueen(queenId, filter);
+    return this.changeHistory(queenId, filter, (tx) =>
+      this.movements.remove(tx, queenId, movementId),
+    );
+  }
 
-    for (const hive of changedHives) {
-      this.notifyHiveChanged(hive.id, hive.apiaryId, filter.userId);
-    }
-
+  private async changeHistory(
+    queenId: string,
+    filter: ApiaryScopeFilter,
+    change: (tx: Prisma.TransactionClient) => Promise<ChangedHive[]>,
+  ): Promise<QueenDetail> {
+    const changedHives = await this.prisma.$transaction(change);
+    this.notifyHivesChanged(changedHives, filter.userId);
     return this.getQueenHistory(queenId, filter);
   }
 
@@ -471,7 +453,7 @@ export class QueensService {
             fromHive: { select: { name: true } },
             toHive: { select: { name: true } },
           },
-          orderBy: { movedAt: 'desc' },
+          orderBy: [{ movedAt: 'desc' }, { createdAt: 'desc' }],
         },
       },
     });
@@ -505,13 +487,15 @@ export class QueensService {
       movements: queen.movements.map((m) => ({
         id: m.id,
         queenId: m.queenId,
+        // The hive's present name; the recorded one once it is deleted
         fromHiveId: m.fromHiveId,
-        fromHiveName: m.fromHive?.name ?? null,
+        fromHiveName: m.fromHive?.name ?? m.fromHiveName,
         toHiveId: m.toHiveId,
-        toHiveName: m.toHive?.name ?? null,
+        toHiveName: m.toHive?.name ?? m.toHiveName,
         movedAt: m.movedAt.toISOString(),
         reason: m.reason,
         notes: m.notes,
+        isLinked: m.splitId !== null || m.combineId !== null,
       })),
     };
   }
@@ -589,23 +573,13 @@ export class QueensService {
     });
   }
 
-  async markAllActiveQueensAsReplaced(hiveId: string) {
-    const now = new Date();
-    return this.prisma.queen.updateMany({
-      where: { hiveId, status: { in: [...CURRENT_QUEEN_STATUSES] } },
-      data: { status: 'REPLACED', replacedAt: now, statusChangedAt: now },
-    });
-  }
-
-  /** Re-runs the hive's alert checks, e.g. the virgin queen reminder. */
-  private notifyHiveChanged(
-    hiveId: string,
-    apiaryId: string | null,
-    userId: string,
-  ) {
-    this.eventEmitter.emit(
-      'hive.updated',
-      new HiveUpdatedEvent(hiveId, apiaryId ?? '', userId, 'general'),
-    );
+  /** Re-runs the hives' alert checks, e.g. the virgin queen reminder. */
+  private notifyHivesChanged(hives: ChangedHive[], userId: string) {
+    for (const { id, apiaryId } of hives) {
+      this.eventEmitter.emit(
+        'hive.updated',
+        new HiveUpdatedEvent(id, apiaryId ?? '', userId, 'general'),
+      );
+    }
   }
 }

@@ -17,129 +17,49 @@ describe('QueensService', () => {
 
   describe('recordTransfer', () => {
     const filter = { apiaryId: 'apiary-a', userId: 'user-1' };
-    const queenRow = {
-      id: 'q1',
-      hiveId: 'hive-b',
-      name: null,
-      marking: null,
-      color: null,
-      year: null,
-      source: null,
-      status: 'ACTIVE',
-      installedAt: null,
-      replacedAt: null,
-      statusChangedAt: new Date('2026-01-01T00:00:00Z'),
-      hive: {
-        name: 'Hive B',
-        apiaryId: 'apiary-b',
-        apiary: { name: 'Apiary B' },
-      },
-      movements: [],
-    };
-
     const makeService = () => {
-      const tx = {
-        queen: { findFirst: vi.fn(), update: vi.fn() },
-        hive: { findFirst: vi.fn() },
-        queenMovement: { create: vi.fn() },
-      };
       const prisma = {
-        $transaction: vi.fn(async (cb: (t: typeof tx) => Promise<void>) =>
-          cb(tx),
-        ),
-        queen: {
-          findFirst: vi.fn().mockResolvedValue(queenRow),
-          findMany: vi.fn().mockResolvedValue([]),
-        },
+        $transaction: vi.fn(),
+        queen: { findFirst: vi.fn() },
+        hive: { findFirst: vi.fn() },
       };
-      const prometheus = { incrementQueensCreated: vi.fn() };
       const svc = new QueensService(
         prisma as unknown as ConstructorParameters<typeof QueensService>[0],
-        prometheus as unknown as ConstructorParameters<typeof QueensService>[1],
+        {} as ConstructorParameters<typeof QueensService>[1],
         { emit: vi.fn() } as unknown as ConstructorParameters<
           typeof QueensService
         >[2],
+        {} as ConstructorParameters<typeof QueensService>[3],
       );
-      return { svc, tx, prisma };
+      return { svc, prisma };
     };
 
-    it('moves a queen to a hive in another apiary the user can write to', async () => {
-      const { svc, tx } = makeService();
-      // 1st call: the queen (source, write scope); 2nd: active queen in target
-      tx.queen.findFirst
-        .mockResolvedValueOnce({ id: 'q1', hiveId: 'hive-a' })
-        .mockResolvedValueOnce(null);
-      tx.hive.findFirst.mockResolvedValue({ id: 'hive-b' });
-
-      const result = await svc.recordTransfer(
-        'q1',
-        { toHiveId: 'hive-b' },
-        filter,
-      );
-
-      // The target is checked against the user's writable apiaries, not the
-      // selected apiary from the header.
-      expect(tx.hive.findFirst).toHaveBeenCalledWith({
-        where: { id: 'hive-b', apiary: apiaryWriteAccessWhere('user-1') },
-      });
-      expect(tx.queenMovement.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
-            queenId: 'q1',
-            fromHiveId: 'hive-a',
-            toHiveId: 'hive-b',
-          }),
-        }),
-      );
-      expect(tx.queen.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { id: 'q1' },
-          data: expect.objectContaining({ hiveId: 'hive-b', status: 'ACTIVE' }),
-        }),
-      );
-      expect(result.hiveId).toBe('hive-b');
-      expect(result.apiaryId).toBe('apiary-b');
-      expect(result.apiaryName).toBe('Apiary B');
-    });
-
-    it('keeps a virgin queen virgin when she moves', async () => {
-      const { svc, tx } = makeService();
-      tx.queen.findFirst
-        .mockResolvedValueOnce({ id: 'q1', hiveId: 'hive-a', status: 'VIRGIN' })
-        .mockResolvedValueOnce(null);
-      tx.hive.findFirst.mockResolvedValue({ id: 'hive-b' });
-
-      await svc.recordTransfer('q1', { toHiveId: 'hive-b' }, filter);
-
-      expect(tx.queen.update).toHaveBeenCalledWith({
-        where: { id: 'q1' },
-        data: expect.objectContaining({
-          status: 'VIRGIN',
-          statusChangedAt: undefined,
-        }),
-      });
-    });
-
     it('rejects a target hive in an apiary the user cannot write to', async () => {
-      const { svc, tx } = makeService();
-      tx.queen.findFirst.mockResolvedValueOnce({ id: 'q1', hiveId: 'hive-a' });
-      tx.hive.findFirst.mockResolvedValue(null);
+      const { svc, prisma } = makeService();
+      prisma.queen.findFirst.mockResolvedValueOnce({ id: 'q1' });
+      prisma.hive.findFirst.mockResolvedValue(null);
 
       await expect(
         svc.recordTransfer('q1', { toHiveId: 'hive-c' }, filter),
       ).rejects.toThrow(NotFoundException);
-      expect(tx.queenMovement.create).not.toHaveBeenCalled();
-      expect(tx.queen.update).not.toHaveBeenCalled();
+      // Checked against the user's writable apiaries, not the selected apiary
+      expect(prisma.hive.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'hive-c', apiary: apiaryWriteAccessWhere('user-1') },
+        }),
+      );
+      expect(prisma.$transaction).not.toHaveBeenCalled();
     });
 
     it('rejects a queen whose apiary the user cannot write to', async () => {
-      const { svc, tx } = makeService();
-      tx.queen.findFirst.mockResolvedValueOnce(null);
+      const { svc, prisma } = makeService();
+      prisma.queen.findFirst.mockResolvedValueOnce(null);
 
       await expect(
         svc.recordTransfer('q1', { toHiveId: 'hive-b' }, filter),
       ).rejects.toThrow(NotFoundException);
-      expect(tx.hive.findFirst).not.toHaveBeenCalled();
+      expect(prisma.hive.findFirst).not.toHaveBeenCalled();
+      expect(prisma.$transaction).not.toHaveBeenCalled();
     });
   });
 
@@ -155,9 +75,11 @@ describe('QueensService', () => {
     const makeService = () => {
       const prisma = {
         $queryRaw: vi.fn().mockResolvedValue([]),
+        $transaction: (run: (tx: unknown) => unknown) => run(prisma),
         queen: {
           findFirst: vi.fn(),
-          update: vi.fn().mockResolvedValue({
+          update: vi.fn(),
+          findUniqueOrThrow: vi.fn().mockResolvedValue({
             ...existing,
             name: null,
             marking: null,
@@ -181,6 +103,8 @@ describe('QueensService', () => {
             swarmResistance: null,
             honeyProduction: null,
             hive: null,
+            apiary: null,
+            apiaryId: null,
           }),
         },
       };
@@ -190,6 +114,7 @@ describe('QueensService', () => {
         { emit: vi.fn() } as unknown as ConstructorParameters<
           typeof QueensService
         >[2],
+        {} as ConstructorParameters<typeof QueensService>[3],
       );
       return { svc, prisma };
     };

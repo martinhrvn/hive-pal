@@ -25,10 +25,12 @@ import {
   createQueenSchema,
   updateQueenSchema,
   recordQueenTransferSchema,
+  updateQueenMovementSchema,
   CreateQueen,
   UpdateQueen,
   QueenResponse,
   RecordQueenTransfer,
+  UpdateQueenMovement,
   QueenDetail,
 } from 'shared-schemas';
 
@@ -119,6 +121,38 @@ export class QueensController {
   ): Promise<QueenDetail> {
     this.logger.log(`Recording transfer for queen ${id}`);
     return this.queensService.recordTransfer(id, dto, {
+      apiaryId: req.apiaryId,
+      userId: req.user.id,
+    });
+  }
+
+  @Patch(':id/movements/:movementId')
+  @ApiaryOptional()
+  @ApiOkResponse({ type: Object })
+  @ZodValidation(updateQueenMovementSchema)
+  updateMovement(
+    @Param('id') id: string,
+    @Param('movementId') movementId: string,
+    @Body() dto: UpdateQueenMovement,
+    @Req() req: RequestWithApiaryScope,
+  ): Promise<QueenDetail> {
+    this.logger.log(`Updating movement ${movementId} of queen ${id}`);
+    return this.queensService.updateMovement(id, movementId, dto, {
+      apiaryId: req.apiaryId,
+      userId: req.user.id,
+    });
+  }
+
+  @Delete(':id/movements/:movementId')
+  @ApiaryOptional()
+  @ApiOkResponse({ type: Object })
+  removeMovement(
+    @Param('id') id: string,
+    @Param('movementId') movementId: string,
+    @Req() req: RequestWithApiaryScope,
+  ): Promise<QueenDetail> {
+    this.logger.log(`Deleting movement ${movementId} of queen ${id}`);
+    return this.queensService.removeMovement(id, movementId, {
       apiaryId: req.apiaryId,
       userId: req.user.id,
     });
