@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Manual Setup
-description: Run Hive-Pal from source without Docker using the PNPM/Turborepo monorepo — for development and customization.
+description: Run Hive-Pal from source using the PNPM/Turborepo monorepo — for development and customization.
 keywords: [manual installation, hive-pal from source, pnpm, turborepo, nodejs setup, postgresql]
 ---
 
@@ -11,9 +11,9 @@ Running from source is intended for **development and customization**. For produ
 
 ## Prerequisites
 
-- **Node.js 22+**
+- **Node.js 26+**
 - **PNPM** (`npm install -g pnpm`)
-- **PostgreSQL 14+** (or use the bundled Docker database — see below)
+- **Docker**, used for the local database. `pnpm dev` starts it for you
 
 ## 1. Clone and Install
 
@@ -34,17 +34,23 @@ cd apps/backend
 pnpm db:up          # starts PostgreSQL (port 6543) and MinIO (9000, console 9001) in Docker
 ```
 
-Or point `DATABASE_URL` at any existing PostgreSQL 14+ instance.
-
 PostgreSQL is published on `6543` so it doesn't clash with a PostgreSQL already running on your machine. MinIO is S3-compatible storage for audio and photos; create a bucket in its console (`minioadmin` / `minioadmin`) and use the `S3_*` values from `apps/backend/.env.example`, or set `STORAGE_TYPE=local` instead.
 
 ## 3. Configure Environment
 
-Create `apps/backend/.env` (and `apps/frontend/.env` for the dev server). At minimum the backend needs:
+Copy the templates:
+
+```bash
+cp apps/backend/.env.example apps/backend/.env
+cp apps/frontend/.env.example apps/frontend/.env
+```
+
+The values work for local development as they are. At minimum the backend needs:
 
 ```bash
 DATABASE_URL="postgresql://postgres:postgres@localhost:6543/beekeeper?schema=public"
-BETTER_AUTH_SECRET=replace_me_with_a_random_string   # openssl rand -base64 32
+BETTER_AUTH_SECRET=replace_me_with_a_random_string   # openssl rand -hex 32
+JWT_SECRET=replace_me_with_another_random_string
 BETTER_AUTH_URL=http://localhost:3000
 FRONTEND_URL=http://localhost:5173
 ADMIN_EMAIL=admin@example.com
@@ -59,7 +65,7 @@ From `apps/backend`:
 
 ```bash
 pnpm prisma:generate   # generate the Prisma client
-prisma migrate dev     # apply migrations to the database
+pnpm prisma migrate dev  # apply migrations to the database
 pnpm seed              # optional: seed test data
 ```
 
@@ -75,7 +81,7 @@ This starts both services:
 
 - **Frontend** — `http://localhost:5173`
 - **Backend API** — `http://localhost:3000/api`
-- **API docs (Swagger)** — `http://localhost:3000/api-docs`
+- **API docs (Swagger)** — `http://localhost:3000/api`
 
 ### Optional: AI worker for voice inspections
 

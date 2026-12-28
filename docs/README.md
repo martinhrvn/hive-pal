@@ -1,41 +1,13 @@
-# Website
+# Documentation site
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+The source of [docs.hivepal.app](https://docs.hivepal.app), built with [Docusaurus](https://docusaurus.io/). Pages are in `docs/docs/`; `docs/sidebars.ts` sets their order.
 
-### Installation
-
-```
-$ yarn
-```
-
-### Local Development
-
-```
-$ yarn start
+```bash
+pnpm install               # from the repository root
+pnpm --filter docs start   # local preview with live reload
+pnpm --filter docs build   # production build; fails on broken links
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+Pushing changes under `docs/` to `main` publishes the site (`.github/workflows/docs.yml`).
 
-### Build
-
-```
-$ yarn build
-```
-
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
-
-### Deployment
-
-Using SSH:
-
-```
-$ USE_SSH=true yarn deploy
-```
-
-Not using SSH:
-
-```
-$ GIT_USER=<Your GitHub username> yarn deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+`docs/docs/_docker-compose.mdx` is the example setup shown on the installation, quick start and Docker setup pages. The root `README.md` has its own copy, so change both together.

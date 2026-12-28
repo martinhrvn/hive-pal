@@ -22,7 +22,7 @@ Hive-Pal is a self-hostable application built to help beekeepers manage their op
 - **QR Codes & Calendar**: Scan straight to a hive and plan your season at a glance
 - **Modern Sign-In**: Password, passwordless magic link, or passkey (WebAuthn) via Better Auth
 - **Mobile-First Design**: Optimized for field use with easy data entry
-- **HiveScale Integration**: View live hive weight, temperature, battery, solar, and cellular telemetry from self-hosted HiveScale devices
+- **HiveHub Integration**: View live hive weight, temperature, battery, solar, and cellular telemetry from self-hosted HiveHub (formerly HiveScale) devices
 - **Free Tools**: Public [syrup calculator, brood timeline, and swarm-management](./user-guide/tools) guides
 
 ## Why Hive-Pal?
@@ -33,4 +33,4 @@ Beekeeping requires careful observation and record-keeping. Hive-Pal simplifies 
 - **Historical Tracking**: Review past inspections and colony development
 - **Informed Decision Making**: Use data to improve your beekeeping practices
 - **Self-Hosted**: Maintain control of your data by hosting the application yourself
-- **Hardware-Friendly**: Pair HiveScale devices with your Hive-Pal account and correlate scale data with inspections
+- **Hardware-Friendly**: Pair HiveHub devices with your Hive-Pal account and correlate scale data with inspections

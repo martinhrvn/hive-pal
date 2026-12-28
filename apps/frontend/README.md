@@ -19,7 +19,7 @@ pnpm install
 pnpm dev
 ```
 
-The frontend talks to the HivePal backend API. In local development, configure the backend URL through the existing frontend environment settings used by the app.
+The frontend talks to the HivePal backend API. In local development, copy `.env.example` to `.env`; `VITE_API_URL` is the backend's address (`http://localhost:3000`).
 
 ## Routing, build and the prerendered public pages
 
@@ -80,7 +80,7 @@ This project uses two complementary testing frameworks:
 
 ### Vitest (Unit Tests)
 
-Vitest is used for unit testing pure logic, utilities, hooks, and stores. Test files follow the pattern `**/*.{test,spec}.{ts,tsx}`.
+Vitest is used for unit testing pure logic, utilities, hooks, and stores. Test files are usually named `*.test.ts(x)`; see `vitest.config.ts` for the exact patterns.
 
 **When to use Vitest:**
 - Pure functions and utility modules
@@ -91,7 +91,7 @@ Vitest is used for unit testing pure logic, utilities, hooks, and stores. Test f
 
 **Running Vitest:**
 ```bash
-pnpm test           # Run tests once
+pnpm test:unit      # Run tests once
 pnpm test:watch     # Watch mode for development
 ```
 
@@ -102,7 +102,7 @@ pnpm test:watch     # Watch mode for development
 
 ### Playwright Component Testing
 
-Playwright Component Testing is used for testing React components with full DOM rendering and user interactions. Test files follow the pattern `**/*.ct.{ts,tsx}`.
+Playwright is used for testing React components with full DOM rendering and user interactions. Scenarios are named exports in `*.story.tsx` next to the component, and the matching `*.spec.tsx` mounts them by path. `pnpm gallery` opens the stories in a browser.
 
 **When to use Playwright CT:**
 - React components requiring DOM rendering
@@ -124,56 +124,3 @@ Choose the appropriate framework based on what you are testing:
 - **Playwright CT**: Comprehensive component tests with real browser behavior
 
 Both frameworks coexist and complement each other to provide complete test coverage.
-
-
-## Testing
-
-This project uses two complementary testing frameworks:
-
-### Vitest (Unit Tests)
-
-Vitest is used for unit testing pure logic, utilities, hooks, and stores. Test files follow the pattern `**/*.{test,spec}.{ts,tsx}`.
-
-**When to use Vitest:**
-- Pure functions and utility modules
-- Custom React hooks (without complex DOM interactions)
-- State management stores (Zustand stores)
-- Business logic and data transformations
-- Type utilities and helper functions
-
-**Running Vitest:**
-```bash
-pnpm test           # Run tests once
-pnpm test:watch     # Watch mode for development
-```
-
-**Configuration:** `vitest.config.ts`
-- Explicit imports required (`import { describe, it, expect } from 'vitest'`)
-- JSDOM environment for DOM-dependent tests
-- Inherits path aliases from Vite config
-
-### Playwright Component Testing
-
-Playwright Component Testing is used for testing React components with full DOM rendering and user interactions. Test files follow the pattern `**/*.ct.{ts,tsx}`.
-
-**When to use Playwright CT:**
-- React components requiring DOM rendering
-- User interaction flows (clicks, form inputs, etc.)
-- Visual regression testing
-- Components with complex lifecycle behavior
-- Integration tests between multiple components
-
-**Running Playwright CT:**
-```bash
-pnpm test:ct        # Run component tests
-```
-
-### Testing Strategy
-
-Choose the appropriate framework based on what you are testing:
-
-- **Vitest**: Fast, lightweight tests for isolated logic
-- **Playwright CT**: Comprehensive component tests with real browser behavior
-
-Both frameworks coexist and complement each other to provide complete test coverage.
-

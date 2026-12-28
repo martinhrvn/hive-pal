@@ -20,9 +20,9 @@ Minimum and recommended specifications for self-hosting Hive-Pal.
 ### Software
 - **OS**: Linux, macOS, or Windows
 - **Docker**: Version 20.10+
-- **Docker Compose**: Version 2.0+
-- **Node.js**: Version 22+ (for manual setup only)
-- **PostgreSQL**: Version 14+
+- **Docker Compose**: Version 2.24+ (the `docker compose` command, not the older `docker-compose`)
+- **Node.js**: Version 26+ (for manual setup only)
+- **PostgreSQL**: Version 14+ (included in the Docker setup)
 
 ## Recommended Specifications
 
@@ -57,8 +57,9 @@ Minimum and recommended specifications for self-hosting Hive-Pal.
 ## Network Requirements
 
 ### Ports
-- **3000**: App container (serves both the web app and the API)
-- **5432**: PostgreSQL
+- **80** (or any port you choose): published by Docker and forwarded to port 3000 in the app container
+- **3000**, **5432**: the app and PostgreSQL inside the Docker network. The database port doesn't need to be published
+- **9100**: metrics, inside the Docker network only. Don't publish it
 - **80/443**: Public web traffic (via your reverse proxy → app port 3000)
 - **5173**: Frontend dev server (manual/development setup only)
 
