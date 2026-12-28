@@ -328,6 +328,125 @@ describe('Queen movements (e2e)', () => {
     ]);
   });
 
+  describe('records that do not match the hive she is in', () => {
+    // As written by the version before movements decided where she is
+    const makeLegacyQueen = async () => {
+      const [a, b] = await makeHives(home, outyard);
+      const queen = await makeQueen(a);
+      await prisma.queen.update({
+        where: { id: queen },
+        data: { hiveId: b, apiaryId: null },
+      });
+      return { queen, a, b };
+    };
+    const storedMoves = (queenId: string) =>
+      prisma.queenMovement.count({ where: { queenId } });
+
+    it('shows the missing move without storing it', async () => {
+      const { queen, a, b } = await makeLegacyQueen();
+      const [, missing] = await movementsOf(queen);
+      expect(missing).toMatchObject({
+        fromHiveId: a,
+        toHiveId: b,
+        toApiaryId: outyard,
+        reason: 'Current hive (move was not recorded)',
+      });
+      const res = await asMe(http().get(`/queens/hive/${b}/history`));
+      expect(res.body).toEqual([
+        expect.objectContaining({ id: queen, stayId: missing.id }),
+      ]);
+      expect(await storedMoves(queen)).toBe(1);
+    });
+
+    it('stores the missing move when it is confirmed', async () => {
+      const { queen, a, b } = await makeLegacyQueen();
+      const [, missing] = await movementsOf(queen);
+      const url = `/queens/${queen}/movements/${missing.id}`;
+      await asMe(http().patch(url)).send({ reason: null }).expect(200);
+
+      expect(await storedMoves(queen)).toBe(2);
+      const [, stored] = await movementsOf(queen);
+      expect(stored).toMatchObject({
+        fromHiveId: a,
+        toHiveId: b,
+        reason: null,
+      });
+      expect((await getQueen(queen)).hiveId).toBe(b);
+      // It has an id of its own now
+      await asMe(http().patch(url)).send({ reason: 'x' }).expect(404);
+    });
+
+    it('takes her back when the missing move is deleted', async () => {
+      const { queen, a } = await makeLegacyQueen();
+      const [, missing] = await movementsOf(queen);
+      await asMe(
+        http().delete(`/queens/${queen}/movements/${missing.id}`),
+      ).expect(200);
+      expect(await getQueen(queen)).toMatchObject({
+        hiveId: a,
+        apiaryId: home,
+      });
+      expect(await pathOf(queen)).toEqual([[null, a]]);
+    });
+
+    it('lets the apiary of her hive decide who can see her', async () => {
+      const { queen } = await makeLegacyQueen();
+      const foreign = await setupApiary(app, other.userId);
+      await prisma.queen.update({
+        where: { id: queen },
+        data: { apiaryId: foreign },
+      });
+      const list = async (cookie: string[]) => {
+        const res = await http().get('/queens').set('Cookie', cookie);
+        return (res.body as { id: string }[]).map(({ id }) => id);
+      };
+      expect(await list(me.authCookie)).toContain(queen);
+      expect(await list(other.authCookie)).not.toContain(queen);
+      await http()
+        .patch(`/queens/${queen}`)
+        .set('Cookie', other.authCookie)
+        .send({ name: 'Mine' })
+        .expect(404);
+    });
+
+    it('keeps the apiary of the hive she is taken out of', async () => {
+      const { queen } = await makeLegacyQueen();
+      await move(queen, null, '05-01').expect(201);
+      expect(await getQueen(queen)).toMatchObject({
+        hiveId: null,
+        apiaryId: outyard,
+      });
+    });
+
+    it('drops both leftover moves of an undone split at once', async () => {
+      const [a] = await makeHives(home);
+      const queen = await makeQueen(a);
+      const movedAt = new Date(on('05-01'));
+      const away = await prisma.queenMovement.create({
+        data: {
+          queenId: queen,
+          fromHiveId: a,
+          movedAt,
+          reason: 'Colony split',
+        },
+      });
+      await prisma.queenMovement.create({
+        data: {
+          queenId: queen,
+          toHiveId: a,
+          movedAt,
+          reason: 'Undo colony split',
+          createdAt: new Date(away.createdAt.getTime() + 1000),
+        },
+      });
+      await asMe(http().delete(`/queens/${queen}/movements/${away.id}`)).expect(
+        200,
+      );
+      expect(await pathOf(queen)).toEqual([[null, a]]);
+      expect((await getQueen(queen)).hiveId).toBe(a);
+    });
+  });
+
   it('takes her along when the hive changes apiary', async () => {
     const [a] = await makeHives(home);
     const queen = await makeQueen(a);

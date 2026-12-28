@@ -18,10 +18,8 @@ import {
   haveSameFrameSize,
 } from 'shared-schemas';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  INITIAL_INSTALLATION,
-  QueenMovementService,
-} from '../queens/queen-movement.service';
+import { INITIAL_INSTALLATION } from '../queens/movement-chain';
+import { QueenMovementService } from '../queens/queen-movement.service';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
 import { apiaryWriteAccessWhere, apiaryWriteScope } from '../common';
 

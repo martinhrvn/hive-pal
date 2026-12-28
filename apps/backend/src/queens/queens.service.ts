@@ -6,10 +6,11 @@ import {
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  ChangedHive,
   INITIAL_INSTALLATION,
-  QueenMovementService,
-} from './queen-movement.service';
+  missingMove,
+  missingMoveId,
+} from './movement-chain';
+import { ChangedHive, QueenMovementService } from './queen-movement.service';
 import { PrometheusService } from '../health/prometheus/prometheus.service';
 import { Prisma } from '@/prisma/client';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
@@ -34,7 +35,13 @@ import {
 } from 'shared-schemas';
 
 const queenInclude = {
-  hive: { select: { name: true, apiaryId: true } },
+  hive: {
+    select: {
+      name: true,
+      apiaryId: true,
+      apiary: { select: { name: true } },
+    },
+  },
   apiary: { select: { name: true } },
 } satisfies Prisma.QueenInclude;
 
@@ -61,6 +68,47 @@ type MovementWithHives = Prisma.QueenMovementGetPayload<
   typeof movementsInclude
 >;
 
+/** The apiary she belongs to: her hive's, or her own while not in a hive. */
+const homeOf = (queen: QueenWithHive) => queen.hive ?? queen;
+
+const belongsTo = (
+  apiary: Prisma.ApiaryWhereInput,
+): Prisma.QueenWhereInput => ({
+  OR: [{ hive: { apiary } }, { hiveId: null, apiary }],
+});
+
+/** Her moves, newest first, up to the hive she is in even if not recorded. */
+const completeMovements = (
+  queen: QueenWithHive & { movements: MovementWithHives[] },
+): MovementWithHives[] => {
+  const { id: queenId, hiveId, hive, movements } = queen;
+  const last = movements.at(0);
+  const missing = missingMove(queen, last);
+  if (!missing) return movements;
+  return [
+    {
+      ...missing,
+      id: missingMoveId(queenId),
+      queenId,
+      fromHiveId: last?.toHiveId ?? null,
+      fromHiveName: last?.toHiveName ?? null,
+      fromApiaryId: last?.toApiaryId ?? null,
+      fromApiaryName: last?.toApiaryName ?? null,
+      fromHive: last?.toHive ?? null,
+      toHiveId: hiveId,
+      toHiveName: hive?.name ?? null,
+      toApiaryId: hive?.apiaryId ?? null,
+      toApiaryName: hive?.apiary?.name ?? null,
+      toHive: hive,
+      notes: null,
+      splitId: null,
+      combineId: null,
+      createdAt: missing.movedAt,
+    },
+    ...movements,
+  ];
+};
+
 // Guard against runaway walks through corrupt lineage data
 const MAX_LINEAGE_DEPTH = 100;
 
@@ -85,8 +133,8 @@ export class QueensService {
       hiveId: queen.hiveId,
       name: queen.name,
       hiveName: queen.hive?.name ?? null,
-      apiaryId: queen.apiaryId,
-      apiaryName: queen.apiary?.name ?? null,
+      apiaryId: homeOf(queen).apiaryId,
+      apiaryName: homeOf(queen).apiary?.name ?? null,
       marking: queen.marking,
       color: queen.color,
       clipped: queen.clipped,
@@ -183,11 +231,11 @@ export class QueensService {
     filter: ApiaryScopeFilter,
     mode: 'read' | 'write',
   ): Prisma.QueenWhereInput {
-    if (mode === 'write') return { apiary: apiaryWriteScope(filter) };
+    if (mode === 'write') return belongsTo(apiaryWriteScope(filter));
     const apiary = apiaryReadScope(filter);
     return {
       OR: [
-        { apiary },
+        belongsTo(apiary),
         {
           movements: {
             some: { OR: [{ fromHive: { apiary } }, { toHive: { apiary } }] },
@@ -298,7 +346,7 @@ export class QueensService {
     // Includes queens of these apiaries that are not in a hive.
     const queens = await this.prisma.queen.findMany({
       where: {
-        apiary: apiaryReadScope(filter),
+        ...belongsTo(apiaryReadScope(filter)),
         ...(params?.hiveId && { hiveId: params.hiveId }),
         ...(params?.status && { status: params.status as QueenStatus }),
       },
@@ -380,7 +428,7 @@ export class QueensService {
     this.notifyHivesChanged(changedHives, filter.userId);
     if (statusChanged && !movesHive && updatedQueen.hiveId) {
       this.notifyHivesChanged(
-        [{ id: updatedQueen.hiveId, apiaryId: updatedQueen.apiaryId }],
+        [{ id: updatedQueen.hiveId, apiaryId: homeOf(updatedQueen).apiaryId }],
         filter.userId,
       );
     }
@@ -488,7 +536,7 @@ export class QueensService {
         select: queenRefSelect,
         orderBy: [{ year: 'desc' }, { name: 'asc' }],
       }),
-      this.toMovementResponses(queen.movements, filter.userId),
+      this.toMovementResponses(completeMovements(queen), filter.userId),
     ]);
 
     return {
@@ -572,7 +620,7 @@ export class QueensService {
       include: { ...queenInclude, movements: movementsInclude },
     });
     const movements = await this.toMovementResponses(
-      queens.flatMap((queen) => queen.movements),
+      queens.flatMap(completeMovements),
       filter.userId,
     );
 

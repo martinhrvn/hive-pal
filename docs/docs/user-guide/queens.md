@@ -38,7 +38,7 @@ On a hive's detail page, the **Queen History** tab lists the active queen plus a
 Use **Add move** in the movement history to record a move you missed, and the menu next to a move to edit or delete it. If you delete her latest move, she goes back to the hive she was in before.
 
 - Moves made by a split or combine follow it: change the date on the split or combine. You can still edit their reason and notes.
-- A move marked **Check hive and date** was added by the app, because no move to her hive was recorded. If it is right, edit and save it to remove the mark. If she never moved there, delete it.
+- A move marked **Check hive and date** was filled in by the app, because no move to her hive was recorded. If it is right, edit and save it to record it and remove the mark. If she never moved there, delete it.
 - An apiary you no longer have access to is shown as **Another apiary**.
 
 ## Transferring a Queen

@@ -21,6 +21,9 @@ import {
   extractMove,
   insertMove,
   isLinked,
+  justAfter,
+  missingMove,
+  missingMoveId,
   sortMoves,
 } from './movement-chain';
 
@@ -31,8 +34,6 @@ export type ChangedHive = { id: string; apiaryId: string | null };
 
 /** The split or combine that makes a move. */
 type MoveCause = { splitId: string } | { combineId: string };
-
-export const INITIAL_INSTALLATION = 'Initial installation';
 
 type RecordMove = {
   queenId: string;
@@ -63,6 +64,8 @@ type History = {
     installedAt: Date | null;
   };
   moves: Move[];
+  /** The move that was missing and is stored now, if any. */
+  addedId: string | null;
 };
 
 /** Whose hive it becomes when she lands in one that has a current queen. */
@@ -102,7 +105,6 @@ const toColumns = (place: Place) => ({
   toApiaryName: place.apiaryName,
 });
 
-const justAfter = (date: Date) => new Date(date.getTime() + 1);
 const justBefore = (date: Date) => new Date(date.getTime() - 1);
 
 /**
@@ -172,7 +174,7 @@ export class QueenMovementService {
   ): Promise<ChangedHive[]> {
     const history = await this.load(tx, queenId);
     const { moves } = history;
-    const move = this.find(moves, movementId);
+    const move = this.find(history, movementId);
     const { toHiveId, movedAt, reason, notes } = changes;
     const changesHive = toHiveId !== undefined && toHiveId !== move.to.hiveId;
     const changesDate =
@@ -180,22 +182,22 @@ export class QueenMovementService {
 
     if (changesHive || changesDate) this.assertNotLinked(move);
     await tx.queenMovement.update({
-      where: { id: movementId },
+      where: { id: move.id },
       data: { reason, notes },
     });
     if (!changesHive && !changesDate) return [];
 
     const edited: Move = {
       ...move,
-      from: moves[0].id === movementId ? move.from : NO_HIVE,
+      from: moves[0].id === move.id ? move.from : NO_HIVE,
       to: changesHive ? await this.placeOf(tx, toHiveId) : move.to,
       movedAt: movedAt ?? move.movedAt,
     };
-    const after = insertMove(extractMove(moves, movementId), edited);
+    const after = insertMove(extractMove(moves, move.id), edited);
     this.assertRealMoves(moves, after);
 
     await tx.queenMovement.update({
-      where: { id: movementId },
+      where: { id: move.id },
       data: { ...toColumns(edited.to), movedAt: edited.movedAt },
     });
     await this.saveLinks(tx, moves, after);
@@ -203,7 +205,7 @@ export class QueenMovementService {
       // Choosing another hive for her latest move is as good as moving her
       // there. If only the order changed, nobody asked to replace a queen.
       onOccupied:
-        changesHive && after.at(-1)?.id === movementId ? 'replace' : 'reject',
+        changesHive && after.at(-1)?.id === move.id ? 'replace' : 'reject',
     });
   }
 
@@ -214,7 +216,7 @@ export class QueenMovementService {
     movementId: string,
   ): Promise<ChangedHive[]> {
     const history = await this.load(tx, queenId);
-    const move = this.find(history.moves, movementId);
+    const move = this.find(history, movementId);
     this.assertNotLinked(move);
     if (history.moves.length === 1) {
       throw new BadRequestException(
@@ -237,12 +239,7 @@ export class QueenMovementService {
     });
     for (const { id, queenId } of rows) {
       const history = await this.load(tx, queenId);
-      await this.dropMove(
-        tx,
-        history,
-        this.find(history.moves, id),
-        onOccupied,
-      );
+      await this.dropMove(tx, history, this.find(history, id), onOccupied);
     }
   }
 
@@ -372,8 +369,7 @@ export class QueenMovementService {
 
   /**
    * Loads her history, locked against other moves, and completes it when it
-   * does not lead to the hive she is in: her first move is known from her
-   * installation date, and a missing later one follows the last known move.
+   * does not lead to the hive she is in, see `missingMove`.
    */
   async load(
     tx: Tx,
@@ -394,7 +390,12 @@ export class QueenMovementService {
     const moves = sortMoves(movements.map(toMove));
     const last = moves.at(-1);
 
-    const missing = this.missingMove(queen, last, currentHiveSince);
+    const missing = missingMove(
+      queen,
+      last && { toHiveId: last.to.hiveId, movedAt: last.movedAt },
+      currentHiveSince,
+    );
+    let addedId: string | null = null;
     if (missing) {
       const row = await tx.queenMovement.create({
         data: {
@@ -405,30 +406,9 @@ export class QueenMovementService {
         },
       });
       moves.push(toMove(row));
+      addedId = row.id;
     }
-    return { queen, moves };
-  }
-
-  private missingMove(
-    queen: History['queen'],
-    last: Move | undefined,
-    currentHiveSince: Date | undefined,
-  ): { movedAt: Date; reason: string } | null {
-    if (last) {
-      if (last.to.hiveId === queen.hiveId) return null;
-      const next = justAfter(last.movedAt);
-      return {
-        movedAt:
-          queen.installedAt && queen.installedAt > next
-            ? queen.installedAt
-            : next,
-        reason: 'Current hive (move was not recorded)',
-      };
-    }
-    const since = queen.installedAt ?? currentHiveSince;
-    return queen.hiveId && since
-      ? { movedAt: since, reason: INITIAL_INSTALLATION }
-      : null;
+    return { queen, moves, addedId };
   }
 
   private async placeOf(tx: Tx, hiveId: string | null): Promise<Place> {
@@ -449,8 +429,10 @@ export class QueenMovementService {
     };
   }
 
-  private find(moves: Move[], movementId: string): Move {
-    const move = moves.find(({ id }) => id === movementId);
+  private find({ queen, moves, addedId }: History, movementId: string): Move {
+    const storedId =
+      movementId === missingMoveId(queen.id) ? addedId : movementId;
+    const move = moves.find(({ id }) => id === storedId);
     if (!move) {
       throw new NotFoundException(`Movement with ID ${movementId} not found`);
     }
@@ -559,15 +541,16 @@ export class QueenMovementService {
     }
 
     const changed: ChangedHive[] = [];
+    let leftApiaryId: string | null = null;
     if (queen.hiveId) {
-      const { apiaryId } = await this.placeOf(tx, queen.hiveId);
-      changed.push({ id: queen.hiveId, apiaryId });
+      ({ apiaryId: leftApiaryId } = await this.placeOf(tx, queen.hiveId));
+      changed.push({ id: queen.hiveId, apiaryId: leftApiaryId });
     }
     if (!hiveId) {
-      // She keeps her status and apiary until she gets a new hive
+      // She keeps her status, and the apiary she leaves, until her next hive
       await tx.queen.update({
         where: { id: queen.id },
-        data: { hiveId: null },
+        data: { hiveId: null, apiaryId: leftApiaryId ?? undefined },
       });
       return changed;
     }

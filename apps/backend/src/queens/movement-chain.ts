@@ -33,6 +33,41 @@ export const NO_HIVE: Place = {
   apiaryName: null,
 };
 
+export const INITIAL_INSTALLATION = 'Initial installation';
+
+/** One millisecond is enough to order moves. */
+export const justAfter = (date: Date) => new Date(date.getTime() + 1);
+
+/**
+ * The move that is missing when her moves do not lead to the hive she is in:
+ * her first one is known from her installation date, a later one follows her
+ * latest known move.
+ */
+export const missingMove = (
+  queen: { hiveId: string | null; installedAt: Date | null },
+  last: { toHiveId: string | null; movedAt: Date } | undefined,
+  currentHiveSince?: Date,
+): { movedAt: Date; reason: string } | null => {
+  if (last) {
+    if (last.toHiveId === queen.hiveId) return null;
+    const next = justAfter(last.movedAt);
+    return {
+      movedAt:
+        queen.installedAt && queen.installedAt > next
+          ? queen.installedAt
+          : next,
+      reason: 'Current hive (move was not recorded)',
+    };
+  }
+  const since = queen.installedAt ?? currentHiveSince;
+  return queen.hiveId && since
+    ? { movedAt: since, reason: INITIAL_INSTALLATION }
+    : null;
+};
+
+/** Stands for her missing move until a change to her history stores it. */
+export const missingMoveId = (queenId: string) => `missing-${queenId}`;
+
 /** Made by a split or combine, and so not to be changed on its own. */
 export const isLinked = (move: Pick<Move, 'splitId' | 'combineId'>) =>
   move.splitId !== null || move.combineId !== null;
