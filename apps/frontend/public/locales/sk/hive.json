@@ -264,6 +264,13 @@
     "moveFailed": "Úľ sa nepodarilo presunúť. Skúste to znova.",
     "removeFailed": "Úľ sa nepodarilo odstrániť z rozloženia. Skúste to znova."
   },
+  "picker": {
+    "placeholder": "Vybrať úľ",
+    "search": "Hľadať úle alebo včelnice",
+    "noHives": "Nie sú k dispozícii žiadne úle.",
+    "showMap": "Zobraziť mapu včelnice {{apiary}}",
+    "backToList": "Späť na zoznam"
+  },
   "equipment": {
     "currentHives": "Aktuálne úle",
     "targetHives": "Cieľové úle",

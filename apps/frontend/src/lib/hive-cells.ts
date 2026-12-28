@@ -1,9 +1,11 @@
 import type { HiveWithBoxesResponse } from 'shared-schemas';
 
-type PlaceableHive = Pick<
+export type PlaceableHive = Pick<
   HiveWithBoxesResponse,
   'id' | 'status' | 'positionRow' | 'positionCol'
 >;
+
+export type HiveCells<T extends PlaceableHive> = Map<string, T[]>;
 
 export const cellKey = (row: number, col: number) => `${row}-${col}`;
 
@@ -16,7 +18,7 @@ export const cellKey = (row: number, col: number) => `${row}-${col}`;
 export const groupHivesByCell = <T extends PlaceableHive>(
   hives: readonly T[],
 ) => {
-  const cells = new Map<string, T[]>();
+  const cells: HiveCells<T> = new Map();
   const unpositioned: T[] = [];
 
   for (const hive of hives) {

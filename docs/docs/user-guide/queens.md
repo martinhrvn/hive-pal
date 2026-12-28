@@ -37,6 +37,8 @@ On a hive's detail page, the **Queen History** tab lists the active queen plus a
 
 To move a queen from one hive to another, use the **transfer** option on the queen's detail page. The move is recorded in her movement history, so the timeline stays accurate for both hives. If you pick a date before her latest move, the move is added to her history only: she stays in her current hive, and no other queen is marked as replaced. A queen taken out of a hive keeps her status and history, and stays in the queen list of her last apiary.
 
+You can move her to any hive in an apiary you can edit. Open the hive field and choose from the list, where hives of the current apiary come first, or type part of a hive or apiary name to narrow it down. If an apiary has a layout, the map icon next to its name shows that layout instead of the list, so you can click the hive where it stands. The same field is used when you add a queen from the **Queens** section.
+
 ## Best Practices
 
 - **Color marking** — follow the international color code so the queen's age is readable at a glance.

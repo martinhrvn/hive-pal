@@ -45,6 +45,7 @@ export const HivePickerFields = () => {
             <FormLabel>{t('fields.hive')}</FormLabel>
             <FormControl>
               <HiveSelect
+                scope="editable"
                 value={field.value}
                 onValueChange={field.onChange}
                 placeholder={t('form.selectHive')}
