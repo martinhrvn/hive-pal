@@ -7,7 +7,7 @@ export const PublicFooter = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="absolute bottom-0 left-0 right-0 p-4 text-center text-white/70 text-sm">
+    <footer className="relative z-10 p-4 text-center text-white/70 text-sm">
       <div className="flex flex-col items-center justify-center gap-4">
         <div className="flex items-center gap-4">
           <Link to="/privacy-policy" className="hover:text-white underline">

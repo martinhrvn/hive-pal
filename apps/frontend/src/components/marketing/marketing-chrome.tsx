@@ -106,6 +106,10 @@ function MarketingNavLink({
   );
 }
 
+/** Lets long translations wrap on phones instead of widening the page. */
+const HEADER_BUTTON =
+  'shrink text-center leading-tight whitespace-normal sm:px-4';
+
 /** Sticky top navigation shared across the public marketing pages. */
 export function MarketingHeader() {
   const localize = useLocalizedPath();
@@ -124,10 +128,11 @@ export function MarketingHeader() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
         <Link
           to={localize('/')}
-          className={cn(MARKETING_FOCUS, 'flex items-center gap-3')}
+          className={cn(MARKETING_FOCUS, 'flex shrink-0 items-center gap-3')}
         >
           <Logo />
-          <span className="text-lg font-semibold tracking-tight text-stone-900">
+          {/* Phones only have room for the mark next to the two buttons. */}
+          <span className="hidden text-lg font-semibold tracking-tight text-stone-900 sm:inline">
             {t('marketing.brand')}
           </span>
         </Link>
@@ -153,21 +158,25 @@ export function MarketingHeader() {
           />
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <LanguageMenu className="text-stone-700 hover:bg-stone-900/5 hover:text-stone-900" />
           {signUpAvailable ? (
             <>
               <MarketingButton
                 variant="ghost"
                 asChild
-                className="hidden sm:inline-flex"
+                className={cn(HEADER_BUTTON, 'px-2.5')}
               >
                 <Link to="/login">{t('marketing.nav.signIn')}</Link>
               </MarketingButton>
-              <MarketingButton variant="dark" asChild className="shadow-sm">
+              <MarketingButton
+                variant="dark"
+                asChild
+                className={cn(HEADER_BUTTON, 'px-3 shadow-sm')}
+              >
                 <Link to="/register">
                   {t('marketing.nav.startFree')}
-                  <ArrowUpRight className="size-4" />
+                  <ArrowUpRight className="hidden size-4 sm:block" />
                 </Link>
               </MarketingButton>
             </>
