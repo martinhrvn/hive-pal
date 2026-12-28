@@ -105,19 +105,51 @@ describe('Registration disabled (e2e)', () => {
     ).toBeNull();
   });
 
-  it('does not create an account from a magic link for an unknown email', async () => {
-    await request(app.getHttpServer())
+  it('does not email a magic link to an address without an account', async () => {
+    const res = await request(app.getHttpServer())
       .post('/api/auth/sign-in/magic-link')
-      .send({ email: magicEmail, callbackURL: '/' });
+      .send({ email: magicEmail, callbackURL: '/' })
+      .expect(200);
 
-    const link = mail.magicLinks.get(magicEmail);
-    if (link) {
-      await request(app.getHttpServer()).get(pathOf(link));
-    }
-
+    // Same response as for an existing account.
+    expect(res.body).toEqual({ status: true });
+    expect(mail.magicLinks.has(magicEmail)).toBe(false);
     expect(
       await prisma.user.findUnique({ where: { email: magicEmail } }),
     ).toBeNull();
+  });
+
+  it('still signs in an existing user by magic link, whatever the letter case', async () => {
+    const typedEmail = adminEmail.toUpperCase();
+    const res = await request(app.getHttpServer())
+      .post('/api/auth/sign-in/magic-link')
+      .send({ email: typedEmail, callbackURL: '/' })
+      .expect(200);
+    expect(res.body).toEqual({ status: true });
+
+    const link = mail.magicLinks.get(typedEmail);
+    expect(link).toBeDefined();
+    const verified = await request(app.getHttpServer())
+      .get(pathOf(link!))
+      .expect(302);
+    expect(verified.headers.location).not.toContain('error=');
+    expect(String(verified.headers['set-cookie'])).toContain('session_token');
+  });
+
+  it('answers without waiting for the email to be sent', async () => {
+    // A slow mail server must not reveal which addresses have an account.
+    const send = vi
+      .spyOn(mail, 'sendMagicLink')
+      .mockReturnValue(new Promise<boolean>(() => {}));
+    try {
+      await request(app.getHttpServer())
+        .post('/api/auth/sign-in/magic-link')
+        .send({ email: adminEmail, callbackURL: '/' })
+        .expect(200);
+      expect(send).toHaveBeenCalledOnce();
+    } finally {
+      send.mockRestore();
+    }
   });
 
   it('tells admins that registration is closed', async () => {
