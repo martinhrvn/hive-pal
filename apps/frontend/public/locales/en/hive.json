@@ -327,6 +327,15 @@
     "moveFailed": "Could not move the hive. Try again.",
     "removeFailed": "Could not remove the hive from the layout. Try again."
   },
+  "picker": {
+    "list": "List",
+    "map": "Map",
+    "placeholder": "Select a hive",
+    "noHives": "No hives to choose from.",
+    "noLayout": "This apiary has no layout yet. Pick a hive here:",
+    "selected": "Selected: {{hive}}",
+    "selectedInApiary": "Selected: {{hive}} ({{apiary}})"
+  },
   "equipment": {
     "currentHives": "Current Hives",
     "targetHives": "Target Hives",

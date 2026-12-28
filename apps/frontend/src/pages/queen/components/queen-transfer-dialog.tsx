@@ -2,8 +2,9 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { QueenResponse } from 'shared-schemas';
-import { useApiaries, useHives, useRecordQueenTransfer } from '@/api/hooks';
+import { useRecordQueenTransfer } from '@/api/hooks';
 import { DatePickerPopover } from '@/components/common/date-picker-popover';
+import { HivePicker } from '@/components/common/hive-picker';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,17 +15,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-
-const REMOVE_FROM_HIVE = 'none';
 
 type QueenTransferDialogProps = {
   queen: QueenResponse;
@@ -49,28 +39,15 @@ const TransferForm = ({
     reason: `${id}-reason`,
     notes: `${id}-notes`,
   };
-  const [toHiveId, setToHiveId] = useState<string | null>(null);
+  const [toHiveId, setToHiveId] = useState('');
   const [movedAt, setMovedAt] = useState<Date>(() => new Date());
   const [reason, setReason] = useState('');
   const [notes, setNotes] = useState('');
 
-  // A queen may move to any hive in an apiary the user can edit, not only
-  // the selected one, so list hives across all apiaries grouped by apiary.
-  const { data: hives } = useHives({ allApiaries: true });
-  const { data: apiaries } = useApiaries();
   const { mutateAsync: recordTransfer, isPending } = useRecordQueenTransfer();
 
-  const hiveGroups = (apiaries ?? [])
-    .filter(apiary => apiary.role !== 'VIEWER')
-    .map(apiary => ({
-      apiary,
-      hives: (hives ?? []).filter(
-        hive => hive.apiaryId === apiary.id && hive.id !== queen.hiveId,
-      ),
-    }))
-    .filter(group => group.hives.length > 0);
-
-  const isNoOp = toHiveId === queen.hiveId;
+  // Her own hive isn't offered, so only "no hive" can leave her where she is
+  const isNoOp = !toHiveId && !queen.hiveId;
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -78,7 +55,7 @@ const TransferForm = ({
       await recordTransfer({
         queenId: queen.id,
         data: {
-          toHiveId,
+          toHiveId: toHiveId || null,
           movedAt: movedAt.toISOString(),
           reason: reason || null,
           notes: notes || null,
@@ -92,7 +69,7 @@ const TransferForm = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="min-w-0 space-y-6">
       <div className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor={ids.hive}>{t('transfer.moveTo')}</Label>
@@ -106,31 +83,15 @@ const TransferForm = ({
                 : t('transfer.currentlyIn', { hive: queen.hiveName })}
             </p>
           )}
-          <Select
-            value={toHiveId ?? REMOVE_FROM_HIVE}
-            onValueChange={value =>
-              setToHiveId(value === REMOVE_FROM_HIVE ? null : value)
-            }
-          >
-            <SelectTrigger id={ids.hive} className="w-full">
-              <SelectValue placeholder={t('transfer.selectDestination')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={REMOVE_FROM_HIVE}>
-                {t('transfer.removeFromHive')}
-              </SelectItem>
-              {hiveGroups.map(({ apiary, hives: groupHives }) => (
-                <SelectGroup key={apiary.id}>
-                  <SelectLabel>{apiary.name}</SelectLabel>
-                  {groupHives.map(hive => (
-                    <SelectItem key={hive.id} value={hive.id}>
-                      {hive.name}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              ))}
-            </SelectContent>
-          </Select>
+          <HivePicker
+            id={ids.hive}
+            value={toHiveId}
+            onValueChange={setToHiveId}
+            scope="editable"
+            excludeHiveId={queen.hiveId}
+            noneLabel={t('transfer.removeFromHive')}
+            className="w-full"
+          />
         </div>
 
         <div className="space-y-2">
@@ -188,7 +149,7 @@ export const QueenTransferDialog = ({
   const { t } = useTranslation('queen');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('transfer.title')}</DialogTitle>
         </DialogHeader>
