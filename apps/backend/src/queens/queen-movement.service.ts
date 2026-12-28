@@ -601,6 +601,8 @@ export class QueenMovementService {
     at: Date,
     onOccupied: OnOccupied,
   ) {
+    // Queens moving in at the same time take turns, so each sees the last one
+    await tx.$queryRaw`SELECT 1 FROM "Hive" WHERE "id" = ${hiveId} FOR NO KEY UPDATE`;
     const others = {
       hiveId,
       id: { not: queenId },

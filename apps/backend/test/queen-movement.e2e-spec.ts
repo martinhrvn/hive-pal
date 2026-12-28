@@ -161,6 +161,20 @@ describe('Queen movements (e2e)', () => {
     expect(await movementsOf(queen)).toHaveLength(2);
   });
 
+  it('leaves one current queen when several move in at once', async () => {
+    const [target, ...sources] = await makeHives(...Array(9).fill(home));
+    const queens = await Promise.all(sources.map((hive) => makeQueen(hive)));
+
+    const results = await Promise.all(
+      queens.map((queen) => move(queen, target, '05-01')),
+    );
+
+    expect(results.map((res) => res.status)).toEqual(queens.map(() => 201));
+    const current = { hiveId: target, status: 'ACTIVE' as const };
+    expect(await prisma.queen.count({ where: { hiveId: target } })).toBe(8);
+    expect(await prisma.queen.count({ where: current })).toBe(1);
+  });
+
   it('only changes moves of a queen the user can edit', async () => {
     const foreignApiary = await setupApiary(app, other.userId);
     const [a, foreignHive] = await makeHives(home, foreignApiary);
