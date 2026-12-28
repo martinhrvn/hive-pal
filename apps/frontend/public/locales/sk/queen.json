@@ -153,15 +153,6 @@
       "title": "Zatiaľ žiadne presuny",
       "description": "Presuny medzi úľmi sa zobrazia tu."
     },
-    "movement": {
-      "date": "Dátum",
-      "from": "Z",
-      "direction": "Smer",
-      "to": "Do",
-      "reason": "Dôvod",
-      "none": "Žiadny",
-      "removed": "Odobraná"
-    },
     "approxDate": "približne {{date}}",
     "overline": "Matka",
     "installedOn": "Inštalovaná · {{date}}"
@@ -171,7 +162,6 @@
     "moveTo": "Presunúť do úľa",
     "currentlyIn": "Teraz v úli {{hive}}",
     "currentlyInApiary": "Teraz v úli {{hive}} ({{apiary}})",
-    "selectDestination": "Vybrať cieľový úľ",
     "removeFromHive": "Odobrať z úľa",
     "date": "Dátum presunu",
     "reason": "Dôvod (voliteľné)",
@@ -227,5 +217,53 @@
     "emergesIn_many": "Vyliahnutie očakávané o {{count}} dňa ({{date}}).",
     "emergesIn_other": "Vyliahnutie očakávané o {{count}} dní ({{date}}).",
     "expectLayingFrom": "Vajíčka hľadajte približne od {{date}}."
+  },
+  "timeline": {
+    "addMove": "Pridať presun",
+    "moveActions": "Akcie pre presun z {{date}}",
+    "since": "Od {{date}}",
+    "from": "Od {{date}}",
+    "until": "Do {{date}}",
+    "days_one": "{{count}} deň",
+    "days_few": "{{count}} dni",
+    "days_many": "{{count}} dňa",
+    "days_other": "{{count}} dní",
+    "anotherApiary": "Iná včelnica",
+    "apiaryChanged": "Z inej včelnice",
+    "checkDate": "Skontrolujte úľ a dátum",
+    "pastHint": "Na súčasnom mieste je od {{date}}. Skorší presun sa pridá iba do jej histórie: matka zostane tam, kde je.",
+    "addPast": "Pridať do histórie",
+    "pastAdded": "Presun bol pridaný do histórie",
+    "currentSince": "V úli {{hive}} od (voliteľné)",
+    "unknownDate": "Neznámy",
+    "linkedHint": "Tento presun vznikol pri delení alebo spojení včelstiev. Dátum zmeníte úpravou delenia alebo spojenia.",
+    "occupied": "Matka by sa dostala do úľa, ktorý má teraz inú matku.",
+    "conflict": {
+      "sameHive": "V tento deň už v tomto úli je.",
+      "outside": "V tento deň aj tak nie je v žiadnom úli.",
+      "next": "Tento presun je už zaznamenaný {{date}}. Zmeňte radšej jeho dátum."
+    },
+    "edit": {
+      "title": "Upraviť presun",
+      "saving": "Ukladá sa…",
+      "success": "Presun bol uložený",
+      "error": "Presun sa nepodarilo uložiť. Skúste to znova."
+    },
+    "delete": {
+      "title": "Odstrániť tento presun?",
+      "past": "Odstráni sa z jej histórie. Kde je teraz, sa nezmení.",
+      "latest": "Bol to jej posledný presun, takže sa vráti do úľa {{hive}}.",
+      "latestOutside": "Bol to jej posledný presun, takže nebude v žiadnom úli.",
+      "success": "Presun bol odstránený",
+      "error": "Presun sa nepodarilo odstrániť. Skúste to znova."
+    },
+    "reasons": {
+      "installation": "Prvé pridanie do úľa",
+      "split": "Delenie včelstva",
+      "splitUndone": "Delenie vrátené späť",
+      "combine": "Spojenie včelstiev",
+      "hiveDeleted": "Úľ odstránený",
+      "notRecorded": "Presun pridala aplikácia, lebo do tohto úľa nebol žiadny zaznamenaný"
+    }
   }
 }

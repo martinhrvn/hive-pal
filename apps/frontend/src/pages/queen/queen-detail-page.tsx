@@ -16,7 +16,7 @@ import { useBreadcrumbStore } from '@/stores/breadcrumb-store';
 import { QueenActionSidebar } from './components/detail/queen-action-sidebar';
 import { QueenDetailHeader } from './components/detail/queen-detail-header';
 import { QueenLineage } from './components/detail/queen-lineage';
-import { QueenMovements } from './components/detail/queen-movements';
+import { QueenTimeline } from './components/detail/queen-timeline';
 import { QueenTraits } from './components/detail/queen-traits';
 import { QueenNotFound } from './components/queen-not-found';
 import { QueenTransferDialog } from './components/queen-transfer-dialog';
@@ -98,8 +98,8 @@ export const QueenDetailPage = () => {
             <QueenTraits queen={queen} />
           </div>
 
-          <QueenMovements
-            movements={queen.movements}
+          <QueenTimeline
+            queen={queen}
             onTransfer={canEdit ? openTransfer : undefined}
           />
         </div>

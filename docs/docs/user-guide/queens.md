@@ -27,11 +27,19 @@ When you add a queen to a hive that already has an active queen, the new queen b
 
 Each queen has a detail page (`/queens/:queenId`) showing her full timeline:
 
-- **Movement history** — every hive the queen has lived in, with dates.
+- **Movement history** — every hive the queen has lived in, with its apiary, dates and how long she stayed.
 - **Status** — whether she is currently active or has been replaced.
 - **Details** — marking, source, race, and notes.
 
-On a hive's detail page, the **Queen History** tab lists the active queen plus any past queens for that hive, so you can see the colony's full requeening history.
+On a hive's detail page, the **Queen History** tab lists the active queen plus any past queens for that hive, so you can see the colony's full requeening history. A queen who came back is listed once for each stay.
+
+### Correcting her history
+
+Use **Add move** in the movement history to record a move you missed, and the menu next to a move to edit or delete it. If you delete her latest move, she goes back to the hive she was in before.
+
+- Moves made by a split or combine follow it: change the date on the split or combine. You can still edit their reason and notes.
+- A move marked **Check hive and date** was added by the app, because no move to her hive was recorded. If it is right, edit and save it to remove the mark. If she never moved there, delete it.
+- An apiary you no longer have access to is shown as **Another apiary**.
 
 ## Transferring a Queen
 

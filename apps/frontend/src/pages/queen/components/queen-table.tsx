@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { QueenResponse } from 'shared-schemas';
+import type { HiveQueenStay, QueenResponse } from 'shared-schemas';
 import { StatusPill } from '@/components/common/status-pill';
 import {
   DataTable,
@@ -17,8 +17,11 @@ import {
 } from '@/lib/queen-utils';
 import { QueenColorBadge } from './queen-color-badge';
 
+type QueenRow = QueenResponse & Partial<Pick<HiveQueenStay, 'stayId'>>;
+
 type QueenTableProps = {
-  queens: QueenResponse[];
+  /** Rows of a hive's history are stays: a queen who returned has several. */
+  queens: QueenRow[];
   /** Column toggles: the list page shows the hive, a hive's history the replacement date. */
   showHive?: boolean;
   showReplaced?: boolean;
@@ -37,7 +40,7 @@ const useQueenColumns = (showHive: boolean, showReplaced: boolean) => {
   const { formatDate } = useDateFormat();
   return useMemo(() => {
     const dateCell = (date?: string | null) => (date ? formatDate(date) : '—');
-    const all: (DataTableColumn<QueenResponse> | false)[] = [
+    const all: (DataTableColumn<QueenRow> | false)[] = [
       {
         id: 'queen',
         header: t('table.queen'),
@@ -132,7 +135,7 @@ export const QueenTable: React.FC<QueenTableProps> = ({
   const table = useDataTable({
     data: queens,
     columns,
-    getRowId: queen => queen.id,
+    getRowId: queen => queen.stayId ?? queen.id,
     features: {
       sorting: true,
       filtering: Boolean(tableId),

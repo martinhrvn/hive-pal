@@ -153,15 +153,6 @@
       "title": "No movements yet",
       "description": "Transfers between hives will show up here."
     },
-    "movement": {
-      "date": "Date",
-      "from": "From",
-      "direction": "Direction",
-      "to": "To",
-      "reason": "Reason",
-      "none": "None",
-      "removed": "Removed"
-    },
     "approxDate": "about {{date}}",
     "overline": "Queen",
     "installedOn": "Installed · {{date}}"
@@ -171,7 +162,6 @@
     "moveTo": "Move to hive",
     "currentlyIn": "Currently in {{hive}}",
     "currentlyInApiary": "Currently in {{hive}} ({{apiary}})",
-    "selectDestination": "Select destination hive",
     "removeFromHive": "Remove from hive",
     "date": "Transfer date",
     "reason": "Reason (optional)",
@@ -223,5 +213,51 @@
     "emergesIn_one": "Expected to emerge tomorrow ({{date}}).",
     "emergesIn_other": "Expected to emerge in {{count}} days ({{date}}).",
     "expectLayingFrom": "Look for eggs from about {{date}}."
+  },
+  "timeline": {
+    "addMove": "Add move",
+    "moveActions": "Actions for the move on {{date}}",
+    "since": "Since {{date}}",
+    "from": "From {{date}}",
+    "until": "Until {{date}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "anotherApiary": "Another apiary",
+    "apiaryChanged": "From another apiary",
+    "checkDate": "Check hive and date",
+    "pastHint": "She has been where she is now since {{date}}. A move before that is added to her history only: she stays where she is.",
+    "addPast": "Add to history",
+    "pastAdded": "Move added to her history",
+    "currentSince": "In {{hive}} since (optional)",
+    "unknownDate": "Unknown",
+    "linkedHint": "A split or combine made this move. To change its date, change the split or combine.",
+    "occupied": "That would put her in a hive that has another queen now.",
+    "conflict": {
+      "sameHive": "She is already in this hive on that date.",
+      "outside": "She is not in a hive on that date anyway.",
+      "next": "This move is already recorded on {{date}}. Change the date of that move instead."
+    },
+    "edit": {
+      "title": "Edit move",
+      "saving": "Saving…",
+      "success": "Move saved",
+      "error": "Could not save the move. Try again."
+    },
+    "delete": {
+      "title": "Delete this move?",
+      "past": "It is removed from her history. Where she is now stays the same.",
+      "latest": "This was her latest move, so she goes back to {{hive}}.",
+      "latestOutside": "This was her latest move, so she will not be in a hive.",
+      "success": "Move deleted",
+      "error": "Could not delete the move. Try again."
+    },
+    "reasons": {
+      "installation": "Initial installation",
+      "split": "Colony split",
+      "splitUndone": "Split undone",
+      "combine": "Colonies combined",
+      "hiveDeleted": "Hive deleted",
+      "notRecorded": "The app added this move, because none was recorded to this hive"
+    }
   }
 }

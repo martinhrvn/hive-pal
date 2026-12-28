@@ -161,6 +161,57 @@ describe('Queen movements (e2e)', () => {
     expect(await movementsOf(queen)).toHaveLength(2);
   });
 
+  it('lists a stay per row in the history of a hive', async () => {
+    const [a, b] = await makeHives(home, outyard);
+    const queen = await makeQueen(a);
+    await move(queen, b, '05-01').expect(201);
+    await move(queen, a, '06-01').expect(201);
+
+    const res = await asMe(http().get(`/queens/hive/${a}/history`)).expect(200);
+    const rows = res.body as Record<string, unknown>[];
+    expect(rows).toEqual([
+      expect.objectContaining({
+        id: queen,
+        installedAt: on('06-01'),
+        replacedAt: null,
+      }),
+      expect.objectContaining({
+        id: queen,
+        installedAt: on('04-01'),
+        replacedAt: on('05-01'),
+      }),
+    ]);
+    expect(new Set(rows.map((row) => row.stayId)).size).toBe(2);
+  });
+
+  it('names apiaries, except those the user has no access to', async () => {
+    const [a, b] = await makeHives(home, outyard);
+    const queen = await makeQueen(a);
+    await move(queen, b, '05-01').expect(201);
+    await prisma.apiary.update({
+      where: { id: home },
+      data: { name: 'Renamed home' },
+    });
+    const [first, second] = await movementsOf(queen);
+    expect(first).toMatchObject({
+      toApiaryName: 'Renamed home',
+      toApiaryHidden: false,
+    });
+
+    // Someone else's queen by now, but she once lived in my apiary
+    const foreign = await setupApiary(app, other.userId);
+    await prisma.queenMovement.update({
+      where: { id: second.id },
+      data: { toApiaryId: foreign, toApiaryName: 'Secret' },
+    });
+    const [, hidden] = await movementsOf(queen);
+    expect(hidden).toMatchObject({
+      toApiaryId: foreign,
+      toApiaryName: null,
+      toApiaryHidden: true,
+    });
+  });
+
   it('leaves one current queen when several move in at once', async () => {
     const [target, ...sources] = await makeHives(...Array(9).fill(home));
     const queens = await Promise.all(sources.map((hive) => makeQueen(hive)));

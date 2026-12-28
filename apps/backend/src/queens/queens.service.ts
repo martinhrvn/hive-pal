@@ -22,18 +22,30 @@ import { HiveUpdatedEvent } from '../events/hive.events';
 import {
   CURRENT_QUEEN_STATUSES,
   CreateQueen,
+  HiveQueenStay,
+  QueenMovement,
   QueenResponse,
   UpdateQueen,
   UpdateQueenMovement,
   RecordQueenTransfer,
   QueenDetail,
   QueenStatus,
+  queenStays,
 } from 'shared-schemas';
 
 const queenInclude = {
   hive: { select: { name: true, apiaryId: true } },
   apiary: { select: { name: true } },
 } satisfies Prisma.QueenInclude;
+
+/** Newest first, with the hives' present names. */
+const movementsInclude = {
+  include: {
+    fromHive: { select: { name: true } },
+    toHive: { select: { name: true } },
+  },
+  orderBy: [{ movedAt: 'desc' }, { createdAt: 'desc' }],
+} satisfies Prisma.Queen$movementsArgs;
 
 const queenRefSelect = {
   id: true,
@@ -44,6 +56,10 @@ const queenRefSelect = {
 } satisfies Prisma.QueenSelect;
 
 type QueenWithHive = Prisma.QueenGetPayload<{ include: typeof queenInclude }>;
+
+type MovementWithHives = Prisma.QueenMovementGetPayload<
+  typeof movementsInclude
+>;
 
 // Guard against runaway walks through corrupt lineage data
 const MAX_LINEAGE_DEPTH = 100;
@@ -448,13 +464,7 @@ export class QueensService {
       where: { id: queenId, ...this.queenScopeWhere(filter, 'read') },
       include: {
         ...queenInclude,
-        movements: {
-          include: {
-            fromHive: { select: { name: true } },
-            toHive: { select: { name: true } },
-          },
-          orderBy: [{ movedAt: 'desc' }, { createdAt: 'desc' }],
-        },
+        movements: movementsInclude,
       },
     });
 
@@ -466,7 +476,7 @@ export class QueensService {
       { userId: filter.userId },
       'read',
     );
-    const [motherQueen, daughters] = await Promise.all([
+    const [motherQueen, daughters, movements] = await Promise.all([
       queen.motherQueenId
         ? this.prisma.queen.findFirst({
             where: { id: queen.motherQueenId, ...relativesScope },
@@ -478,32 +488,71 @@ export class QueensService {
         select: queenRefSelect,
         orderBy: [{ year: 'desc' }, { name: 'asc' }],
       }),
+      this.toMovementResponses(queen.movements, filter.userId),
     ]);
 
     return {
       ...this.mapQueenToResponse(queen),
       motherQueen,
       daughters,
-      movements: queen.movements.map((m) => ({
+      movements,
+    };
+  }
+
+  /** With present names; the recorded ones once a hive or apiary is deleted. */
+  private async toMovementResponses(
+    movements: MovementWithHives[],
+    userId: string,
+  ): Promise<QueenMovement[]> {
+    const ids = movements.flatMap((m) => [m.fromApiaryId, m.toApiaryId]);
+    const apiaries = await this.prisma.apiary.findMany({
+      where: { id: { in: [...new Set(ids.filter((id) => id !== null))] } },
+      select: { id: true, name: true },
+    });
+    const readable = await this.prisma.apiary.findMany({
+      where: {
+        id: { in: apiaries.map(({ id }) => id) },
+        ...apiaryReadScope({ userId }),
+      },
+      select: { id: true },
+    });
+    const names = new Map(apiaries.map(({ id, name }) => [id, name]));
+    const readableIds = new Set(readable.map(({ id }) => id));
+    const apiary = (id: string | null, recordedName: string | null) => {
+      const hidden = id !== null && names.has(id) && !readableIds.has(id);
+      const name = (id && names.get(id)) ?? recordedName;
+      return { hidden, name: hidden ? null : name };
+    };
+
+    return movements.map((m) => {
+      const from = apiary(m.fromApiaryId, m.fromApiaryName);
+      const to = apiary(m.toApiaryId, m.toApiaryName);
+      return {
         id: m.id,
         queenId: m.queenId,
-        // The hive's present name; the recorded one once it is deleted
         fromHiveId: m.fromHiveId,
         fromHiveName: m.fromHive?.name ?? m.fromHiveName,
+        fromApiaryId: m.fromApiaryId,
+        fromApiaryName: from.name,
+        fromApiaryHidden: from.hidden,
         toHiveId: m.toHiveId,
         toHiveName: m.toHive?.name ?? m.toHiveName,
+        toApiaryId: m.toApiaryId,
+        toApiaryName: to.name,
+        toApiaryHidden: to.hidden,
         movedAt: m.movedAt.toISOString(),
         reason: m.reason,
         notes: m.notes,
         isLinked: m.splitId !== null || m.combineId !== null,
-      })),
-    };
+      };
+    });
   }
 
+  /** The queens of a hive, one row per stay, latest first. */
   async getHiveQueenHistory(
     hiveId: string,
     filter: ApiaryScopeFilter,
-  ): Promise<QueenResponse[]> {
+  ): Promise<HiveQueenStay[]> {
     const hive = await this.prisma.hive.findFirst({
       where: { id: hiveId, apiary: apiaryReadScope(filter) },
     });
@@ -520,51 +569,30 @@ export class QueensService {
           },
         ],
       },
-      include: {
-        ...queenInclude,
-        // Include only movements relevant to this hive for date derivation
-        movements: {
-          where: { OR: [{ toHiveId: hiveId }, { fromHiveId: hiveId }] },
-          orderBy: { movedAt: 'desc' },
-        },
-      },
+      include: { ...queenInclude, movements: movementsInclude },
     });
+    const movements = await this.toMovementResponses(
+      queens.flatMap((queen) => queen.movements),
+      filter.userId,
+    );
 
-    // Deduplicate (a queen currently in the hive AND with movements would appear twice)
-    const seen = new Set<string>();
-    const uniqueQueens = queens.filter((q) => {
-      if (seen.has(q.id)) return false;
-      seen.add(q.id);
-      return true;
+    const rows = queens.flatMap((row): HiveQueenStay[] => {
+      const queen = this.mapQueenToResponse(row);
+      const stays = queenStays(movements.filter((m) => m.queenId === queen.id));
+      // She is here, but nothing says since when
+      if (stays.length === 0) return [{ ...queen, stayId: queen.id }];
+      return stays
+        .filter((stay) => stay.hiveId === hiveId)
+        .map((stay) => ({
+          ...queen,
+          stayId: stay.id,
+          installedAt: stay.from,
+          replacedAt: stay.to ?? (stay.isLatest ? queen.replacedAt : null),
+        }));
     });
-
-    // Sort by most recent movement involving this hive (descending)
-    uniqueQueens.sort((a, b) => {
-      const aDate =
-        a.movements[0]?.movedAt?.getTime() ?? a.installedAt?.getTime() ?? 0;
-      const bDate =
-        b.movements[0]?.movedAt?.getTime() ?? b.installedAt?.getTime() ?? 0;
-      return bDate - aDate;
-    });
-
-    return uniqueQueens.map((queen) => {
-      // Derive hive-specific dates: when the queen moved INTO this hive and when they left
-      const installedMovement = queen.movements.find(
-        (m) => m.toHiveId === hiveId,
-      );
-      const leftMovement = queen.movements.find((m) => m.fromHiveId === hiveId);
-      return {
-        ...this.mapQueenToResponse(queen),
-        installedAt:
-          installedMovement?.movedAt.toISOString() ??
-          queen.installedAt?.toISOString() ??
-          null,
-        replacedAt:
-          leftMovement?.movedAt.toISOString() ??
-          queen.replacedAt?.toISOString() ??
-          null,
-      };
-    });
+    const latestDate = (row: HiveQueenStay) =>
+      Date.parse(row.installedAt ?? row.replacedAt ?? '') || 0;
+    return rows.sort((a, b) => latestDate(b) - latestDate(a));
   }
 
   async findCurrentQueen(hiveId: string) {

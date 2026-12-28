@@ -28,6 +28,7 @@ import {
   updateQueenMovementSchema,
   CreateQueen,
   UpdateQueen,
+  HiveQueenStay,
   QueenResponse,
   RecordQueenTransfer,
   UpdateQueenMovement,
@@ -67,7 +68,7 @@ export class QueensController {
   getHiveHistory(
     @Param('hiveId') hiveId: string,
     @Req() req: RequestWithApiaryScope,
-  ): Promise<QueenResponse[]> {
+  ): Promise<HiveQueenStay[]> {
     this.logger.log(`Getting queen history for hive ${hiveId}`);
     return this.queensService.getHiveQueenHistory(hiveId, {
       apiaryId: req.apiaryId,
