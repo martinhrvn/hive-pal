@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PublicFooter } from '@/components/layout/public-footer';
 import { getAuthConfig, hasSsoOptions } from '@/lib/auth-config';
+import { AuthPageHeader } from '@/components/auth/auth-page-header';
 import { SsoButtons, SsoDivider } from '@/components/auth/sso-button';
 import { useSsoErrorMessage } from '@/components/auth/use-sso-error-message';
 import { trackEvent } from '@/lib/analytics';
@@ -78,7 +79,7 @@ const RegisterPage = () => {
   }, [isSessionVerified, navigate]);
 
   return (
-    <div className="w-full min-h-screen flex flex-col justify-center relative overflow-hidden">
+    <div className="w-full min-h-screen flex flex-col relative overflow-hidden">
       <title>{t('register.meta.title')}</title>
       <meta name="description" content={t('register.meta.description')} />
       <link rel="canonical" href="https://hivepal.app/register" />
@@ -93,14 +94,11 @@ const RegisterPage = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-green-900/80 via-black/70 to-green-900/80"></div>
 
       {/* Content */}
-      <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-4">
-            <div className="text-5xl">🐝</div>
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-2">{t('brand')}</h1>
-          <h2 className="text-lg text-green-200">{t('register.title')}</h2>
-        </div>
+      <div className="relative z-10 my-auto sm:mx-auto sm:w-full sm:max-w-md px-4">
+        <AuthPageHeader
+          title={t('register.title')}
+          titleClassName="text-green-200"
+        />
 
         {(error || ssoError) && (
           <div className="text-red-300 text-sm bg-red-900/30 rounded p-2 mb-4 text-center">

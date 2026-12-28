@@ -12,6 +12,7 @@ import {
   hasSsoOptions,
   isSignUpAvailable,
 } from '@/lib/auth-config';
+import { AuthPageHeader } from '@/components/auth/auth-page-header';
 import { SsoButtons, SsoDivider } from '@/components/auth/sso-button';
 import { useSsoErrorMessage } from '@/components/auth/use-sso-error-message';
 import { getOAuthResumeUrl } from '@/lib/oauth-resume';
@@ -112,7 +113,7 @@ const LoginPage = () => {
   }, [isSessionVerified, oauthResumeUrl, from, navigate]);
 
   return (
-    <div className="min-h-screen w-full flex flex-col justify-center relative overflow-hidden">
+    <div className="min-h-screen w-full flex flex-col relative overflow-hidden">
       <title>{t('login.meta.title')}</title>
       <meta name="description" content={t('login.meta.description')} />
       <link rel="canonical" href="https://hivepal.app/login" />
@@ -121,14 +122,11 @@ const LoginPage = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-amber-900/80 via-black/70 to-amber-900/80"></div>
 
       {/* Content */}
-      <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-4">
-            <div className="text-5xl">🐝</div>
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-2">{t('brand')}</h1>
-          <h2 className="text-lg text-amber-200">{t('login.title')}</h2>
-        </div>
+      <div className="relative z-10 my-auto sm:mx-auto sm:w-full sm:max-w-md px-4">
+        <AuthPageHeader
+          title={t('login.title')}
+          titleClassName="text-amber-200"
+        />
 
         <div className="backdrop-blur-md bg-white/10 py-8 px-4 shadow-2xl rounded-xl sm:px-10 border border-white/20">
           {ssoError && (
