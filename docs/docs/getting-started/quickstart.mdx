@@ -8,6 +8,7 @@ keywords: [hive-pal quickstart, beekeeping app setup, getting started, docker qu
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import Head from '@docusaurus/Head';
+import DockerCompose from '../_docker-compose.mdx';
 
 <Head>
   <script type="application/ld+json">
@@ -36,7 +37,7 @@ Welcome to Hive-Pal! This interactive guide will help you get up and running in 
 
 Before you begin, ensure you have:
 - Docker and Docker Compose installed (for Docker setup)
-- Node.js 22+ and PostgreSQL (for manual setup)
+- Node.js 26+, PNPM and Docker (for manual setup)
 - A modern web browser
 
 ## Step 1: Choose Your Installation Method
@@ -46,91 +47,30 @@ Before you begin, ensure you have:
 
 ### Docker Installation
 
-The fastest way to get started. Hive-Pal ships as a **single container** that serves both the API and the web app. Create a `docker-compose.yaml`:
+The fastest way to get started. New to Docker? The [Installation Guide](../installation) explains each step.
 
-```yaml
-services:
-  app:
-    image: ghcr.io/martinhrvn/hive-pal:latest
-    ports:
-      - '80:3000'
-    environment:
-      NODE_ENV: production
-      DATABASE_URL: postgres://postgres:postgres@postgres:5432/beekeeper
-      BETTER_AUTH_SECRET: replace_me_with_a_random_string
-      BETTER_AUTH_URL: http://localhost
-      FRONTEND_URL: http://localhost
-      ADMIN_EMAIL: admin@example.com
-      ADMIN_PASSWORD: changeme123
-      STORAGE_TYPE: local
-    volumes:
-      - uploads:/data/uploads
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  postgres:
-    image: postgres:14
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: beekeeper
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d beekeeper']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  postgres_data:
-  uploads:
-```
-
-Then start it:
-
-```bash
-docker compose up -d
-```
-
-:::tip
-On startup the app automatically:
-- Waits for PostgreSQL to be ready
-- Runs database migrations
-- Creates the admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD`
-- Serves the web app and API on the same port
-
-Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32`. See the [Installation Guide](../installation) for all options.
-:::
+<DockerCompose />
 
   </TabItem>
   <TabItem value="manual" label="Manual Installation">
 
 ### Manual Installation
 
-For advanced users who want more control over the setup.
+Runs Hive-Pal from source, for development. Docker is still used for the local database. See [Manual Setup](../self-hosting/manual-setup) for details.
 
 ```bash
-# Clone the repository
 git clone https://github.com/martinhrvn/hive-pal.git
 cd hive-pal
-
-# Install dependencies
 pnpm install
 
-# Set up environment files
 cp apps/backend/.env.example apps/backend/.env
 cp apps/frontend/.env.example apps/frontend/.env
 
-# Configure your database in apps/backend/.env
-# DATABASE_URL="postgresql://user:password@localhost:5432/hivepal"
-
-# Run database migrations
 cd apps/backend
+pnpm db:up                # PostgreSQL and MinIO in Docker
+pnpm prisma:generate
 pnpm prisma migrate dev
 
-# Start the application
 cd ../..
 pnpm dev
 ```
@@ -148,18 +88,16 @@ Once the containers are running:
 :::note
 - **Docker:** the whole app (web + API) is served on the port you mapped (`80` in the example above)
 - **Manual/dev:** frontend on **5173**, backend API on **3000**
-- API documentation is available at `/api-docs` on the backend
+- API documentation (Swagger) is available at `/api` on the backend
 :::
 
 ## Step 3: Sign In or Create an Account
 
-<div style={{textAlign: 'center', margin: '2rem 0'}}>
-  <div style={{padding: '1rem', background: '#f0f0f0', borderRadius: '8px'}}>
-    [Video: Account Registration Process - Coming Soon]
-  </div>
-</div>
+This video goes from creating an account to your first apiary and hives:
 
-For a fresh self-hosted install, log in with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` you set in the compose file. To create additional accounts:
+<YouTube id="VVYVvFwiPXk" title="Getting started with Hive Pal: account, apiary and hives in 5 minutes" />
+
+For a fresh self-hosted install, log in with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` you set in `.env`. To create additional accounts:
 
 1. Click **"Get Started"** on the landing page, then **"Sign Up"**.
 2. Enter your email and password and accept the privacy policy.
@@ -240,21 +178,13 @@ Now that you're set up, explore these features:
 - [**Inspection Records**](../user-guide/inspections) - Document colony health
 - [**Queen Management**](../user-guide/queens) - Track queen lineage
 - [**Weather Integration**](../user-guide/weather) - Monitor conditions
-- [**HiveScale Integration**](../user-guide/hivescale) - Connect live beehive scales and off-grid telemetry
+- [**HiveHub Integration**](../user-guide/hivescale) - Connect live beehive scales and off-grid telemetry
 
 ## Need Help?
 
 - Check our [Troubleshooting Guide](../troubleshooting)
 - Visit the [GitHub repository](https://github.com/martinhrvn/hive-pal) for updates
 - Report issues or request features through [GitHub Issues](https://github.com/martinhrvn/hive-pal/issues)
-
-## Video Tutorial
-
-<div style={{textAlign: 'center', margin: '2rem 0'}}>
-  <div style={{padding: '2rem', background: '#f0f0f0', borderRadius: '8px'}}>
-    [Complete Video Walkthrough - Coming Soon]
-  </div>
-</div>
 
 ---
 

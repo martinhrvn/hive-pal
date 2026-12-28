@@ -20,11 +20,15 @@ Results are available in metric or imperial units.
 
 Path: `/tools/syrup-calculator`
 
+<YouTube id="-MIn10YPMkk" title="How much sugar for bee syrup? 1:1 and 2:1 made easy" short />
+
 ## Brood Development Timeline
 
 Visualize the development stages of queen, worker, and drone brood with day counts — useful for timing inspections, predicting emergence, and planning swarm-control interventions.
 
 Path: `/tools/brood-timeline`
+
+<YouTube id="n3BsNSfFozQ" title="Found queen cells? Work out when the new queen hatches" short />
 
 ## Swarm Management
 

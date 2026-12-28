@@ -1,27 +1,28 @@
 ---
 sidebar_position: 4
 title: Configuration
-description: Complete environment-variable reference for Hive-Pal — database, Better Auth, email, file storage, AI, HiveScale, and error tracking.
+description: Complete environment-variable reference for Hive-Pal — database, Better Auth, email, file storage, AI, HiveHub, and error tracking.
 keywords: [hive-pal configuration, environment variables, better auth, smtp, s3 storage, self-hosting]
 ---
 
 # Configuration
 
-Hive-Pal is configured entirely through environment variables on the app container. This page is the complete reference.
+Hive-Pal is configured with environment variables on the app container. With the setup from the [Installation Guide](../installation), add them to `.env` and run `docker compose up -d` to apply them. `docker compose restart` is not enough.
 
 ## Required
 
 | Variable | Description |
 |----------|-------------|
 | `DATABASE_URL` | PostgreSQL connection string, e.g. `postgres://postgres:postgres@postgres:5432/beekeeper` |
-| `BETTER_AUTH_SECRET` | Secret used to sign Better Auth sessions/cookies. Use 32+ random chars: `openssl rand -base64 32` |
+| `BETTER_AUTH_SECRET` | Secret used to sign Better Auth sessions/cookies. The app doesn't start without it. Use 32+ random chars: `openssl rand -hex 32` |
+| `JWT_SECRET` | Signs calendar feed links and HiveHub requests, and takes part in signing file links. Use a different value from `BETTER_AUTH_SECRET`: `openssl rand -hex 32` |
 | `BETTER_AUTH_URL` | Public base URL where the app and `/api/auth/*` are served, e.g. `https://hive.example.com` |
 | `FRONTEND_URL` | Public URL of the app. Used in email links and as a trusted auth origin |
 | `ADMIN_EMAIL` | Initial admin account email (seeded on startup) |
-| `ADMIN_PASSWORD` | Initial admin password (plaintext; hashed on first run) |
+| `ADMIN_PASSWORD` | Initial admin password, 8+ characters. Only used when the account is created; changing it later has no effect |
 
 :::note Single-container deployments
-Because the app serves the frontend and API from the same origin, you do **not** need to set `VITE_API_URL` or `API_URL` for the standard single-container deployment. Those are only relevant for split frontend/backend or local development setups.
+Because the app serves the frontend and API from the same address, you do **not** need `VITE_API_URL`, `API_URL` or `ALLOWED_ORIGINS`. `VITE_API_URL` is only used by the development server.
 :::
 
 ## Authentication
@@ -32,12 +33,11 @@ Hive-Pal authenticates with [Better Auth](https://www.better-auth.com/). Beyond 
 |----------|-------------|---------|
 | `PASSKEY_RP_ID` | WebAuthn relying-party ID for passkeys. Set to your domain in production | `localhost` |
 | `COOKIE_DOMAIN` | Set when frontend and backend share a parent domain across subdomains (e.g. `.example.com`) | — |
-| `ALLOWED_ORIGINS` | Comma-separated list of allowed CORS origins | — |
-| `JWT_SECRET` | Signs short-lived tokens for iCal calendar feeds, HiveScale proxy requests, and local-storage download URLs (see note below). Generate with `openssl rand -base64 32` | — |
+| `BETTER_AUTH_SECURE_COOKIES` | Overrides whether session cookies are sent only over HTTPS. By default this follows `BETTER_AUTH_URL`: on for `https://`, off for `http://` | — |
 | `DISABLE_REGISTRATION` | Turn off public sign-up (email and password, magic link, Google, Facebook). Admins create accounts instead; see [Managing users](#managing-users) | `false` |
 
-:::info JWT_SECRET is not for login
-`JWT_SECRET` is **not** used for user authentication (that's Better Auth). It only signs short-lived tokens for iCal calendar feeds, HiveScale proxy requests, and local-storage download URLs. Set it only if you use those features.
+:::caution Always set JWT_SECRET
+`JWT_SECRET` isn't used for signing in, but without it calendar feed links are signed with a default value that is public in the source code, so anyone could forge one.
 :::
 
 ### Managing users
@@ -167,6 +167,9 @@ Hive-Pal stores uploaded audio recordings and photos in either the local filesys
 | `STORAGE_TYPE` | `local` or `s3` | `s3` |
 | `STORAGE_LOCAL_PATH` | Directory for local storage. In Docker this is backed by the `uploads` volume | `/data/uploads` |
 | `AUDIO_MAX_FILE_SIZE` | Max request size for audio uploads, in bytes | `52428800` (50 MB) |
+| `PHOTO_MAX_FILE_SIZE` | Max size of a photo, in bytes | `10485760` (10 MB) |
+| `DOCUMENT_MAX_FILE_SIZE` | Max size of a document, in bytes | `20971520` (20 MB) |
+| `MAX_IMPORT_SIZE_BYTES` | Max size of an account import file, in bytes | 2 GB |
 | `INSPECTION_AUDIO_MAX_FILE_SIZE` | Max size of a single inspection recording, in bytes. A recording must fit under both limits, so with the defaults the effective limit is 10 MB | `10485760` (10 MB) |
 | `BACKEND_PUBLIC_URL` | Public URL of the app, used to build absolute download links for locally stored files. Needed when something outside the container downloads files, such as a [pull-mode AI worker](#ai-voice-inspections--assistant) | — |
 
@@ -200,17 +203,19 @@ S3_SECRET_ACCESS_KEY=your_secret
 
 Browsers never talk to the bucket, so it needs no public access or CORS rules. Only the app and, in pull mode, the AI worker download from it directly, using pre-signed URLs.
 
-## HiveScale Integration
+## HiveHub Integration
 
-Hive-Pal can proxy live data from a separate HiveScale backend.
+Hive-Pal can show live data from a separate HiveHub (formerly HiveScale) backend.
 
-| Variable | Description |
-|----------|-------------|
-| `HIVESCALE_API_BASE_URL` | Base URL of the HiveScale backend |
-| `HIVESCALE_SERVICE_API_KEY` | Shared service key used by Hive-Pal to call HiveScale |
-| `JWT_SECRET` | Signs the per-user tokens Hive-Pal forwards to HiveScale |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `HIVEHUB_API_BASE_URL` | Base URL of the HiveHub backend | — |
+| `HIVEHUB_SERVICE_API_KEY` | Shared key Hive-Pal sends to HiveHub. Must equal `HIVEPAL_SERVICE_API_KEY` on HiveHub | — |
+| `JWT_SECRET` | Signs the user tokens Hive-Pal forwards. Must equal `HIVEPAL_JWT_SECRET` on HiveHub | — |
+| `HIVESCALE_SD_IMPORT_MAX_FILE_SIZE` | Max SD-import upload, in bytes | 250 MB |
+| `HIVEHUB_FIRMWARE_MAX_FILE_SIZE` | Max firmware upload, in bytes | 16 MB |
 
-The `HIVESCALE_SERVICE_API_KEY` value must match `HIVEPAL_SERVICE_API_KEY` on the HiveScale backend, and `JWT_SECRET` must match HiveScale's `HIVEPAL_JWT_SECRET` so it can verify the forwarded user tokens. HiveScale remains the source of truth for measurements, device roles, off-grid telemetry, and calibration; Hive-Pal only proxies authenticated user requests. See the [HiveScale guide](../user-guide/hivescale).
+The older names `HIVESCALE_API_BASE_URL` and `HIVESCALE_SERVICE_API_KEY` still work. HiveHub stores the measurements and device roles; Hive-Pal only forwards requests from signed-in users. See the [HiveHub guide](../user-guide/hivescale).
 
 ## AI (Voice Inspections & Assistant)
 
@@ -246,11 +251,17 @@ Configure [Sentry](https://sentry.io/) to monitor errors in production.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `NODE_ENV` | Runtime mode | `production` |
+| `NODE_ENV` | Runtime mode. The image already sets it | `production` |
+| `PORT` | Port the app listens on inside the container. Leave it alone and change the published port instead; the health check expects `3000` | `3000` |
+| `DB_HOST`, `DB_PORT` | Database address the container waits for on startup | From `DATABASE_URL` |
+| `LOG_LEVEL` | Detail of the log output, e.g. `warn`, `info`, `debug` | `info` |
+| `LOKI_HOST` | Grafana Loki address to send logs to; see [Monitoring](./monitoring#logs) | — |
+| `METRICS_PORT` | Internal port for Prometheus metrics; see [Monitoring](./monitoring#metrics) | `9100` |
+| `VITE_FARO_URL`, `VITE_FARO_ENVIRONMENT` | Browser performance monitoring; see [Monitoring](./monitoring#frontend-observability-web-vitals) | — |
 
 ## Best Practices
 
 - Never commit secrets to version control — use an `.env` file or your orchestrator's secret store.
-- Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32` and keep it stable; changing it invalidates existing sessions.
+- Generate `BETTER_AUTH_SECRET` and `JWT_SECRET` separately with `openssl rand -hex 32` and keep them stable. Changing the first signs everyone out; changing the second breaks calendar subscriptions.
 - Set `BETTER_AUTH_URL`, `FRONTEND_URL`, and `PASSKEY_RP_ID` to your real public domain before going live. `BETTER_AUTH_URL` also determines the SSO redirect URI.
 - Configure email so users can reset passwords and use magic links.

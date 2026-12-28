@@ -32,27 +32,45 @@ A modern beekeeping management application designed for both mobile and desktop 
 
 ## Getting Started
 
+Hive Pal runs with [Docker](https://docs.docker.com/get-started/docker-overview/), which packages the app and its database so you don't have to install Node.js or PostgreSQL yourself. New to Docker? Follow the step-by-step [installation guide](https://docs.hivepal.app/docs/installation) instead.
+
 ### Prerequisites
 
-- Docker and Docker Compose
+- Docker with Docker Compose 2.24+ (`docker compose version`)
 
 ### Running with Docker Compose
 
-Create a `docker-compose.yaml` with the following content:
+Create a folder with two files. **`.env`** holds your settings and secrets:
+
+```bash
+# The address you open in the browser, without a trailing slash.
+# Both must match it exactly, e.g. https://hive.example.com
+BETTER_AUTH_URL=http://localhost
+FRONTEND_URL=http://localhost
+
+# Secrets: generate a separate value for each with: openssl rand -hex 32
+BETTER_AUTH_SECRET=
+JWT_SECRET=
+POSTGRES_PASSWORD=
+
+# First admin account, created on the first start (password: 8+ characters)
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=
+```
+
+**`docker-compose.yaml`** describes the containers:
 
 ```yaml
 services:
   app:
     image: ghcr.io/martinhrvn/hive-pal:latest
+    restart: unless-stopped
     ports:
-      - '80:3000'
+      - '80:3000' # host port 80 -> port 3000 in the container
+    env_file: .env # passes everything in .env to the app
     environment:
-      NODE_ENV: production
-      DATABASE_URL: postgres://postgres:postgres@postgres:5432/beekeeper
-      ADMIN_EMAIL: admin@example.com
-      ADMIN_PASSWORD: changeme123
-      FRONTEND_URL: https://yourdomain.com
-      STORAGE_TYPE: local # use 'local' for filesystem or 's3' for S3-compatible storage
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?Set it in .env}@postgres:5432/beekeeper
+      STORAGE_TYPE: local # keep photos and recordings in the uploads volume
     volumes:
       - uploads:/data/uploads
     depends_on:
@@ -61,9 +79,10 @@ services:
 
   postgres:
     image: postgres:14
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set it in .env}
       POSTGRES_DB: beekeeper
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -84,75 +103,53 @@ Then run:
 docker compose up -d
 ```
 
-The application will be available at http://localhost.
+Open the address from `BETTER_AUTH_URL` (http://localhost in the example) and sign in with the admin account. If something doesn't work, start with `docker compose logs app` and the [troubleshooting guide](https://docs.hivepal.app/docs/troubleshooting).
 
-### Environment Variables
+Anyone who can reach the site can sign up. Set `DISABLE_REGISTRATION=true` in `.env` for a private instance.
 
-#### Required
+### Configuration
 
-| Variable             | Description                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`       | PostgreSQL connection string                                                                          |
-| `BETTER_AUTH_SECRET` | Secret used to sign Better Auth sessions/cookies (32+ chars; generate with `openssl rand -base64 32`) |
-| `BETTER_AUTH_URL`    | Backend public base URL where `/api/auth/*` is served                                                 |
-| `ADMIN_EMAIL`        | Initial admin account email                                                                           |
-| `ADMIN_PASSWORD`     | Initial admin account password (plaintext; hashed on first run)                                       |
-| `FRONTEND_URL`       | Public URL (used in emails)                                                                           |
+To change a setting, edit `.env` and run `docker compose up -d` again. The documentation covers:
 
-#### Optional
+- [All environment variables](https://docs.hivepal.app/docs/self-hosting/configuration): email, storage, single sign-on, AI and more
+- [Docker setup](https://docs.hivepal.app/docs/self-hosting/docker-setup): override files, HTTPS, and which compose file in this repository to use
+- [Backup and restore](https://docs.hivepal.app/docs/self-hosting/backup-restore) and [monitoring](https://docs.hivepal.app/docs/self-hosting/monitoring)
+- [HiveHub integration](apps/hivescale/hivescale-integration.md)
 
-| Variable                            | Description                                                                                                                    |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `DB_HOST`                           | Host the container waits for before running migrations (default: parsed from `DATABASE_URL`)                                   |
-| `DB_PORT`                           | Port for that startup check (default: parsed from `DATABASE_URL`, else `5432`)                                                 |
-| `PASSKEY_RP_ID`                     | WebAuthn relying-party ID for passkeys (default: `localhost`)                                                                  |
-| `COOKIE_DOMAIN`                     | Set in production when frontend and backend share a parent domain                                                              |
-| `DISABLE_REGISTRATION`              | `true` turns off public sign-up; admins create accounts under Admin → Users (default: `false`)                                 |
-| `MAIL_PROVIDER`                     | Force a specific provider: `resend`, `smtp`, or `none` (auto-selects if unset)                                                 |
-| `RESEND_API_KEY`                    | API key for Resend email provider                                                                                              |
-| `SMTP_HOST`                         | SMTP server hostname                                                                                                           |
-| `SMTP_PORT`                         | SMTP server port                                                                                                               |
-| `SMTP_USER`                         | SMTP username                                                                                                                  |
-| `SMTP_PASS`                         | SMTP password                                                                                                                  |
-| `SMTP_SECURE`                       | Use TLS (`true` for port 465, `false` for 587)                                                                                 |
-| `SMTP_REJECT_UNAUTHORIZED`          | Reject invalid TLS certificates (default `true`; set `false` for self-signed)                                                  |
-| `FROM_EMAIL`                        | Sender email address                                                                                                           |
-| `STORAGE_TYPE`                      | `s3` (default) or `local` for filesystem storage                                                                               |
-| `STORAGE_LOCAL_PATH`                | Directory for local file storage (default: `/data/uploads`)                                                                    |
-| `S3_ENDPOINT`                       | S3-compatible endpoint URL                                                                                                     |
-| `S3_REGION`                         | S3 region (default: `us-east-1`)                                                                                               |
-| `S3_BUCKET`                         | S3 bucket name                                                                                                                 |
-| `S3_ACCESS_KEY_ID`                  | S3 access key                                                                                                                  |
-| `S3_SECRET_ACCESS_KEY`              | S3 secret key                                                                                                                  |
-| `SENTRY_DSN`                        | Backend Sentry DSN                                                                                                             |
-| `VITE_SENTRY_DSN`                   | Frontend Sentry DSN                                                                                                            |
-| `VITE_SENTRY_ENVIRONMENT`           | Frontend Sentry environment                                                                                                    |
-| `HIVEHUB_API_BASE_URL`              | Base URL of the HiveHub backend (legacy name `HIVESCALE_API_BASE_URL`)                                                         |
-| `HIVEHUB_SERVICE_API_KEY`           | Service key HivePal sends to HiveHub; must equal HiveHub's `HIVEPAL_SERVICE_API_KEY` (legacy name `HIVESCALE_SERVICE_API_KEY`) |
-| `JWT_SECRET`                        | Signs the user token forwarded to HiveHub; must equal HiveHub's `HIVEPAL_JWT_SECRET`. Required for the HiveHub integration     |
-| `HIVESCALE_SD_IMPORT_MAX_FILE_SIZE` | Max HiveHub SD-import upload in bytes (default 250 MB)                                                                         |
-| `HIVEHUB_FIRMWARE_MAX_FILE_SIZE`    | Max HiveHub firmware upload in bytes (default 16 MB)                                                                           |
+### Updating
 
-HiveHub alert emails use the configured mail provider and link to `FRONTEND_URL`. See [`apps/hivescale/hivescale-integration.md`](apps/hivescale/hivescale-integration.md) for the full HiveHub setup.
+[Back up](https://docs.hivepal.app/docs/self-hosting/backup-restore) first, then run `docker compose pull && docker compose up -d`. Database migrations run automatically.
 
 ## Development
 
-```bash
-# Clone the repository
-git clone https://github.com/martinhrvn/hive-pal.git
-
-# Install dependencies
-cd hive-pal
-pnpm install
-
-# Start the development server
-pnpm dev
-```
+For working on Hive Pal itself. The app runs from source; Docker only provides the database.
 
 ### Prerequisites for Development
 
 - Node.js 26+
-- PNPM package manager
+- PNPM
+- Docker
+
+```bash
+git clone https://github.com/martinhrvn/hive-pal.git
+cd hive-pal
+pnpm install
+
+cp apps/backend/.env.example apps/backend/.env
+cp apps/frontend/.env.example apps/frontend/.env
+
+# Database: start PostgreSQL and MinIO, then create the tables
+cd apps/backend
+pnpm db:up
+pnpm prisma:generate
+pnpm prisma migrate dev
+cd ../..
+
+# Web app on http://localhost:5173, API on http://localhost:3000/api
+pnpm dev
+```
+
+See [manual setup](https://docs.hivepal.app/docs/self-hosting/manual-setup) for details.
 
 ## Project Structure
 
@@ -160,11 +157,13 @@ pnpm dev
 /apps
   /frontend - React frontend application
   /backend - NestJS API server
-  /hivescale - HiveHub integration notes and a compose file for HivePal with the HiveHub variables
+  /ai-app - AI service for voice inspections and the assistant
+  /hivescale - HiveHub integration notes and a compose overlay with the HiveHub variables
   /e2e - End-to-end tests with Playwright
 /packages
   /shared-schemas - Shared Zod validation schemas
   /page-objects - Page objects for E2E testing
+/docs - Documentation site (docs.hivepal.app)
 ```
 
 ## Technology Stack
@@ -194,7 +193,7 @@ pnpm dev
 - **Package Management**: PNPM with workspaces
 - **Build System**: Turborepo for monorepo management
 - **Containerization**: Docker with multi-stage builds
-- **Testing**: Jest, Playwright, Testcontainers
+- **Testing**: Vitest, Playwright
 - **CI/CD**: GitHub Actions
 
 ## Community

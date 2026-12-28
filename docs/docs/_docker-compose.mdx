@@ -1,0 +1,64 @@
+Create a folder for Hive-Pal and put two files in it.
+
+**`.env`** holds your settings and secrets:
+
+```bash title=".env"
+# The address you open in the browser, without a trailing slash.
+# Both must match it exactly, e.g. https://hive.example.com
+BETTER_AUTH_URL=http://localhost
+FRONTEND_URL=http://localhost
+
+# Secrets: generate a separate value for each with: openssl rand -hex 32
+BETTER_AUTH_SECRET=
+JWT_SECRET=
+POSTGRES_PASSWORD=
+
+# First admin account, created on the first start (password: 8+ characters)
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=
+```
+
+**`docker-compose.yaml`** describes the containers:
+
+```yaml title="docker-compose.yaml"
+services:
+  app:
+    image: ghcr.io/martinhrvn/hive-pal:latest
+    restart: unless-stopped
+    ports:
+      - '80:3000' # host port 80 -> port 3000 in the container
+    env_file: .env # passes everything in .env to the app
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?Set it in .env}@postgres:5432/beekeeper
+      STORAGE_TYPE: local # keep photos and recordings in the uploads volume
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:14
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set it in .env}
+      POSTGRES_DB: beekeeper
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d beekeeper']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  uploads:
+```
+
+Then start it from the same folder:
+
+```bash
+docker compose up -d
+```

@@ -91,11 +91,12 @@ const GUIDE_GROUPS: GuideGroup[] = [
   },
 ];
 
-const COMPOSE_SNIPPET = `# docker-compose.yaml: the app and a PostgreSQL database
+const COMPOSE_SNIPPET = `# docker-compose.yaml: the app and a PostgreSQL database (shortened)
 services:
   app:
     image: ghcr.io/martinhrvn/hive-pal:latest
     ports: ['80:3000']
+    env_file: .env
   postgres:
     image: postgres:14
 

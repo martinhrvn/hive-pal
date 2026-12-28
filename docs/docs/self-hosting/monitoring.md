@@ -7,107 +7,89 @@ keywords: [hive-pal monitoring, prometheus metrics, grafana dashboard, applicati
 
 # Monitoring
 
-Monitor your Hive-Pal installation with comprehensive logging and metrics.
+For a small installation, an uptime check on the health endpoint and `docker compose logs` are enough. Metrics, dashboards and log collection are optional.
 
-## Health Monitoring
+## Health Check
 
-### Application Health
 ```bash
-# Health check endpoint
-curl http://localhost:3000/api/health
-
-# Response format
-{
-  "status": "ok",
-  "timestamp": "2024-01-01T00:00:00Z",
-  "uptime": 3600,
-  "database": "connected",
-  "version": "1.0.0"
-}
+curl http://localhost/api/health
 ```
 
-### Database Health
-```sql
--- Connection status
-SELECT count(*) FROM pg_stat_activity;
+It answers `200` when the app works and can reach the database, and `503` when it can't:
 
--- Database size
-SELECT pg_size_pretty(pg_database_size('beekeeper'));
-
--- Table statistics
-SELECT schemaname,tablename,n_tup_ins,n_tup_upd,n_tup_del 
-FROM pg_stat_user_tables;
-```
-
-## Logging
-
-### Application Logs
 ```json
 {
-  "timestamp": "2024-01-01T00:00:00Z",
-  "level": "info",
-  "message": "User login successful",
-  "userId": "123",
-  "ip": "192.168.1.100",
-  "userAgent": "Mozilla/5.0..."
+  "status": "ok",
+  "info": {
+    "nestjs-app": { "status": "up" },
+    "storage": { "status": "up", "overThreshold": false },
+    "memory": { "status": "up", "heapOverThreshold": false, "rssOverThreshold": false },
+    "database": { "status": "up" }
+  }
 }
 ```
 
-### Log Aggregation
+Disk and memory are reported but never make the check fail. `overThreshold` turns `true` when the disk is over 90% full. The memory limits are set with `HEALTH_HEAP_MB` (default 512) and `HEALTH_RSS_MB` (default 1024).
+
+## Logs
+
+The app logs to its container output:
+
 ```bash
-# Using journalctl
-journalctl -u hive-pal -f
-
-# Using Docker
-docker-compose logs -f backend
-
-# Custom log parser
-tail -f /var/log/hive-pal/app.log | jq '.'
+docker compose logs -f app
+docker compose logs --since 1h app
 ```
 
-## Metrics Collection
+Set `LOG_LEVEL` to change the amount of detail, e.g. `warn` or `debug`. To send logs to [Grafana Loki](https://grafana.com/oss/loki/) as well, set `LOKI_HOST` to its address, e.g. `http://loki:3100`. They carry the label `app="nestjs"`.
 
-### Prometheus Integration
-Metrics are served from a dedicated internal port (`METRICS_PORT`, default
-`9100`) by a standalone HTTP server — **not** on the public `:3000` API. Keep
-this port unpublished and scrape it from a Prometheus instance on the same
-Docker network so metrics are never exposed to the internet.
+Docker doesn't limit log size by default. To keep logs from filling the disk, add this to the app service:
 
 ```yaml
-# prometheus.yml
-scrape_configs:
-  - job_name: 'hive-pal'
-    static_configs:
-      - targets: ['backend:9100']
-    metrics_path: /metrics
-    scrape_interval: 15s
+logging:
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '5'
 ```
 
-### Key Metrics
-- Request count and duration
-- Database query performance  
-- Memory and CPU usage
-- Error rates
-- User session duration
+## Metrics
 
-## Grafana Dashboards
+Prometheus metrics are served at `/metrics` on a separate port (`METRICS_PORT`, default `9100`), **not** on the public port `3000`. Don't publish this port. Scrape it from a Prometheus instance on the same Docker network:
 
-### System Metrics
-- CPU usage
-- Memory consumption
-- Disk I/O
-- Network traffic
+```yaml title="prometheus.yml"
+scrape_configs:
+  - job_name: 'hive-pal'
+    metrics_path: /metrics
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['app:9100'] # the app's service name in your compose file
+```
 
-### Application Metrics
-- API response times
-- Database connections
-- User activity
-- Error rates
+The most useful metrics:
 
-### Business Metrics
-- User registrations
-- Inspection records
-- Data growth
+| Metric | Meaning |
+|---|---|
+| `hivepal_api_calls_total`, `hivepal_api_errors_total` | API requests and errors |
+| `hivepal_http_request_duration_seconds` | Response times |
+| `hivepal_users`, `hivepal_apiaries`, `hivepal_hives`, `hivepal_queens`, `hivepal_inspections` | Current totals |
+| `hivepal_weather_fetches_total` | Weather API requests |
+
+For example, this alert fires when the API returns errors for five minutes:
+
+```yaml title="alerts.yml"
+groups:
+  - name: hive-pal
+    rules:
+      - alert: HivePalApiErrors
+        expr: sum(rate(hivepal_api_errors_total[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Hive-Pal is returning API errors
+```
+
+The repository contains Grafana dashboards and data sources in [`grafana/provisioning`](https://github.com/martinhrvn/hive-pal/tree/main/grafana/provisioning) and an example Prometheus configuration in [`prometheus/prometheus.yml`](https://github.com/martinhrvn/hive-pal/blob/main/prometheus/prometheus.yml).
 
 ## Frontend Observability (Web Vitals)
 
@@ -204,155 +186,3 @@ The dashboard panels unwrap measurement fields named `value_lcp` / `value_inp` /
 versions — inspect a real measurement log line in **Explore** and adjust the panel
 queries if your version differs.
 :::
-
-## Alerting
-
-### Alert Rules
-```yaml
-# alerts.yml
-groups:
-  - name: hive-pal
-    rules:
-      - alert: HighErrorRate
-        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.1
-        for: 5m
-        labels:
-          severity: critical
-        annotations:
-          summary: High error rate detected
-
-      - alert: DatabaseConnections
-        expr: pg_stat_activity_count > 80
-        for: 2m
-        labels:
-          severity: warning
-```
-
-### Notification Channels
-- Email alerts
-- Slack integration
-- Webhook notifications
-- SMS alerts (via services)
-
-## Log Management
-
-### Log Rotation
-```bash
-# logrotate configuration
-/var/log/hive-pal/*.log {
-    daily
-    missingok
-    rotate 30
-    compress
-    delaycompress
-    notifempty
-    create 0644 hive-pal hive-pal
-    postrotate
-        systemctl reload hive-pal
-    endscript
-}
-```
-
-### Centralized Logging
-```yaml
-# docker-compose with Loki
-services:
-  loki:
-    image: grafana/loki:latest
-    ports:
-      - "3100:3100"
-    
-  promtail:
-    image: grafana/promtail:latest
-    volumes:
-      - /var/log:/var/log:ro
-      - ./promtail-config.yml:/etc/promtail/config.yml
-```
-
-## Performance Monitoring
-
-### Database Performance
-```sql
--- Slow queries
-SELECT query, mean_time, calls
-FROM pg_stat_statements
-ORDER BY mean_time DESC
-LIMIT 10;
-
--- Index usage
-SELECT schemaname,tablename,attname,n_distinct,correlation
-FROM pg_stats
-WHERE tablename = 'inspections';
-```
-
-### Application Performance
-```bash
-# Memory usage
-ps aux | grep hive-pal
-
-# File descriptor usage
-lsof -p $(pgrep -f hive-pal) | wc -l
-
-# Network connections
-netstat -an | grep :3000
-```
-
-## Security Monitoring
-
-### Access Logs
-- Failed login attempts
-- Suspicious IP addresses
-- Unusual access patterns
-- API abuse detection
-
-### Security Alerts
-```bash
-# Monitor failed logins
-tail -f /var/log/hive-pal/app.log | grep "login failed"
-
-# Check for brute force attempts
-grep "authentication failed" /var/log/hive-pal/app.log | \
-  awk '{print $4}' | sort | uniq -c | sort -nr
-```
-
-## Troubleshooting
-
-### Common Issues
-- High memory usage
-- Database connection limits
-- Disk space exhaustion  
-- SSL certificate expiration
-
-### Debug Tools
-```bash
-# Process monitoring
-htop
-iotop
-
-# Network debugging
-tcpdump -i eth0 port 3000
-
-# Database debugging
-pg_stat_activity
-pg_locks
-```
-
-## Monitoring Best Practices
-
-### Metrics Strategy
-- Monitor what matters
-- Set meaningful thresholds
-- Avoid alert fatigue
-- Regular review and tuning
-
-### Log Management
-- Structured logging
-- Appropriate log levels
-- Log retention policies
-- Security considerations
-
-### Performance Tuning
-- Regular performance reviews
-- Capacity planning
-- Bottleneck identification
-- Optimization implementation

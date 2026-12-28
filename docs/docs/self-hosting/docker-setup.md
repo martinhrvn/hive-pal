@@ -1,127 +1,133 @@
 ---
 sidebar_position: 2
 title: Docker Setup
-description: Deploy Hive-Pal with a single Docker container and PostgreSQL. Covers the compose file, automatic migrations, SSL, and production tips.
-keywords: [hive-pal docker, docker compose setup, self-hosted beekeeping, single container deployment]
+description: Run Hive-Pal with Docker Compose. Covers customizing the compose file, override examples, choosing a compose file, HTTPS, AI, and production vs development.
+keywords: [hive-pal docker, docker compose setup, docker compose override, self-hosted beekeeping, single container deployment]
 ---
+
+import DockerCompose from '../_docker-compose.mdx';
 
 # Docker Setup
 
-Hive-Pal runs as a **single container** that serves both the API and the web app. A production deployment is just two services: the app and PostgreSQL.
+This page is the reference for running Hive-Pal with Docker Compose. If you are new to Docker, start with the [Installation Guide](../installation), which explains the basics.
+
+## Production or Development?
+
+| | Production (self-hosting) | Development |
+|---|---|---|
+| **Use it to** | Keep your own records | Change Hive-Pal's code |
+| **App runs** | In a container, from the published image | From source on your machine (`pnpm dev`) |
+| **Docker runs** | The app and PostgreSQL | Only PostgreSQL and MinIO (`pnpm db:up`) |
+| **Address** | The port you publish, e.g. `http://localhost` | Web app on `5173`, API on `3000` |
+| **Settings** | `.env` next to `docker-compose.yaml` | `apps/backend/.env` and `apps/frontend/.env` |
+| **Guide** | This page | [Manual Setup](./manual-setup) |
 
 ## Quick Start
 
-Create a `docker-compose.yaml`:
+<DockerCompose />
 
-```yaml
+Open the address from `BETTER_AUTH_URL` and log in with the admin account.
+
+## Customizing the Setup
+
+Most settings only need a line in `.env`; see [Configuration](./configuration) for all of them. To change the containers themselves, create a `docker-compose.override.yaml` in the same folder. Compose merges it into `docker-compose.yaml` automatically, so your changes stay separate from the original file.
+
+This example changes the port, stores uploads in a folder you can browse, sets up email, and passes the password in from `.env`:
+
+```yaml title="docker-compose.override.yaml"
 services:
   app:
-    image: ghcr.io/martinhrvn/hive-pal:latest
-    ports:
-      - '80:3000'
+    # !override replaces the list. Without it, port 80 would stay published too.
+    ports: !override
+      - '127.0.0.1:8080:3000' # only reachable from this machine, for a reverse proxy
     environment:
-      NODE_ENV: production
-      DATABASE_URL: postgres://postgres:postgres@postgres:5432/beekeeper
-      BETTER_AUTH_SECRET: replace_me_with_a_random_string
-      BETTER_AUTH_URL: https://hive.example.com
-      FRONTEND_URL: https://hive.example.com
-      ADMIN_EMAIL: admin@example.com
-      ADMIN_PASSWORD: changeme123
-      STORAGE_TYPE: local
+      DISABLE_REGISTRATION: 'true'
+      SMTP_HOST: smtp.example.com
+      SMTP_PORT: '587'
+      SMTP_SECURE: 'false'
+      SMTP_USER: hive@example.com
+      SMTP_PASS: ${SMTP_PASS:?Set it in .env}
+      FROM_EMAIL: hive@example.com
     volumes:
-      - uploads:/data/uploads
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  postgres:
-    image: postgres:14
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: beekeeper
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d beekeeper']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  postgres_data:
-  uploads:
+      - ./uploads:/data/uploads # replaces the named volume at the same path
 ```
 
-Then start it:
+Check the merged result, then apply it:
 
 ```bash
+docker compose config
 docker compose up -d
 ```
 
-The app is available on port `80`. For the full environment-variable reference see [Configuration](./configuration).
+`docker compose config` prints your secrets, so don't paste its output into a bug report.
 
-## Which Compose File Should I Use?
-
-The repository ships several compose files for different scenarios. **For a normal self-hosted deployment, use `docker-compose.prod.yaml`** (or the Traefik variant if you want automatic HTTPS). The compose block in [Quick Start](#quick-start) above is a trimmed version of it.
-
-### Deployment files (repository root)
-
-| File | Use it for | App image | Notable host ports |
-|------|------------|-----------|--------------------|
-| `docker-compose.prod.yaml` | **Production** — the standard self-hosted deployment | Prebuilt `ghcr.io/martinhrvn/hive-pal:latest` | App `80` → `3000` |
-| `docker-compose.traefik.yaml` | Production behind **Traefik** with automatic Let's Encrypt TLS | Prebuilt image | Traefik `80` / `443` → app `3000` |
-| `docker-compose.yaml` | **Building the image from source** and running it | Built locally from `Dockerfile` | App `3000`, DB `6543` → `5432` |
-| `docker-compose.preview.yml` | Preview / staging environment, built from source | Built locally from `Dockerfile` | App `3000` |
-| `docker-compose.local.yaml` | **Legacy** split build (separate frontend + backend images) — superseded by the single container | Two locally-built images | DB `6543` → `5432` |
-
-:::note Why PostgreSQL maps to 6543
-The build/development compose files publish PostgreSQL as `6543:5432` so it doesn't clash with a PostgreSQL already running on your machine. Inside the Docker network the database is always reached on `5432`. The production files don't publish the database to the host at all.
+:::note How settings reach the container
+- `env_file: .env` passes every line of `.env` to the app. Values under `environment` win over it.
+- `${NAME}` inside a compose file is also filled in from `.env`.
+- If a value contains `$`, put it in single quotes: `ADMIN_PASSWORD='pa$$word'`.
+- Changes apply only after `docker compose up -d`. `docker compose restart` keeps the old values.
 :::
 
-### Optional add-on overlays
+## Compose Files in the Repository
 
-These are layered on top of a deployment with `-f` and are entirely optional:
+You don't need the repository to run Hive-Pal; the two files above are enough. If you cloned it, these files are in the root:
 
-| File | Adds |
-|------|------|
-| `apps/backend/docker-compose.yml` | Local **PostgreSQL + MinIO** for development (`pnpm db:up`) — MinIO console on `9001` |
-| `apps/hivescale/docker-compose.hivescale.yaml` | An optional **HiveScale** backend sidecar — see [HiveScale](../user-guide/hivescale) |
-| `apps/ai-app/docker-compose.worker.yml` | The **AI worker** (audio transcription + analysis) with a bundled Ollama model server (`11434`). Run it on its own, not as a `-f` overlay — see [Enabling Voice Inspections](#enabling-voice-inspections-ai-worker) |
-| `apps/ai-app/docker-compose.ai.ollama.yml` | An alternative AI service + Ollama setup (`8008`, `11434`) |
+| File | Use it for | App image | Host ports |
+|------|------------|-----------|------------|
+| `docker-compose.prod.yaml` | Production, similar to the quick start | Published image | App `80` |
+| `docker-compose.traefik.yaml` | Production with automatic HTTPS through Traefik | Published image | `80` and `443` |
+| `docker-compose.yaml` | Building the image from your checkout | Built locally | App `3000`, database `6543` |
+| `docker-compose.preview.yml` | The project's own preview deployments | Built locally | None |
 
-For example, to run production with the HiveScale sidecar:
+They read `.env` in the repository root, so copy the template first:
 
 ```bash
-docker compose -f docker-compose.prod.yaml -f apps/hivescale/docker-compose.hivescale.yaml up -d
+cp .env.example .env    # then fill it in
+docker compose -f docker-compose.prod.yaml up -d
 ```
+
+Some differences from the quick start:
+
+- The app service is called `backend`, not `app`. Use that name in commands such as `docker compose logs`.
+- Only the variables listed under `environment` in the file reach the app. To use others, such as `OIDC_*`, add them with an override file.
+- The production and Traefik files keep data in `/data/hive-pal-data` on the host instead of named volumes.
+
+Three more files cover optional parts:
+
+| File | Purpose |
+|------|---------|
+| `apps/backend/docker-compose.yml` | PostgreSQL and MinIO for development (`pnpm db:up`) |
+| `apps/hivescale/docker-compose.hivescale.yaml` | Passes the HiveHub settings to the app. Add it with a second `-f`. It doesn't run HiveHub itself; see [HiveHub](../user-guide/hivescale) |
+| `apps/ai-app/docker-compose.worker.yml` | The AI worker with an Ollama server. Run it on its own; see [Enabling Voice Inspections](#enabling-voice-inspections-ai-worker) |
 
 ## How the Container Works
 
-The image is a multi-stage build that compiles the frontend and backend, then copies the frontend's static bundle into the backend so a single NestJS process serves everything:
+One Node.js process in the app container serves everything on port `3000`:
 
-- **`/api/*`** → the NestJS REST API (and `/api/auth/*` for Better Auth).
-- **everything else** → the React single-page app, served via `ServeStaticModule`.
+- **`/api/*`**: the REST API, with sign-in under `/api/auth/*` and Swagger documentation at `/api`
+- **everything else**: the web app
 
-On every container start, the entrypoint script:
+On every start, the container:
 
 1. Waits for the database to accept connections.
-2. Runs `prisma migrate deploy` to apply any pending migrations.
-3. Runs the admin seed script to create/promote the `ADMIN_EMAIL` user (idempotent; non-fatal if it fails).
-4. Starts the application.
+2. Applies pending database migrations.
+3. Creates the `ADMIN_EMAIL` account, or makes sure an existing one is an admin. It never changes an existing password.
+4. Starts the app.
 
-You don't need to run migrations manually — updating the image and restarting is enough.
+Updating the image and recreating the container is therefore all an update needs.
 
 ## Persistent Data
 
-Two things need persistent volumes:
-
-| Path | Purpose |
+| Path in the container | Contents |
 |------|---------|
-| `/var/lib/postgresql/data` | PostgreSQL database |
-| `/data/uploads` | Local file storage (audio, photos) when `STORAGE_TYPE=local` |
+| `/var/lib/postgresql/data` (postgres) | The database |
+| `/data/uploads` (app) | Photos, documents and recordings when `STORAGE_TYPE=local` |
 
-If you use S3-compatible storage (`STORAGE_TYPE=s3`), only the database needs a volume. See [Configuration → File Storage](./configuration#file-storage).
+With S3-compatible storage (`STORAGE_TYPE=s3`) only the database needs a volume. See [File Storage](./configuration#file-storage).
+
+:::danger
+`docker compose down` keeps your data. `docker compose down -v` **deletes the volumes and all your records**.
+:::
 
 ## Enabling Voice Inspections (AI Worker)
 
@@ -216,13 +222,30 @@ docker compose exec hivepal-ai curl -s http://localhost:8008/health
 
 All worker variables are listed in [`apps/ai-app/readme.md`](https://github.com/martinhrvn/hive-pal/blob/main/apps/ai-app/readme.md), and the app-side variables in [Configuration → AI](./configuration#ai-voice-inspections--assistant).
 
-## Production Deployment
+## Reverse Proxy & HTTPS
 
-### Reverse Proxy & SSL
+Passkeys and [AI assistants (MCP)](./configuration#ai-assistants-mcp) need HTTPS, and anything reachable from the internet should use it. There are two common ways.
 
-Run Hive-Pal behind a reverse proxy (nginx, Caddy, Traefik) that terminates TLS and forwards to the app's port `3000`. Set `BETTER_AUTH_URL` and `FRONTEND_URL` to your public HTTPS URL, and set `PASSKEY_RP_ID` to your domain so passkeys work.
+### Traefik (included)
 
-Example nginx server block:
+`docker-compose.traefik.yaml` gets a Let's Encrypt certificate for you. Your domain must point to the server, and ports `80` and `443` must be reachable from the internet. In `.env` set:
+
+```bash
+DOMAIN=hive.example.com
+ACME_EMAIL=you@example.com
+BETTER_AUTH_SECRET=...
+JWT_SECRET=...
+POSTGRES_PASSWORD=...
+ADMIN_EMAIL=...
+ADMIN_PASSWORD=...
+STORAGE_TYPE=local
+```
+
+The app's URLs are derived from `DOMAIN`. Leave `DATABASE_URL` unset, so that the bundled database and your `POSTGRES_PASSWORD` are used. The file also publishes the Traefik dashboard at `traefik.<DOMAIN>` without a password; remove its labels or protect it.
+
+### Your own proxy
+
+Publish the app only on the local machine, as in the [override example](#customizing-the-setup), and forward to it from nginx, Caddy or similar. For nginx:
 
 ```nginx
 server {
@@ -232,8 +255,10 @@ server {
     ssl_certificate     /etc/ssl/certs/hive.example.com.pem;
     ssl_certificate_key /etc/ssl/private/hive.example.com.key;
 
+    client_max_body_size 50m;  # photo and audio uploads
+
     location / {
-        proxy_pass http://127.0.0.1:8080;  # host port mapped to the app's 3000
+        proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -241,41 +266,30 @@ server {
 }
 ```
 
-When the frontend and API share a parent domain across subdomains, set `COOKIE_DOMAIN` (e.g. `.example.com`) so session cookies are shared.
-
-### Health Checks
-
-The app exposes a health endpoint at `/api/health`. The compose healthcheck already polls it; use the same endpoint for external uptime monitoring. See [Monitoring](./monitoring).
-
-## Backups
-
-Back up the PostgreSQL database regularly:
+Then set in `.env`:
 
 ```bash
-docker compose exec postgres pg_dump -U postgres beekeeper > backup.sql
+BETTER_AUTH_URL=https://hive.example.com
+FRONTEND_URL=https://hive.example.com
+PASSKEY_RP_ID=hive.example.com
 ```
 
-Also back up the `uploads` volume if you use local storage. See [Backup & Restore](./backup-restore) for a full strategy.
+## Everyday Commands
 
-## Updates
+Run these in the folder with your compose file:
 
 ```bash
-# Pull the latest image and recreate (migrations run automatically)
-docker pull ghcr.io/martinhrvn/hive-pal:latest
+docker compose ps                 # what is running
+docker compose logs -f app        # follow the app's log
+docker compose up -d              # start, or apply changed settings
+docker compose down               # stop (keeps your data)
+```
+
+To update, [back up](./backup-restore) first, then:
+
+```bash
+docker compose pull
 docker compose up -d
 ```
 
-## Troubleshooting
-
-```bash
-# View application logs
-docker compose logs -f app
-
-# Confirm the database is healthy
-docker compose ps
-
-# Restart the app
-docker compose restart app
-```
-
-See the [Troubleshooting guide](../troubleshooting) for common issues such as login failures and database connection errors.
+For uptime monitoring use `/api/health`; see [Monitoring](./monitoring). If something doesn't work, see [Troubleshooting](../troubleshooting).

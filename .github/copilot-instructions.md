@@ -14,9 +14,9 @@ cd apps/frontend && pnpm dev  # Frontend on http://localhost:5173
 cd apps/backend && pnpm dev    # Backend on http://localhost:3000/api
 
 # Database operations (from apps/backend)
-pnpm db:up                     # Start PostgreSQL in Docker
+pnpm db:up                     # Start PostgreSQL (port 6543) and MinIO in Docker
 pnpm prisma:generate          # Generate Prisma client
-prisma migrate dev       # Run migrations
+pnpm prisma migrate dev       # Run migrations
 pnpm seed                     # Seed database with test data
 ```
 
@@ -31,11 +31,14 @@ turbo format                   # Format all code
 turbo format:check            # Check formatting
 
 # Testing (from apps/backend)
-pnpm test:e2e                # Run backend E2E tests with test containers
-pnpm test:watch              # Watch mode for tests
+pnpm test:unit               # Run backend unit tests (Vitest)
+pnpm db:up:test              # Start the test database, needed by test:e2e
+pnpm test:e2e                # Run backend E2E tests
+pnpm test:watch              # Watch mode for unit tests
 
 # Frontend testing (from apps/frontend)
 pnpm typecheck               # Type checking
+pnpm test:unit               # Unit tests (Vitest)
 pnpm test:ct                 # Component tests with Playwright
 ```
 
@@ -43,7 +46,7 @@ pnpm test:ct                 # Component tests with Playwright
 
 ### Tech Stack
 - **Frontend**: React 19, Vite, TypeScript, Tailwind CSS v4, shadcn/ui components, React Query, React Router, Zustand
-- **Backend**: NestJS, Prisma ORM, PostgreSQL, JWT authentication, Winston logging
+- **Backend**: NestJS, Prisma ORM, PostgreSQL, Better Auth, Winston logging
 - **Shared**: Zod schemas for validation across frontend/backend
 - **Infrastructure**: Docker, Prometheus, Grafana, Loki for monitoring
 
@@ -52,26 +55,30 @@ pnpm test:ct                 # Component tests with Playwright
 apps/
   frontend/          # React application
   backend/           # NestJS API
-  e2e/              # Playwright E2E tests
+  e2e/              # Playwright E2E tests and living guides
+  ai-app/           # AI service (Python): transcription and analysis
+  hivescale/        # HiveHub integration notes and compose overlay
 packages/
   shared-schemas/    # Zod schemas shared between frontend/backend
   page-objects/      # Page objects for E2E testing
+docs/                # Docusaurus site published to docs.hivepal.app
 ```
 
 ### Key Architectural Patterns
 
 **Authentication & Authorization**
-- JWT-based authentication with refresh tokens
+- Better Auth with session cookies (password, magic link, passkeys, OIDC, Google/Facebook), configured in `apps/backend/src/auth/better-auth.ts`
+- `JWT_SECRET` is not used for sign-in; it signs calendar feeds, HiveHub requests and file links
 - Apiary-level data isolation - users can only access their own apiaries' data
-- Auth guards in backend: `@UseGuards(JwtAuthGuard)`
-- Frontend auth state managed in `apps/frontend/src/stores/authStore.ts`
+- Auth guards in backend: `@UseGuards(JwtAuthGuard)` (the name is historical, it checks the Better Auth session). Add `ApiaryContextGuard, ApiaryPermissionGuard` on apiary-scoped controllers, `RolesGuard` for admin routes
+- Frontend auth state managed in `apps/frontend/src/context/auth-context/`, client in `apps/frontend/src/lib/auth-client.ts`
 
 **Data Flow**
-1. Frontend makes API calls using Axios with interceptors (`apps/frontend/src/lib/api.ts`)
+1. Frontend makes API calls using Axios with interceptors (`apps/frontend/src/api/client.ts`), which send the selected apiary as `x-apiary-id`
 2. React Query manages server state and caching
 3. Backend validates requests using Zod schemas
 4. Prisma handles database operations with type safety
-5. Responses are validated with shared schemas
+5. Response types come from the shared schemas
 
 **Database Schema Key Relationships**
 - Users → Apiaries (one-to-many)
@@ -83,15 +90,15 @@ packages/
 Each feature module in `apps/backend/src/` follows this pattern:
 - `*.module.ts` - Module definition
 - `*.controller.ts` - HTTP endpoints
-- `*.service.ts` - Business logic
-- `*.repository.ts` - Database operations
-- `dto/*.dto.ts` - Data transfer objects
+- `*.service.ts` - Business logic and database access through `PrismaService`
+
+Request and response types are Zod schemas in `packages/shared-schemas`, not per-module DTO classes.
 
 **Frontend Component Structure**
 - Components use shadcn/ui primitives from `apps/frontend/src/components/ui/`
-- Pages follow routing structure in `apps/frontend/src/routes/`
+- Routes are declared in `apps/frontend/src/routes.ts`; each points to a thin module in `src/route-modules/` that re-exports a page from `src/pages/`
 - Forms use React Hook Form with Zod validation
-- API integration through custom hooks using React Query
+- API integration through React Query hooks in `apps/frontend/src/api/hooks/`
 
 ### Environment Configuration
 
@@ -103,32 +110,38 @@ VITE_SENTRY_DSN=           # Optional error tracking
 
 **Backend** (`apps/backend/.env`):
 ```
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/beekeeper?schema=public"
+DATABASE_URL="postgresql://postgres:postgres@localhost:6543/beekeeper?schema=public"
+BETTER_AUTH_SECRET=your_random_secret
+BETTER_AUTH_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:5173
 JWT_SECRET=your_jwt_secret
-ALLOWED_ORIGINS=http://localhost:5173
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=changeme-in-production
 SENTRY_DSN=                # Optional error tracking
 ```
 
+Start from the `.env.example` next to each file. The root `.env.example` is for the Docker Compose files, not for development. All variables are documented in `docs/docs/self-hosting/configuration.md`.
+
 ### API Documentation
-- Swagger UI available at `http://localhost:3000/api-docs` when backend is running
+- Swagger UI available at `http://localhost:3000/api` when backend is running
 - API uses RESTful conventions with `/api` prefix
-- All endpoints require JWT authentication except `/api/auth/*`
+- Endpoints require a session unless they are deliberately public, such as `/api/auth/*`, `/api/health` and `/api/version`
 
 ### Testing Strategy
-- **Unit Tests**: Jest for backend services
-- **Integration Tests**: Testcontainers for database operations
-- **E2E Tests**: Playwright for full user workflows
+- **Unit Tests**: Vitest in the backend (`src/**/*.spec.ts`) and frontend
+- **Backend E2E Tests**: Vitest (`apps/backend/test/*.e2e-spec.ts`) against the PostgreSQL from `docker-compose-testdb.yml`
+- **E2E Tests**: Playwright for full user workflows. The smoke suite runs in CI against each PR's preview
 - **Component Tests**: Playwright stories model (`@playwright/test`). Scenarios are named exports in `*.story.tsx` next to the component; specs call `mount(path/under/src/ExportName, props)` with no JSX. `pnpm test:ct` starts the story gallery (`playwright/gallery/`) on its own Vite server (`vite.gallery.config.ts`, port 3100), separate from the React Router dev server
 
 ### Error Handling
 - Global exception filter in backend (`apps/backend/src/global-exception.filter.ts`)
-- React Error Boundary for frontend (`apps/frontend/src/components/ErrorBoundary.tsx`)
+- React error boundaries for frontend in `apps/frontend/src/root.tsx`
 - Sentry integration for production error tracking (when configured)
 
 ### Monitoring & Logging
 - Winston logger with Loki integration for centralized logging
-- Prometheus metrics exposed at `/metrics`
-- Health checks at `/health`
+- Prometheus metrics exposed at `/metrics` on a separate internal port (`METRICS_PORT`, default 9100), not on the public API
+- Health checks at `/api/health`, deployed commit at `/api/version`
 - Custom logging interceptor tracks all API requests
 
 ### Important Conventions
@@ -138,3 +151,11 @@ SENTRY_DSN=                # Optional error tracking
 - Use React Query for all server state management
 - Components should use Tailwind CSS classes, avoid inline styles
 - API responses follow consistent structure with proper HTTP status codes
+
+### Docker and self-hosting docs
+The published image is one container serving the API and the web app. When you add, rename or remove an environment variable, or change how the container starts, update in the same PR:
+- `docs/docs/self-hosting/configuration.md` (the full reference)
+- `.env.example` and the root `docker-compose*.yaml` files if self-hosters need it; those files pass on only the variables they list
+- `docs/docs/_docker-compose.mdx` **and** the copy in `README.md` if the app can't run without it. Keep the two identical
+
+Check docs changes with `pnpm --filter docs build`, which fails on broken links.

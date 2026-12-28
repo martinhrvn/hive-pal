@@ -78,7 +78,13 @@ Generate keys with:
 openssl rand -hex 32
 ```
 
-`apps/hivescale/docker-compose.hivescale.yaml` runs the HivePal backend and its PostgreSQL with the HiveHub variables passed through. It does **not** run HiveHub; deploy HiveHub separately (see the HiveHub repository) and point `HIVEHUB_API_BASE_URL` at it.
+`apps/hivescale/docker-compose.hivescale.yaml` is an overlay that passes the HiveHub variables to HivePal. Use it together with a compose file from the repository root:
+
+```bash
+docker compose -f docker-compose.prod.yaml -f apps/hivescale/docker-compose.hivescale.yaml up -d
+```
+
+It does **not** run HiveHub; deploy HiveHub separately (see the HiveHub repository) and point `HIVEHUB_API_BASE_URL` at it.
 
 ### HiveHub version
 

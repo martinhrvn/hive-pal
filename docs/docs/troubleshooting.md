@@ -18,7 +18,7 @@ import Head from '@docusaurus/Head';
           name: 'Why will my Hive-Pal Docker containers not start?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Make sure the host port you mapped for the app is free (80 in the example compose, or 3000 if mapped directly), verify your Docker install, and inspect the logs with docker compose logs app and docker compose logs postgres. PostgreSQL listens on 5432 inside the Docker network and only needs a free host port if you publish it.',
+            text: 'Run docker compose ps -a and docker compose logs app. The most common causes are a missing BETTER_AUTH_SECRET, a host port that is already in use, and a database password that does not match the one the database was created with.',
           },
         },
         {
@@ -44,171 +44,159 @@ import Head from '@docusaurus/Head';
 
 # Troubleshooting
 
-This guide addresses common issues you might encounter while using Hive-Pal.
+The commands here use the service names from the [Installation Guide](./installation): `app` and `postgres`. If you use a compose file from the repository, the app is called `backend`.
 
-## Installation Issues
+Start with these two. Most problems show up here:
 
-### Docker Container Won't Start
+```bash
+docker compose ps -a         # is everything "Up"?
+docker compose logs app      # what did the app say?
+```
 
-If your Docker containers fail to start:
+## Docker
 
-1. Check that the **host port you mapped for the app** is free (`80` in the example compose, or `3000` if you mapped it directly):
+### The app exits right after starting
+
+Look at the last lines of `docker compose logs app`.
+
+| Message | Cause and fix |
+|---|---|
+| `You are using the default secret. Please set BETTER_AUTH_SECRET` | `BETTER_AUTH_SECRET` is missing. Generate one with `openssl rand -hex 32`, add it to `.env` and run `docker compose up -d` |
+| `Waiting for database connection...` over and over | The database isn't running or `DATABASE_URL` has the wrong host. See [Database connection errors](#database-connection-errors) |
+| `P1000: Authentication failed` | The database password is wrong. See [Database connection errors](#database-connection-errors) |
+
+### "Port is already allocated" or "address already in use"
+
+Another program uses the port. Find it, or choose a different host port, the number on the left:
+
+```bash
+sudo lsof -i :80
+```
+
+```yaml
+ports:
+  - '8080:3000'
+```
+
+Then include the port in `BETTER_AUTH_URL` and `FRONTEND_URL`, e.g. `http://localhost:8080`, and run `docker compose up -d`.
+
+### "Permission denied" when running docker
+
+On Linux your user may not be allowed to use Docker. Use `sudo docker ...`, or [add your user to the `docker` group](https://docs.docker.com/engine/install/linux-postinstall/) and log in again. Members of that group effectively have root access.
+
+### "Permission denied" on uploads or the database folder
+
+This doesn't normally happen with the named volumes from the Installation Guide. If you mount a host folder instead:
+
+- **SELinux** (Fedora, RHEL): add `:z` to the mount, e.g. `./uploads:/data/uploads:z`.
+- **Network shares** (NFS, SMB): the app container runs as root, and shares often block root. Keep the database on a local disk, and give the uploads share write access or use [S3 storage](./self-hosting/configuration#s3-compatible-storage).
+- **`user:` in your compose file**: that user must own the uploads folder.
+
+### I can't reach Hive-Pal from another device
+
+1. Use the server's address, not `localhost`, e.g. `http://192.168.1.20`.
+2. Set `BETTER_AUTH_URL` and `FRONTEND_URL` to that same address and run `docker compose up -d`. Otherwise the page may load but signing in fails.
+3. Allow the port in the server's firewall.
+4. Make sure the port isn't published only locally, as in `'127.0.0.1:8080:3000'`.
+
+### A changed setting has no effect
+
+`docker compose restart` keeps the old settings. Run `docker compose up -d`, which recreates the container. To see what the app received:
+
+```bash
+docker compose exec app printenv FRONTEND_URL
+```
+
+If the value is empty, your compose file doesn't pass that variable to the container. See [Customizing the Setup](./self-hosting/docker-setup#customizing-the-setup).
+
+### Database connection errors
+
+1. Check that `postgres` is `healthy` in `docker compose ps`.
+2. In `DATABASE_URL`, the host must be the service name `postgres`, not `localhost`, and the port `5432`.
+3. `POSTGRES_PASSWORD` only applies when the database is **first created**. If you changed it later, set the old value again, or change the password in the database to match:
+
    ```bash
-   sudo lsof -i :80
-   ```
-   PostgreSQL listens on `5432` **inside** the Docker network and only needs a free host port if you publish it. The development compose files deliberately map it to `6543` (`6543:5432`) to avoid clashing with a PostgreSQL already running on your machine.
-
-2. Verify your Docker and Docker Compose installation:
-   ```bash
-   docker --version
-   docker compose version
+   docker compose exec postgres psql -U postgres -c "ALTER USER postgres PASSWORD 'new-password';"
    ```
 
-3. Check container logs for errors (the app is a single container):
-   ```bash
-   docker compose logs app
-   docker compose logs postgres
-   ```
+4. A password in `DATABASE_URL` must not contain characters such as `@`, `/`, `:` or `#` unless they are URL-encoded. `openssl rand -hex 32` gives a safe one.
 
-### Database Connection Errors
+## Signing In
 
-If the backend can't connect to the database:
+### The admin account doesn't work
 
-1. Ensure your `DATABASE_URL` environment variable is correctly formatted
-2. Check if the PostgreSQL container is running:
-   ```bash
-   docker-compose ps
-   ```
-3. Try to connect to the database manually to verify credentials:
-   ```bash
-   docker compose exec postgres psql -U postgres -d beekeeper
-   ```
+The admin account is created on the first start from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Check what happened:
 
-## Login Issues
+```bash
+docker compose logs app | grep -i admin
+```
 
-### Can't Create Admin Account
+- `Created admin user`: the account exists. Sign in with the password that was in `.env` at that moment.
+- `Promoted existing user`: the account already existed. Changing `ADMIN_PASSWORD` later doesn't change its password; use **Forgot password** or let another admin reset it.
+- `not set — skipping`: add both variables and run `docker compose up -d`.
+- `Admin seeding failed`: the reason is just above. The password needs at least 8 characters.
 
-If you're having trouble with the initial admin account:
+### I can't log in, or I'm logged out straight away
 
-1. Verify that the `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables are set correctly
-2. Check the app logs for the seeding step (it runs on every startup):
-   ```bash
-   docker compose logs app | grep -i admin
-   ```
-3. Try restarting the app container:
-   ```bash
-   docker compose restart app
-   ```
+1. `BETTER_AUTH_URL` and `FRONTEND_URL` must match the address in your browser exactly, including `http`/`https` and the port.
+2. If `BETTER_AUTH_URL` starts with `https://`, open the site over HTTPS. Browsers drop its session cookies on plain HTTP.
+3. `BETTER_AUTH_SECRET` must stay the same. Changing it signs everyone out.
+4. Set `COOKIE_DOMAIN` only if the web app and API run on different subdomains.
+5. Clear the site's cookies and try again.
 
-### Login Authentication Failures
+### Magic links or password resets not arriving
 
-Hive-Pal uses [Better Auth](https://www.better-auth.com/) for sign-in. If you can't log in with valid credentials:
+Both need a configured mail provider:
 
-1. Check that you're using the correct email/password combination.
-2. Verify `BETTER_AUTH_SECRET` is set and **stable** — changing it invalidates all existing sessions.
-3. Verify `BETTER_AUTH_URL` and `FRONTEND_URL` match the public URL you're accessing. A mismatch causes session cookies to be rejected.
-4. For cross-subdomain setups, set `COOKIE_DOMAIN` (e.g. `.example.com`).
-5. Clear your browser cookies and cache, then try again.
-6. Check the app logs for authentication errors:
-   ```bash
-   docker compose logs app | grep -i auth
-   ```
-
-### Magic Links or Password Resets Not Arriving
-
-Magic-link sign-in and password resets require a configured mail provider:
-
-1. Confirm SMTP or Resend variables are set (see [Configuration → Email](./self-hosting/configuration#email)).
-2. Check the app logs for mail-send errors.
-3. Verify `FROM_EMAIL` is an address your provider is allowed to send from.
+1. Confirm that the SMTP or Resend variables are set (see [Configuration → Email](./self-hosting/configuration#email)). `Email functionality disabled - no provider configured` in the app's log means they aren't.
+2. Check the log for send errors.
+3. Verify that `FROM_EMAIL` is an address your provider lets you send from.
 4. With `DISABLE_REGISTRATION=true`, no magic link is sent to an address without an account. The login page shows the same message either way, so check that the account exists under **Admin → Users**.
 
-### Passkeys Not Working
+### Passkeys not working
 
-1. Ensure you're on **HTTPS** (WebAuthn requires a secure context, except on `localhost`).
-2. Set `PASSKEY_RP_ID` to your domain (it defaults to `localhost`).
+1. Use **HTTPS**. Browsers only allow passkeys on secure pages, except on `localhost`.
+2. Set `PASSKEY_RP_ID` to your domain, e.g. `hive.example.com` without `https://`. It defaults to `localhost`.
 
-## Performance Issues
+## Uploads
 
-### Slow Page Loading
+### Photos or recordings can't be uploaded
 
-If the application is running slowly:
+1. Storage defaults to S3. If you don't use S3, set `STORAGE_TYPE=local`. `S3 storage not configured` in the log points to this.
+2. Check the [size limits](./self-hosting/configuration#file-storage). Behind nginx, `client_max_body_size` must be large enough too.
 
-1. Check your server's resources (CPU, memory, disk space)
-2. Consider allocating more resources to Docker if available
-3. Check for excessive database growth:
-   ```bash
-   docker exec -it postgres psql -U postgres -d beekeeper -c "SELECT pg_size_pretty(pg_database_size('beekeeper'));"
-   ```
+## Using the App
 
-### Mobile Device Issues
+### Hives or inspections seem to be missing
 
-For problems on mobile devices:
+1. Check that the right apiary is selected.
+2. Clear any filters.
+3. On a shared apiary, another member may have changed the data.
 
-1. Ensure you're using a modern mobile browser (Chrome, Safari, Firefox)
-2. Check if your device has a stable internet connection
-3. Try clearing the browser cache and cookies
+### I can't add or edit records
 
-## Data Issues
+1. On a shared apiary you may only have view access. Ask the owner.
+2. Look for red error messages in the form.
+3. Check `docker compose logs app` for errors.
 
-### Missing Hives or Inspections
+### Pages load slowly
 
-If data appears to be missing:
-
-1. Check if you're viewing the correct apiary
-2. Verify filters are not excluding the data you're looking for
-3. Check if another user may have modified the data
-
-### Can't Add or Edit Records
-
-If you can't create or modify records:
-
-1. Ensure you're logged in with an account that has appropriate permissions
-2. Check if the form has validation errors (look for red error messages)
-3. Verify the backend logs for any error messages:
-   ```bash
-   docker-compose logs backend
-   ```
-
-## Backup and Recovery
-
-### Creating a Database Backup
-
-To back up your Hive-Pal data:
+Check the server with `docker stats` and `df -h`, and compare it with the [requirements](./self-hosting/requirements). To see how large the database is:
 
 ```bash
-docker exec -t postgres pg_dump -U postgres -d beekeeper > beekeeper_backup_$(date +%Y%m%d).sql
+docker compose exec postgres psql -U postgres -d beekeeper -c "SELECT pg_size_pretty(pg_database_size('beekeeper'));"
 ```
 
-### Restoring from Backup
+On a phone, also check the connection and try clearing the browser cache.
 
-To restore from a backup:
+## Backups
 
-```bash
-# Stop the containers
-docker-compose down
+See [Backup & Restore](./self-hosting/backup-restore).
 
-# Start just the database
-docker-compose up -d postgres
+## Getting More Help
 
-# Wait for PostgreSQL to start
-sleep 10
+Search the [GitHub issues](https://github.com/martinhrvn/hive-pal/issues), ask on [Discord](https://discord.gg/GswprNTtxv), or open a new issue with:
 
-# Restore the database
-cat your_backup_file.sql | docker exec -i postgres psql -U postgres -d beekeeper
-
-# Start the remaining services
-docker-compose up -d
-```
-
-## Getting Additional Help
-
-If you continue experiencing issues:
-
-1. Check the [GitHub repository](https://github.com/martinhrvn/hive-pal) for known issues
-2. Submit a detailed bug report including:
-   - Steps to reproduce the issue
-   - Expected behavior
-   - Actual behavior
-   - Docker and environment information
-   - Relevant logs
+- what you did, what you expected and what happened
+- the output of `docker compose ps -a` and the relevant lines from `docker compose logs app`
+- your compose file, **with passwords and secrets removed**

@@ -22,6 +22,10 @@ Bulk Add (`/actions/bulk`) has three tabs:
 - **Inspection** — a shared inspection applied to each selected hive.
 - **Queen** — add a queen record to each selected hive.
 
+## Video: Bulk Inspections
+
+<YouTube id="Zvf34TRdmVk" title="Bulk hive inspections in Hive Pal: every hive on one sheet" />
+
 ## How It Works
 
 1. Open **Bulk Add** and pick a tab for what you want to add.

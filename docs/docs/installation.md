@@ -6,6 +6,7 @@ keywords: [hive-pal installation, docker setup, self-hosted beekeeping, better a
 ---
 
 import Head from '@docusaurus/Head';
+import DockerCompose from './_docker-compose.mdx';
 
 <Head>
   <script type="application/ld+json">
@@ -16,7 +17,7 @@ import Head from '@docusaurus/Head';
       description:
         'Deploy Hive-Pal as a single Docker container with a PostgreSQL database.',
       step: [
-        { '@type': 'HowToStep', name: 'Create a docker-compose.yaml', text: 'Define the single-container app service (ghcr.io/martinhrvn/hive-pal:latest) and a PostgreSQL 14 service, with the required environment variables.' },
+        { '@type': 'HowToStep', name: 'Create .env and docker-compose.yaml', text: 'Put your settings and secrets in .env, and define the app (ghcr.io/martinhrvn/hive-pal:latest) and a PostgreSQL 14 service in docker-compose.yaml.' },
         { '@type': 'HowToStep', name: 'Start the application', text: 'Run docker compose up -d. The app waits for the database, runs migrations, and seeds the admin user automatically.' },
         { '@type': 'HowToStep', name: 'Access the application', text: 'Open the app in your browser and log in with the admin credentials you configured.' },
       ],
@@ -26,137 +27,73 @@ import Head from '@docusaurus/Head';
 
 # Installation Guide
 
-Hive-Pal ships as a **single Docker image** (`ghcr.io/martinhrvn/hive-pal:latest`) that bundles the NestJS API and the React frontend together — the backend serves the web app as static files on port `3000`. You only need to run two containers: the app and a PostgreSQL database.
+This guide gets Hive-Pal running on your own computer or server with Docker. You don't need to have used Docker before.
 
-## Prerequisites
+## What You Need to Know About Docker
 
-- Docker and Docker Compose
-- A PostgreSQL 14 database (the compose file below runs one for you)
+[Docker](https://docs.docker.com/get-started/docker-overview/) runs applications in **containers**: packages that already include everything the application needs. [Docker Compose](https://docs.docker.com/compose/) starts several containers together from one file. Hive-Pal uses two:
 
-## Docker Installation (Recommended)
+- **`app`**: Hive-Pal itself. One container serves both the website and the API.
+- **`postgres`**: the PostgreSQL database that stores your records.
 
-### 1. Create a docker-compose.yaml file
+You don't have to install Node.js, PostgreSQL or anything else. Your data lives in Docker **volumes**, which are kept when containers are updated or recreated.
 
-```yaml
-services:
-  app:
-    image: ghcr.io/martinhrvn/hive-pal:latest
-    ports:
-      - '80:3000'
-    environment:
-      NODE_ENV: production
-      DATABASE_URL: postgres://postgres:postgres@postgres:5432/beekeeper
-      BETTER_AUTH_SECRET: replace_me_with_a_random_string
-      BETTER_AUTH_URL: http://localhost
-      ADMIN_EMAIL: admin@example.com
-      ADMIN_PASSWORD: changeme123
-      FRONTEND_URL: http://localhost
-      STORAGE_TYPE: local # 'local' for filesystem, 's3' for S3-compatible storage
-    volumes:
-      - uploads:/data/uploads
-    depends_on:
-      postgres:
-        condition: service_healthy
+## 1. Install Docker
 
-  postgres:
-    image: postgres:14
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: beekeeper
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d beekeeper']
-      interval: 10s
-      timeout: 5s
-      retries: 5
+- **Windows or macOS**: install [Docker Desktop](https://docs.docker.com/desktop/), which includes Compose.
+- **Linux**: install [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin.
 
-volumes:
-  postgres_data:
-  uploads:
-```
-
-:::tip Generate a secret
-`BETTER_AUTH_SECRET` signs your login sessions. Generate a strong value with:
+Check that both commands print a version:
 
 ```bash
-openssl rand -base64 32
+docker --version
+docker compose version
 ```
+
+## 2. Configure and Start Hive-Pal
+
+<DockerCompose />
+
+The first start takes a minute or two. The app waits for the database, creates its tables and then creates your admin account. Follow along with `docker compose logs -f app` until you see `Application listening on port 3000`.
+
+## 3. Sign In
+
+Open the address you set in `BETTER_AUTH_URL` (`http://localhost` in the example) and log in with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+
+If the page doesn't load or you can't sign in, see [Troubleshooting](./troubleshooting).
+
+:::caution Before others can reach your server
+- Put Hive-Pal behind HTTPS. See [Reverse Proxy & HTTPS](./self-hosting/docker-setup#reverse-proxy--https).
+- Anyone who can open the site can create an account. For a private instance set `DISABLE_REGISTRATION=true`. See [Managing users](./self-hosting/configuration#managing-users).
+- Set up [backups](./self-hosting/backup-restore).
 :::
 
-### 2. Start the application
-
-```bash
-docker compose up -d
-```
-
-On startup the app container automatically waits for PostgreSQL, runs database migrations (`prisma migrate deploy`), and creates/promotes the admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
-
-### 3. Access the application
-
-Open `http://localhost` and log in with the admin credentials you configured. From there you can register additional users, or sign in with a magic link or passkey once email is configured (see [Authentication](#authentication)).
-
-## Required Environment Variables
+## Settings You Must Set
 
 | Variable | Description |
 |----------|-------------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `BETTER_AUTH_SECRET` | Secret used to sign Better Auth sessions/cookies (32+ chars; `openssl rand -base64 32`) |
-| `BETTER_AUTH_URL` | Public base URL where the app (and `/api/auth/*`) is served, e.g. `https://hive.example.com` |
-| `ADMIN_EMAIL` | Initial admin account email |
-| `ADMIN_PASSWORD` | Initial admin password (plaintext; hashed on first run) |
-| `FRONTEND_URL` | Public URL of the app — used in email links and as a trusted origin |
+| `BETTER_AUTH_URL` | The address you open in the browser, e.g. `https://hive.example.com` |
+| `FRONTEND_URL` | The same address. Used for links in emails |
+| `BETTER_AUTH_SECRET` | Signs login sessions. The app does not start without it. Changing it signs everyone out |
+| `JWT_SECRET` | Signs calendar feeds and HiveHub requests |
+| `POSTGRES_PASSWORD` | Database password. Only applied when the database is first created |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First admin account. The password is only used when the account is created |
 
-For the complete reference, including authentication, email, storage, and integrations, see [Configuration](./self-hosting/configuration).
+Everything else, such as email, S3 storage, single sign-on and AI, is optional and described in [Configuration](./self-hosting/configuration). Add a setting to `.env`, then run `docker compose up -d` again to apply it.
 
-## Authentication
+## Updating
 
-Hive-Pal uses [Better Auth](https://www.better-auth.com/) for authentication, exposed under `/api/auth/*`. Three sign-in methods are supported:
-
-- **Email & password** — always available.
-- **Magic link** — passwordless email sign-in. Requires email to be configured (SMTP or Resend).
-- **Passkeys (WebAuthn)** — biometric / hardware-key sign-in. Set `PASSKEY_RP_ID` to your domain in production (defaults to `localhost`).
-
-Magic links and password resets need a working mail provider. Configure SMTP or Resend as described in [Configuration → Email](./self-hosting/configuration#email).
-
-## Optional HiveScale Integration
-
-To show live HiveScale device data inside Hive-Pal, run a HiveScale backend and set these variables on the app:
+[Back up your database](./self-hosting/backup-restore) first, then:
 
 ```bash
-HIVESCALE_API_BASE_URL=https://hivescale.example.com
-HIVESCALE_SERVICE_API_KEY=a-long-random-shared-secret
-```
-
-The same secret must be configured on HiveScale as `HIVEPAL_SERVICE_API_KEY`. Once connected, the HiveScale page can claim devices and display weight, temperature, battery, solar, and cellular telemetry. See the [HiveScale guide](./user-guide/hivescale).
-
-## Manual Installation (Development)
-
-For local development without Docker:
-
-```bash
-# Clone the repository
-git clone https://github.com/martinhrvn/hive-pal.git
-cd hive-pal
-
-# Install dependencies
-pnpm install
-
-# Start the development servers (frontend + backend)
-pnpm dev
-```
-
-The frontend runs on `http://localhost:5173` and the backend on `http://localhost:3000`. See [Manual Setup](./self-hosting/manual-setup) for full details including the database.
-
-## Updating Hive-Pal
-
-```bash
-# Pull the latest image
-docker pull ghcr.io/martinhrvn/hive-pal:latest
-
-# Recreate the containers (migrations run automatically on start)
+docker compose pull
 docker compose up -d
 ```
 
-Always [back up your database](./self-hosting/backup-restore) before updating.
+Database migrations run automatically on start.
+
+## Next Steps
+
+- [Docker Setup](./self-hosting/docker-setup): customizing the compose file, HTTPS, and how the container works
+- [Quick Start](./getting-started/quickstart): your first apiary and hive
+- [Manual Setup](./self-hosting/manual-setup): run from source to develop Hive-Pal
