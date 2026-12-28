@@ -121,6 +121,7 @@ Magic-link sign-in and password resets require a configured mail provider:
 1. Confirm SMTP or Resend variables are set (see [Configuration → Email](./self-hosting/configuration#email)).
 2. Check the app logs for mail-send errors.
 3. Verify `FROM_EMAIL` is an address your provider is allowed to send from.
+4. With `DISABLE_REGISTRATION=true`, no magic link is sent to an address without an account. The login page shows the same message either way, so check that the account exists under **Admin → Users**.
 
 ### Passkeys Not Working
 

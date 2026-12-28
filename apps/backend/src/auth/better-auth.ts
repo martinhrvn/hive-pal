@@ -399,7 +399,18 @@ export const auth = betterAuth({
   plugins: [
     magicLink({
       sendMagicLink: async ({ email, url }) => {
-        await authDeps.mail.sendMagicLink(email, url);
+        // disableSignUp is only checked when the link is opened, so without
+        // this anyone could make the server email strangers a dead link.
+        if (registrationDisabled) {
+          const user = await authDeps.prisma.user.findUnique({
+            where: { email: email.toLowerCase() },
+            select: { id: true },
+          });
+          if (!user) return;
+        }
+        // Not awaited: the response time would reveal which addresses have an
+        // account. MailService logs its own failures.
+        void authDeps.mail.sendMagicLink(email, url);
       },
       expiresIn: 60 * 15,
       disableSignUp: registrationDisabled,
