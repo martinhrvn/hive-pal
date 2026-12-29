@@ -112,6 +112,10 @@
     "resolve": "Resolve",
     "dismiss": "Dismiss"
   },
+  "stepper": {
+    "decrease": "Decrease: {{label}}",
+    "increase": "Increase: {{label}}"
+  },
   "status": {
     "loading": "Loading...",
     "success": "Success",

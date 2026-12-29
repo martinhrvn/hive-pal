@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 export const QueenExcluder = () => {
   const { t } = useTranslation('hive');
   return (
-    <div className="w-64 h-2 my-1 relative">
+    <div className="w-full h-2 my-1 relative">
       <div
         className="absolute inset-0 rounded-sm"
         style={{
