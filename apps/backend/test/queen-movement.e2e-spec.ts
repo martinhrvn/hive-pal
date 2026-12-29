@@ -482,13 +482,22 @@ describe('Queen movements (e2e)', () => {
     expect((await getQueen(daughter)).motherQueenId).toBe(mother);
   });
 
-  it('exports and imports queens, moves and mothers across apiaries', async () => {
+  it('exports and imports boxes, queens, moves and mothers across apiaries', async () => {
     stubStorage(app);
     const owner = await setupUser(app);
     const asOwner = (req: request.Test) => req.set('Cookie', owner.authCookie);
     const from = await setupApiary(app, owner.userId);
     const to = await setupApiary(app, owner.userId);
     const [a, b] = await makeHives(from, to);
+    await prisma.box.create({
+      data: {
+        hiveId: a,
+        position: 0,
+        frameCount: 6,
+        type: 'BROOD',
+        partitionCount: 2,
+      },
+    });
     const create = async (body: object) => {
       const res = await asOwner(http().post('/queens'))
         .send({ year: 2026, installedAt: on('04-01'), ...body })
@@ -547,6 +556,10 @@ describe('Queen movements (e2e)', () => {
     expect(moved.fromHiveId).toBe(installed.toHiveId);
     expect(moved.fromHiveId).not.toBeNull();
     expect(moved.fromHiveId).not.toBe(a);
+    const boxes = await prisma.box.findMany({
+      where: { hiveId: moved.fromHiveId ?? undefined },
+    });
+    expect(boxes).toMatchObject([{ frameCount: 6, partitionCount: 2 }]);
 
     await prisma.user.delete({ where: { id: owner.userId } });
   });

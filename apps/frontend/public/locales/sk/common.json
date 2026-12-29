@@ -86,6 +86,10 @@
     "resolve": "Vyriešiť",
     "dismiss": "Skryť"
   },
+  "stepper": {
+    "decrease": "Znížiť: {{label}}",
+    "increase": "Zvýšiť: {{label}}"
+  },
   "status": {
     "loading": "Načítava sa...",
     "success": "Úspech",

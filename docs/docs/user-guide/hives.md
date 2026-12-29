@@ -117,8 +117,10 @@ Configure your hive's physical structure:
   - Feeder
   - Other specialized equipment
 - **Frame Configuration**: Set frame count per box (8, 10, custom)
+- **Partitions**: Set how many partition boards (also called dummy or division boards) are in a box, for example in a hive narrowed down for winter. They are not counted as frames, and Hive Pal doesn't track where in the box they sit
 - **Color Coding**: Assign colors for visual identification
-- **Drag to Reorder**: Arrange boxes to match physical setup
+- **Edit a box**: Click a box to open its settings
+- **Reorder**: Move boxes up or down to match the physical setup
 
 #### Box Details
 

@@ -24,6 +24,7 @@ const brood: Box = {
   variant: BoxVariantEnum.LANGSTROTH_DEEP,
   color: '#3b82f6',
   winterized: false,
+  partitionCount: 0,
 };
 const honeySuper: Box = {
   ...brood,
@@ -46,6 +47,7 @@ const appliedLayout: BoxSnapshot[] = hiveAfterInspection.map(box => ({
   color: box.color ?? null,
   addedAt: '2026-05-01T10:00:00.000Z',
   winterized: false,
+  partitionCount: 0,
 }));
 
 const base = {

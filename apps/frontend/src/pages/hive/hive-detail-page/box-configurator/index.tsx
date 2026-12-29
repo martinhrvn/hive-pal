@@ -1,278 +1,229 @@
-import { useState, useCallback, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Plus, Save, X, Snowflake } from 'lucide-react';
-import {
-  HiveDetailResponse,
-  Box,
-  BoxTypeEnum,
-  BoxVariantEnum,
-  getHiveSystem,
-  getEquivalentVariant,
-  isVariantCompatible,
-  findFrameSizeForVariant,
-} from 'shared-schemas';
-import { BoxStack } from './BoxStack';
-import { BoxConfigPanel } from './BoxConfigPanel';
-import { useUpdateHiveBoxes } from '@/api/hooks/useHives';
-import { useFrameSizes, useActions } from '@/api/hooks';
-import { ActionType } from 'shared-schemas';
-import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Boxes, Plus, Save, Snowflake, X } from 'lucide-react';
+import { toast } from 'sonner';
+import type { HiveDetailResponse } from 'shared-schemas';
+import { useFrameSizes } from '@/api/hooks/useFrameSizes';
+import { useUpdateHiveBoxes } from '@/api/hooks/useHives';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { BoxConfigPanel } from './BoxConfigPanel';
+import { BoxStack } from './BoxStack';
+import { createBox, useBoxLayout } from './use-box-layout';
 
 interface BoxConfiguratorProps {
   hive: HiveDetailResponse | undefined;
 }
 
-export const BoxConfigurator = ({ hive }: BoxConfiguratorProps) => {
+/** The hive's Boxes tab: its box stack, and an editor for it. */
+export const BoxConfigurator = ({ hive }: BoxConfiguratorProps) =>
+  hive ? (
+    // Keyed: the page stays mounted when going from one hive to another, and
+    // unsaved changes must not carry over to the next hive.
+    <HiveBoxes key={hive.id} hive={hive} />
+  ) : (
+    <Skeleton className="h-96 rounded-xl" />
+  );
+
+const HiveBoxes = ({ hive }: { hive: HiveDetailResponse }) => {
+  const [editing, setEditing] = useState<{ boxId?: string } | null>(null);
+
+  return editing ? (
+    <BoxEditor
+      hive={hive}
+      openBoxId={editing.boxId}
+      onClose={() => setEditing(null)}
+    />
+  ) : (
+    <BoxViewer hive={hive} onEdit={boxId => setEditing({ boxId })} />
+  );
+};
+
+/** The card both the viewer and the editor show the stack in. */
+const BoxesCard = ({
+  actions,
+  children,
+}: {
+  actions: React.ReactNode;
+  children: React.ReactNode;
+}) => {
   const { t } = useTranslation('hive');
-  const [boxes, setBoxes] = useState<Box[]>(hive?.boxes || []);
-  const [selectedBoxId, setSelectedBoxId] = useState<string | null>(null);
-  const [isEditing, setIsEditing] = useState(false);
-  const updateBoxesMutation = useUpdateHiveBoxes();
-  const { data: frameSizes = [] } = useFrameSizes();
-  const { data: maintenanceActions = [] } = useActions(
-    hive?.id ? { hiveId: hive.id, type: ActionType.MAINTENANCE } : undefined,
-    { enabled: !!hive?.id },
+  return (
+    <Card className="self-start lg:col-span-2">
+      <CardHeader>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-lg">
+            {t('boxConfigurator.title')}
+          </CardTitle>
+          <div className="flex flex-wrap gap-2">{actions}</div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">{children}</CardContent>
+    </Card>
   );
+};
 
-  // Get main box variant (position 0)
-  const mainBox = useMemo(() => boxes.find(b => b.position === 0), [boxes]);
-  // Check winterization status
-  const allWinterized = useMemo(
-    () => boxes.length > 0 && boxes.every(b => b.winterized),
-    [boxes],
-  );
-  const anyWinterized = useMemo(() => boxes.some(b => b.winterized), [boxes]);
+const BoxViewer = ({
+  hive,
+  onEdit,
+}: {
+  hive: HiveDetailResponse;
+  /** Opens the editor, on the given box if there is one. */
+  onEdit: (boxId?: string) => void;
+}) => {
+  const { t } = useTranslation('hive');
+  const { data: frameSizes } = useFrameSizes();
+  const boxes = hive.boxes ?? [];
+  const isEmpty = boxes.length === 0;
 
-  const handleWinterizeAll = useCallback((winterized: boolean) => {
-    setBoxes(prevBoxes => prevBoxes.map(box => ({ ...box, winterized })));
-  }, []);
-
-  const handleAddBox = useCallback(() => {
-    const defaultFs = findFrameSizeForVariant(
-      frameSizes,
-      BoxVariantEnum.LANGSTROTH_DEEP,
-    );
-    const newBox: Box = {
-      id: `temp-${Date.now()}`,
-      position: boxes.length,
-      frameCount: 10,
-      maxFrameCount: 10,
-      hasExcluder: false,
-      winterized: false,
-      type: BoxTypeEnum.BROOD,
-      variant: BoxVariantEnum.LANGSTROTH_DEEP,
-      frameSizeId: defaultFs?.id ?? null,
-      color: '#3b82f6', // blue-500
-    };
-    setBoxes([...boxes, newBox]);
-    setSelectedBoxId(newBox.id ?? null);
-    setIsEditing(true);
-  }, [boxes, frameSizes]);
-
-  const handleRemoveBox = useCallback(
-    (boxId: string) => {
-      setBoxes(prevBoxes => {
-        const filtered = prevBoxes.filter(b => b.id !== boxId);
-        // Recalculate positions
-        return filtered.map((box, index) => ({
-          ...box,
-          position: index,
-        }));
-      });
-      if (selectedBoxId === boxId) {
-        setSelectedBoxId(null);
-      }
-    },
-    [selectedBoxId],
-  );
-
-  const handleBoxUpdate = useCallback(
-    (updatedBox: Box) => {
-      setBoxes(prevBoxes => {
-        // If updating main box (position 0) variant, auto-convert incompatible boxes
-        if (updatedBox.position === 0 && updatedBox.variant) {
-          const mainVariant = updatedBox.variant;
-          const newSystem = getHiveSystem(mainVariant);
-
-          return prevBoxes.map(box => {
-            if (box.id === updatedBox.id) {
-              return updatedBox;
-            }
-
-            // Check if other boxes need variant update
-            if (box.variant && !isVariantCompatible(mainVariant, box.variant)) {
-              // Auto-convert to equivalent in new system
-              const newVariant = getEquivalentVariant(box.variant, newSystem);
-              const newFs = findFrameSizeForVariant(frameSizes, newVariant);
-              return {
-                ...box,
-                variant: newVariant,
-                frameSizeId: newFs?.id ?? box.frameSizeId,
-              };
-            }
-
-            return box;
-          });
+  return (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <BoxesCard
+        actions={
+          isEmpty ? null : (
+            <Button onClick={() => onEdit()} size="sm" variant="outline">
+              {t('boxConfigurator.editConfiguration')}
+            </Button>
+          )
         }
-
-        return prevBoxes.map(box =>
-          box.id === updatedBox.id ? updatedBox : box,
-        );
-      });
-    },
-    [frameSizes],
+      >
+        {isEmpty ? (
+          <InlineEmptyState
+            icon={<Boxes />}
+            message={t('boxConfigurator.noBoxes')}
+          >
+            <Button onClick={() => onEdit()}>
+              <Plus />
+              {t('boxConfigurator.addBox')}
+            </Button>
+          </InlineEmptyState>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              {t('boxConfigurator.description')}
+            </p>
+            <BoxStack
+              boxes={boxes}
+              onOpenBox={onEdit}
+              frameSizes={frameSizes}
+              hiveId={hive.id}
+            />
+          </>
+        )}
+      </BoxesCard>
+    </div>
   );
+};
 
-  const handleReorder = useCallback((newBoxes: Box[]) => {
-    // Sort by position and ensure positions are sequential
-    const sortedBoxes = [...newBoxes].sort((a, b) => a.position - b.position);
-    const reorderedBoxes = sortedBoxes.map((box, index) => ({
-      ...box,
-      position: index,
-    }));
-    setBoxes(reorderedBoxes);
-  }, []);
+const BoxEditor = ({
+  hive,
+  openBoxId,
+  onClose,
+}: {
+  hive: HiveDetailResponse;
+  openBoxId?: string;
+  onClose: () => void;
+}) => {
+  const { t } = useTranslation(['hive', 'common']);
+  const updateBoxes = useUpdateHiveBoxes();
+  const { data: frameSizes = [] } = useFrameSizes();
+  // Unless a box was picked, opens with the bottom box's settings, so it's clear what can be changed.
+  const layout = useBoxLayout(
+    () => (hive.boxes?.length ? hive.boxes : [createBox(0, frameSizes)]),
+    frameSizes,
+    { selectMainBox: true, openBoxId },
+  );
+  const { boxes, selectedBox } = layout;
+  const allWinterized = boxes.length > 0 && boxes.every(b => b.winterized);
 
   const handleSave = async () => {
-    if (!hive?.id) return;
-
     try {
-      await updateBoxesMutation.mutateAsync({
+      await updateBoxes.mutateAsync({
         id: hive.id,
         boxes: boxes.map(box => ({
           ...box,
-          // Remove temporary IDs
+          // New boxes only have an id of our own
           id: box.id?.startsWith('temp-') ? undefined : box.id,
         })),
         apiaryId: hive.apiaryId,
       });
-      toast.success(t('boxConfigurator.saveSuccess'));
-      setIsEditing(false);
+      toast.success(t('hive:boxConfigurator.saveSuccess'));
+      onClose();
     } catch {
-      toast.error(t('boxConfigurator.saveError'));
+      toast.error(t('hive:boxConfigurator.saveError'));
     }
   };
 
-  const handleCancel = () => {
-    setBoxes(hive?.boxes || []);
-    setIsEditing(false);
-    setSelectedBoxId(null);
-  };
-
-  const selectedBox = boxes.find(b => b.id === selectedBoxId);
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div className="lg:col-span-2">
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between items-center">
-              <CardTitle className="text-lg">
-                {t('boxConfigurator.title')}
-              </CardTitle>
-              <div className="flex gap-2">
-                {isEditing ? (
-                  <>
-                    <Button
-                      onClick={() => handleWinterizeAll(!allWinterized)}
-                      variant="outline"
-                      size="sm"
-                      title={
-                        allWinterized
-                          ? t('boxConfigurator.removeWinterization')
-                          : t('boxConfigurator.winterizeAllBoxes')
-                      }
-                    >
-                      <Snowflake
-                        className={cn(
-                          'h-4 w-4 mr-1',
-                          anyWinterized && 'text-blue-500',
-                        )}
-                      />
-                      {allWinterized
-                        ? t('boxConfigurator.unwinterize')
-                        : t('boxConfigurator.winterizeAll')}
-                    </Button>
-                    <Button onClick={handleCancel} variant="outline" size="sm">
-                      <X className="h-4 w-4 mr-1" />
-                      {t('boxConfigurator.cancel')}
-                    </Button>
-                    <Button
-                      onClick={handleSave}
-                      size="sm"
-                      disabled={updateBoxesMutation.isPending}
-                    >
-                      <Save className="h-4 w-4 mr-1" />
-                      {t('boxConfigurator.save')}
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    onClick={() => setIsEditing(true)}
-                    size="sm"
-                    variant="outline"
-                  >
-                    {t('boxConfigurator.editConfiguration')}
-                  </Button>
-                )}
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                {t('boxConfigurator.description')}
-              </p>
-
-              <BoxStack
-                boxes={boxes}
-                selectedBoxId={selectedBoxId}
-                onSelectBox={setSelectedBoxId}
-                onReorder={handleReorder}
-                onRemoveBox={handleRemoveBox}
-                isEditing={isEditing}
-                frameSizes={frameSizes}
-                hiveId={hive?.id}
-                maintenanceActions={maintenanceActions}
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <BoxesCard
+        actions={
+          <>
+            <Button
+              onClick={() => layout.winterizeAll(!allWinterized)}
+              variant="outline"
+              size="sm"
+            >
+              <Snowflake
+                className={cn(boxes.some(b => b.winterized) && 'text-info')}
               />
+              {allWinterized
+                ? t('hive:boxConfigurator.unwinterize')
+                : t('hive:boxConfigurator.winterizeAll')}
+            </Button>
+            <Button
+              onClick={onClose}
+              variant="outline"
+              size="sm"
+              disabled={updateBoxes.isPending}
+            >
+              <X />
+              {t('common:actions.cancel')}
+            </Button>
+            <Button
+              onClick={handleSave}
+              size="sm"
+              disabled={updateBoxes.isPending}
+            >
+              <Save />
+              {t('common:actions.save')}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-muted-foreground">
+          {t('hive:boxConfigurator.description')}
+        </p>
+        <BoxStack
+          boxes={boxes}
+          editor={layout}
+          frameSizes={frameSizes}
+          hiveId={hive.id}
+        />
+        <Button
+          onClick={layout.addBox}
+          variant="outline"
+          className="mx-auto flex w-full max-w-xs"
+        >
+          <Plus />
+          {t('hive:boxConfigurator.addBox')}
+        </Button>
+      </BoxesCard>
 
-              {isEditing && (
-                <div className="flex justify-center">
-                  <Button
-                    onClick={handleAddBox}
-                    variant="outline"
-                    className="w-full max-w-xs"
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    {t('boxConfigurator.addBox')}
-                  </Button>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {isEditing && selectedBox && (
-        <div className="lg:col-span-1">
+      {selectedBox ? (
+        <div ref={layout.panelRef} className="scroll-my-4">
           <BoxConfigPanel
             box={selectedBox}
-            onUpdate={handleBoxUpdate}
-            mainBoxFrameSizeId={mainBox?.frameSizeId ?? undefined}
-            isMainBox={selectedBox.position === 0}
+            onUpdate={layout.updateBox}
+            mainBox={layout.mainBox}
             frameSizes={frameSizes}
-            hiveId={hive?.id}
-            lastBoxMaintenance={maintenanceActions.find(
-              a =>
-                a.details?.type === 'MAINTENANCE' &&
-                a.details.component === 'BOX',
-            )}
+            hiveId={hive.id}
           />
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

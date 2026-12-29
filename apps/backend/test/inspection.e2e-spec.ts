@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
+import type { Prisma } from '../src/generated/prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { setupApiary, setupApp, setupHive, setupUser } from './fixtures/setup';
 import {
@@ -742,6 +743,7 @@ describe('Box configuration recorded during an inspection', () => {
     variant: BoxVariantEnum.LANGSTROTH_DEEP,
     color: '#3b82f6',
     winterized: false,
+    partitionCount: 2,
   };
   // The hive after the inspection: a honey super with an excluder added.
   const layoutWithSuper: Box[] = [
@@ -754,6 +756,7 @@ describe('Box configuration recorded during an inspection', () => {
       type: BoxTypeEnum.HONEY,
       variant: BoxVariantEnum.LANGSTROTH_MEDIUM,
       winterized: false,
+      partitionCount: 0,
     },
   ];
 
@@ -869,7 +872,59 @@ describe('Box configuration recorded during an inspection', () => {
 
     const boxes = await hiveBoxes(hiveId);
     expect(boxes).toHaveLength(1);
-    expect(boxes[0]).toMatchObject({ type: 'BROOD', frameCount: 10 });
+    expect(boxes[0]).toMatchObject({
+      type: 'BROOD',
+      frameCount: 10,
+      partitionCount: 2,
+    });
+  });
+
+  it('undoes a box change stored before boxes had partitions', async () => {
+    const hiveId = await createHiveWithBroodBox();
+    await prisma.box.updateMany({
+      where: { hiveId },
+      data: { partitionCount: 0 },
+    });
+    const inspectionId = await createInspection(hiveId, [
+      boxConfigurationAction(
+        layoutWithSuper.map((box) => ({ ...box, partitionCount: 0 })),
+      ),
+    ]);
+    const [action] = await boxActions(hiveId);
+    const withoutPartitions = (value: unknown) =>
+      (value as Record<string, unknown>[]).map(
+        ({ partitionCount: _, ...box }) => box,
+      ) as Prisma.InputJsonValue;
+    await prisma.boxConfigurationAction.update({
+      where: { actionId: action.id },
+      data: {
+        previousBoxes: withoutPartitions(
+          action.boxConfigurationAction?.previousBoxes,
+        ),
+        appliedBoxes: withoutPartitions(
+          action.boxConfigurationAction?.appliedBoxes,
+        ),
+      },
+    });
+
+    await deleteInspection(inspectionId, true);
+
+    expect(await hiveBoxes(hiveId)).toHaveLength(1);
+  });
+
+  it('does not undo the box change once the partitions have changed', async () => {
+    const hiveId = await createHiveWithBroodBox();
+    const inspectionId = await createInspection(hiveId, [
+      boxConfigurationAction(layoutWithSuper),
+    ]);
+    await prisma.box.updateMany({
+      where: { hiveId, position: 0 },
+      data: { partitionCount: 1 },
+    });
+
+    await deleteInspection(inspectionId, true);
+
+    expect(await hiveBoxes(hiveId)).toHaveLength(2);
   });
 
   it('keeps the boxes when deleted without reverting', async () => {

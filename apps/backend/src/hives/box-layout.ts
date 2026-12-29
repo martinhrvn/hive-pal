@@ -53,6 +53,7 @@ export const toBoxSnapshots = (boxes: PrismaBox[]): BoxSnapshot[] =>
       color: box.color ?? null,
       addedAt: box.addedAt.toISOString(),
       winterized: box.winterized,
+      partitionCount: box.partitionCount,
     }));
 
 export const loadHiveBoxes = (
@@ -154,6 +155,7 @@ export const replaceHiveBoxes = async (
       color: box.color ?? null,
       addedAt: resolveAddedAt(box),
       winterized: box.winterized ?? false,
+      partitionCount: box.partitionCount ?? 0,
     })),
   });
 };

@@ -111,14 +111,14 @@ Not flagged by the lint rule, or left alone to keep the English unchanged:
 - [ ] `hivescale.json`: ~270 values still identical to English
 - [ ] `apiary.json`: `form.inspectionType.*` values are empty strings
 - [ ] `common.json`: `reports.treatmentTotals*` and `reports.widget.apiaryDetails` missing
-- [ ] `hive.json` `boxConfigurator.queenExcluder` says "Matečník nad týmto nadstavkom" (matečník = queen cell); should probably be "Materská mriežka nad týmto nadstavkom"
+- [x] `hive.json` `boxConfigurator.queenExcluder` says "Matečník nad týmto nadstavkom" (matečník = queen cell); should probably be "Materská mriežka nad týmto nadstavkom"
 - [ ] Native-speaker review of the Slovak added in the cleanup (e.g. "worker" loanword in admin worker tokens, "Prenos dát", "Predch.")
 
 **Other things noticed**
 - [ ] `nav-hives.tsx` has non-functional "View / Share / Delete Project" menu items (template leftovers)
 - [ ] Apiary sharing tab: icon-only copy/revoke buttons have no aria-labels; copying an invite shows no toast
 - [ ] Privacy policy "Last updated" is always today's date
-- [ ] `eslint-suppressions.json` is empty — decide whether to keep the suppressions mechanism and `lint:i18n:prune` script
+- [x] `eslint-suppressions.json` stays: it is now the baseline for `@/api/hooks` barrel imports too (`pnpm lint:prune`)
 
 ### Optional Enhancements
 - [ ] Date formatting with i18n (display dates go through `useDateFormat()`; see "Dates not yet localized" above)

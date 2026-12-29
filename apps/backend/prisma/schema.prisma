@@ -488,6 +488,7 @@ model Box {
   lastSanitized DateTime? // When this box position was last replaced with a sanitized box
   addedAt       DateTime    @default(now()) // When this physical/logical box was added to the hive
   winterized    Boolean     @default(false) // Whether this box is prepared for winter
+  partitionCount Int        @default(0) // Partition (dummy) boards in this box, not counted as frames
   measurements  Measurement[]
 
   @@index([hiveId])

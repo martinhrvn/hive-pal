@@ -439,6 +439,7 @@ export class AccountTransferExportRunner {
           lastSanitized: b.lastSanitized?.toISOString() ?? null,
           addedAt: b.addedAt.toISOString(),
           winterized: b.winterized,
+          partitionCount: b.partitionCount,
         })),
         queens: h.queens.map(toQueenJson),
         inspections: h.inspections.map((i) => ({

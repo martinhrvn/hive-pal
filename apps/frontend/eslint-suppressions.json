@@ -1,2 +1,397 @@
 {
+  "src/components/add-document-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/add-photo-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/alerts/use-alert-actions.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/apiary-header.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/apiary-timeline.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/assistant/assistant-chat.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/assistant/assistant-suggestion-list.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/common/hive-select-map.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/feature-photo-picker.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/feed-types-card.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/frame-sizes-card.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/hive-minimap/hive-minimap.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/nav-hives.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/quick-add-menu.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-apiary.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-hive-groups.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/use-varroa-settings.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/admin/media/media-preview-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/apiary-detail-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/apiary-list-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/apiary-form.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/apiary-overview.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/apiary-seasons.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/apiary-varroa-overview.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/apiary-varroa-settings.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/calendar-subscription-card.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/hives-layout/hives-layout.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/sharing/create-invite-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/sharing/invite-links-section.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/apiaries/components/sharing/members-section.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/batch-inspection/batch-detail-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/batch-inspection/batch-inspection-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/batch-inspection/batch-list-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/calendar/calendar-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/equipment/equipment-planning-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/files/files-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/action-sidebar.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/charts/useChartData.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/charts/weight-chart.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/combine/combine-wizard.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/combine/use-combine-form.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/delete-hive-permanently.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/feeding-section.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/hive-header-stats.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/hive-settings.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/hive-timeline.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/llm-prompt-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/queen-history-tab.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/queen-information.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/quick-check-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/record-weighing-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/split/split-wizard.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-detail-page/treatment-summary.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/hive/hive-list-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/home-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/audio-quick/audio-quick-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/components/inspection-form/actions/feeding.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/components/inspection-form/actions/treatment.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/components/inspection-form/index.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/components/inspection-timeline.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/components/reschedule-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/inspection-detail-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/inspection-list-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/mobile-wizard/mobile-wizard-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/inspection/schedule-inspection.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/join/join-apiary-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/onboarding/user-wizard-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/queen/components/form/hive-fields.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/queen/components/form/origin-fields.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/queen/components/form/queen-form.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/queen/components/movement-dialogs.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/queen/components/queen-transfer-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/queen/queen-detail-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/queen/queen-list-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/reports/components/treatment-totals-card.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/todo/components/todo-dialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/tools/swarm-method-page-layout.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/pages/treatment-products/treatment-products-page.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  }
 }

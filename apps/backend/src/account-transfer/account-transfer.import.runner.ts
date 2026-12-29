@@ -429,6 +429,7 @@ export class AccountTransferImportRunner {
                   : null,
                 addedAt: b.addedAt ? new Date(b.addedAt) : new Date(),
                 winterized: b.winterized ?? false,
+                partitionCount: b.partitionCount ?? 0,
                 // frameSizeId intentionally dropped (per-user catalog)
               },
             });

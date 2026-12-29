@@ -348,6 +348,12 @@ export function generateHivePrompt(
       parts.push(
         `${box.frameCount} ${i18n.t('hive:llmPrompt.textArea.frames', { defaultValue: 'frames' })}`,
       );
+      if (box.partitionCount > 0)
+        parts.push(
+          i18n.t('hive:boxConfigurator.partitionCount', {
+            count: box.partitionCount,
+          }),
+        );
       if (box.hasExcluder)
         parts.push(
           i18n.t('hive:llmPrompt.textArea.withExcluder', {

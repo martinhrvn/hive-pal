@@ -43,14 +43,12 @@ import {
   useUpdateHive,
   useUpdateHiveBoxes,
   useHive,
-  useFrameSizes,
-} from '@/api/hooks';
+} from '@/api/hooks/useHives';
 import {
   boxSchema,
   hiveSettingsSchema,
   hiveStatusSchema,
   HiveStatus as HiveStatusEnum,
-  findFrameSizeForVariant,
 } from 'shared-schemas';
 import { toast } from 'sonner';
 import type { FieldErrors } from 'react-hook-form';
@@ -58,7 +56,6 @@ import {
   BoxBuilder,
   BoxBuilderRef,
 } from '../hive-detail-page/box-configurator/BoxBuilder';
-import { BoxTypeEnum, BoxVariantEnum } from 'shared-schemas';
 import {
   FeaturePhotoPicker,
   FeaturePhotoPickerRef,
@@ -120,10 +117,11 @@ export const HiveForm: React.FC<HiveFormProps> = ({
   const boxBuilderRef = useRef<BoxBuilderRef>(null);
   const featurePhotoRef = useRef<FeaturePhotoPickerRef>(null);
   const [featurePhotoUrl, setFeaturePhotoUrl] = useState<string | null>(null);
-  const { data: frameSizes = [] } = useFrameSizes();
   const apiaryOptions = apiaries?.map(apiary => ({
     value: apiary.id,
-    label: `${apiary.name}${apiary.location ? ` (${apiary.location})` : ''}`,
+    label: apiary.location
+      ? `${apiary.name} (${apiary.location})`
+      : apiary.name,
   }));
 
   const form = useForm<z.input<typeof hiveSchema>, unknown, HiveFormData>({
@@ -427,33 +425,7 @@ export const HiveForm: React.FC<HiveFormProps> = ({
                   type="checkbox"
                   id="configure-boxes"
                   checked={configureBoxes}
-                  onChange={e => {
-                    setConfigureBoxes(e.target.checked);
-                    if (
-                      e.target.checked &&
-                      boxBuilderRef.current?.getBoxes().length === 0
-                    ) {
-                      // Set default box configuration
-                      const defaultFs = findFrameSizeForVariant(
-                        frameSizes,
-                        BoxVariantEnum.LANGSTROTH_DEEP,
-                      );
-                      boxBuilderRef.current?.setBoxes([
-                        {
-                          id: `temp-${Date.now()}`,
-                          position: 0,
-                          frameCount: 10,
-                          maxFrameCount: 10,
-                          hasExcluder: false,
-                          winterized: false,
-                          type: BoxTypeEnum.BROOD,
-                          variant: BoxVariantEnum.LANGSTROTH_DEEP,
-                          frameSizeId: defaultFs?.id ?? null,
-                          color: '#3b82f6',
-                        },
-                      ]);
-                    }
-                  }}
+                  onChange={e => setConfigureBoxes(e.target.checked)}
                   className="h-4 w-4"
                 />
                 <label
@@ -467,29 +439,7 @@ export const HiveForm: React.FC<HiveFormProps> = ({
               {configureBoxes && (
                 <BoxBuilder
                   ref={boxBuilderRef}
-                  simplified={true}
-                  initialBoxes={
-                    isEditMode && existingHive?.boxes?.length
-                      ? existingHive.boxes
-                      : [
-                          {
-                            id: `temp-${Date.now()}`,
-                            position: 0,
-                            frameCount: 10,
-                            maxFrameCount: 10,
-                            hasExcluder: false,
-                            winterized: false,
-                            type: BoxTypeEnum.BROOD,
-                            variant: BoxVariantEnum.LANGSTROTH_DEEP,
-                            frameSizeId:
-                              findFrameSizeForVariant(
-                                frameSizes,
-                                BoxVariantEnum.LANGSTROTH_DEEP,
-                              )?.id ?? null,
-                            color: '#3b82f6',
-                          },
-                        ]
-                  }
+                  initialBoxes={existingHive?.boxes}
                 />
               )}
             </div>

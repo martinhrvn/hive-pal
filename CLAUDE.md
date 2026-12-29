@@ -161,6 +161,7 @@ Start from the `.env.example` next to each file. The root `.env.example` is for 
 - Use Zod schemas from `shared-schemas` for validation
 - Follow NestJS dependency injection patterns
 - Use React Query for all server state management
+- Import API hooks from their own file (`@/api/hooks/useHives`), not from the `@/api/hooks` barrel. ESLint rejects new barrel imports; when you touch a file that still has one, fix it and run `pnpm lint:prune` in `apps/frontend`
 - Components should use Tailwind CSS classes, avoid inline styles
 - API responses follow consistent structure with proper HTTP status codes
 

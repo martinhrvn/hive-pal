@@ -45,9 +45,8 @@ export default tseslint.config(
     },
   },
   {
-    // User-visible strings must go through t() (#152). Existing violations are
-    // recorded in eslint-suppressions.json; after translating a file run
-    // `pnpm lint:i18n:prune` so its entry is dropped and the baseline shrinks.
+    // User-visible strings must go through t() (#152). There is nothing left in
+    // eslint-suppressions.json for these rules: fix new ones, don't baseline.
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/*.story.tsx', '**/*.spec.{ts,tsx}', '**/*.test.{ts,tsx}'],
     plugins: { i18next },
@@ -75,6 +74,26 @@ export default tseslint.config(
             'Property[key.name=/^(title|label|description|placeholder|message|fallback)$/] > Literal.value[value=/^[A-Z][a-z]+( |$)/]',
           message:
             'User-visible labels in config objects must be translated with t().',
+        },
+      ],
+    },
+  },
+  {
+    // Import hooks from their own file: the barrel loads every hook for any
+    // one of them. Existing imports are recorded in eslint-suppressions.json;
+    // after fixing a file run `pnpm lint:prune` so the baseline shrinks.
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@/api/hooks',
+              message:
+                "Import from the hook's own file, e.g. '@/api/hooks/useHives'.",
+            },
+          ],
         },
       ],
     },

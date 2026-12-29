@@ -31,6 +31,7 @@ export class BoxEditorPage {
   /** Label above the slider: "Frames: 8 / 10". */
   readonly framesLabel: Locator;
   readonly maxFramesInput: Locator;
+  readonly partitionsInput: Locator;
   readonly colorInput: Locator;
   readonly colorPresets: Locator;
   readonly excluderCheckbox: Locator;
@@ -68,10 +69,9 @@ export class BoxEditorPage {
     this.framesSlider = root.getByRole('slider');
     this.framesLabel = root.getByText(/^Frames: \d+ \/ \d+$/);
     this.maxFramesInput = root.locator('#max-frames');
+    this.partitionsInput = root.locator('#partitions');
     this.colorInput = root.locator('#box-color');
-    this.colorPresets = root
-      .getByText('Color Presets', { exact: true })
-      .locator('..');
+    this.colorPresets = root.getByRole('group', { name: 'Color' });
     this.excluderCheckbox = root.locator('#queen-excluder');
     this.winterizedCheckbox = root.locator('#winterized');
     this.customSizeName = root.locator('#fs-name');
@@ -159,6 +159,10 @@ export class BoxEditorPage {
     await this.maxFramesInput.fill(String(n));
   }
 
+  async setPartitions(n: number) {
+    await this.partitionsInput.fill(String(n));
+  }
+
   /** Move the frames slider to `n` with the keyboard. */
   async setFrames(n: number) {
     const now = Number(await this.framesSlider.getAttribute('aria-valuenow'));
@@ -168,9 +172,9 @@ export class BoxEditorPage {
       await this.page.keyboard.press(key);
   }
 
-  /** A colour swatch, e.g. "#f59e0b". */
+  /** A colour swatch by its value, e.g. "#f59e0b". */
   colorPreset(hex: string): Locator {
-    return this.colorPresets.getByRole('button', { name: hex });
+    return this.colorPresets.locator(`[data-color="${hex}" i]`);
   }
 
   /** The wrench on the cover, the bottom board or the selected box. */

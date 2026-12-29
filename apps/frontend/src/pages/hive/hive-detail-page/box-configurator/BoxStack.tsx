@@ -1,154 +1,138 @@
-import { useMemo } from 'react';
-import { Box, FrameSize, ActionResponse } from 'shared-schemas';
-import { BoxItem } from './BoxItem';
-import { QueenExcluder } from './QueenExcluder';
-import { MaintenancePopover } from './MaintenancePopover';
 import { useTranslation } from 'react-i18next';
+import { Box, FrameSize } from 'shared-schemas';
+import { cn } from '@/lib/utils';
+import { BoxItem } from './BoxItem';
+import { BoxButton, BoxItemControls } from './BoxItemControls';
+import { MaintenancePopover } from './Maintenance';
+import { QueenExcluder } from './QueenExcluder';
+import { useBoxLabel } from './use-box-label';
+import type { BoxLayout } from './use-box-layout';
 
 interface BoxStackProps {
   boxes: Box[];
-  selectedBoxId: string | null;
-  onSelectBox: (boxId: string | null) => void;
-  onReorder: (boxes: Box[]) => void;
-  onRemoveBox: (boxId: string) => void;
-  isEditing: boolean;
+  /** Makes the boxes selectable, movable and removable. */
+  editor?: BoxLayout;
+  /** Without an `editor`: makes each box a button that opens it. */
+  onOpenBox?: (boxId: string) => void;
   frameSizes?: FrameSize[];
+  /** Shows cover and bottom board maintenance for this hive. */
   hiveId?: string;
-  maintenanceActions?: ActionResponse[];
 }
 
+/** The hive drawn from its cover down to the bottom board. */
 export const BoxStack = ({
   boxes,
-  selectedBoxId,
-  onSelectBox,
-  onReorder,
-  onRemoveBox,
-  isEditing,
+  editor,
+  onOpenBox,
   frameSizes = [],
   hiveId,
-  maintenanceActions = [],
 }: BoxStackProps) => {
-  const { t } = useTranslation(['inspection', 'hive']);
-
-  // Sort boxes by position (bottom to top)
-  const sortedBoxes = [...boxes].sort((a, b) => b.position - a.position);
-
-  // Find the most recent maintenance action per component
-  const lastMaintenanceByComponent = useMemo(() => {
-    const map: Record<string, ActionResponse> = {};
-    // Actions are already sorted by date desc from the API
-    for (const action of maintenanceActions) {
-      if (action.details?.type === 'MAINTENANCE') {
-        const comp = action.details.component;
-        if (!map[comp]) {
-          map[comp] = action;
-        }
-      }
-    }
-    return map;
-  }, [maintenanceActions]);
-
-  const handleMoveUp = (boxId: string) => {
-    const boxToMove = boxes.find(b => b.id === boxId);
-    if (!boxToMove || boxToMove.position >= boxes.length - 1) return;
-
-    const newBoxes = boxes.map(box => {
-      if (box.id === boxId) {
-        return { ...box, position: box.position + 1 };
-      } else if (box.position === boxToMove.position + 1) {
-        return { ...box, position: box.position - 1 };
-      }
-      return box;
-    });
-
-    onReorder(newBoxes);
-  };
-
-  const handleMoveDown = (boxId: string) => {
-    const boxToMove = boxes.find(b => b.id === boxId);
-    if (!boxToMove || boxToMove.position <= 0) return;
-
-    const newBoxes = boxes.map(box => {
-      if (box.id === boxId) {
-        return { ...box, position: box.position - 1 };
-      } else if (box.position === boxToMove.position - 1) {
-        return { ...box, position: box.position + 1 };
-      }
-      return box;
-    });
-
-    onReorder(newBoxes);
-  };
+  const { t } = useTranslation(['hive', 'inspection']);
 
   if (boxes.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 border-2 border-dashed rounded-lg">
+      <div className="flex h-64 items-center justify-center rounded-md border-2 border-dashed px-4 text-center">
         <p className="text-muted-foreground">
-          {isEditing
-            ? t('hive:boxConfigurator.clickToAdd')
-            : t('hive:boxConfigurator.noBoxes')}
+          {t('hive:boxConfigurator.clickToAdd')}
         </p>
       </div>
     );
   }
 
+  const selectedId = editor?.selectedBox?.id;
+  const topFirst = [...boxes].sort((a, b) => b.position - a.position);
+  const frameSizeNames = new Map(frameSizes.map(fs => [fs.id, fs.name]));
+
   return (
-    <div className="flex flex-col items-center space-y-1 py-4">
-      {/* Cover */}
+    <div className="@container py-4">
+      {/* Each box's buttons sit to its right while editing. Where there is no
+          room for them next to a full-width box, make some. */}
       <div
-        className="w-64 h-6 rounded-t-lg border-2 bg-muted flex items-center justify-between px-3"
-        style={{ borderColor: 'rgba(0, 0, 0, 0.2)' }}
-      >
-        <span className="text-xs font-medium text-muted-foreground">
-          {t('inspection:form.actions.maintenance_section.cover')}
-        </span>
-        {hiveId && (
-          <MaintenancePopover
-            hiveId={hiveId}
-            component="COVER"
-            lastMaintenance={lastMaintenanceByComponent['COVER']}
-          />
+        className={cn(
+          'mx-auto space-y-1',
+          editor ? 'w-48 -translate-x-12 @md:w-64 @md:translate-x-0' : 'w-64',
         )}
-      </div>
-
-      {sortedBoxes.map(box => (
-        <div key={box.id} className="flex flex-col items-center">
-          {box.hasExcluder && <QueenExcluder />}
-          <BoxItem
-            box={box}
-            isSelected={selectedBoxId === box.id}
-            onSelect={() => onSelectBox(box.id || null)}
-            onRemove={() => onRemoveBox(box.id!)}
-            onMoveUp={() => handleMoveUp(box.id!)}
-            onMoveDown={() => handleMoveDown(box.id!)}
-            canMoveUp={box.position < boxes.length - 1}
-            canMoveDown={box.position > 0}
-            isEditing={isEditing}
-            frameSizeName={
-              box.frameSizeId
-                ? frameSizes.find(fs => fs.id === box.frameSizeId)?.name
-                : undefined
-            }
-          />
-        </div>
-      ))}
-
-      {/* Bottom Board */}
-      <div
-        className="w-64 h-6 rounded-b-lg border-2 bg-muted flex items-center justify-between px-3"
-        style={{ borderColor: 'rgba(0, 0, 0, 0.2)' }}
       >
-        <span className="text-xs font-medium text-muted-foreground">
-          {t('inspection:form.actions.maintenance_section.bottomBoard')}
-        </span>
-        {hiveId && (
-          <MaintenancePopover
-            hiveId={hiveId}
-            component="BOTTOM_BOARD"
-            lastMaintenance={lastMaintenanceByComponent['BOTTOM_BOARD']}
-          />
-        )}
+        <HiveBoard
+          className="rounded-t-md"
+          label={t('inspection:form.actions.maintenance_section.cover')}
+        >
+          {hiveId ? (
+            <MaintenancePopover hiveId={hiveId} component="COVER" />
+          ) : null}
+        </HiveBoard>
+
+        {topFirst.map(box => (
+          <div key={box.id}>
+            {box.hasExcluder ? (
+              // Clear of the outline around a selected box.
+              <div className="pb-1.5">
+                <QueenExcluder />
+              </div>
+            ) : null}
+            <BoxItem
+              box={box}
+              isSelected={selectedId !== undefined && selectedId === box.id}
+              isDimmed={selectedId !== undefined && selectedId !== box.id}
+              frameSizeName={frameSizeNames.get(box.frameSizeId ?? '')}
+            >
+              {editor ? <BoxItemControls box={box} editor={editor} /> : null}
+              {!editor && onOpenBox && box.id ? (
+                <OpenBoxButton box={box} boxId={box.id} onOpen={onOpenBox} />
+              ) : null}
+            </BoxItem>
+          </div>
+        ))}
+
+        <HiveBoard
+          className="rounded-b-md"
+          label={t('inspection:form.actions.maintenance_section.bottomBoard')}
+        >
+          {hiveId ? (
+            <MaintenancePopover hiveId={hiveId} component="BOTTOM_BOARD" />
+          ) : null}
+        </HiveBoard>
       </div>
     </div>
   );
 };
+
+const OpenBoxButton = ({
+  box,
+  boxId,
+  onOpen,
+}: {
+  box: Box;
+  boxId: string;
+  onOpen: (boxId: string) => void;
+}) => {
+  const { t } = useTranslation('hive');
+  const boxLabel = useBoxLabel(box);
+  return (
+    <BoxButton
+      aria-label={t('boxConfigurator.editBox', { box: boxLabel })}
+      onClick={() => onOpen(boxId)}
+    />
+  );
+};
+
+/** The cover or the bottom board. */
+const HiveBoard = ({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className: string;
+  children: React.ReactNode;
+}) => (
+  <div
+    className={cn(
+      'flex h-6 items-center justify-between border bg-muted px-3',
+      className,
+    )}
+  >
+    <span className="text-xs font-medium text-muted-foreground">{label}</span>
+    {children}
+  </div>
+);

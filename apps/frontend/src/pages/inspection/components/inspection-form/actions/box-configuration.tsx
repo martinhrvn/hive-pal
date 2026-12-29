@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Layers, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,19 +8,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import {
-  ActionType,
-  Box,
-  BoxTypeEnum,
-  BoxVariantEnum,
-  getHiveSystem,
-  getEquivalentVariant,
-  isVariantCompatible,
-  findFrameSizeForVariant,
-} from 'shared-schemas';
+import { ActionType, Box } from 'shared-schemas';
 import { BoxStack } from '@/pages/hive/hive-detail-page/box-configurator/BoxStack';
 import { BoxConfigPanel } from '@/pages/hive/hive-detail-page/box-configurator/BoxConfigPanel';
-import { useFrameSizes } from '@/api/hooks';
+import { useBoxLayout } from '@/pages/hive/hive-detail-page/box-configurator/use-box-layout';
+import { useFrameSizes } from '@/api/hooks/useFrameSizes';
 import type { BoxConfigurationActionData } from '../schema';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -80,72 +72,9 @@ export const BoxConfigurationForm = ({
   onCancel,
 }: BoxConfigurationFormProps) => {
   const { t } = useTranslation(['inspection', 'hive', 'common']);
-  const [boxes, setBoxes] = useState<Box[]>(initialBoxes);
-  const [selectedBoxId, setSelectedBoxId] = useState<string | null>(null);
   const { data: frameSizes = [] } = useFrameSizes();
-
-  const mainBox = useMemo(() => boxes.find(b => b.position === 0), [boxes]);
-
-  const handleAddBox = useCallback(() => {
-    const defaultFs = findFrameSizeForVariant(
-      frameSizes,
-      BoxVariantEnum.LANGSTROTH_DEEP,
-    );
-    const newBox: Box = {
-      id: `temp-${crypto.randomUUID()}`,
-      position: boxes.length,
-      frameCount: 10,
-      maxFrameCount: 10,
-      hasExcluder: false,
-      type: boxes.length === 0 ? BoxTypeEnum.BROOD : BoxTypeEnum.HONEY,
-      variant: BoxVariantEnum.LANGSTROTH_DEEP,
-      frameSizeId: defaultFs?.id ?? null,
-      color: '#3b82f6',
-      winterized: false,
-    };
-    const updated = [...boxes, newBox];
-    setBoxes(updated);
-    setSelectedBoxId(newBox.id ?? null);
-  }, [boxes, frameSizes]);
-
-  const handleRemoveBox = useCallback((boxId: string) => {
-    setBoxes(prev => {
-      const filtered = prev.filter(b => b.id !== boxId);
-      return filtered.map((box, index) => ({ ...box, position: index }));
-    });
-    setSelectedBoxId(current => (current === boxId ? null : current));
-  }, []);
-
-  const handleBoxUpdate = useCallback(
-    (updatedBox: Box) => {
-      setBoxes(prev => {
-        if (updatedBox.position === 0 && updatedBox.variant) {
-          const mainVariant = updatedBox.variant;
-          const newSystem = getHiveSystem(mainVariant);
-          return prev.map(box => {
-            if (box.id === updatedBox.id) return updatedBox;
-            if (box.variant && !isVariantCompatible(mainVariant, box.variant)) {
-              const newVariant = getEquivalentVariant(box.variant, newSystem);
-              const newFs = findFrameSizeForVariant(frameSizes, newVariant);
-              return {
-                ...box,
-                variant: newVariant,
-                frameSizeId: newFs?.id ?? box.frameSizeId,
-              };
-            }
-            return box;
-          });
-        }
-        return prev.map(box => (box.id === updatedBox.id ? updatedBox : box));
-      });
-    },
-    [frameSizes],
-  );
-
-  const handleReorder = useCallback((newBoxes: Box[]) => {
-    const sorted = [...newBoxes].sort((a, b) => a.position - b.position);
-    setBoxes(sorted.map((box, index) => ({ ...box, position: index })));
-  }, []);
+  const layout = useBoxLayout(initialBoxes, frameSizes);
+  const { boxes, selectedBox } = layout;
 
   const handleConfirm = () => {
     const diff = diffBoxes(initialBoxes, boxes);
@@ -155,8 +84,6 @@ export const BoxConfigurationForm = ({
       updatedBoxes: boxes,
     });
   };
-
-  const selectedBox = boxes.find(b => b.id === selectedBoxId);
 
   return (
     <div className="flex flex-col gap-4 h-full">
@@ -170,18 +97,14 @@ export const BoxConfigurationForm = ({
         <div className="flex-1 min-w-0">
           <BoxStack
             boxes={boxes}
-            selectedBoxId={selectedBoxId}
-            onSelectBox={setSelectedBoxId}
-            onReorder={handleReorder}
-            onRemoveBox={handleRemoveBox}
-            isEditing={true}
+            editor={layout}
             frameSizes={frameSizes}
             hiveId={hiveId}
           />
 
           <div className="flex justify-center mt-3">
             <Button
-              onClick={handleAddBox}
+              onClick={layout.addBox}
               variant="outline"
               className="w-full max-w-xs"
               type="button"
@@ -194,12 +117,11 @@ export const BoxConfigurationForm = ({
 
         {/* Config panel for selected box */}
         {selectedBox && (
-          <div className="lg:w-72 shrink-0">
+          <div ref={layout.panelRef} className="shrink-0 scroll-my-4 lg:w-80">
             <BoxConfigPanel
               box={selectedBox}
-              onUpdate={handleBoxUpdate}
-              mainBoxFrameSizeId={mainBox?.frameSizeId ?? undefined}
-              isMainBox={selectedBox.position === 0}
+              onUpdate={layout.updateBox}
+              mainBox={layout.mainBox}
               frameSizes={frameSizes}
               hiveId={hiveId}
             />
