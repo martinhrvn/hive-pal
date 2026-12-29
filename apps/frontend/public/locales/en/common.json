@@ -71,7 +71,10 @@
     "workerTokens": "Worker Tokens",
     "more": "More",
     "brand": "Hive Pal",
-    "lots": "Lots"
+    "lots": "Lots",
+    "assistant": "AI-Assistant",
+    "sidebar": "Sidebar",
+    "toggleSidebar": "Toggle Sidebar"
   },
   "actions": {
     "save": "Save",
@@ -2843,7 +2846,11 @@
     "recording": "Recording...",
     "start": "Start Recording",
     "hint": "Record audio notes for this inspection",
-    "empty": "No audio recordings"
+    "empty": "No audio recordings",
+    "accessDenied": "Microphone access was denied. Please allow access to record audio.",
+    "notFound": "No microphone found. Please connect a microphone.",
+    "startFailed": "Failed to start recording",
+    "recordingFailed": "Recording error occurred"
   },
   "fab": {
     "addInspection": "Add Inspection",
@@ -2853,7 +2860,10 @@
   "qrScanner": {
     "title": "Scan QR Code",
     "description": "Point your camera at a hive QR code to navigate to it",
-    "cameraUnavailable": "Camera access is not available in this browser."
+    "cameraUnavailable": "Camera access is not available in this browser.",
+    "accessDenied": "Camera access was denied. Please allow camera access to scan QR codes.",
+    "notFound": "No camera found. Please connect a camera.",
+    "startFailed": "Failed to start camera."
   },
   "temperatureField": {
     "placeholder": "Enter temperature"

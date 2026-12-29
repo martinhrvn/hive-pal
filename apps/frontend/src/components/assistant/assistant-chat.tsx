@@ -116,8 +116,8 @@ export function AssistantChat({
           setStreamingText('');
           setIsStreaming(false);
         },
-        onError: message => {
-          toast.error(message);
+        onError: () => {
+          toast.error(t('assistant.chat.unavailable'));
           setIsStreaming(false);
         },
       });

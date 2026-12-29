@@ -442,6 +442,10 @@
         "saved": "Váženie uložené",
         "saveFailed": "Váženie sa nepodarilo uložiť"
       }
+    },
+    "observations": {
+      "decrease": "Znížiť: {{label}}",
+      "increase": "Zvýšiť: {{label}}"
     }
   },
   "detailSidebar": {

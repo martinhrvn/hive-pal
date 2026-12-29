@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import jsQR from 'jsqr';
 
 export interface UseQrScannerReturn {
@@ -14,6 +15,7 @@ export interface UseQrScannerReturn {
 export function useQrScanner(
   onScan: (data: string) => boolean | void,
 ): UseQrScannerReturn {
+  const { t } = useTranslation('common');
   const [isScanning, setIsScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,7 +85,7 @@ export function useQrScanner(
       setError(null);
 
       if (!isSupported) {
-        setError('Camera access is not available in this browser.');
+        setError(t('qrScanner.cameraUnavailable'));
         return;
       }
 
@@ -100,21 +102,17 @@ export function useQrScanner(
       setIsScanning(true);
       rafIdRef.current = requestAnimationFrame(scanFrame);
     } catch (err) {
-      if (err instanceof Error) {
-        if (err.name === 'NotAllowedError') {
-          setError(
-            'Camera access was denied. Please allow camera access to scan QR codes.',
-          );
-        } else if (err.name === 'NotFoundError') {
-          setError('No camera found. Please connect a camera.');
-        } else {
-          setError(err.message);
-        }
+      console.error('Error starting camera:', err);
+      const name = err instanceof Error ? err.name : undefined;
+      if (name === 'NotAllowedError') {
+        setError(t('qrScanner.accessDenied'));
+      } else if (name === 'NotFoundError') {
+        setError(t('qrScanner.notFound'));
       } else {
-        setError('Failed to start camera.');
+        setError(t('qrScanner.startFailed'));
       }
     }
-  }, [isSupported, scanFrame]);
+  }, [isSupported, scanFrame, t]);
 
   // Cleanup on unmount
   useEffect(() => {

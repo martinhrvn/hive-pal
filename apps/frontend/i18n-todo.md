@@ -76,7 +76,7 @@
 - [x] `eslint-plugin-i18next` (`no-literal-string`) plus `no-restricted-syntax` rules for literal toasts and config-object labels (`eslint.config.js`)
 - [x] Cleared the whole baseline domain by domain; `eslint-suppressions.json` is now empty. New literals fail `pnpm lint`.
 - [x] New namespaces: `harvest`, `share`. Restored the `privacy` namespace files that were dropped in 1eeb0d62.
-- [x] Public prerendered pages (tools, releases, public layout, marketing chrome) have en-only keys; see the SEO note on untranslated localized URLs.
+- [x] Public prerendered pages (tools, releases, public layout, marketing chrome) have en-only keys. A localized URL is only published once the page's marker key is translated (`public-routes.ts`), so translate a page completely before its marker.
 
 ## 📋 Remaining Todo
 
@@ -93,11 +93,11 @@ Not flagged by the lint rule, or left alone to keep the English unchanged:
 - [ ] Assistant shows feed type, unit, product and maintenance component values as raw data
 
 **English text the rule can't see**
-- [ ] Error strings returned by `useAudioRecorder` and the QR scanner hook
+- [x] Error strings returned by `useAudioRecorder` and the QR scanner hook (lint now also checks `setError('…')` and template literals in text attributes)
 - [ ] `` `${hz} Hz` `` chart label (template literal) — `pages/hivescale`
 - [ ] `formatDistanceToNow` "x ago" text (no date-fns locale passed)
-- [ ] `inspection:status.pending` missing from en (falls back to the `'Scheduled'` default)
-- [ ] `navigation.assistant` missing from en `common.json` (has a `defaultValue`)
+- [x] `inspection:status.pending` missing from en (falls back to the `'Scheduled'` default)
+- [x] `navigation.assistant` missing from en `common.json` (has a `defaultValue`)
 
 **Dates not yet localized**
 - [ ] Report chart axis labels use date-fns `'MMM dd'` / `'MMM yyyy'` (English month names); `useDateFormat` has no month-only format

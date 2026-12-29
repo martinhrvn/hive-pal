@@ -466,7 +466,11 @@
       "someFailed_one": "{{count}} photo could not be uploaded",
       "someFailed_other": "{{count}} photos could not be uploaded"
     },
-    "strengthSubjectiveRange": "Must be between 0 and 10 in subjective mode"
+    "strengthSubjectiveRange": "Must be between 0 and 10 in subjective mode",
+    "observations": {
+      "decrease": "Decrease {{label}}",
+      "increase": "Increase {{label}}"
+    }
   },
   "detailSidebar": {
     "inspectionActions": "Inspection Actions",

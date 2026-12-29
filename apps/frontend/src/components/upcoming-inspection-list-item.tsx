@@ -45,7 +45,7 @@ export const UpcomingInspectionListItem: React.FC<
           <span>{shortDate}</span>
           {!inspection.isAllDay && <span>{formatTime(inspectionDate)}</span>}
           <StatusPill tone="info" size="sm">
-            {t('inspection:status.pending', 'Scheduled')}
+            {t('inspection:status.scheduled')}
           </StatusPill>
         </div>
         <span className="font-medium text-foreground">

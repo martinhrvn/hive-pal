@@ -191,7 +191,10 @@ const ObservationItem = <TName extends FieldPath<InspectionFormData>>({
                               Math.max(0, (displayValue ?? 0) - 1),
                             );
                           }}
-                          aria-label={`Decrease ${label}`}
+                          aria-label={t(
+                            'inspection:form.observations.decrease',
+                            { label },
+                          )}
                         >
                           <Minus className="h-5 w-5" />
                         </Button>
@@ -224,7 +227,10 @@ const ObservationItem = <TName extends FieldPath<InspectionFormData>>({
                                 : Math.min(max, nextValue),
                             );
                           }}
-                          aria-label={`Increase ${label}`}
+                          aria-label={t(
+                            'inspection:form.observations.increase',
+                            { label },
+                          )}
                         >
                           <Plus className="h-5 w-5" />
                         </Button>

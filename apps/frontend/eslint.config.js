@@ -76,6 +76,17 @@ export default tseslint.config(
           message:
             'User-visible labels in config objects must be translated with t().',
         },
+        {
+          selector:
+            'CallExpression[callee.name=/^set\\w*Error$/] > :matches(Literal[value=/[A-Za-z]{2}/], TemplateLiteral).arguments:first-child',
+          message: 'Error messages must be translated with t().',
+        },
+        {
+          selector:
+            // Not nested calls, so t(`some.${key}`) stays allowed.
+            'JSXAttribute[name.name=/^(title|placeholder|alt|aria-label|label)$/] > JSXExpressionContainer > :matches(TemplateLiteral, ConditionalExpression > TemplateLiteral, LogicalExpression > TemplateLiteral) > TemplateElement[value.raw=/[A-Za-z]{2}/]',
+          message: 'Text attributes must be translated with t().',
+        },
       ],
     },
   },

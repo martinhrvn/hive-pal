@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export interface UseAudioRecorderReturn {
   isRecording: boolean;
@@ -34,6 +35,7 @@ function getSupportedMimeType(): string | null {
 }
 
 export function useAudioRecorder(): UseAudioRecorderReturn {
+  const { t } = useTranslation('common');
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -126,7 +128,7 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
 
       mediaRecorder.onerror = event => {
         console.error('MediaRecorder error:', event);
-        setError('Recording error occurred');
+        setError(t('audioRecorder.recordingFailed'));
         stopTimer();
         setIsRecording(false);
       };
@@ -139,21 +141,16 @@ export function useAudioRecorder(): UseAudioRecorderReturn {
       startTimer();
     } catch (err) {
       console.error('Error starting recording:', err);
-      if (err instanceof Error) {
-        if (err.name === 'NotAllowedError') {
-          setError(
-            'Microphone access was denied. Please allow access to record audio.',
-          );
-        } else if (err.name === 'NotFoundError') {
-          setError('No microphone found. Please connect a microphone.');
-        } else {
-          setError(err.message);
-        }
+      const name = err instanceof Error ? err.name : undefined;
+      if (name === 'NotAllowedError') {
+        setError(t('audioRecorder.accessDenied'));
+      } else if (name === 'NotFoundError') {
+        setError(t('audioRecorder.notFound'));
       } else {
-        setError('Failed to start recording');
+        setError(t('audioRecorder.startFailed'));
       }
     }
-  }, [isSupported, startTimer, stopTimer]);
+  }, [isSupported, startTimer, stopTimer, t]);
 
   const stopRecording = useCallback(async () => {
     if (mediaRecorderRef.current && isRecording) {

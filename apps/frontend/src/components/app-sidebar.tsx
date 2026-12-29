@@ -167,7 +167,7 @@ const getNavItems = (t: TFunction<'common'>, aiEnabled: boolean): NavItem[] => [
   ...(aiEnabled
     ? [
         {
-          title: t('navigation.assistant', { defaultValue: 'AI-Assistant' }),
+          title: t('navigation.assistant'),
           url: '/assistant',
           icon: BotMessageSquare,
         },
