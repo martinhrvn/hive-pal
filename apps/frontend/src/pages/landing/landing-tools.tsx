@@ -1,13 +1,6 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowUpRight,
-  Beaker,
-  Bug,
-  Microscope,
-  ShieldCheck,
-  Waypoints,
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SectionLabel } from '@/components/marketing/marketing-chrome';
 import {
@@ -15,15 +8,18 @@ import {
   MarketingHeading,
 } from '@/components/marketing/marketing-primitives';
 import { MARKETING_FOCUS } from '@/components/marketing/marketing-constants';
+import { pickTools } from '@/components/tool-page/tools';
 import { useLocalizedPath } from '@/hooks/use-language-navigation';
 
-const TOOL_CARDS = [
-  { to: '/tools/syrup-calculator', key: 'syrup', icon: Beaker },
-  { to: '/tools/brood-timeline', key: 'brood', icon: Bug },
-  { to: '/tools/swarm-management', key: 'swarm', icon: Waypoints },
-  { to: '/tools/liebefelder', key: 'liebefelder', icon: Microscope },
-  { to: '/tools/varroa-management', key: 'varroa', icon: ShieldCheck },
-] as const;
+// Six cards fill both the 2- and the 3-column grid; the rest are on /tools.
+const TOOL_CARDS = pickTools([
+  'syrup',
+  'mites',
+  'brood',
+  'swarm',
+  'liebefelder',
+  'varroa',
+]);
 
 export function LandingTools() {
   const { t } = useTranslation('common');
@@ -53,8 +49,7 @@ export function LandingTools() {
               to={localize(to)}
               className={cn(
                 MARKETING_FOCUS,
-                // 5 cards: the last one fills the leftover cells of a 2- or 3-column row
-                'group relative flex flex-col rounded-none bg-cream-2 p-8 transition-colors hover:bg-cream focus-visible:ring-inset sm:last:col-span-2',
+                'group relative flex flex-col rounded-none bg-cream-2 p-8 transition-colors hover:bg-cream focus-visible:ring-inset',
               )}
             >
               <div className="flex items-center justify-between">

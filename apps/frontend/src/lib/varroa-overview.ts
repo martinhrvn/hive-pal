@@ -16,6 +16,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** From this share of the threshold on, a hive is worth watching. */
 const WATCH_RATIO = 0.5;
 
+/** How a mite load compares to a threshold in the same unit. */
+export const varroaLevel = (
+  value: number,
+  threshold: number,
+): 'high' | 'watch' | 'low' => {
+  if (value >= threshold) return 'high';
+  return value >= threshold * WATCH_RATIO ? 'watch' : 'low';
+};
+
 /** A change below 10% is within the noise of a mite count. */
 const FLAT_CHANGE = 0.1;
 
@@ -134,11 +143,11 @@ export const summarizeHiveVarroa = (
       return 'outdated';
     if (latest.afterTreatment) return 'afterTreatment';
     if (threshold === null) return 'low';
-    if (latest.value >= threshold)
-      return [...treatments, ...controls].some(t => t >= latest.t)
-        ? 'handled'
-        : 'high';
-    return latest.value >= threshold * WATCH_RATIO ? 'watch' : 'low';
+    const level = varroaLevel(latest.value, threshold);
+    return level === 'high' &&
+      [...treatments, ...controls].some(t => t >= latest.t)
+      ? 'handled'
+      : level;
   };
 
   return {

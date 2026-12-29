@@ -72,6 +72,12 @@
     "more": "Viac",
     "brand": "Hive Pal",
     "lots": "Šarže",
+    "varroaCalculator": "Kalkulačka klieštika",
+    "winterFeedCalculator": "Zimné zásoby",
+    "queenColors": "Farby matiek",
+    "queenRearingCalendar": "Chov matiek",
+    "splitPlanner": "Delenie včelstva",
+    "honeyJarCalculator": "Poháre na med",
     "assistant": "AI asistent",
     "sidebar": "Bočný panel",
     "toggleSidebar": "Zobraziť alebo skryť bočný panel"
@@ -757,6 +763,11 @@
           }
         ]
       }
+    },
+    "signup": {
+      "title": "Kŕmite viac úľov?",
+      "body": "Hive Pal sleduje, čo ste ktorému úľu podali a koľko cukru v tejto sezóne dostal.",
+      "cta": "Začať záznam kŕmenia"
     }
   },
   "liebefelder": {
@@ -2478,6 +2489,10 @@
           "varroa": {
             "title": "Plán tlmenia varroázy",
             "body": "Celosezónny harmonogram ošetrení pre produkčné včelstvá a odložky s prahmi spadu roztočov a metódou „rozdeľ a ošetri“ vysvetlenou krok za krokom."
+          },
+          "mites": {
+            "title": "Kalkulačka klieštika",
+            "body": "Prepočítajte nájdené klieštiky na percento napadnutia alebo denný spad a porovnajte ich s hranicou na liečenie."
           }
         }
       },
@@ -2664,7 +2679,7 @@
     "toolsIndex": {
       "meta": {
         "title": "Bezplatné nástroje pre včelárov – Hive Pal",
-        "description": "Bezplatné open-source kalkulačky a príručky pre včelárov. Kalkulačka cukrového roztoku, časová os vývoja plodu a postupy riadenia rojenia.",
+        "description": "Bezplatné kalkulačky a príručky pre včelárov: cukrový roztok, klieštik, zimné zásoby, farby značenia matiek, chov matiek, delenie včelstva a ďalšie.",
         "ogDescription": "Bezplatné kalkulačky a príručky pre včelárov, bez registrácie."
       },
       "eyebrow": "Bezplatné nástroje",
@@ -2690,6 +2705,30 @@
         "varroa": {
           "title": "Plán boja proti klieštikovi",
           "body": "Celosezónny harmonogram ošetrení pre produkčné včelstvá a odložky s hranicami spadu klieštika a metódou „rozdeľ a ošetri“ vysvetlenou krok za krokom."
+        },
+        "mites": {
+          "title": "Kalkulačka klieštika",
+          "body": "Prepočítajte nájdené klieštiky na percento napadnutia alebo denný spad a porovnajte ich s hranicou na liečenie."
+        },
+        "winterFeed": {
+          "title": "Kalkulačka zimných zásob",
+          "body": "Zistite, koľko cukru a roztoku každému včelstvu ešte chýba do zimných zásob."
+        },
+        "queenColors": {
+          "title": "Farby značenia matiek",
+          "body": "Nájdite medzinárodnú farbu značenia pre ktorýkoľvek rok."
+        },
+        "queenRearing": {
+          "title": "Kalendár chovu matiek",
+          "body": "Dátumy všetkých krokov od prelarvovania po kladúcu matku, dopredu aj spätne."
+        },
+        "split": {
+          "title": "Plánovač delenia včelstva",
+          "body": "Kedy po delení skontrolovať matečníky, vajíčka a zaviečkovaný plod."
+        },
+        "honeyJars": {
+          "title": "Kalkulačka pohárov na med",
+          "body": "Koľko pohárov váš med naplní a koľko ho zvýši."
         }
       }
     },
@@ -2997,6 +3036,540 @@
         "TRAPPING_COMB": "Matka bola obmedzená na jeden plást, ktorý sa po zaviečkovaní odoberie.",
         "HEAT_TREATMENT": "Plod alebo včely boli zahriate v hypertermickom zariadení.",
         "OTHER": "Opíšte zásah v poznámkach."
+      }
+    }
+  },
+  "tools": {
+    "shared": {
+      "metric": "Metrické",
+      "imperial": "Imperiálne",
+      "pickDate": "Vyberte dátum",
+      "day": "Deň {{day}}",
+      "dayRange": "Deň {{from}}–{{to}}",
+      "daysBefore_one": "{{count}} deň vopred",
+      "daysBefore_few": "{{count}} dni vopred",
+      "daysBefore_many": "{{count}} dňa vopred",
+      "daysBefore_other": "{{count}} dní vopred",
+      "faqTitle": "Časté otázky",
+      "tipsTitle": "Dobré vedieť",
+      "freeNote": "Zadarmo a s otvoreným kódom."
+    },
+    "varroaCalculator": {
+      "title": "Kalkulačka klieštika",
+      "description": "Prepočítajte nájdené klieštiky na mieru napadnutia a porovnajte ju s hranicou na liečenie",
+      "intro": "Zadajte, koľko klieštikov ste našli pri alkoholovom, cukrovom alebo CO₂ teste, prípadne na podložke. Kalkulačka vypočíta percento napadnutých včiel alebo denný spad a porovná ho s hranicou, ktorú si môžete zmeniť.",
+      "method": {
+        "title": "Ako ste počítali?",
+        "description": "Zo vzorky včiel vyjde počet klieštikov na 100 včiel. Z podložky vyjde počet klieštikov za deň."
+      },
+      "count": {
+        "title": "Váš výsledok počítania"
+      },
+      "threshold": {
+        "label": "Hranica na liečenie",
+        "perDay": "klieštikov/deň",
+        "sampleHint": "Mnohé príručky odporúčajú v lete liečiť pri 2–3 %. Ak poznáte miestne odporúčanie, použite ho.",
+        "dropHint": "Pri produkčnom včelstve asi 10 v júli, 5 v septembri a 1 v zime."
+      },
+      "prompt": "Zadajte počet klieštikov a uvidíte výsledok.",
+      "levels": {
+        "low": {
+          "title": "Pod hranicou",
+          "text": "Menej ako polovica vašej hranice. Počítajte ďalej približne raz za mesiac, koncom leta môže klieštikov rýchlo pribudnúť."
+        },
+        "watch": {
+          "title": "Blízko hranice",
+          "text": "Viac ako polovica vašej hranice. O dva až tri týždne počítajte znova a majte pripravený plán liečenia."
+        },
+        "high": {
+          "title": "Na hranici alebo nad ňou",
+          "text": "Včelstvo dosiahlo vašu hranicu na liečenie. Zistite, ktoré prípravky sú u vás povolené a vhodné pre dané obdobie, a po liečení počítajte znova, aby ste videli, či zabralo."
+        }
+      },
+      "smallSample": "Vzorka je malá, takže výsledok výrazne zmení aj jeden klieštik. Ideálne je asi 300 včiel.",
+      "guidance": "Hranice sú len orientačné, nie sú diagnózou. Závisia od obdobia, podnebia a sily včelstva.",
+      "planLink": "Pozrite si celosezónny plán tlmenia varroázy",
+      "signup": {
+        "title": "Jedno počítanie je len momentka. Viac povie vývoj.",
+        "body": "Hive Pal zobrazí počty klieštika pre každý úľ v grafe, upozorní vás na prekročenie hranice a môže vám pripomenúť ďalšie počítanie.",
+        "cta": "Sledovať klieštika"
+      },
+      "tips": [
+        {
+          "title": "Vyberte správne včely",
+          "description": "Vzorku berte z plástu s otvoreným plodom, kde mladušky nesú najviac klieštikov. Overte, že na ňom nie je matka."
+        },
+        {
+          "title": "Počítajte vo viacerých úľoch",
+          "description": "Včelstvá na jednej včelnici sa môžu výrazne líšiť. Otestujte každý úľ alebo aspoň niekoľko z nich."
+        },
+        {
+          "title": "Nemiešajte oba výsledky",
+          "description": "Klieštiky za deň a percento napadnutia sú rôzne merania. Každé porovnávajte len s jeho vlastnou hranicou."
+        },
+        {
+          "title": "Počítajte aj po liečení",
+          "description": "Druhé počítanie po dvoch až štyroch týždňoch ukáže, či liečenie zabralo. Spad počas liečenia je vždy vysoký."
+        }
+      ],
+      "faq": [
+        {
+          "question": "Ako vypočítam mieru napadnutia klieštikom?",
+          "answer": "Počet klieštikov vydeľte počtom včiel vo vzorke a vynásobte 100. Napríklad 9 klieštikov v 300 včelách sú 3 %."
+        },
+        {
+          "question": "Koľko klieštikov je už priveľa?",
+          "answer": "Mnohé príručky odporúčajú liečiť, keď letná vzorka dosiahne 2–3 klieštiky na 100 včiel. Pri podložke sa v lete často uvádza asi 10 klieštikov za deň. Neskôr v sezóne sú obe hranice nižšie."
+        },
+        {
+          "question": "Koľko včiel potrebujem do vzorky?",
+          "answer": "Asi 300, čo je pol hrnčeka. Menšie vzorky sú menej spoľahlivé."
+        },
+        {
+          "question": "Je alkoholový test lepší ako cukrový?",
+          "answer": "Alkoholový test je spoľahlivejší, ale včely vo vzorke uhynú. Pri cukrovom prežijú, no časť klieštikov sa môže prehliadnuť, najmä vo vlhkom počasí."
+        },
+        {
+          "question": "Ako často mám klieštika kontrolovať?",
+          "answer": "Približne raz za mesiac, kým má včelstvo plod, a vždy pred liečením a po ňom."
+        }
+      ],
+      "meta": {
+        "title": "Kalkulačka klieštika: miera napadnutia a hranica na liečenie — Hive Pal",
+        "description": "Bezplatná kalkulačka klieštika včelieho. Zadajte počet klieštikov z alkoholového, cukrového alebo CO₂ testu či z podložky a zistite percento napadnutia alebo denný spad."
+      }
+    },
+    "winterFeed": {
+      "title": "Kalkulačka zimných zásob",
+      "description": "Vypočítajte, koľko cukrového roztoku včelstvu do zimy ešte chýba",
+      "intro": "Zvoľte, koľko zásob má mať každé včelstvo, odhadnite, koľko ich už v úli je, a zistite, koľko cukru, vody a roztoku treba na doplnenie rozdielu.",
+      "target": {
+        "title": "Cieľové zimné zásoby",
+        "description": "Miestna skúsenosť je lepšia než kalkulačka. Opýtajte sa včelárov v okolí a zadajte ich hodnotu.",
+        "label": "Cieľ na včelstvo"
+      },
+      "climates": {
+        "mild": "Mierna zima",
+        "moderate": "Stredne tuhá zima",
+        "cold": "Dlhá a tuhá zima"
+      },
+      "stores": {
+        "title": "Zásoby, ktoré už v úli sú",
+        "description": "Spočítajte rámiky so zaviečkovanými zásobami alebo zadajte hmotnosť, ak ju poznáte.",
+        "byFrames": "Spočítať rámiky",
+        "byWeight": "Zadať hmotnosť",
+        "frameType": "Rámiková miera",
+        "frameCount": "Plné rámiky zásob",
+        "frameHint": "Čiastočne plné rámiky sčítajte, napríklad dva spolovice plné rámiky sú 1.",
+        "weight": "Hmotnosť zásob",
+        "weightHint": "Len med a zaviečkované zásoby, bez úľa, plástov a včiel."
+      },
+      "frames": {
+        "langstrothDeep": "Langstroth vysoký",
+        "langstrothMedium": "Langstroth 2/3",
+        "dadant": "Dadant",
+        "zander": "Zander",
+        "dnm": "Deutsch-Normal",
+        "national": "British National",
+        "czechSlovak": "39 × 24 cm"
+      },
+      "hives": "Počet kŕmených včelstiev",
+      "result": {
+        "missing": "Chýba na včelstvo",
+        "sugar": "Cukor na včelstvo",
+        "syrup": "Roztok na včelstvo",
+        "enough": "Toto včelstvo už má toľko zásob, koľko ste si určili.",
+        "recipe": "Na nakŕmenie všetkých včelstiev ({{hives}}) rozpustite {{sugar}} cukru v {{water}} vody. Vznikne asi {{syrup}} roztoku."
+      },
+      "prompt": "Vyplňte cieľ, zásoby a počet včelstiev a uvidíte výsledok.",
+      "signup": {
+        "title": "Kŕmite viac úľov?",
+        "body": "Hive Pal zaznamená, čo ste ktorému úľu podali, a ukáže, koľko cukru ešte chýba do cieľa na danú sezónu.",
+        "cta": "Začať záznam kŕmenia"
+      },
+      "tips": [
+        {
+          "title": "Skončite včas",
+          "description": "Hustý roztok podávajte, kým je ešte teplo, aby ho včely stihli zahustiť a zaviečkovať. Keď sú noci studené, prestanú ho brať."
+        },
+        {
+          "title": "Ak sa dá, vážte",
+          "description": "Nadvihnutie úľa alebo závesná váha pod každou stranou prezradí viac než pohľad na rámiky."
+        },
+        {
+          "title": "Zásoby na dosah",
+          "description": "V zime sa chumáč pohybuje pomaly. Zásoby majú byť vedľa včiel a nad nimi, nie až za prázdnymi plástmi."
+        },
+        {
+          "title": "Predíďte lúpeži",
+          "description": "Kŕmte večer, roztok nerozlievajte a zúžte leták."
+        }
+      ],
+      "faq": [
+        {
+          "question": "Koľko zásob potrebuje včelstvo na zimu?",
+          "answer": "Závisí to od podnebia a typu úľa. V strednej Európe sa bežne odporúča 15–20 kg. Na severe USA sa včelári snažia o približne 40 kg."
+        },
+        {
+          "question": "Koľko cukru treba na 1 kg zimných zásob?",
+          "answer": "Kalkulačka počíta 1 kg cukru ako 1 kg zásob. V uložených zásobách zostane trocha vody, ale časť cukru včely pri spracovaní spotrebujú, takže ide o opatrný odhad."
+        },
+        {
+          "question": "Aký roztok je na jeseň najlepší?",
+          "answer": "Hustý roztok 2:1. Obsahuje menej vody, takže včely potrebujú menej času a energie na jeho spracovanie."
+        },
+        {
+          "question": "Koľko medu je v plnom rámiku?",
+          "answer": "Asi 2 kg v rámiku Zander a o niečo viac vo vysokom Langstrothe, ak sú zaviečkované obe strany. Kalkulačka to prepočíta podľa plochy plástu."
+        },
+        {
+          "question": "Môžem kŕmiť roztokom aj v zime?",
+          "answer": "V chlade včely roztok takmer neberú. Ak v zime zásoby dochádzajú, položte priamo nad chumáč cukrové cesto."
+        }
+      ],
+      "meta": {
+        "title": "Kalkulačka zimných zásob včiel: cukor a roztok — Hive Pal",
+        "description": "Bezplatná kalkulačka zimných zásob pre včelárov. Zadajte cieľ a zásoby v úli a zistite, koľko cukru, vody a roztoku každému včelstvu ešte chýba."
+      }
+    },
+    "queenColors": {
+      "title": "Farby značenia matiek",
+      "description": "Zistite medzinárodnú farbu značenia matiek pre ktorýkoľvek rok",
+      "intro": "Včelári značia matky jednou z piatich farieb, ktoré sa opakujú každých päť rokov. Farba ukazuje rok, v ktorom bola matka vychovaná, takže jej vek spoznáte na prvý pohľad.",
+      "year": {
+        "title": "Farba podľa roku",
+        "label": "Rok",
+        "sameColor": "Rovnaká farba aj v rokoch {{previous}} a {{next}}"
+      },
+      "table": {
+        "title": "Päťročný cyklus farieb",
+        "description": "Rozhoduje posledná číslica roku.",
+        "color": "Farba",
+        "digits": "Rok sa končí na",
+        "digitPair": "{{first}} alebo {{second}}"
+      },
+      "signup": {
+        "title": "Majte prehľad o veku každej matky",
+        "body": "Hive Pal si pamätá rok, farbu a pôvod každej matky, úľ, v ktorom žije, aj matky, ktoré nahradila.",
+        "cta": "Viesť záznamy o matkách"
+      },
+      "tips": [
+        {
+          "title": "Poradie farieb",
+          "description": "Biela, žltá, červená, zelená, modrá. Začína sa rokmi, ktoré sa končia na 1 a 6."
+        },
+        {
+          "title": "Značte hruď",
+          "description": "Urobte malú bodku do stredu hrude. Farba sa nemá dostať na hlavu, krídla ani bruško."
+        },
+        {
+          "title": "Nechajte farbu zaschnúť",
+          "description": "Matku podržte asi minútu, kým ju pustíte, aby robotnice farbu nezlízali."
+        },
+        {
+          "title": "Trénujte na trúdoch",
+          "description": "Nemajú žihadlo a ich strata neprekáža. Použite farbu, ktorá sa v danom roku nepoužíva."
+        }
+      ],
+      "faq": [
+        {
+          "question": "Akou farbou sa značia matky tento rok?",
+          "answer": "Pozrite sa na poslednú číslicu roku: 1 alebo 6 je biela, 2 alebo 7 žltá, 3 alebo 8 červená, 4 alebo 9 zelená a 5 alebo 0 modrá."
+        },
+        {
+          "question": "Akú farbu má matka z roku 2027?",
+          "answer": "Žltú, pretože rok sa končí na 7."
+        },
+        {
+          "question": "Akú farbu má matka z roku 2026?",
+          "answer": "Bielu, pretože rok sa končí na 6."
+        },
+        {
+          "question": "Musím používať medzinárodné farby?",
+          "answer": "Nemusíte, ale pomáha to. Ak včelstvá predávate alebo presúvate, iní včelári hneď spoznajú vek matky."
+        },
+        {
+          "question": "Prečo matku vôbec značiť?",
+          "answer": "Označená matka sa ľahšie hľadá. Ak v úli namiesto označenej matky nájdete neoznačenú, viete, že ju včelstvo vymenilo."
+        }
+      ],
+      "meta": {
+        "title": "Farby značenia včelích matiek podľa roku — Hive Pal",
+        "description": "Akou farbou označiť včeliu matku tento rok? Nájdite medzinárodnú farbu značenia pre ktorýkoľvek rok: biela, žltá, červená, zelená alebo modrá."
+      }
+    },
+    "queenRearing": {
+      "title": "Kalendár chovu matiek",
+      "description": "Naplánujte každý krok od výberu lariev po kladúcu matku",
+      "intro": "Zadajte deň, keď chcete prelarvovať, alebo deň, keď sa majú matky vyliahnuť či klásť. Kalendár vypočíta, kedy pripraviť chovnú matku a chovné včelstvo, kedy preniesť matečníky a kedy hľadať vajíčka.",
+      "date": {
+        "title": "Ktorý dátum poznáte?",
+        "description": "Plánujte dopredu od prelarvovania alebo spätne odo dňa, keď matky potrebujete."
+      },
+      "anchors": {
+        "graft": "Deň prelarvovania",
+        "emerge": "Deň liahnutia matiek",
+        "eggs": "Deň, keď majú matky klásť"
+      },
+      "planTitle": "Váš kalendár",
+      "planDescription": "Dni sa počítajú od prelarvovania. Podľa teploty a veku lariev sa matky môžu vyliahnuť o deň skôr alebo neskôr.",
+      "steps": {
+        "breeder": {
+          "title": "Dajte chovnej matke prázdny plást",
+          "text": "Vložte vystavaný prázdny plást do stredu jej plodového hniezda alebo ju na ňom uzavrite, aby ste poznali vek lariev."
+        },
+        "cellBuilder": {
+          "title": "Pripravte chovné včelstvo",
+          "text": "Potrebujete silné včelstvo bez matky, s množstvom mladých včiel, peľom a roztokom. Nesmie mať vlastné vajíčka ani matečníky."
+        },
+        "graft": {
+          "title": "Prelarvujte",
+          "text": "Vyberajte larvy mladšie ako deň, len o málo väčšie než vajíčko. Pracujte rýchlo, aby nevyschli a neprechladli."
+        },
+        "acceptance": {
+          "title": "Skontrolujte prijaté matečníky",
+          "text": "Prijaté matečníky majú čerstvý vosk a larvu plávajúcu v materskej kašičke. Kontrolujte rýchlo a rámikom neotriasajte."
+        },
+        "capped": {
+          "title": "Matečníky sú zaviečkované",
+          "text": "Larvy sa prestali kŕmiť. Matečníky teraz nechajte na pokoji, kukly sú veľmi citlivé na otrasy a chlad."
+        },
+        "nucs": {
+          "title": "Naplňte oplodniačiky",
+          "text": "Dajte do nich mladé včely a krmivo, bez matky. Po dni bez matky prijmú matečník ochotnejšie."
+        },
+        "moveCells": {
+          "title": "Preneste matečníky do oplodniačikov",
+          "text": "Do každého dajte jeden zrelý matečník. Držte ich zvislo a v teple. Neodkladajte to: prvá vyliahnutá matka zničí ostatné matečníky."
+        },
+        "emerge": {
+          "title": "Matky sa liahnu",
+          "text": "Na špičke matečníka hľadajte pravidelný okrúhly otvor. Diera na boku zvyčajne znamená, že ho zničila iná matka."
+        },
+        "mating": {
+          "title": "Snubné prelety",
+          "text": "Matky lietajú na párenie počas teplých a pokojných popoludní. Oplodniačiky neotvárajte a nepresúvajte."
+        },
+        "eggs": {
+          "title": "Hľadajte vajíčka",
+          "text": "Na dne buniek majú stáť vajíčka po jednom. Ak nie sú ani v posledný deň, matka sa pravdepodobne stratila alebo sa zle spárila."
+        }
+      },
+      "signup": {
+        "title": "Majte prehľad o pôvode každej matky",
+        "body": "Hive Pal zaznamená matku, líniu, párenie a úľ každej matky a vypočíta, kedy sa má zaviečkovaný matečník vyliahnuť.",
+        "cta": "Viesť záznamy o matkách"
+      },
+      "tips": [
+        {
+          "title": "Najprv skontrolujte trúdov",
+          "description": "Trúd sa liahne po 24 dňoch a dospieva ešte asi dva týždne. Prelarvujte, keď v zaviečkovanom trúdom plode vidíte kukly s tmavými očami."
+        },
+        {
+          "title": "Mladšie larvy, lepšie matky",
+          "description": "Čím mladšia je larva pri prelarvovaní, tým viac materskej kašičky dostane a tým lepšie sa matka vyvinie."
+        },
+        {
+          "title": "Prelarvujte viac, než potrebujete",
+          "description": "Niektoré larvy včely neprijmú a niektoré matky sa z párenia nevrátia."
+        },
+        {
+          "title": "Sledujte počasie",
+          "description": "Chladné a daždivé dni párenie oddialia. Matka, ktorá nemôže lietať asi tri týždne, sa už nemusí poriadne spáriť."
+        }
+      ],
+      "faq": [
+        {
+          "question": "Ako dlho trvá výchova matky?",
+          "answer": "Matka sa liahne 16 dní po nakladení vajíčka, teda asi 12 dní po prelarvovaní. Ďalšie dva týždne zvyčajne potrebuje na dospievanie, párenie a začiatok kladenia."
+        },
+        {
+          "question": "Kedy preniesť matečníky do oplodniačikov?",
+          "answer": "Na 10. alebo 11. deň po prelarvovaní, teda jeden až dva dni pred liahnutím."
+        },
+        {
+          "question": "Aké staré majú byť larvy na prelarvovanie?",
+          "answer": "Menej ako 24 hodín po vyliahnutí, asi štyri dni od nakladenia vajíčka."
+        },
+        {
+          "question": "Kedy môžem skontrolovať, či nová matka kladie?",
+          "answer": "Asi 26 dní po prelarvovaní. Skoršia kontrola ju môže vyrušiť počas párenia."
+        },
+        {
+          "question": "Dá sa kalendár použiť aj bez prelarvovania?",
+          "answer": "Áno. Ak včely ťahajú matečníky na mladých larvách samy, ako deň 0 použite deň, keď ste včelstvu odobrali matku. Pri delení použite plánovač delenia."
+        }
+      ],
+      "meta": {
+        "title": "Kalendár chovu matiek: od prelarvovania po kladenie — Hive Pal",
+        "description": "Bezplatný kalendár chovu včelích matiek. Zadajte deň prelarvovania alebo deň, keď matky potrebujete, a získajte dátumy pre matečníky, oplodniačiky, liahnutie a kontrolu vajíčok."
+      }
+    },
+    "splitPlanner": {
+      "title": "Plánovač delenia včelstva",
+      "description": "Zistite, kedy po delení hľadať matečníky, vajíčka a plod",
+      "intro": "Po delení treba nechať včelstvo v správnom čase na pokoji a v správnom čase ho skontrolovať. Zvoľte, ako získa časť bez matky novú matku a kedy delíte, a dostanete dátumy kontrol.",
+      "source": {
+        "title": "Odkiaľ bude nová matka?",
+        "description": "Od toho závisí, kedy môžete v časti bez matky čakať vajíčka."
+      },
+      "planTitle": "Kontroly po delení",
+      "planDescription": "Dni sa počítajú od delenia. Chladné alebo daždivé počasie môže novú matku zdržať o týždeň aj viac.",
+      "steps": {
+        "split": {
+          "title": "Rozdeľte včelstvo",
+          "text": {
+            "RAISES_OWN": "Časť bez matky musí mať vajíčka a veľmi mladé larvy, dosť mladušiek a zásob. Bez mladého plodu si matku nevychová.",
+            "QUEEN_CELL": "Časti bez matky dajte plod, včely a zásoby. Zaviečkovaný matečník pridajte o niekoľko hodín alebo na druhý deň, špičkou nadol.",
+            "VIRGIN": "Časti bez matky dajte plod, včely a zásoby. Panenskú matku pridajte v klietke.",
+            "MATED": "Časti bez matky dajte plod, včely a zásoby. Oplodnenú matku pridajte v klietke s cukrovým cestom."
+          }
+        },
+        "cells": {
+          "title": "Hľadajte matečníky",
+          "text": "Matečníky na plode ukazujú, že táto časť nemá matku a vychováva si novú. Ak tam nie sú, hľadajte starú matku alebo pridajte rámik s vajíčkami."
+        },
+        "emerge": {
+          "title": "Nová matka sa liahne",
+          "text": "Odteraz až do kontroly vajíčok úľ neotvárajte. Matka musí dospieť a vyletieť na párenie. Ak včelstvo vyrušíte, nemusí trafiť späť."
+        },
+        "cellCheck": {
+          "title": "Skontrolujte, či sa matka vyliahla",
+          "text": "Presný deň závisí od veku matečníka. Okrúhly otvor na špičke znamená, že je vonku. Potom úľ až do kontroly vajíčok neotvárajte."
+        },
+        "release": {
+          "title": "Skontrolujte, či je matka von z klietky",
+          "text": {
+            "VIRGIN": "Ak je ešte vnútri a včely sú na klietke pokojné, vypustite ju. Potom úľ neotvárajte, aby sa mohla spáriť.",
+            "MATED": "Ak je ešte vnútri a včely sú na klietke pokojné, vypustite ju. Ak sa klietky pevne držia, počkajte ešte deň alebo dva."
+          }
+        },
+        "eggs": {
+          "title": "Hľadajte vajíčka",
+          "text": "Na dne buniek majú byť vajíčka po jednom. Ak nie sú ani v posledný deň, pridajte rámik s vajíčkami z iného úľa. Ak na ňom vzniknú matečníky, včelstvo nemá matku."
+        },
+        "brood": {
+          "title": "Skontrolujte zaviečkovaný plod",
+          "text": "Súvislé plochy s rovnými viečkami znamenajú, že sa matka dobre spárila. Roztrúsené vypuklé viečka na robotničích bunkách sú trúdí plod a matku treba vymeniť."
+        }
+      },
+      "signup": {
+        "title": "Nespoliehajte sa na pamäť",
+        "body": "Zaznamenajte delenie v Hive Pal. Vytvorí nový úľ, presunie rámiky a pridá úlohu na kontrolu matky.",
+        "cta": "Plánovať delenie"
+      },
+      "tips": [
+        {
+          "title": "Deľte silné včelstvá",
+          "description": "Obe časti potrebujú dosť včiel, aby zohriali plod. Počkajte, kým je včelstvo silné a lietajú trúdy."
+        },
+        {
+          "title": "Myslite na lietavky",
+          "description": "Ak obe časti zostanú na jednej včelnici, lietavky sa vrátia na pôvodné miesto. Presunutej časti pridajte viac mladých včiel."
+        },
+        {
+          "title": "Využite prestávku v plodovaní",
+          "description": "Keď si včelstvo vychováva vlastnú matku, krátko nemá takmer žiadny zaviečkovaný plod. Je to vhodný čas na počítanie a liečenie klieštika."
+        },
+        {
+          "title": "Kŕmte slabšiu časť",
+          "description": "S malým počtom lietaviek jej môžu rýchlo dôjsť zásoby. Zúžte leták, aby ste predišli lúpeži."
+        }
+      ],
+      "faq": [
+        {
+          "question": "Ako dlho trvá, kým si rozdelené včelstvo vychová matku?",
+          "answer": "Vajíčka čakajte asi 24 až 31 dní po delení. Matka sa liahne približne po 12 dňoch, potom musí dospieť a spáriť sa."
+        },
+        {
+          "question": "Kedy mám po delení hľadať matečníky?",
+          "answer": "Po 5 až 7 dňoch. Vtedy sú už dobre viditeľné a väčšina je zaviečkovaná."
+        },
+        {
+          "question": "Ako zistím, v ktorej časti je matka?",
+          "answer": "Je v tej časti, kde sú týždeň po delení čerstvé vajíčka. V časti s matečníkmi nie je."
+        },
+        {
+          "question": "Čo ak nenájdem vajíčka?",
+          "answer": "Pridajte rámik s vajíčkami z iného úľa. Ak na ňom včely začnú ťahať matečníky, matku nemajú. Ak nie, počkajte ešte týždeň."
+        },
+        {
+          "question": "Môžem pridať oplodnenú matku?",
+          "answer": "Áno, je to najrýchlejší spôsob. Vajíčka môžete čakať asi týždeň po jej pridaní."
+        }
+      ],
+      "meta": {
+        "title": "Plánovač delenia včelstva: kedy hľadať matečníky a vajíčka — Hive Pal",
+        "description": "Bezplatný plánovač delenia včelstva. Zadajte deň delenia a pôvod novej matky a zistite, kedy skontrolovať matečníky, vajíčka a zaviečkovaný plod."
+      }
+    },
+    "honeyJars": {
+      "title": "Kalkulačka pohárov na med",
+      "description": "Vypočítajte, koľko pohárov váš med naplní",
+      "intro": "Zadajte množstvo medu a veľkosť pohárov a zistíte, koľko ich treba kúpiť, koľko medu zvýši a aký objem musí pohár mať.",
+      "honey": {
+        "title": "Váš med",
+        "amount": "Množstvo medu",
+        "loss": "Strata pri plnení",
+        "lossHint": "Med, ktorý zostane v nádrži, na site a vo vedre."
+      },
+      "jar": {
+        "title": "Veľkosť pohára",
+        "description": "Hmotnosť medu v jednom pohári, nie jeho objem.",
+        "custom": "Med v jednom pohári"
+      },
+      "result": {
+        "jars": "Plné poháre",
+        "leftover": "Zvýši",
+        "volume": "Potrebný objem pohára",
+        "volumeHint": "pri naplnení po okraj"
+      },
+      "compare": "Rovnaké množstvo medu v iných veľkostiach",
+      "prompt": "Zadajte množstvo medu a veľkosť pohára a uvidíte výsledok.",
+      "signup": {
+        "title": "Vedzte, z ktorého úľa je každý pohár",
+        "body": "Hive Pal zaznamená zbery podľa úľa a sezóny a vytvorí z nich šarže s číslom, dátumom spotreby a QR kódom na etiketu.",
+        "cta": "Zaznamenať zber"
+      },
+      "tips": [
+        {
+          "title": "Hmotnosť nie je objem",
+          "description": "Med je ťažší ako voda, liter váži asi 1,4 kg. Pohár na 500 g medu má len asi 350 ml."
+        },
+        {
+          "title": "Objednajte pár navyše",
+          "description": "Poháre sa rozbijú a viečka stratia. Niekoľko percent navyše vám ušetrí druhú objednávku."
+        },
+        {
+          "title": "Nechajte med odstáť",
+          "description": "Nechajte ho deň alebo dva v nádrži, aby bublinky a vosk vystúpili na povrch, až potom plňte."
+        },
+        {
+          "title": "Overte si pravidlá pre etikety",
+          "description": "Na predávanom mede sa často vyžaduje čistá hmotnosť, číslo šarže a dátum minimálnej trvanlivosti. Pravidlá závisia od krajiny."
+        }
+      ],
+      "faq": [
+        {
+          "question": "Koľko 500 g pohárov naplním z 20 kg medu?",
+          "answer": "40, ak sa nič nestratí. Pri bežnej strate 2 % je to 39 plných pohárov a trocha medu zvýši."
+        },
+        {
+          "question": "Koľko pohárov naplní 40 kg vedro medu?",
+          "answer": "Pri strate 2 % je to 78 pohárov po 500 g alebo 41 pohárov po 950 g."
+        },
+        {
+          "question": "Aký veľký pohár potrebujem na 500 g medu?",
+          "answer": "Aspoň 350 ml. Vyberte o niečo väčší, aby sa med nedotýkal viečka."
+        },
+        {
+          "question": "Koľko medu sa pri plnení stratí?",
+          "answer": "Zvyčajne pár percent. Menej pri veľkom množstve a teplom mede, viac pri malom množstve a jemných sitách."
+        }
+      ],
+      "meta": {
+        "title": "Kalkulačka pohárov na med: koľko ich potrebujete? — Hive Pal",
+        "description": "Bezplatná kalkulačka pohárov na med. Zadajte hmotnosť medu a veľkosť pohára a zistite, koľko pohárov naplníte, koľko medu zvýši a aký objem pohára potrebujete."
       }
     }
   }

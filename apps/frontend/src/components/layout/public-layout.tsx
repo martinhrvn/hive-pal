@@ -1,34 +1,16 @@
 import { Link, Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, Beaker, Bug, Waypoints, Microscope } from 'lucide-react';
+import { BookOpen, Wrench } from 'lucide-react';
 import { GithubIcon } from '@/components/icons/github-icon';
 import { Button } from '@/components/ui/button';
 import { useLocalizedPath } from '@/hooks/use-language-navigation';
 import { LanguageMenu } from '@/components/language-menu';
+import { TOOLS, pickTools } from '@/components/tool-page/tools';
 import { useSignUpAvailable } from '@/hooks/use-sign-up-available';
 
-const TOOL_LINKS = [
-  {
-    to: '/tools/syrup-calculator',
-    labelKey: 'navigation.syrupCalculator',
-    icon: Beaker,
-  },
-  {
-    to: '/tools/brood-timeline',
-    labelKey: 'navigation.broodTimeline',
-    icon: Bug,
-  },
-  {
-    to: '/tools/swarm-management',
-    labelKey: 'navigation.swarmManagement',
-    icon: Waypoints,
-  },
-  {
-    to: '/tools/liebefelder',
-    labelKey: 'publicLayout.liebefelder',
-    icon: Microscope,
-  },
-] as const;
+// The header has room for two tools, also in longer languages; the footer
+// lists them all.
+const HEADER_TOOLS = pickTools(['syrup', 'mites']);
 
 export const PublicLayout = () => {
   const localize = useLocalizedPath();
@@ -39,28 +21,35 @@ export const PublicLayout = () => {
       <header className="bg-white/80 backdrop-blur-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            <Link to={localize('/')} className="flex items-center">
+            <Link to={localize('/')} className="flex shrink-0 items-center">
               <img
                 className="w-10"
                 src="/hive-pal-logo.png"
                 alt={t('publicLayout.logoAlt')}
               />
-              <h1 className="ml-2 text-xl font-semibold text-gray-900">
+              <h1 className="ml-2 hidden text-xl font-semibold whitespace-nowrap text-gray-900 sm:block">
                 {t('publicLayout.brand')}
               </h1>
-              <span className="ml-3 hidden sm:inline-flex text-xs font-medium bg-green-100 text-green-800 px-2 py-1 rounded-full">
+              <span className="ml-3 hidden xl:inline-flex whitespace-nowrap text-xs font-medium bg-green-100 text-green-800 px-2 py-1 rounded-full">
                 {t('publicLayout.openSource')}
               </span>
             </Link>
-            <nav className="hidden md:flex items-center space-x-6">
-              {TOOL_LINKS.map(({ to, labelKey, icon: Icon }) => (
+            <nav className="hidden lg:flex items-center space-x-6 whitespace-nowrap">
+              <Link
+                to={localize('/tools')}
+                className="text-gray-600 hover:text-gray-900 flex items-center gap-1 text-sm font-medium"
+              >
+                <Wrench className="h-4 w-4" />
+                {t('publicLayout.freeTools')}
+              </Link>
+              {HEADER_TOOLS.map(({ to, navKey, icon: Icon }) => (
                 <Link
                   key={to}
                   to={localize(to)}
-                  className="text-gray-600 hover:text-gray-900 flex items-center gap-1 text-sm font-medium"
+                  className="text-gray-600 hover:text-gray-900 hidden xl:flex items-center gap-1 text-sm font-medium"
                 >
                   <Icon className="h-4 w-4" />
-                  {t(labelKey)}
+                  {t(`navigation.${navKey}`)}
                 </Link>
               ))}
               <a
@@ -100,7 +89,7 @@ export const PublicLayout = () => {
 
       <footer className="bg-gray-900 text-white mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_2fr_1fr] gap-8">
             <div>
               <div className="flex items-center mb-3">
                 <img
@@ -120,14 +109,14 @@ export const PublicLayout = () => {
               <h3 className="text-sm font-semibold mb-3">
                 {t('publicLayout.freeTools')}
               </h3>
-              <ul className="space-y-2">
-                {TOOL_LINKS.map(({ to, labelKey }) => (
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
+                {TOOLS.map(({ to, navKey }) => (
                   <li key={to}>
                     <Link
                       to={localize(to)}
                       className="text-gray-400 hover:text-white text-sm"
                     >
-                      {t(labelKey)}
+                      {t(`navigation.${navKey}`)}
                     </Link>
                   </li>
                 ))}

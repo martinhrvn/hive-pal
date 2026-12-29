@@ -46,6 +46,44 @@ const toolsChildren = (idPrefix: string): RouteConfigEntry[] => [
       id: `${idPrefix}/tools/varroa-management`,
     },
   ),
+  route(
+    'varroa-calculator',
+    'route-modules/public/tools/varroa-calculator.tsx',
+    {
+      id: `${idPrefix}/tools/varroa-calculator`,
+    },
+  ),
+  route(
+    'winter-feed-calculator',
+    'route-modules/public/tools/winter-feed-calculator.tsx',
+    {
+      id: `${idPrefix}/tools/winter-feed-calculator`,
+    },
+  ),
+  route(
+    'queen-marking-colors',
+    'route-modules/public/tools/queen-marking-colors.tsx',
+    {
+      id: `${idPrefix}/tools/queen-marking-colors`,
+    },
+  ),
+  route(
+    'queen-rearing-calendar',
+    'route-modules/public/tools/queen-rearing-calendar.tsx',
+    {
+      id: `${idPrefix}/tools/queen-rearing-calendar`,
+    },
+  ),
+  route('split-planner', 'route-modules/public/tools/split-planner.tsx', {
+    id: `${idPrefix}/tools/split-planner`,
+  }),
+  route(
+    'honey-jar-calculator',
+    'route-modules/public/tools/honey-jar-calculator.tsx',
+    {
+      id: `${idPrefix}/tools/honey-jar-calculator`,
+    },
+  ),
 ];
 
 // Public, SEO-indexed pages (except the landing page, which at `/` is handled

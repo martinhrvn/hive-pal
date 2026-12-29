@@ -72,6 +72,12 @@
     "more": "More",
     "brand": "Hive Pal",
     "lots": "Lots",
+    "varroaCalculator": "Varroa Calculator",
+    "winterFeedCalculator": "Winter Feed",
+    "queenColors": "Queen Colors",
+    "queenRearingCalendar": "Queen Rearing",
+    "splitPlanner": "Split Planner",
+    "honeyJarCalculator": "Honey Jars",
     "assistant": "AI-Assistant",
     "sidebar": "Sidebar",
     "toggleSidebar": "Toggle Sidebar"
@@ -739,6 +745,11 @@
           }
         ]
       }
+    },
+    "signup": {
+      "title": "Feeding more than one hive?",
+      "body": "Hive Pal keeps track of what you fed each hive and how much sugar it has had this season.",
+      "cta": "Start a feeding log"
     }
   },
   "liebefelder": {
@@ -2456,6 +2467,10 @@
           "varroa": {
             "title": "Varroa Management Plan",
             "body": "Season-long treatment schedule for production colonies and nuclei with mite-fall thresholds, plus the divide-and-treat method explained step by step."
+          },
+          "mites": {
+            "title": "Varroa Mite Calculator",
+            "body": "Turn a mite count into % infestation or mites per day and see how it compares to the treatment threshold."
           }
         }
       },
@@ -2642,7 +2657,7 @@
     "toolsIndex": {
       "meta": {
         "title": "Free Beekeeping Tools — Hive Pal",
-        "description": "Free, open-source calculators and reference guides for beekeepers. Sugar syrup calculator, brood development timeline, and swarm management workflows.",
+        "description": "Free, open-source calculators and planners for beekeepers: sugar syrup, varroa mites, winter feed, queen marking colors, queen rearing, splits and more.",
         "ogDescription": "Free calculators and reference guides for beekeepers — no signup required."
       },
       "eyebrow": "Free Tools",
@@ -2668,6 +2683,30 @@
         "varroa": {
           "title": "Varroa Management Plan",
           "body": "Season-long treatment schedule for production colonies and nuclei with mite-fall thresholds, plus the divide-and-treat method explained step by step."
+        },
+        "mites": {
+          "title": "Varroa Mite Calculator",
+          "body": "Turn a mite count into % infestation or mites per day and see how it compares to the treatment threshold."
+        },
+        "winterFeed": {
+          "title": "Winter Feed Calculator",
+          "body": "See how much sugar and syrup each colony still needs to reach its winter stores."
+        },
+        "queenColors": {
+          "title": "Queen Marking Colors",
+          "body": "Look up the international marking color for any year."
+        },
+        "queenRearing": {
+          "title": "Queen Rearing Calendar",
+          "body": "Dates for every step from grafting to a laying queen, planned forward or backward."
+        },
+        "split": {
+          "title": "Split Planner",
+          "body": "When to check a split for queen cells, eggs and capped brood."
+        },
+        "honeyJars": {
+          "title": "Honey Jar Calculator",
+          "body": "How many jars your honey fills, and how much is left over."
         }
       }
     },
@@ -2803,7 +2842,6 @@
     "brand": "Hive Pal",
     "logoAlt": "Hive Pal logo",
     "openSource": "Open Source",
-    "liebefelder": "Liebefelder Schätzmethode",
     "docs": "Docs",
     "signIn": "Sign In",
     "startFree": "Start Free",
@@ -2969,6 +3007,538 @@
         "TRAPPING_COMB": "The queen was confined to a comb that is removed once it is capped.",
         "HEAT_TREATMENT": "Brood or bees were heated in a hyperthermia device.",
         "OTHER": "Describe the measure in the notes."
+      }
+    }
+  },
+  "tools": {
+    "shared": {
+      "metric": "Metric",
+      "imperial": "Imperial",
+      "pickDate": "Pick a date",
+      "day": "Day {{day}}",
+      "dayRange": "Day {{from}}–{{to}}",
+      "daysBefore_one": "{{count}} day before",
+      "daysBefore_other": "{{count}} days before",
+      "faqTitle": "Frequently asked questions",
+      "tipsTitle": "Good to know",
+      "freeNote": "Free and open source."
+    },
+    "varroaCalculator": {
+      "title": "Varroa Mite Calculator",
+      "description": "Turn a mite count into an infestation rate and see how it compares to the treatment threshold",
+      "intro": "Enter how many mites you counted in an alcohol wash, sugar roll or CO₂ test, or on a sticky board. The calculator works out the percentage of infested bees or the mites that fall per day, and compares it to a threshold you can change.",
+      "method": {
+        "title": "How did you count?",
+        "description": "A bee sample gives mites per 100 bees. A sticky board gives mites per day."
+      },
+      "count": {
+        "title": "Your count"
+      },
+      "threshold": {
+        "label": "Treatment threshold",
+        "perDay": "mites/day",
+        "sampleHint": "Many guides advise treating at 2–3% in summer. Use your local figure if you have one.",
+        "dropHint": "About 10 in July, 5 in September and 1 in winter for a full-size colony."
+      },
+      "prompt": "Enter your count to see the result.",
+      "levels": {
+        "low": {
+          "title": "Below the threshold",
+          "text": "Less than half of your threshold. Keep counting about once a month, because mite numbers can climb quickly in late summer."
+        },
+        "watch": {
+          "title": "Getting close",
+          "text": "More than half of your threshold. Count again in two to three weeks and have a treatment plan ready."
+        },
+        "high": {
+          "title": "At or above the threshold",
+          "text": "This colony has reached your treatment threshold. Check which treatments are approved where you live and suit the season, then count again afterwards to see whether it worked."
+        }
+      },
+      "smallSample": "This is a small sample, so a single mite changes the result a lot. Aim for about 300 bees.",
+      "guidance": "Thresholds are guidance, not a diagnosis. They depend on the season, the climate and the size of the colony.",
+      "planLink": "See the season-long varroa plan",
+      "signup": {
+        "title": "One count is a snapshot. The trend tells you more.",
+        "body": "Hive Pal charts the mite counts of every hive, warns you when one passes your threshold and can remind you when the next count is due.",
+        "cta": "Track my mite counts"
+      },
+      "tips": [
+        {
+          "title": "Sample the right bees",
+          "description": "Take bees from a frame of open brood, where nurse bees carry the most mites. Make sure the queen is not on it."
+        },
+        {
+          "title": "Count more than one hive",
+          "description": "Colonies in the same apiary can differ a lot. Test each hive, or at least several of them."
+        },
+        {
+          "title": "Don't mix the two results",
+          "description": "Mites per day and percent infestation are different measurements. Compare each one only with its own threshold."
+        },
+        {
+          "title": "Count after treating",
+          "description": "A second count two to four weeks later shows whether the treatment worked. A board count during treatment is always high."
+        }
+      ],
+      "faq": [
+        {
+          "question": "How do I calculate the varroa infestation rate?",
+          "answer": "Divide the mites you counted by the number of bees in the sample and multiply by 100. For example, 9 mites in 300 bees is 3%."
+        },
+        {
+          "question": "How many mites are too many?",
+          "answer": "Many guides advise treating when a summer sample reaches 2–3 mites per 100 bees. For a sticky board, a common summer figure is about 10 mites per day. Both limits are lower later in the season."
+        },
+        {
+          "question": "How many bees do I need for a sample?",
+          "answer": "About 300, which is half a cup. Smaller samples give less reliable results."
+        },
+        {
+          "question": "Is an alcohol wash better than a sugar roll?",
+          "answer": "An alcohol wash is more reliable but kills the bees in the sample. A sugar roll keeps them alive but can miss mites, especially in damp weather."
+        },
+        {
+          "question": "How often should I check for varroa?",
+          "answer": "About once a month while the colony has brood, and always before and after a treatment."
+        }
+      ],
+      "meta": {
+        "title": "Varroa Mite Calculator: Infestation Rate and Threshold — Hive Pal",
+        "description": "Free varroa mite calculator. Enter the mites from an alcohol wash, sugar roll, CO₂ test or sticky board to get % infestation or mites per day, compared to a treatment threshold."
+      }
+    },
+    "winterFeed": {
+      "title": "Winter Feed Calculator",
+      "description": "Work out how much sugar syrup a colony still needs before winter",
+      "intro": "Choose the stores you want each colony to have, estimate what is already in the hive, and get the sugar, water and syrup needed to make up the difference.",
+      "target": {
+        "title": "Winter stores you're aiming for",
+        "description": "Local advice beats any calculator. Ask beekeepers nearby and enter their figure.",
+        "label": "Target per colony"
+      },
+      "climates": {
+        "mild": "Mild winter",
+        "moderate": "Moderate winter",
+        "cold": "Long, cold winter"
+      },
+      "stores": {
+        "title": "Stores already in the hive",
+        "description": "Count the frames of capped stores, or enter a weight if you know it.",
+        "byFrames": "Count frames",
+        "byWeight": "Enter weight",
+        "frameType": "Frame type",
+        "frameCount": "Full frames of stores",
+        "frameHint": "Add up partly filled frames, for example two half-full frames count as 1.",
+        "weight": "Weight of stores",
+        "weightHint": "Honey and capped syrup only, without the hive, combs and bees."
+      },
+      "frames": {
+        "langstrothDeep": "Langstroth deep",
+        "langstrothMedium": "Langstroth medium",
+        "dadant": "Dadant",
+        "zander": "Zander",
+        "dnm": "Deutsch-Normal",
+        "national": "British National",
+        "czechSlovak": "39 × 24 cm"
+      },
+      "hives": "Colonies to feed",
+      "result": {
+        "missing": "Missing per colony",
+        "sugar": "Sugar per colony",
+        "syrup": "Syrup per colony",
+        "enough": "This colony already has the stores you're aiming for.",
+        "recipe": "To feed all colonies ({{hives}}), dissolve {{sugar}} of sugar in {{water}} of water. That makes about {{syrup}} of syrup."
+      },
+      "prompt": "Fill in the target, the stores and the number of colonies to see the result.",
+      "signup": {
+        "title": "Feeding more than one hive?",
+        "body": "Hive Pal records what you fed each hive and shows how much sugar is left to reach your target for the season.",
+        "cta": "Start a feeding log"
+      },
+      "tips": [
+        {
+          "title": "Finish early",
+          "description": "Feed thick syrup while it is still warm, so the bees have time to dry and cap it. Once nights are cold they stop taking it."
+        },
+        {
+          "title": "Weigh if you can",
+          "description": "Lifting the hive or using a luggage scale under each side tells you more than a glance at the frames."
+        },
+        {
+          "title": "Keep the stores within reach",
+          "description": "In winter the cluster moves slowly. Stores should sit beside and above the bees, not on the far side of empty combs."
+        },
+        {
+          "title": "Prevent robbing",
+          "description": "Feed in the evening, don't spill syrup and keep the entrance small."
+        }
+      ],
+      "faq": [
+        {
+          "question": "How much food does a bee colony need for winter?",
+          "answer": "It depends on the climate and the hive. In Central Europe 15–20 kg is a common recommendation. In the northern United States beekeepers often aim for about 90 lb (40 kg)."
+        },
+        {
+          "question": "How much syrup makes 1 kg of winter stores?",
+          "answer": "This calculator counts 1 kg of sugar as 1 kg of stores. Stored syrup keeps some water, but the bees use up part of the sugar while processing it, so this is a cautious estimate."
+        },
+        {
+          "question": "Which syrup is best in autumn?",
+          "answer": "Thick 2:1 syrup. It contains less water, so the bees need less time and energy to turn it into stores."
+        },
+        {
+          "question": "How much honey is in a full frame?",
+          "answer": "Roughly 2 kg in a Zander frame and a little more in a Langstroth deep, when both sides are capped. The calculator scales this by the size of the comb."
+        },
+        {
+          "question": "Can I feed syrup in winter?",
+          "answer": "Bees hardly take syrup in the cold. If a colony runs short in winter, use fondant or candy placed directly above the cluster."
+        }
+      ],
+      "meta": {
+        "title": "Winter Feed Calculator for Bees: Sugar and Syrup — Hive Pal",
+        "description": "Free winter feed calculator for beekeepers. Enter your target and the stores already in the hive to see how much sugar, water and syrup each colony still needs."
+      }
+    },
+    "queenColors": {
+      "title": "Queen Marking Colors",
+      "description": "Find the international queen marking color for any year",
+      "intro": "Beekeepers mark queens with one of five colors that repeat every five years. The color shows the year the queen was raised, so you can tell her age at a glance.",
+      "year": {
+        "title": "Color by year",
+        "label": "Year",
+        "sameColor": "Also used in {{previous}} and {{next}}"
+      },
+      "table": {
+        "title": "The five-year color code",
+        "description": "Look at the last digit of the year.",
+        "color": "Color",
+        "digits": "Year ends in",
+        "digitPair": "{{first}} or {{second}}"
+      },
+      "signup": {
+        "title": "Know every queen's age without looking",
+        "body": "Hive Pal keeps each queen's year, color, origin and the hive she lives in, along with the queens she replaced.",
+        "cta": "Keep queen records"
+      },
+      "tips": [
+        {
+          "title": "A way to remember the order",
+          "description": "White, yellow, red, green, blue: “Will You Raise Good Bees?”"
+        },
+        {
+          "title": "Mark the thorax",
+          "description": "Put a small dot on the middle of the thorax. Keep paint off the head, the wings and the abdomen."
+        },
+        {
+          "title": "Let the paint dry",
+          "description": "Hold her for a minute or so before you let her go, so the workers don't clean the paint off."
+        },
+        {
+          "title": "Practice on drones",
+          "description": "They can't sting and are easy to replace. Use a color that is not in use this year."
+        }
+      ],
+      "faq": [
+        {
+          "question": "What color are queens marked this year?",
+          "answer": "Look at the last digit of the year: 1 or 6 is white, 2 or 7 yellow, 3 or 8 red, 4 or 9 green, and 5 or 0 blue."
+        },
+        {
+          "question": "What color is a 2027 queen?",
+          "answer": "Yellow, because the year ends in 7."
+        },
+        {
+          "question": "What color is a 2026 queen?",
+          "answer": "White, because the year ends in 6."
+        },
+        {
+          "question": "Do I have to use the international colors?",
+          "answer": "No, but it helps. If you sell or move colonies, other beekeepers can read the queen's age straight away."
+        },
+        {
+          "question": "Why mark a queen at all?",
+          "answer": "A marked queen is easier to find. If you find an unmarked queen where a marked one should be, you know the colony has replaced her."
+        }
+      ],
+      "meta": {
+        "title": "Queen Marking Colors by Year — Hive Pal",
+        "description": "Which color to mark a queen bee this year? Look up the international queen marking color for any year: white, yellow, red, green or blue."
+      }
+    },
+    "queenRearing": {
+      "title": "Queen Rearing Calendar",
+      "description": "Plan every step from choosing larvae to a laying queen",
+      "intro": "Enter the day you want to graft, or the day you want queens to emerge or lay. The calendar works out when to prepare the breeder queen, set up the cell builder, move the cells and check for eggs.",
+      "date": {
+        "title": "Which date do you know?",
+        "description": "Plan forward from grafting, or backward from the day you need the queens."
+      },
+      "anchors": {
+        "graft": "Day I graft",
+        "emerge": "Day queens emerge",
+        "eggs": "Day queens should be laying"
+      },
+      "planTitle": "Your calendar",
+      "planDescription": "Days are counted from grafting. Queens can be a day early or late, depending on the temperature and the age of the larvae.",
+      "steps": {
+        "breeder": {
+          "title": "Give the breeder queen an empty comb",
+          "text": "Put a drawn, empty comb in the middle of her brood nest, or confine her on it, so you know how old the larvae will be."
+        },
+        "cellBuilder": {
+          "title": "Set up the cell builder",
+          "text": "Prepare a strong, queenless colony with plenty of young bees, pollen and syrup. It must have no eggs or queen cells of its own."
+        },
+        "graft": {
+          "title": "Graft the larvae",
+          "text": "Pick larvae less than a day old, hardly bigger than an egg. Work quickly, and don't let them dry out or get cold."
+        },
+        "acceptance": {
+          "title": "Check which cells were accepted",
+          "text": "Accepted cells have fresh wax and a larva floating in royal jelly. Do it quickly and without jolting the frame."
+        },
+        "capped": {
+          "title": "Cells are capped",
+          "text": "The larvae have finished feeding. Leave the cells alone now, because the pupae are very sensitive to knocks and cold."
+        },
+        "nucs": {
+          "title": "Make up the mating nucs",
+          "text": "Fill them with young bees and food, without a queen. They accept a cell better after a day without one."
+        },
+        "moveCells": {
+          "title": "Move the cells to the mating nucs",
+          "text": "Give each nuc one ripe cell. Keep the cells upright and warm. Don't leave it later: the first queen to emerge destroys the other cells."
+        },
+        "emerge": {
+          "title": "Queens emerge",
+          "text": "Look for a neat round opening at the tip of the cell. A hole in the side usually means another queen got to her first."
+        },
+        "mating": {
+          "title": "Mating flights",
+          "text": "Queens fly to mate on warm, calm afternoons. Don't open the nucs, and avoid moving them."
+        },
+        "eggs": {
+          "title": "Check for eggs",
+          "text": "Look for single eggs standing at the bottom of the cells. If there are none by the last day, the queen was probably lost or badly mated."
+        }
+      },
+      "signup": {
+        "title": "Keep track of where each queen came from",
+        "body": "Hive Pal records each queen's mother, line, mating and hive, and works out when a capped cell should emerge.",
+        "cta": "Keep queen records"
+      },
+      "tips": [
+        {
+          "title": "Check the drones first",
+          "description": "A drone takes 24 days to emerge and about two more weeks to mature. Start grafting when you see capped drone brood with dark-eyed pupae."
+        },
+        {
+          "title": "Young larvae make better queens",
+          "description": "The younger the larva at grafting, the more royal jelly she gets and the better the queen develops."
+        },
+        {
+          "title": "Graft more than you need",
+          "description": "Some cells are always rejected, and some queens don't return from mating."
+        },
+        {
+          "title": "Watch the weather",
+          "description": "A cold, rainy spell delays mating. Queens who can't fly for about three weeks may never mate properly."
+        }
+      ],
+      "faq": [
+        {
+          "question": "How long does it take to raise a queen bee?",
+          "answer": "A queen emerges 16 days after the egg is laid, about 12 days after grafting. She usually needs another two weeks to mature, mate and start laying."
+        },
+        {
+          "question": "When should I move queen cells to mating nucs?",
+          "answer": "On day 10 or 11 after grafting, one or two days before the queens emerge."
+        },
+        {
+          "question": "How old should larvae be for grafting?",
+          "answer": "Less than 24 hours after hatching, about four days after the egg was laid."
+        },
+        {
+          "question": "When can I check whether the new queen is laying?",
+          "answer": "About 26 days after grafting. Checking earlier can disturb her while she is mating."
+        },
+        {
+          "question": "Can I use the calendar without grafting?",
+          "answer": "Yes. If you let the bees raise cells from young larvae, use the day you made the colony queenless as day 0. For a split, use the split planner."
+        }
+      ],
+      "meta": {
+        "title": "Queen Rearing Calendar: Plan from Grafting to Laying — Hive Pal",
+        "description": "Free queen rearing calendar. Enter your grafting date, or the day you need queens, and get dates for the cell builder, capped cells, mating nucs, emergence and egg check."
+      }
+    },
+    "splitPlanner": {
+      "title": "Split Planner",
+      "description": "Know when to check a split for queen cells, eggs and brood",
+      "intro": "A new split needs to be left alone at the right times and checked at the right times. Choose how the queenless half gets its queen and the day you split, and get the dates for each check.",
+      "source": {
+        "title": "Where does the new queen come from?",
+        "description": "This decides how long the queenless half needs before you can expect eggs."
+      },
+      "planTitle": "Checks after the split",
+      "planDescription": "Days are counted from the split. Cold or rainy weather can delay a new queen by a week or more.",
+      "steps": {
+        "split": {
+          "title": "Make the split",
+          "text": {
+            "RAISES_OWN": "Make sure the queenless half has eggs and very young larvae, plenty of nurse bees and food. Without young brood it can't raise a queen.",
+            "QUEEN_CELL": "Give the queenless half brood, bees and food. Add a capped cell a few hours later or the next day, with the tip pointing down.",
+            "VIRGIN": "Give the queenless half brood, bees and food. Introduce the virgin queen in a cage.",
+            "MATED": "Give the queenless half brood, bees and food. Introduce the mated queen in a cage with candy."
+          }
+        },
+        "cells": {
+          "title": "Look for queen cells",
+          "text": "Queen cells on the brood show that this half has no queen and is raising one. If there are none, look for the old queen, or add a frame with eggs."
+        },
+        "emerge": {
+          "title": "The new queen emerges",
+          "text": "Leave the hive closed from now until the egg check. She needs to mature and fly out to mate, and may not find her way back if you disturb the hive."
+        },
+        "cellCheck": {
+          "title": "Check that the queen has emerged",
+          "text": "The exact day depends on how old the cell was. A round opening at the tip means she is out. Then leave the hive closed until the egg check."
+        },
+        "release": {
+          "title": "Check that the queen is out of the cage",
+          "text": {
+            "VIRGIN": "If she is still inside and the bees are calm on the cage, let her out. Then leave the hive closed so she can mate.",
+            "MATED": "If she is still inside and the bees are calm on the cage, let her out. If they cling to it tightly, wait another day or two."
+          }
+        },
+        "eggs": {
+          "title": "Check for eggs",
+          "text": "Look for single eggs at the bottom of the cells. If there are none by the last day, add a frame with eggs from another hive. Queen cells on it mean there is no queen."
+        },
+        "brood": {
+          "title": "Check the capped brood",
+          "text": "Flat, solid areas of capped worker brood mean the queen mated well. Scattered, domed cappings on worker cells mean drone brood, and she needs replacing."
+        }
+      },
+      "signup": {
+        "title": "Don't rely on remembering the date",
+        "body": "Record the split in Hive Pal and it creates the new hive, moves the frames and adds a to-do for the queen check.",
+        "cta": "Plan my splits"
+      },
+      "tips": [
+        {
+          "title": "Split strong colonies",
+          "description": "Both halves need enough bees to keep the brood warm. Wait until the colony is strong and drones are flying."
+        },
+        {
+          "title": "Mind the flying bees",
+          "description": "If both halves stay in the same apiary, the foragers fly back to the old spot. Give the moved half extra young bees."
+        },
+        {
+          "title": "Use the brood break",
+          "description": "When a colony raises its own queen, there is a short time with almost no capped brood. It is a good time to count and treat mites."
+        },
+        {
+          "title": "Feed the smaller half",
+          "description": "With few foragers, it can run out of food quickly. Reduce the entrance to prevent robbing."
+        }
+      ],
+      "faq": [
+        {
+          "question": "How long does a split take to raise its own queen?",
+          "answer": "Expect eggs about 24 to 31 days after the split. The queen emerges after roughly 12 days, then has to mature and mate."
+        },
+        {
+          "question": "When should I check a split for queen cells?",
+          "answer": "After 5 to 7 days. By then the cells are easy to see and most are capped."
+        },
+        {
+          "question": "How do I know which half has the queen?",
+          "answer": "The half with fresh eggs a week after the split has her. The half with queen cells doesn't."
+        },
+        {
+          "question": "What if there are no eggs?",
+          "answer": "Give the colony a frame with eggs from another hive. If it starts queen cells on it, it has no queen. If it doesn't, wait another week."
+        },
+        {
+          "question": "Can I give the split a mated queen?",
+          "answer": "Yes, and it is the fastest way. You can expect eggs about a week after she is introduced."
+        }
+      ],
+      "meta": {
+        "title": "Beehive Split Planner: When to Check for Queen Cells and Eggs — Hive Pal",
+        "description": "Free split planner for beekeepers. Enter the day you split a hive and how it gets its queen, and see when to check for queen cells, eggs and capped brood."
+      }
+    },
+    "honeyJars": {
+      "title": "Honey Jar Calculator",
+      "description": "Work out how many jars your honey will fill",
+      "intro": "Enter how much honey you have and the size of your jars to see how many to buy, how much honey is left over and how big each jar has to be.",
+      "honey": {
+        "title": "Your honey",
+        "amount": "Amount of honey",
+        "loss": "Loss when bottling",
+        "lossHint": "Honey that stays in the tank, the filter and the bucket."
+      },
+      "jar": {
+        "title": "Jar size",
+        "description": "Weight of honey in one jar, not its volume.",
+        "custom": "Honey per jar"
+      },
+      "result": {
+        "jars": "Full jars",
+        "leftover": "Left over",
+        "volume": "Jar volume needed",
+        "volumeHint": "filled to the top"
+      },
+      "compare": "The same honey in other sizes",
+      "prompt": "Enter the amount of honey and a jar size to see the result.",
+      "signup": {
+        "title": "Know which hive every jar came from",
+        "body": "Hive Pal records your harvests per hive and season, and turns them into lots with a number, a best-before date and a QR code for the label.",
+        "cta": "Record my harvest"
+      },
+      "tips": [
+        {
+          "title": "Weight is not volume",
+          "description": "Honey is heavier than water: a litre weighs about 1.4 kg. A jar that holds 500 g of honey is only about 350 ml."
+        },
+        {
+          "title": "Order a few extra",
+          "description": "Jars break and lids get lost. A few percent more saves you a second order."
+        },
+        {
+          "title": "Let the honey settle",
+          "description": "Leave it in the tank for a day or two, so bubbles and wax rise to the top before you fill the jars."
+        },
+        {
+          "title": "Check the label rules",
+          "description": "Net weight, lot number and best-before date are often required on honey for sale. The rules depend on your country."
+        }
+      ],
+      "faq": [
+        {
+          "question": "How many 500 g jars do I get from 20 kg of honey?",
+          "answer": "40 if nothing is lost. With a typical 2% loss, 39 full jars and some left over."
+        },
+        {
+          "question": "How many 1 lb jars are in a 5-gallon bucket of honey?",
+          "answer": "A full 5-gallon bucket holds about 60 lb of honey, so about 58 one-pound jars after a small loss."
+        },
+        {
+          "question": "What size jar do I need for 500 g of honey?",
+          "answer": "At least 350 ml. Choose one slightly bigger, so the honey doesn't touch the lid."
+        },
+        {
+          "question": "How much honey is lost when bottling?",
+          "answer": "Usually a few percent. It is less with large batches and warm honey, and more with small batches and fine filters."
+        }
+      ],
+      "meta": {
+        "title": "Honey Jar Calculator: How Many Jars Do You Need? — Hive Pal",
+        "description": "Free honey jar calculator. Enter the weight of your honey and the jar size to see how many jars it fills, how much is left over and what jar volume you need."
       }
     }
   }
