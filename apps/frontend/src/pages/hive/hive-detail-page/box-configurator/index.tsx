@@ -1,171 +1,217 @@
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Plus, Save, X, Snowflake } from 'lucide-react';
-import { ActionType, HiveDetailResponse } from 'shared-schemas';
-import { BoxStack } from './BoxStack';
-import { BoxConfigPanel } from './BoxConfigPanel';
-import { useBoxLayout } from './use-box-layout';
-import { useUpdateHiveBoxes } from '@/api/hooks/useHives';
-import { useFrameSizes, useActions } from '@/api/hooks';
-import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
+import { Boxes, Plus, Save, Snowflake, X } from 'lucide-react';
+import { toast } from 'sonner';
+import type { HiveDetailResponse } from 'shared-schemas';
+import { useFrameSizes } from '@/api/hooks';
+import { useUpdateHiveBoxes } from '@/api/hooks/useHives';
+import { InlineEmptyState } from '@/components/dashboard/empty-state';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { BoxConfigPanel } from './BoxConfigPanel';
+import { BoxStack } from './BoxStack';
+import { createBox, useBoxLayout } from './use-box-layout';
 
 interface BoxConfiguratorProps {
   hive: HiveDetailResponse | undefined;
 }
 
-export const BoxConfigurator = ({ hive }: BoxConfiguratorProps) => {
-  const { t } = useTranslation('hive');
-  const [isEditing, setIsEditing] = useState(false);
-  const updateBoxesMutation = useUpdateHiveBoxes();
-  const { data: frameSizes = [] } = useFrameSizes();
-  const { data: maintenanceActions = [] } = useActions(
-    hive?.id ? { hiveId: hive.id, type: ActionType.MAINTENANCE } : undefined,
-    { enabled: !!hive?.id },
+/** The hive's Boxes tab: its box stack, and an editor for it. */
+export const BoxConfigurator = ({ hive }: BoxConfiguratorProps) =>
+  hive ? (
+    // Keyed: the page stays mounted when going from one hive to another, and
+    // unsaved changes must not carry over to the next hive.
+    <HiveBoxes key={hive.id} hive={hive} />
+  ) : (
+    <Skeleton className="h-96 rounded-xl" />
   );
 
-  const layout = useBoxLayout(hive?.boxes ?? [], frameSizes);
-  const { boxes, setBoxes, selectedBox, setSelectedBoxId } = layout;
+const HiveBoxes = ({ hive }: { hive: HiveDetailResponse }) => {
+  const [isEditing, setIsEditing] = useState(false);
 
+  return isEditing ? (
+    <BoxEditor hive={hive} onClose={() => setIsEditing(false)} />
+  ) : (
+    <BoxViewer hive={hive} onEdit={() => setIsEditing(true)} />
+  );
+};
+
+/** The card both the viewer and the editor show the stack in. */
+const BoxesCard = ({
+  actions,
+  children,
+}: {
+  actions: React.ReactNode;
+  children: React.ReactNode;
+}) => {
+  const { t } = useTranslation('hive');
+  return (
+    <Card className="self-start lg:col-span-2">
+      <CardHeader>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-lg">
+            {t('boxConfigurator.title')}
+          </CardTitle>
+          <div className="flex flex-wrap gap-2">{actions}</div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">{children}</CardContent>
+    </Card>
+  );
+};
+
+const BoxViewer = ({
+  hive,
+  onEdit,
+}: {
+  hive: HiveDetailResponse;
+  onEdit: () => void;
+}) => {
+  const { t } = useTranslation('hive');
+  const { data: frameSizes } = useFrameSizes();
+  const boxes = hive.boxes ?? [];
+  const isEmpty = boxes.length === 0;
+
+  return (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <BoxesCard
+        actions={
+          isEmpty ? null : (
+            <Button onClick={onEdit} size="sm" variant="outline">
+              {t('boxConfigurator.editConfiguration')}
+            </Button>
+          )
+        }
+      >
+        {isEmpty ? (
+          <InlineEmptyState
+            icon={<Boxes />}
+            message={t('boxConfigurator.noBoxes')}
+          >
+            <Button onClick={onEdit}>
+              <Plus />
+              {t('boxConfigurator.addBox')}
+            </Button>
+          </InlineEmptyState>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              {t('boxConfigurator.description')}
+            </p>
+            <BoxStack boxes={boxes} frameSizes={frameSizes} hiveId={hive.id} />
+          </>
+        )}
+      </BoxesCard>
+    </div>
+  );
+};
+
+const BoxEditor = ({
+  hive,
+  onClose,
+}: {
+  hive: HiveDetailResponse;
+  onClose: () => void;
+}) => {
+  const { t } = useTranslation(['hive', 'common']);
+  const updateBoxes = useUpdateHiveBoxes();
+  const { data: frameSizes = [] } = useFrameSizes();
+  // Opens with the bottom box's settings, so it's clear what can be changed.
+  const layout = useBoxLayout(
+    () => (hive.boxes?.length ? hive.boxes : [createBox(0, frameSizes)]),
+    frameSizes,
+    { selectMainBox: true },
+  );
+  const { boxes, selectedBox } = layout;
   const allWinterized = boxes.length > 0 && boxes.every(b => b.winterized);
-  const anyWinterized = boxes.some(b => b.winterized);
-
-  const handleEdit = () => {
-    setIsEditing(true);
-    // Open with the bottom box's settings, so it's clear what can be changed.
-    setSelectedBoxId(layout.mainBox?.id ?? null);
-  };
-
-  const handleWinterizeAll = (winterized: boolean) =>
-    setBoxes(boxes.map(box => ({ ...box, winterized })));
 
   const handleSave = async () => {
-    if (!hive?.id) return;
-
     try {
-      await updateBoxesMutation.mutateAsync({
+      await updateBoxes.mutateAsync({
         id: hive.id,
         boxes: boxes.map(box => ({
           ...box,
-          // Remove temporary IDs
+          // New boxes only have an id of our own
           id: box.id?.startsWith('temp-') ? undefined : box.id,
         })),
         apiaryId: hive.apiaryId,
       });
-      toast.success(t('boxConfigurator.saveSuccess'));
-      setIsEditing(false);
+      toast.success(t('hive:boxConfigurator.saveSuccess'));
+      onClose();
     } catch {
-      toast.error(t('boxConfigurator.saveError'));
+      toast.error(t('hive:boxConfigurator.saveError'));
     }
   };
 
-  const handleCancel = () => {
-    setBoxes(hive?.boxes || []);
-    setIsEditing(false);
-    setSelectedBoxId(null);
-  };
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div className="lg:col-span-2">
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-lg">
-                {t('boxConfigurator.title')}
-              </CardTitle>
-              <div className="flex flex-wrap gap-2">
-                {isEditing ? (
-                  <>
-                    <Button
-                      onClick={() => handleWinterizeAll(!allWinterized)}
-                      variant="outline"
-                      size="sm"
-                      title={
-                        allWinterized
-                          ? t('boxConfigurator.removeWinterization')
-                          : t('boxConfigurator.winterizeAllBoxes')
-                      }
-                    >
-                      <Snowflake className={cn(anyWinterized && 'text-info')} />
-                      {allWinterized
-                        ? t('boxConfigurator.unwinterize')
-                        : t('boxConfigurator.winterizeAll')}
-                    </Button>
-                    <Button onClick={handleCancel} variant="outline" size="sm">
-                      <X />
-                      {t('boxConfigurator.cancel')}
-                    </Button>
-                    <Button
-                      onClick={handleSave}
-                      size="sm"
-                      disabled={updateBoxesMutation.isPending}
-                    >
-                      <Save />
-                      {t('boxConfigurator.save')}
-                    </Button>
-                  </>
-                ) : (
-                  <Button onClick={handleEdit} size="sm" variant="outline">
-                    {t('boxConfigurator.editConfiguration')}
-                  </Button>
-                )}
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                {t('boxConfigurator.description')}
-              </p>
-
-              <BoxStack
-                boxes={boxes}
-                selectedBoxId={selectedBox?.id}
-                onSelectBox={layout.selectBox}
-                onMoveBox={layout.moveBox}
-                onRemoveBox={layout.removeBox}
-                isEditing={isEditing}
-                frameSizes={frameSizes}
-                hiveId={hive?.id}
-                maintenanceActions={maintenanceActions}
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <BoxesCard
+        actions={
+          <>
+            <Button
+              onClick={() => layout.winterizeAll(!allWinterized)}
+              variant="outline"
+              size="sm"
+            >
+              <Snowflake
+                className={cn(boxes.some(b => b.winterized) && 'text-info')}
               />
+              {allWinterized
+                ? t('hive:boxConfigurator.unwinterize')
+                : t('hive:boxConfigurator.winterizeAll')}
+            </Button>
+            <Button
+              onClick={onClose}
+              variant="outline"
+              size="sm"
+              disabled={updateBoxes.isPending}
+            >
+              <X />
+              {t('common:actions.cancel')}
+            </Button>
+            <Button
+              onClick={handleSave}
+              size="sm"
+              disabled={updateBoxes.isPending}
+            >
+              <Save />
+              {t('common:actions.save')}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-muted-foreground">
+          {t('hive:boxConfigurator.description')}
+        </p>
+        <BoxStack
+          boxes={boxes}
+          editor={layout}
+          frameSizes={frameSizes}
+          hiveId={hive.id}
+        />
+        <Button
+          onClick={layout.addBox}
+          variant="outline"
+          className="mx-auto flex w-full max-w-xs"
+        >
+          <Plus />
+          {t('hive:boxConfigurator.addBox')}
+        </Button>
+      </BoxesCard>
 
-              {isEditing && (
-                <div className="flex justify-center">
-                  <Button
-                    onClick={layout.addBox}
-                    variant="outline"
-                    className="w-full max-w-xs"
-                  >
-                    <Plus />
-                    {t('boxConfigurator.addBox')}
-                  </Button>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {isEditing && selectedBox && (
-        <div ref={layout.panelRef} className="scroll-my-4 lg:col-span-1">
+      {selectedBox ? (
+        <div ref={layout.panelRef} className="scroll-my-4">
           <BoxConfigPanel
             box={selectedBox}
             onUpdate={layout.updateBox}
             mainBox={layout.mainBox}
             frameSizes={frameSizes}
-            hiveId={hive?.id}
-            lastBoxMaintenance={maintenanceActions.find(
-              a =>
-                a.details?.type === 'MAINTENANCE' &&
-                a.details.component === 'BOX',
-            )}
+            hiveId={hive.id}
           />
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

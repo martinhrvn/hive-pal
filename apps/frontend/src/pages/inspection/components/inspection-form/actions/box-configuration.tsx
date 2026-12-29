@@ -97,11 +97,7 @@ export const BoxConfigurationForm = ({
         <div className="flex-1 min-w-0">
           <BoxStack
             boxes={boxes}
-            selectedBoxId={selectedBox?.id}
-            onSelectBox={layout.selectBox}
-            onMoveBox={layout.moveBox}
-            onRemoveBox={layout.removeBox}
-            isEditing={true}
+            editor={layout}
             frameSizes={frameSizes}
             hiveId={hiveId}
           />

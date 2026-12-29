@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   BoxTypeEnum,
   BoxVariantEnum,
@@ -54,3 +55,21 @@ export const Builder = () => (
     <BoxBuilder />
   </div>
 );
+
+const hiveOf = (id: string, boxes: Box[]) =>
+  ({ id, name: id, boxes }) as unknown as HiveDetailResponse;
+
+export const Empty = () => <BoxConfigurator hive={hiveOf('empty-hive', [])} />;
+
+/** The hive page stays mounted when going from one hive to another. */
+export const SwitchHive = () => {
+  const [hive, setHive] = useState(() => hiveOf('hive-1', [box(0), box(1)]));
+  return (
+    <>
+      <button onClick={() => setHive(hiveOf('hive-2', [box(0)]))}>
+        Next hive
+      </button>
+      <BoxConfigurator hive={hive} />
+    </>
+  );
+};

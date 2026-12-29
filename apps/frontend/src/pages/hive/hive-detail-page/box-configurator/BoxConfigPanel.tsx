@@ -1,9 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { ActionResponse, Box, FrameSize } from 'shared-schemas';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Box, FrameSize } from 'shared-schemas';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { BoxFields } from './BoxFields';
-import { MaintenanceInline } from './MaintenancePopover';
+import { useBoxLabel } from './use-box-label';
+import { MaintenanceInline } from './Maintenance';
 
 interface BoxConfigPanelProps {
   box: Box;
@@ -12,15 +19,11 @@ interface BoxConfigPanelProps {
   /** The hive's bottom box, which decides what fits above it. */
   mainBox?: Box;
   hiveId?: string;
-  lastBoxMaintenance?: ActionResponse;
 }
 
-export const BoxConfigPanel = ({
-  hiveId,
-  lastBoxMaintenance,
-  ...fields
-}: BoxConfigPanelProps) => {
+export const BoxConfigPanel = ({ hiveId, ...fields }: BoxConfigPanelProps) => {
   const { t } = useTranslation('hive');
+  const boxLabel = useBoxLabel(fields.box);
 
   return (
     <Card>
@@ -28,21 +31,18 @@ export const BoxConfigPanel = ({
         <CardTitle className="text-lg">
           {t('boxConfigurator.boxProperties')}
         </CardTitle>
+        <CardDescription>{boxLabel}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <BoxFields {...fields} />
-        {hiveId && (
+        {hiveId ? (
           <div className="space-y-2 border-t pt-5">
             <Label asChild>
               <p>{t('boxConfigurator.maintenance')}</p>
             </Label>
-            <MaintenanceInline
-              hiveId={hiveId}
-              component="BOX"
-              lastMaintenance={lastBoxMaintenance}
-            />
+            <MaintenanceInline hiveId={hiveId} component="BOX" />
           </div>
-        )}
+        ) : null}
       </CardContent>
     </Card>
   );

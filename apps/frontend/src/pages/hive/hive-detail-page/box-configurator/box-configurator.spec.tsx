@@ -150,3 +150,87 @@ test('the hive form starts with one brood box', async ({ mount, page }) => {
   await page.getByRole('button', { name: /^Select Box 1/ }).click();
   await expect(partitions(page)).toHaveValue('0');
 });
+
+test('unsaved boxes do not follow the user to another hive', async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page);
+  await mount(`${STORY}/SwitchHive`);
+  await expect(group(page, 2)).toBeVisible();
+  await edit(page);
+  await page.getByRole('button', { name: 'Add Box' }).click();
+  await expect(group(page, 3)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Next hive' }).click();
+
+  await expect(group(page, 1)).toBeVisible();
+  await expect(group(page, 2)).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Edit Configuration' }),
+  ).toBeVisible();
+});
+
+test('cancelling brings the saved boxes back', async ({ mount, page }) => {
+  await mockApi(page);
+  await mount(`${STORY}/Configurator`);
+  await edit(page);
+  await group(page, 2).getByRole('button', { name: 'Remove box' }).click();
+  await expect(group(page, 2)).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await expect(group(page, 2)).toBeVisible();
+});
+
+test('a hive without boxes offers to add the first one', async ({
+  mount,
+  page,
+}) => {
+  await mockApi(page);
+  await mount(`${STORY}/Empty`);
+
+  await page.getByRole('button', { name: 'Add Box' }).click();
+
+  await expect(group(page, 1)).toContainText('Brood');
+  await expect(partitions(page)).toHaveValue('0');
+});
+
+test('shows and records maintenance', async ({ mount, page }) => {
+  const recorded: Record<string, unknown>[] = [];
+  await page.route(
+    url => url.pathname.startsWith('/api/'),
+    async route => {
+      if (route.request().method() === 'POST') {
+        recorded.push(route.request().postDataJSON());
+        return route.fulfill({ json: {} });
+      }
+      const maintenance = (status: string, component: string) => ({
+        id: status,
+        type: 'MAINTENANCE',
+        date: '2026-05-01T10:00:00.000Z',
+        details: { type: 'MAINTENANCE', component, status },
+      });
+      return route.fulfill({
+        json: route.request().url().includes('/api/actions')
+          ? [maintenance('REPLACED', 'COVER'), maintenance('CLEANED', 'COVER')]
+          : [],
+      });
+    },
+  );
+  await mount(`${STORY}/Configurator`);
+
+  // Only the latest one, and only on the cover.
+  await expect(page.getByRole('button', { name: /^Replaced/ })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Cleaned/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Replaced/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Cleaned' })
+    .click();
+
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(recorded).toMatchObject([
+    { details: { component: 'COVER', status: 'CLEANED' } },
+  ]);
+});

@@ -81,13 +81,16 @@ const fitToMainBox = (
 export const useBoxLayout = (
   initialBoxes: Box[] | (() => Box[]),
   frameSizes: FrameSize[],
+  { selectMainBox = false } = {},
 ) => {
   const [boxes, setBoxes] = useState<Box[]>(() =>
     byPosition(
       typeof initialBoxes === 'function' ? initialBoxes() : initialBoxes,
     ),
   );
-  const [selectedBoxId, setSelectedBoxId] = useState<string | null>(null);
+  const [selectedBoxId, setSelectedBoxId] = useState<string | null>(
+    selectMainBox ? (boxes[0]?.id ?? null) : null,
+  );
   const panelRef = useRef<HTMLDivElement>(null);
 
   const mainBox = boxes.find(b => b.position === 0);
@@ -124,6 +127,9 @@ export const useBoxLayout = (
     });
   };
 
+  const winterizeAll = (winterized: boolean) =>
+    setBoxes(prev => prev.map(box => ({ ...box, winterized })));
+
   /**
    * Selects a box and brings its settings into view: on small screens they
    * open below the stack, out of sight.
@@ -147,14 +153,15 @@ export const useBoxLayout = (
     setBoxes: (next: Box[]) => setBoxes(byPosition(next)),
     mainBox,
     selectedBox: boxes.find(b => b.id === selectedBoxId),
-    /** Selects without scrolling to the settings. */
-    setSelectedBoxId,
     selectBox,
     addBox,
     removeBox,
     moveBox,
     updateBox,
+    winterizeAll,
     /** For the element that holds the selected box's settings. */
     panelRef,
   };
 };
+
+export type BoxLayout = ReturnType<typeof useBoxLayout>;

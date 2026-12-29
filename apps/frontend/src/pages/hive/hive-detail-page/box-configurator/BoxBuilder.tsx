@@ -39,15 +39,7 @@ export const BoxBuilder = ({ initialBoxes = [], ref }: BoxBuilderProps) => {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-4">
-          <BoxStack
-            boxes={boxes}
-            selectedBoxId={selectedBox?.id}
-            onSelectBox={layout.selectBox}
-            onMoveBox={layout.moveBox}
-            onRemoveBox={layout.removeBox}
-            isEditing
-            frameSizes={frameSizes}
-          />
+          <BoxStack boxes={boxes} editor={layout} frameSizes={frameSizes} />
           <Button
             onClick={layout.addBox}
             variant="outline"

@@ -1,7 +1,6 @@
 import { Box, BoxTypeEnum } from 'shared-schemas';
-import { Button } from '@/components/ui/button';
 import { StatusPill, type StatusTone } from '@/components/common/status-pill';
-import { ChevronUp, ChevronDown, X, Package, Snowflake } from 'lucide-react';
+import { Package, Snowflake } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   DEFAULT_BOX_COLOR,
@@ -10,6 +9,7 @@ import {
   isLightBoxColor,
 } from '@/utils/box-display';
 import { useTranslation } from 'react-i18next';
+import { useBoxLabel } from './use-box-label';
 
 const TYPE_TONE: Record<BoxTypeEnum, StatusTone> = {
   [BoxTypeEnum.BROOD]: 'success',
@@ -19,28 +19,18 @@ const TYPE_TONE: Record<BoxTypeEnum, StatusTone> = {
 
 interface BoxItemProps {
   box: Box;
-  isSelected: boolean;
-  onSelect: () => void;
-  onRemove: () => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  canMoveUp: boolean;
-  canMoveDown: boolean;
-  isEditing: boolean;
+  isSelected?: boolean;
   frameSizeName?: string;
+  /** Laid over the drawing, e.g. `BoxItemControls`. */
+  children?: React.ReactNode;
 }
 
+/** One box of the stack, drawn to scale in its own colour. */
 export const BoxItem = ({
   box,
-  isSelected,
-  onSelect,
-  onRemove,
-  onMoveUp,
-  onMoveDown,
-  canMoveUp,
-  canMoveDown,
-  isEditing,
+  isSelected = false,
   frameSizeName,
+  children,
 }: BoxItemProps) => {
   const { t } = useTranslation('hive');
   const height = getBoxHeight(box.variant, 'detail', box.type);
@@ -50,10 +40,7 @@ export const BoxItem = ({
     defaultValue: getBoxTypeLabel(box.type, 'long'),
   });
 
-  const boxLabel = t('boxConfigurator.boxLabel', {
-    number: box.position + 1,
-    type: boxTypeLabel,
-  });
+  const boxLabel = useBoxLabel(box);
 
   return (
     // Not a <fieldset> (Sonar's suggestion): its contents are laid out in an
@@ -62,15 +49,10 @@ export const BoxItem = ({
       role="group"
       aria-label={boxLabel}
       className={cn(
-        'relative w-full rounded border-2 transition-all',
-        isSelected && isEditing ? 'ring-2 ring-primary ring-offset-2' : '',
-        isEditing ? 'hover:shadow-lg' : '',
+        'relative rounded-sm border-2 border-black/20 transition-shadow',
+        isSelected && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
       )}
-      style={{
-        height: `${height}px`,
-        backgroundColor: color,
-        borderColor: 'rgba(0, 0, 0, 0.2)',
-      }}
+      style={{ height, backgroundColor: color }}
     >
       {/* Winterized indicator in upper left */}
       {box.winterized && (
@@ -116,73 +98,10 @@ export const BoxItem = ({
         </div>
       )}
 
-      {/* Controls when editing: in a row, so they fit next to the shortest
-          box (a feeder) instead of spilling over the neighbouring boxes'. */}
-      {isEditing && (
-        <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 flex gap-0.5">
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            className="size-7"
-            aria-label={t('boxConfigurator.moveUp')}
-            onClick={e => {
-              e.stopPropagation();
-              onMoveUp();
-            }}
-            disabled={!canMoveUp}
-          >
-            <ChevronUp />
-          </Button>
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            className="size-7"
-            aria-label={t('boxConfigurator.moveDown')}
-            onClick={e => {
-              e.stopPropagation();
-              onMoveDown();
-            }}
-            disabled={!canMoveDown}
-          >
-            <ChevronDown />
-          </Button>
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            className="size-7 text-destructive"
-            aria-label={t('boxConfigurator.removeBox')}
-            onClick={e => {
-              e.stopPropagation();
-              onRemove();
-            }}
-          >
-            <X />
-          </Button>
-        </div>
-      )}
+      {/* Wood grain */}
+      <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0,transparent_2px,black_2px,black_4px)] opacity-2" />
 
-      {/* Wood texture overlay for visual effect */}
-      <div
-        className="absolute inset-0 rounded-md opacity-20"
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px)',
-        }}
-      />
-
-      {/* Transparent button over the whole box: selects it for editing */}
-      {isEditing && (
-        <button
-          type="button"
-          className="absolute inset-0 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label={t('boxConfigurator.selectBox', { box: boxLabel })}
-          aria-pressed={isSelected}
-          onClick={onSelect}
-        />
-      )}
+      {children}
     </div>
   );
 };
