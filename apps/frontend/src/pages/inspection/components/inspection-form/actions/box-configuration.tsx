@@ -12,7 +12,7 @@ import { ActionType, Box } from 'shared-schemas';
 import { BoxStack } from '@/pages/hive/hive-detail-page/box-configurator/BoxStack';
 import { BoxConfigPanel } from '@/pages/hive/hive-detail-page/box-configurator/BoxConfigPanel';
 import { useBoxLayout } from '@/pages/hive/hive-detail-page/box-configurator/use-box-layout';
-import { useFrameSizes } from '@/api/hooks';
+import { useFrameSizes } from '@/api/hooks/useFrameSizes';
 import type { BoxConfigurationActionData } from '../schema';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

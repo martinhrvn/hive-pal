@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Boxes, Plus, Save, Snowflake, X } from 'lucide-react';
 import { toast } from 'sonner';
 import type { HiveDetailResponse } from 'shared-schemas';
-import { useFrameSizes } from '@/api/hooks';
+import { useFrameSizes } from '@/api/hooks/useFrameSizes';
 import { useUpdateHiveBoxes } from '@/api/hooks/useHives';
 import { InlineEmptyState } from '@/components/dashboard/empty-state';
 import { Button } from '@/components/ui/button';

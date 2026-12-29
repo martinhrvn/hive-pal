@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { Box } from 'shared-schemas';
 import { Button } from '@/components/ui/button';
-import { useFrameSizes } from '@/api/hooks';
+import { useFrameSizes } from '@/api/hooks/useFrameSizes';
 import { BoxFields } from './BoxFields';
 import { BoxStack } from './BoxStack';
 import { createBox, useBoxLayout } from './use-box-layout';

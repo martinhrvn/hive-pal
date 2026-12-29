@@ -20,7 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useSubmitFrameSize, useUserProfile } from '@/api/hooks';
+import { useSubmitFrameSize } from '@/api/hooks/useFrameSizes';
+import { useUserProfile } from '@/api/hooks/useAuth';
 
 const CUSTOM = '__custom__';
 const NONE = '__none__';

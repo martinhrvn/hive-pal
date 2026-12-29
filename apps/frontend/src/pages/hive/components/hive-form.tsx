@@ -43,7 +43,7 @@ import {
   useUpdateHive,
   useUpdateHiveBoxes,
   useHive,
-} from '@/api/hooks';
+} from '@/api/hooks/useHives';
 import {
   boxSchema,
   hiveSettingsSchema,
