@@ -100,6 +100,7 @@ const boxExportSchema = z.looseObject({
   lastSanitized: dateOrNullSchema,
   addedAt: z.string().optional(),
   winterized: z.boolean().optional(),
+  partitionCount: z.int().optional(),
 });
 
 const queenMovementExportSchema = z.looseObject({

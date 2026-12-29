@@ -402,6 +402,38 @@ describe('Hives (e2e)', () => {
     expect(response.body.settings.inspection.calendarEnabled).toBe(true);
   });
 
+  it('saves partitions with the boxes and returns them', async () => {
+    const box = {
+      position: 0,
+      frameCount: 6,
+      maxFrameCount: 10,
+      hasExcluder: false,
+      type: 'BROOD',
+    };
+    const saveBoxes = (boxes: object[]) =>
+      request(app.getHttpServer())
+        .put(`/hives/${testHiveId}/boxes`)
+        .set('Cookie', authCookie)
+        .set('x-apiary-id', apiaryId)
+        .send({ boxes });
+
+    await saveBoxes([
+      { ...box, partitionCount: 2 },
+      { ...box, position: 1 },
+    ]).expect(200);
+    await saveBoxes([{ ...box, partitionCount: -1 }]).expect(400);
+
+    const response = await request(app.getHttpServer())
+      .get(`/hives/${testHiveId}`)
+      .set('Cookie', authCookie)
+      .set('x-apiary-id', apiaryId)
+      .expect(200);
+    expect(response.body.boxes).toMatchObject([
+      { frameCount: 6, partitionCount: 2 },
+      { frameCount: 6, partitionCount: 0 },
+    ]);
+  });
+
   it.skip('should update boxes for a hive', async () => {
     const boxData = {
       boxes: [

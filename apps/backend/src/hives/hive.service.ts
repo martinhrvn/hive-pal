@@ -195,6 +195,7 @@ export class HiveService {
               color: box.color,
               addedAt,
               winterized: box.winterized ?? false,
+              partitionCount: box.partitionCount ?? 0,
             };
           }),
         });
@@ -366,6 +367,7 @@ export class HiveService {
               color: box.color ?? undefined,
               addedAt: box.addedAt?.toISOString(),
               winterized: box.winterized,
+              partitionCount: box.partitionCount,
             })),
           };
         }
@@ -503,6 +505,7 @@ export class HiveService {
             ? ((box as Record<string, unknown>).frameSize ?? undefined)
             : undefined,
         winterized: box.winterized,
+        partitionCount: box.partitionCount,
       })),
       hiveScore: score ?? {
         overallScore: null,

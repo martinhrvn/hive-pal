@@ -272,6 +272,8 @@ export class ContextBuilderService {
         const parts = [`Position ${box.position}: ${box.type}`];
         if (box.variant) parts.push(`variant=${box.variant}`);
         parts.push(`${box.frameCount} frames`);
+        if (box.partitionCount > 0)
+          parts.push(`${box.partitionCount} partitions`);
         if (box.hasExcluder) parts.push('with excluder');
         if (box.winterized) parts.push('winterized');
         lines.push(`- ${parts.join(', ')}`);

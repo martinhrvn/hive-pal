@@ -193,6 +193,8 @@ export const boxSchema = z.object({
   color: z.string().regex(hexColorRegex, 'Invalid hex color').optional(),
   addedAt: z.iso.datetime().or(z.date()).optional(),
   winterized: z.boolean().default(false),
+  /** Partition (dummy) boards in the box. Not included in frameCount. */
+  partitionCount: z.int().min(0).default(0),
 });
 
 export const updateHiveBoxesSchema = z.object({
@@ -214,6 +216,8 @@ export const boxSnapshotSchema = z.object({
   color: z.string().nullable(),
   addedAt: z.string().nullable(),
   winterized: z.boolean(),
+  // Snapshots stored before partitions existed don't have it.
+  partitionCount: z.int().min(0).default(0),
 });
 
 export type BoxType = z.infer<typeof boxTypeSchema>;
@@ -232,6 +236,7 @@ type LayoutBox = Pick<
   frameSizeId?: string | null;
   color?: string | null;
   winterized?: boolean | null;
+  partitionCount?: number | null;
 };
 
 const layoutKey = (box: LayoutBox) =>
@@ -245,6 +250,7 @@ const layoutKey = (box: LayoutBox) =>
     box.frameSizeId ?? null,
     box.color?.toLowerCase() ?? null,
     box.winterized ?? false,
+    box.partitionCount ?? 0,
   ].join('|');
 
 /**

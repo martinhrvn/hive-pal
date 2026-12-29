@@ -64,6 +64,7 @@ const hiveDetail: HiveDetailResponse = {
       hasExcluder: false,
       type: 'BROOD',
       winterized: false,
+      partitionCount: 2,
     },
   ],
   hiveScore: {

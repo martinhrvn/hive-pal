@@ -76,6 +76,7 @@ describe('Colony split (e2e)', () => {
         maxFrameCount: 12,
         hasExcluder: false,
         type: 'BROOD',
+        partitionCount: 2,
       },
     });
     return { hive, box };
@@ -104,6 +105,8 @@ describe('Colony split (e2e)', () => {
     // Mother debited 10 -> 7
     const motherBox = await prisma.box.findUnique({ where: { id: box.id } });
     expect(motherBox?.frameCount).toBe(7);
+    // Partitions stay in the box they were in
+    expect(motherBox?.partitionCount).toBe(2);
 
     // Daughter exists with one brood box of 3 frames + provenance link
     const daughter = await prisma.hive.findUnique({
@@ -113,6 +116,7 @@ describe('Colony split (e2e)', () => {
     expect(daughter?.parentHiveId).toBe(hive.id);
     expect(daughter?.boxes).toHaveLength(1);
     expect(daughter?.boxes[0].frameCount).toBe(3);
+    expect(daughter?.boxes[0].partitionCount).toBe(0);
     expect(daughter?.boxes[0].type).toBe('BROOD');
 
     // SPLIT action pair (one per hive), sharing the splitId
