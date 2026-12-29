@@ -28,6 +28,25 @@ test.describe('varroa calculator', () => {
     await expect(page.getByText('Getting close')).toBeVisible();
   });
 
+  test('lowers the threshold outside summer', async ({ page, mount }) => {
+    await mount(`${STORY}/VarroaCalculator`);
+    const threshold = page.getByLabel('Treatment threshold');
+    const lateSummer = page.getByRole('checkbox', { name: 'Late summer' });
+    await page.getByLabel('Mites counted').fill('6');
+    await expect(page.getByText('Getting close')).toBeVisible();
+
+    await lateSummer.click();
+    await expect(threshold).toHaveValue('2');
+    await expect(page.getByText('At or above the threshold')).toBeVisible();
+
+    // The season also applies to a sticky board, and a typed value wins.
+    await page.getByRole('checkbox', { name: 'Natural drop' }).click();
+    await expect(threshold).toHaveValue('5');
+    await expect(lateSummer).toBeChecked();
+    await threshold.fill('7');
+    await expect(lateSummer).not.toBeChecked();
+  });
+
   test('offers sign-up to visitors only', async ({ page, mount }) => {
     await mount(`${STORY}/VarroaCalculator`);
     await expect(

@@ -32,7 +32,15 @@ Path: `/tools/brood-timeline`
 
 ## Varroa Mite Calculator
 
-Turn a mite count into a number you can act on. Enter the mites from an alcohol wash, sugar roll or CO₂ test to get **% infestation**, or from a sticky board to get **mites per day**. The result is compared to a treatment threshold you can change (3% or 10 mites per day by default).
+Turn a mite count into a number you can act on. Enter the mites from an alcohol wash, sugar roll or CO₂ test to get **% infestation**, or from a sticky board to get **mites per day**. The result is compared to a treatment threshold. Pick the time of year to set it, or type your own:
+
+| Time of year | Bee sample | Sticky board |
+| ------------ | ---------- | ------------ |
+| Winter and early spring | 1% | 1 mite per day |
+| Late spring and summer | 3% | 10 mites per day |
+| Late summer and autumn | 2% | 5 mites per day |
+
+These are common starting points for full-size colonies. Local advice comes first.
 
 Path: `/tools/varroa-calculator`
 

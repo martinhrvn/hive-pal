@@ -4,6 +4,7 @@ import sk from '../../../../public/locales/sk/common.json';
 import { TOOLS } from '@/components/tool-page/tools';
 import { QUEEN_REARING_STEPS } from '../queen-rearing-plan';
 import { SPLIT_PLAN_SOURCES, splitPlan } from '../split-plan';
+import { VARROA_SEASONS } from '../varroa-seasons';
 import { STORES_FRAMES, WINTER_CLIMATES } from '../winter-feed-math';
 
 const get = (data: unknown, path: string): unknown =>
@@ -34,6 +35,7 @@ const DYNAMIC_KEYS = [
     ]),
   ),
   ...STORES_FRAMES.map(({ id }) => `tools.winterFeed.frames.${id}`),
+  ...VARROA_SEASONS.map(({ id }) => `tools.varroaCalculator.seasons.${id}`),
   ...WINTER_CLIMATES.map(id => `tools.winterFeed.climates.${id}`),
 ];
 

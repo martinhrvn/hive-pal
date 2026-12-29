@@ -3066,10 +3066,13 @@
         "title": "Váš výsledok počítania"
       },
       "threshold": {
+        "title": "Kedy ste počítali?",
+        "description": "Včelstvo znesie menej klieštikov skoro na jar a v čase, keď vychováva zimné včely.",
+        "season": "Obdobie roka",
         "label": "Hranica na liečenie",
         "perDay": "klieštikov/deň",
-        "sampleHint": "Mnohé príručky odporúčajú v lete liečiť pri 2–3 %. Ak poznáte miestne odporúčanie, použite ho.",
-        "dropHint": "Pri produkčnom včelstve asi 10 v júli, 5 v septembri a 1 v zime."
+        "sampleHint": "Bežná východisková hodnota pre dané obdobie. Ak poznáte miestne odporúčanie, použite ho.",
+        "dropHint": "Platí pre produkčné včelstvo. Pri oddelku použite nižšiu hodnotu."
       },
       "prompt": "Zadajte počet klieštikov a uvidíte výsledok.",
       "levels": {
@@ -3119,7 +3122,11 @@
         },
         {
           "question": "Koľko klieštikov je už priveľa?",
-          "answer": "Mnohé príručky odporúčajú liečiť, keď letná vzorka dosiahne 2–3 klieštiky na 100 včiel. Pri podložke sa v lete často uvádza asi 10 klieštikov za deň. Neskôr v sezóne sú obe hranice nižšie."
+          "answer": "Závisí to od obdobia. Od neskorej jari a v lete je bežnou hranicou 3 klieštiky na 100 včiel. Mnohé programy ju koncom leta, keď včelstvo vychováva zimné včely, znižujú na 2 a skoro na jar, keď je včelstvo malé a klieštik sa s pribúdajúcim plodom rýchlo množí, na 1. Pri podložke im v našom pláne tlmenia varroázy zodpovedá asi 10, 5 a 1 klieštik za deň."
+        },
+        {
+          "question": "Prečo je hranica koncom leta nižšia?",
+          "answer": "Vtedy sa vychovávajú zimné včely, ktoré musia žiť niekoľko mesiacov. Klieštiky a vírusy, ktoré prenášajú, im skracujú život. Včelstvo, ktoré o ne príde priskoro, sa nemusí dožiť jari."
         },
         {
           "question": "Koľko včiel potrebujem do vzorky?",
@@ -3137,6 +3144,11 @@
       "meta": {
         "title": "Kalkulačka klieštika: miera napadnutia a hranica na liečenie — Hive Pal",
         "description": "Bezplatná kalkulačka klieštika včelieho. Zadajte počet klieštikov z alkoholového, cukrového alebo CO₂ testu či z podložky a zistite percento napadnutia alebo denný spad."
+      },
+      "seasons": {
+        "earlySpring": "Zima a skorá jar",
+        "summer": "Neskorá jar a leto",
+        "lateSummer": "Koniec leta a jeseň"
       }
     },
     "winterFeed": {

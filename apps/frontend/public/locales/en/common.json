@@ -3035,10 +3035,13 @@
         "title": "Your count"
       },
       "threshold": {
+        "title": "When did you count?",
+        "description": "Colonies tolerate fewer mites in early spring and while they raise winter bees.",
+        "season": "Time of year",
         "label": "Treatment threshold",
         "perDay": "mites/day",
-        "sampleHint": "Many guides advise treating at 2–3% in summer. Use your local figure if you have one.",
-        "dropHint": "About 10 in July, 5 in September and 1 in winter for a full-size colony."
+        "sampleHint": "A common starting point for the season. Use your local figure if you have one.",
+        "dropHint": "For a full-size colony. Use a lower figure for a nucleus colony."
       },
       "prompt": "Enter your count to see the result.",
       "levels": {
@@ -3088,7 +3091,11 @@
         },
         {
           "question": "How many mites are too many?",
-          "answer": "Many guides advise treating when a summer sample reaches 2–3 mites per 100 bees. For a sticky board, a common summer figure is about 10 mites per day. Both limits are lower later in the season."
+          "answer": "It depends on the season. A common threshold is 3 mites per 100 bees from late spring through summer. Many programs lower it to 2 in late summer, when the colony raises its winter bees, and to 1 in early spring, when the colony is small and mites multiply quickly with the brood. For a sticky board, the matching figures in our varroa plan are about 10, 5 and 1 mites per day."
+        },
+        {
+          "question": "Why is the threshold lower in late summer?",
+          "answer": "The bees raised then are winter bees, which have to live for months. Mites and the viruses they carry shorten their lives, and a colony that loses them early may not survive until spring."
         },
         {
           "question": "How many bees do I need for a sample?",
@@ -3106,6 +3113,11 @@
       "meta": {
         "title": "Varroa Mite Calculator: Infestation Rate and Threshold — Hive Pal",
         "description": "Free varroa mite calculator. Enter the mites from an alcohol wash, sugar roll, CO₂ test or sticky board to get % infestation or mites per day, compared to a treatment threshold."
+      },
+      "seasons": {
+        "earlySpring": "Winter and early spring",
+        "summer": "Late spring and summer",
+        "lateSummer": "Late summer and autumn"
       }
     },
     "winterFeed": {

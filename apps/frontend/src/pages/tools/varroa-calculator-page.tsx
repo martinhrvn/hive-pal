@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ClipboardList, Gauge, Microscope } from 'lucide-react';
+import { CalendarRange, ClipboardList, Gauge, Microscope } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import {
@@ -21,6 +21,7 @@ import { useLocalizedPath } from '@/hooks/use-language-navigation';
 import { formatVarroaLoad, varroaMethodLabel } from '@/lib/varroa';
 import { varroaLevel } from '@/lib/varroa-overview';
 import { VarroaMethodGuide } from '@/pages/inspection/components/inspection-form/actions/varroa-method-guide';
+import { VARROA_SEASONS } from './varroa-seasons';
 
 const NS = 'tools.varroaCalculator';
 
@@ -88,7 +89,7 @@ export function VarroaCalculatorPage() {
         icon={<ClipboardList className="h-5 w-5" />}
         title={t(`${NS}.count.title`)}
       >
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <ToolNumberField
             integer
             label={t('varroa.mites')}
@@ -115,6 +116,29 @@ export function VarroaCalculatorPage() {
               onChange={setSampleSize}
             />
           )}
+        </div>
+      </ToolSection>
+
+      <ToolSection
+        icon={<CalendarRange className="h-5 w-5" />}
+        title={t(`${NS}.threshold.title`)}
+        description={t(`${NS}.threshold.description`)}
+      >
+        <div className="space-y-4">
+          <OptionPills label={t(`${NS}.threshold.season`)}>
+            {VARROA_SEASONS.map(({ id, percent, perDay }) => (
+              <Pill
+                key={id}
+                active={threshold === (isDrop ? perDay : percent)}
+                onClick={() => {
+                  setPercentThreshold(percent);
+                  setDailyThreshold(perDay);
+                }}
+              >
+                {t(`${NS}.seasons.${id}`)}
+              </Pill>
+            ))}
+          </OptionPills>
           {isDrop ? (
             <ToolNumberField
               key="dailyThreshold"
