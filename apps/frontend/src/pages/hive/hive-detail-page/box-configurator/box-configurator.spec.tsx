@@ -249,3 +249,14 @@ test('names the box whose settings are shown', async ({ mount, page }) => {
     page.getByRole('button', { name: /^Select Box/, pressed: true }),
   ).toHaveAccessibleName('Select Box 2: Honey');
 });
+
+test('clicking a box opens its settings', async ({ mount, page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await mockApi(page);
+  await mount(`${STORY}/Configurator`);
+
+  await page.getByRole('button', { name: 'Edit Box 2: Honey' }).click();
+
+  await expect(partitions(page)).toHaveValue('1');
+  await expect(page.getByLabel('Purpose')).toBeInViewport();
+});

@@ -127,6 +127,7 @@
     "winterizeAll": "Zazimovať všetky",
     "boxLabel": "Nadstavok {{number}}: {{type}}",
     "selectBox": "Vybrať {{box}}",
+    "editBox": "Upraviť {{box}}",
     "moveUp": "Posunúť nadstavok vyššie",
     "moveDown": "Posunúť nadstavok nižšie",
     "removeBox": "Odstrániť nadstavok"

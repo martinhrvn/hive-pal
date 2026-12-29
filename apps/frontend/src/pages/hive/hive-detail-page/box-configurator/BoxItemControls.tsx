@@ -5,6 +5,15 @@ import { Button } from '@/components/ui/button';
 import { useBoxLabel } from './use-box-label';
 import type { BoxLayout } from './use-box-layout';
 
+/** Goes inside a `BoxItem` to make the whole box clickable. */
+export const BoxButton = (props: React.ComponentProps<'button'>) => (
+  <button
+    type="button"
+    className="absolute inset-0 cursor-pointer rounded-sm outline-none hover:ring-2 hover:ring-honey focus-visible:ring-2 focus-visible:ring-ring"
+    {...props}
+  />
+);
+
 /** Goes inside a `BoxItem` to select, move or remove that box. */
 export const BoxItemControls = ({
   box,
@@ -20,10 +29,7 @@ export const BoxItemControls = ({
 
   return (
     <>
-      {/* Covers the whole box. */}
-      <button
-        type="button"
-        className="absolute inset-0 cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      <BoxButton
         aria-label={t('boxConfigurator.selectBox', { box: boxLabel })}
         aria-pressed={editor.selectedBox?.id === boxId}
         onClick={() => editor.selectBox(boxId)}

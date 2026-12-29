@@ -2,15 +2,18 @@ import { useTranslation } from 'react-i18next';
 import { Box, FrameSize } from 'shared-schemas';
 import { cn } from '@/lib/utils';
 import { BoxItem } from './BoxItem';
-import { BoxItemControls } from './BoxItemControls';
+import { BoxButton, BoxItemControls } from './BoxItemControls';
 import { MaintenancePopover } from './Maintenance';
 import { QueenExcluder } from './QueenExcluder';
+import { useBoxLabel } from './use-box-label';
 import type { BoxLayout } from './use-box-layout';
 
 interface BoxStackProps {
   boxes: Box[];
   /** Makes the boxes selectable, movable and removable. */
   editor?: BoxLayout;
+  /** Without an `editor`: makes each box a button that opens it. */
+  onOpenBox?: (boxId: string) => void;
   frameSizes?: FrameSize[];
   /** Shows cover and bottom board maintenance for this hive. */
   hiveId?: string;
@@ -20,6 +23,7 @@ interface BoxStackProps {
 export const BoxStack = ({
   boxes,
   editor,
+  onOpenBox,
   frameSizes = [],
   hiveId,
 }: BoxStackProps) => {
@@ -73,6 +77,9 @@ export const BoxStack = ({
               frameSizeName={frameSizeNames.get(box.frameSizeId ?? '')}
             >
               {editor ? <BoxItemControls box={box} editor={editor} /> : null}
+              {!editor && onOpenBox && box.id ? (
+                <OpenBoxButton box={box} boxId={box.id} onOpen={onOpenBox} />
+              ) : null}
             </BoxItem>
           </div>
         ))}
@@ -87,6 +94,25 @@ export const BoxStack = ({
         </HiveBoard>
       </div>
     </div>
+  );
+};
+
+const OpenBoxButton = ({
+  box,
+  boxId,
+  onOpen,
+}: {
+  box: Box;
+  boxId: string;
+  onOpen: (boxId: string) => void;
+}) => {
+  const { t } = useTranslation('hive');
+  const boxLabel = useBoxLabel(box);
+  return (
+    <BoxButton
+      aria-label={t('boxConfigurator.editBox', { box: boxLabel })}
+      onClick={() => onOpen(boxId)}
+    />
   );
 };
 

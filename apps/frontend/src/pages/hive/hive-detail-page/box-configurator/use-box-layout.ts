@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Box,
   BoxTypeEnum,
@@ -74,6 +74,23 @@ const fitToMainBox = (
   });
 };
 
+const scrollToPanel = (panel: HTMLElement | null) => {
+  const reducedMotion = globalThis.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+  panel?.scrollIntoView({
+    block: 'nearest',
+    behavior: reducedMotion ? 'auto' : 'smooth',
+  });
+};
+
+interface BoxLayoutOptions {
+  /** Starts with the bottom box selected. */
+  selectMainBox?: boolean;
+  /** Starts with this box selected and its settings in view. */
+  openBoxId?: string;
+}
+
 /**
  * An editable stack of boxes with one of them selected. Used wherever boxes
  * are edited: the hive's Boxes tab, the hive form and inspections.
@@ -81,7 +98,7 @@ const fitToMainBox = (
 export const useBoxLayout = (
   initialBoxes: Box[] | (() => Box[]),
   frameSizes: FrameSize[],
-  { selectMainBox = false } = {},
+  { selectMainBox = false, openBoxId }: BoxLayoutOptions = {},
 ) => {
   const [boxes, setBoxes] = useState<Box[]>(() =>
     byPosition(
@@ -89,9 +106,13 @@ export const useBoxLayout = (
     ),
   );
   const [selectedBoxId, setSelectedBoxId] = useState<string | null>(
-    selectMainBox ? (boxes[0]?.id ?? null) : null,
+    openBoxId ?? (selectMainBox ? (boxes[0]?.id ?? null) : null),
   );
   const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (openBoxId) scrollToPanel(panelRef.current);
+  }, [openBoxId]);
 
   const mainBox = boxes.find(b => b.position === 0);
 
@@ -136,16 +157,8 @@ export const useBoxLayout = (
    */
   const selectBox = (boxId: string) => {
     setSelectedBoxId(boxId);
-    const reducedMotion = globalThis.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
     // The panel may only appear with this selection, so wait for the render.
-    requestAnimationFrame(() =>
-      panelRef.current?.scrollIntoView({
-        block: 'nearest',
-        behavior: reducedMotion ? 'auto' : 'smooth',
-      }),
-    );
+    requestAnimationFrame(() => scrollToPanel(panelRef.current));
   };
 
   return {

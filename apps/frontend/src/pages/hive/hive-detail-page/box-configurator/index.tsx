@@ -29,12 +29,16 @@ export const BoxConfigurator = ({ hive }: BoxConfiguratorProps) =>
   );
 
 const HiveBoxes = ({ hive }: { hive: HiveDetailResponse }) => {
-  const [isEditing, setIsEditing] = useState(false);
+  const [editing, setEditing] = useState<{ boxId?: string } | null>(null);
 
-  return isEditing ? (
-    <BoxEditor hive={hive} onClose={() => setIsEditing(false)} />
+  return editing ? (
+    <BoxEditor
+      hive={hive}
+      openBoxId={editing.boxId}
+      onClose={() => setEditing(null)}
+    />
   ) : (
-    <BoxViewer hive={hive} onEdit={() => setIsEditing(true)} />
+    <BoxViewer hive={hive} onEdit={boxId => setEditing({ boxId })} />
   );
 };
 
@@ -67,7 +71,8 @@ const BoxViewer = ({
   onEdit,
 }: {
   hive: HiveDetailResponse;
-  onEdit: () => void;
+  /** Opens the editor, on the given box if there is one. */
+  onEdit: (boxId?: string) => void;
 }) => {
   const { t } = useTranslation('hive');
   const { data: frameSizes } = useFrameSizes();
@@ -79,7 +84,7 @@ const BoxViewer = ({
       <BoxesCard
         actions={
           isEmpty ? null : (
-            <Button onClick={onEdit} size="sm" variant="outline">
+            <Button onClick={() => onEdit()} size="sm" variant="outline">
               {t('boxConfigurator.editConfiguration')}
             </Button>
           )
@@ -90,7 +95,7 @@ const BoxViewer = ({
             icon={<Boxes />}
             message={t('boxConfigurator.noBoxes')}
           >
-            <Button onClick={onEdit}>
+            <Button onClick={() => onEdit()}>
               <Plus />
               {t('boxConfigurator.addBox')}
             </Button>
@@ -100,7 +105,12 @@ const BoxViewer = ({
             <p className="text-sm text-muted-foreground">
               {t('boxConfigurator.description')}
             </p>
-            <BoxStack boxes={boxes} frameSizes={frameSizes} hiveId={hive.id} />
+            <BoxStack
+              boxes={boxes}
+              onOpenBox={onEdit}
+              frameSizes={frameSizes}
+              hiveId={hive.id}
+            />
           </>
         )}
       </BoxesCard>
@@ -110,19 +120,21 @@ const BoxViewer = ({
 
 const BoxEditor = ({
   hive,
+  openBoxId,
   onClose,
 }: {
   hive: HiveDetailResponse;
+  openBoxId?: string;
   onClose: () => void;
 }) => {
   const { t } = useTranslation(['hive', 'common']);
   const updateBoxes = useUpdateHiveBoxes();
   const { data: frameSizes = [] } = useFrameSizes();
-  // Opens with the bottom box's settings, so it's clear what can be changed.
+  // Unless a box was picked, opens with the bottom box's settings, so it's clear what can be changed.
   const layout = useBoxLayout(
     () => (hive.boxes?.length ? hive.boxes : [createBox(0, frameSizes)]),
     frameSizes,
-    { selectMainBox: true },
+    { selectMainBox: true, openBoxId },
   );
   const { boxes, selectedBox } = layout;
   const allWinterized = boxes.length > 0 && boxes.every(b => b.winterized);
