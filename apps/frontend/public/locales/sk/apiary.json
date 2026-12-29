@@ -25,7 +25,7 @@
   "manage": {
     "title": "Spravovať včelnicu",
     "deleteApiary": "Odstrániť včelnicu",
-    "deleteApiaryConfirmation": "Naozaj chcete odstrániť túto včelnicu? Všetky úle a súvisiace údaje budú natrvalo odstránené. Túto akciu nie je možné vrátiť späť.",
+    "deleteApiaryConfirmation": "Naozaj chcete odstrániť túto včelnicu? Všetky jej úle, matky a súvisiace údaje budú natrvalo odstránené. Túto akciu nie je možné vrátiť späť.",
     "deleteFailed": "Včelnicu sa nepodarilo odstrániť. Skúste to znova."
   },
   "delete": {

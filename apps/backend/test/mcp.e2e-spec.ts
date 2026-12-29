@@ -307,8 +307,16 @@ describe('MCP (e2e)', () => {
     });
     expect(inspection).toHaveProperty('actions');
 
+    const { apiaryId } = await prisma.hive.findUniqueOrThrow({
+      where: { id: ownHiveId },
+    });
     const queen = await prisma.queen.create({
-      data: { hiveId: ownHiveId, status: 'VIRGIN', year: 2026 },
+      data: {
+        hiveId: ownHiveId,
+        apiaryId,
+        status: 'VIRGIN',
+        year: 2026,
+      },
     });
     const updated = await mcpCall(token, 'tools/call', {
       name: 'update_queen',

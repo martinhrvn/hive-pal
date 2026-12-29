@@ -103,7 +103,7 @@ describe('Colony combine (e2e)', () => {
     );
     const q = queen
       ? await prisma.queen.create({
-          data: { hiveId: hive.id, status: 'ACTIVE' },
+          data: { hiveId: hive.id, apiaryId, status: 'ACTIVE' },
         })
       : null;
     return { hive, boxes, queen: q };

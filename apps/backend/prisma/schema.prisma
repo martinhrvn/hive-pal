@@ -331,6 +331,7 @@ model Apiary {
   /** Derived from latitude/longitude. ISO 3166-1 alpha-2. */
   country          String?
   hives                 Hive[]
+  queens                Queen[]
   harvests              Harvest[]
   user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId                String
@@ -495,8 +496,13 @@ model Box {
 
 model Queen {
   id          String      @id @default(uuid())
+  // Where she is now: follows her latest movement, see QueenMovementService
   hiveId      String?
-  hive        Hive?       @relation(fields: [hiveId], references: [id], onDelete: Cascade)
+  hive        Hive?       @relation(fields: [hiveId], references: [id], onDelete: SetNull)
+  // The apiary she belongs to: her hive's, or her last one when not in a hive.
+  // Decides who can see and edit her.
+  apiaryId    String?
+  apiary      Apiary?     @relation(fields: [apiaryId], references: [id], onDelete: Cascade)
   name        String?
   marking     String?
   color       String?
@@ -535,6 +541,7 @@ model Queen {
 
   // Create index for quick lookup by hiveId - used in authorization checks
   @@index([hiveId])
+  @@index([apiaryId])
   @@index([motherQueenId])
 }
 
@@ -546,12 +553,25 @@ model QueenMovement {
   fromHive   Hive?     @relation("MovementFromHive", fields: [fromHiveId], references: [id], onDelete: SetNull)
   toHiveId   String?
   toHive     Hive?     @relation("MovementToHive", fields: [toHiveId], references: [id], onDelete: SetNull)
+  // Names and apiaries as they were, kept after the hive or apiary is deleted.
+  // The apiary ids are deliberately not relations.
+  fromHiveName   String?
+  fromApiaryId   String?
+  fromApiaryName String?
+  toHiveName     String?
+  toApiaryId     String?
+  toApiaryName   String?
   movedAt    DateTime  @default(now())
   reason     String?
   notes      String?
+  // Set when a split or combine made the move; it then changes only with them
+  splitId    String?
+  combineId  String?
   createdAt  DateTime  @default(now())
 
   @@index([queenId])
+  @@index([splitId])
+  @@index([combineId])
   @@index([fromHiveId])
   @@index([toHiveId])
 }

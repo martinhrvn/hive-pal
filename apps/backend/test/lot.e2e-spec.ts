@@ -1,12 +1,10 @@
-import { Readable } from 'node:stream';
-import { buffer } from 'node:stream/consumers';
 import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import type { LotResponse } from 'shared-schemas';
 import { AccountTransferExportRunner } from '../src/account-transfer/account-transfer.export.runner';
 import { AccountTransferImportRunner } from '../src/account-transfer/account-transfer.import.runner';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { StorageService } from '../src/storage/storage.interface';
+import { stubStorage } from './fixtures/storage';
 import { setupApiary, setupApp, setupHive, setupUser } from './fixtures/setup';
 
 type User = Awaited<ReturnType<typeof setupUser>>;
@@ -336,18 +334,7 @@ describe('public lots', () => {
 
 describe('account transfer', () => {
   it('moves lots with their harvests, but not the public link', async () => {
-    const storage = app.get(StorageService);
-    let archive = Buffer.alloc(0);
-    vi.spyOn(storage, 'isEnabled').mockReturnValue(true);
-    vi.spyOn(storage, 'uploadStream').mockImplementation(
-      async (_key: string, stream: Readable) => {
-        archive = await buffer(stream);
-      },
-    );
-    vi.spyOn(storage, 'getObject').mockImplementation(() =>
-      Promise.resolve(Readable.from([archive])),
-    );
-    vi.spyOn(storage, 'deleteObject').mockResolvedValue(undefined);
+    stubStorage(app);
 
     const { id } = await createHarvest({ honeyType: 'Linden' });
     const { body } = await generate(id).expect(201);
@@ -363,11 +350,15 @@ describe('account transfer', () => {
       data: { userId: owner.userId, type: 'EXPORT' },
     });
     await app.get(AccountTransferExportRunner).run(exportJob.id, owner.userId);
+    const { resultStorageKey } =
+      await prisma.accountTransferJob.findUniqueOrThrow({
+        where: { id: exportJob.id },
+      });
     const importJob = await prisma.accountTransferJob.create({
       data: {
         userId: target.userId,
         type: 'IMPORT',
-        inputStorageKey: 'archive.zip',
+        inputStorageKey: resultStorageKey,
       },
     });
     await app.get(AccountTransferImportRunner).run(importJob.id, target.userId);

@@ -8,6 +8,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import { InspectionsService } from '../inspections/inspections.service';
 import { MetricsService } from '../metrics/metrics.service';
+import { QueenMovementService } from '../queens/queen-movement.service';
 import { PrometheusService } from '../health/prometheus/prometheus.service';
 import { FileUploadService } from '../storage/file-upload.service';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
@@ -65,6 +66,7 @@ export class HiveService {
     private readonly fileUpload: FileUploadService,
     private readonly logger: CustomLoggerService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly queenMovements: QueenMovementService,
     @Inject(WINSTON_MODULE_PROVIDER) private readonly winstonLogger: Logger,
   ) {
     this.logger.setContext('HiveService');
@@ -596,8 +598,14 @@ export class HiveService {
     const updatedHive = await this.prisma.hive.update({
       where: { id },
       data: {
-        // The old cell means nothing in another apiary's layout.
-        ...(changesApiary && OFF_LAYOUT),
+        // The old cell means nothing in another apiary's layout, and the queens
+        // go along to the new one.
+        ...(changesApiary && {
+          ...OFF_LAYOUT,
+          queens: {
+            updateMany: { where: {}, data: { apiaryId: targetApiaryId } },
+          },
+        }),
         ...hiveUpdateData,
         ...(status && hiveStatusData(status)),
         // A partial update (a layout move, a settings save) leaves the date alone.
@@ -704,15 +712,19 @@ export class HiveService {
 
   /**
    * Permanently deletes a hive. The database cascade removes its inspections,
-   * queens, boxes, measurements, media rows and harvest entries; the media
-   * files are then removed from storage.
+   * boxes, measurements, media rows and harvest entries; the media files are
+   * then removed from storage. Queens who lived elsewhere too, or have
+   * daughters, stay without a hive; the others are deleted.
    */
   async removePermanently(id: string, filter: ApiaryScopeFilter) {
     this.logger.log(`Permanently deleting hive with ID: ${id}`);
     await this.assertHiveWritable(id, filter);
 
     const storageKeys = await this.collectHiveStorageKeys(id);
-    await this.prisma.hive.delete({ where: { id } });
+    await this.prisma.$transaction(async (tx) => {
+      await this.queenMovements.releaseHive(tx, id);
+      await tx.hive.delete({ where: { id } });
+    });
     // Files go after the rows, so a failed delete never leaves rows without files.
     await this.fileUpload.deleteManyFromStorage(storageKeys, id);
 

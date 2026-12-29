@@ -108,17 +108,34 @@ export const queenMovementSchema = z.object({
   fromHiveName: z.string().nullable(),
   toHiveId: z.uuid().nullable(),
   toHiveName: z.string().nullable(),
+  // Apiaries at the time of the move. `hidden`: the user can't access it, so
+  // its name is left out.
+  fromApiaryId: z.uuid().nullable(),
+  fromApiaryName: z.string().nullable(),
+  fromApiaryHidden: z.boolean(),
+  toApiaryId: z.uuid().nullable(),
+  toApiaryName: z.string().nullable(),
+  toApiaryHidden: z.boolean(),
   movedAt: z.iso.datetime(),
   reason: z.string().nullable(),
   notes: z.string().nullable(),
+  // Made by a split or combine: hive and date can only be changed there
+  isLinked: z.boolean(),
 });
 
 export const recordQueenTransferSchema = z.object({
   toHiveId: z.uuid().nullable(),
+  // A date before her latest move adds to her history without moving her now
   movedAt: z.iso.datetime().optional(),
+  // When she came to her current hive, used if that was never recorded
+  currentHiveSince: z.iso.datetime().optional(),
   reason: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
 });
+
+export const updateQueenMovementSchema = recordQueenTransferSchema
+  .omit({ currentHiveSince: true })
+  .partial();
 
 export const queenDetailSchema = queenResponseSchema.extend({
   name: z.string().nullable().optional(),
@@ -129,12 +146,22 @@ export const queenDetailSchema = queenResponseSchema.extend({
   daughters: z.array(queenRefSchema),
 });
 
+/**
+ * A queen's stay in one hive. `installedAt` and `replacedAt` are when she came
+ * and left; a queen who returned has several.
+ */
+export const hiveQueenStaySchema = queenResponseSchema.extend({
+  stayId: z.string(),
+});
+
 export type ActiveQueen = z.infer<typeof activeQueenSchema>;
 
 export type CreateQueen = z.infer<typeof createQueenSchema>;
 export type UpdateQueen = z.infer<typeof updateQueenSchema>;
 export type QueenRef = z.infer<typeof queenRefSchema>;
 export type QueenResponse = z.infer<typeof queenResponseSchema>;
+export type HiveQueenStay = z.infer<typeof hiveQueenStaySchema>;
 export type QueenMovement = z.infer<typeof queenMovementSchema>;
 export type RecordQueenTransfer = z.infer<typeof recordQueenTransferSchema>;
+export type UpdateQueenMovement = z.infer<typeof updateQueenMovementSchema>;
 export type QueenDetail = z.infer<typeof queenDetailSchema>;

@@ -25,7 +25,7 @@
   "manage": {
     "title": "Manage Apiary",
     "deleteApiary": "Delete Apiary",
-    "deleteApiaryConfirmation": "Are you sure you want to delete this apiary? All hives and associated data will be permanently deleted. This action cannot be undone.",
+    "deleteApiaryConfirmation": "Are you sure you want to delete this apiary? All its hives, queens and associated data will be permanently deleted. This action cannot be undone.",
     "deleteFailed": "Could not delete the apiary. Try again."
   },
   "delete": {

@@ -3,6 +3,7 @@ import { MulterModule } from '@nestjs/platform-express';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { parseByteLimit } from '../utils/byte-limit';
 import { LoggerModule } from '../logger/logger.module';
+import { QueensModule } from '../queens/queens.module';
 import { LotsModule } from '../lots/lots.module';
 import { AccountTransferController } from './account-transfer.controller';
 import { AccountTransferService } from './account-transfer.service';
@@ -16,6 +17,7 @@ const DEFAULT_MAX_IMPORT_SIZE = 2 * 1024 * 1024 * 1024; // 2 GB
   imports: [
     LoggerModule,
     LotsModule,
+    QueensModule,
     MulterModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({

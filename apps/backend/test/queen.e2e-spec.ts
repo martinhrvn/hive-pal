@@ -38,7 +38,9 @@ describe('Queens (e2e)', () => {
     const foreignApiary = await setupApiary(app, other.userId);
     const foreignHive = await setupHive(app, foreignApiary);
     foreignQueenId = (
-      await prisma.queen.create({ data: { hiveId: foreignHive, year: 2024 } })
+      await prisma.queen.create({
+        data: { hiveId: foreignHive, apiaryId: foreignApiary, year: 2024 },
+      })
     ).id;
   });
 

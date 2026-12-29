@@ -16,17 +16,12 @@ import {
   SPLIT_FOLLOW_UP_DAYS,
   SplitQueenSource,
   haveSameFrameSize,
-  queenStatusOnInstall,
 } from 'shared-schemas';
 import { PrismaService } from '../prisma/prisma.service';
+import { INITIAL_INSTALLATION } from '../queens/movement-chain';
+import { QueenMovementService } from '../queens/queen-movement.service';
 import { ApiaryScopeFilter } from '../interface/request-with.apiary';
 import { apiaryWriteAccessWhere, apiaryWriteScope } from '../common';
-
-/** Status (and its timestamp, if it changes) for a queen moved into a hive. */
-export const installStatus = (status: QueenStatus, at: Date) => {
-  const next = queenStatusOnInstall(status);
-  return next === status ? { status } : { status: next, statusChangedAt: at };
-};
 
 // Exported so the actions service can shift the reminder when a split is
 // re-dated from the timeline.
@@ -71,7 +66,10 @@ type SplitActionInput = {
  */
 @Injectable()
 export class SplitService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly queenMovements: QueenMovementService,
+  ) {}
 
   private async createSplitAction(
     tx: Prisma.TransactionClient,
@@ -171,7 +169,13 @@ export class SplitService {
   /** Moves the mother's queen (the given one, or her current one). */
   private async moveQueen(
     tx: Prisma.TransactionClient,
-    p: { sourceId: string; daughterId: string; queenId?: string; date: Date },
+    p: {
+      sourceId: string;
+      daughterId: string;
+      splitId: string;
+      queenId?: string;
+      date: Date;
+    },
   ): Promise<void> {
     const queen = await tx.queen.findFirst({
       where: {
@@ -186,22 +190,13 @@ export class SplitService {
         'No active queen found in the source hive to move to the new hive',
       );
     }
-    await tx.queenMovement.create({
-      data: {
-        queenId: queen.id,
-        fromHiveId: p.sourceId,
-        toHiveId: p.daughterId,
-        movedAt: p.date,
-        reason: 'Colony split',
-      },
-    });
-    await tx.queen.update({
-      where: { id: queen.id },
-      data: {
-        hiveId: p.daughterId,
-        installedAt: p.date,
-        ...installStatus(queen.status, p.date),
-      },
+    await this.queenMovements.record(tx, {
+      queenId: queen.id,
+      toHiveId: p.daughterId,
+      movedAt: p.date,
+      reason: 'Colony split',
+      cause: { splitId: p.splitId },
+      isLatest: true,
     });
   }
 
@@ -211,7 +206,8 @@ export class SplitService {
    */
   private async addNewQueen(
     tx: Prisma.TransactionClient,
-    hiveId: string,
+    hive: { hiveId: string; apiaryId: string },
+    splitId: string,
     dto: SplitHive,
     date: Date,
   ): Promise<string | null> {
@@ -223,7 +219,7 @@ export class SplitService {
       queenSource === 'QUEEN_CELL' ? newQueen?.cellCappedAt : undefined;
     const queen = await tx.queen.create({
       data: {
-        hiveId,
+        apiaryId: hive.apiaryId,
         status,
         statusChangedAt: date,
         installedAt: date,
@@ -233,14 +229,15 @@ export class SplitService {
           queenSource === 'MATED'
             ? (newQueen?.year ?? null)
             : date.getUTCFullYear(),
-        movements: {
-          create: {
-            toHiveId: hiveId,
-            movedAt: date,
-            reason: 'Initial installation',
-          },
-        },
       },
+    });
+    await this.queenMovements.record(tx, {
+      queenId: queen.id,
+      toHiveId: hive.hiveId,
+      movedAt: date,
+      reason: INITIAL_INSTALLATION,
+      cause: { splitId },
+      status: 'keep',
     });
     return queen.id;
   }
@@ -315,11 +312,13 @@ export class SplitService {
       }
 
       // 5. The old queen stays or moves; the other side may get a new one.
+      const splitId = randomUUID();
       const queenMoves = dto.queenDisposition === 'MOVED_TO_NEW';
       if (queenMoves) {
         await this.moveQueen(tx, {
           sourceId: source.id,
           daughterId: daughter.id,
+          splitId,
           queenId: dto.queenId,
           date,
         });
@@ -329,13 +328,13 @@ export class SplitService {
         : { hiveId: daughter.id, apiaryId };
       const newQueenId = await this.addNewQueen(
         tx,
-        queenless.hiveId,
+        queenless,
+        splitId,
         dto,
         date,
       );
 
       // 6. Write the matched SPLIT action pair.
-      const splitId = randomUUID();
       const shared = {
         date,
         splitId,
@@ -507,33 +506,14 @@ export class SplitService {
         });
       }
 
-      // Revert a queen that was moved to the daughter.
-      if (queenDisposition === 'MOVED_TO_NEW') {
-        const queen = await tx.queen.findFirst({
-          where: {
-            hiveId: newHiveId,
-            status: { in: [...CURRENT_QUEEN_STATUSES] },
-          },
-        });
-        if (queen) {
-          await tx.queenMovement.create({
-            data: {
-              queenId: queen.id,
-              fromHiveId: newHiveId,
-              toHiveId: sourceHiveId,
-              movedAt: new Date(sourceAction.date),
-              reason: 'Undo colony split',
-            },
-          });
-          await tx.queen.update({
-            where: { id: queen.id },
-            data: {
-              hiveId: sourceHiveId,
-              ...installStatus(queen.status, new Date(sourceAction.date)),
-            },
-          });
-        }
-      }
+      // Take back the move of the mother's queen, wherever she is by now. A
+      // queen recorded on the mother since then only makes way when forced.
+      await this.queenMovements.undoSplit(
+        tx,
+        splitId,
+        newQueenId,
+        force ? 'replace' : 'reject',
+      );
 
       await this.restoreFrames(tx, sourceHiveId, sourceAction.splitAction);
 
@@ -554,6 +534,7 @@ export class SplitService {
       await tx.action.deleteMany({
         where: { id: { in: [sourceAction.id, newAction.id] } },
       });
+      await this.queenMovements.releaseHive(tx, newHiveId);
       await tx.hive.delete({ where: { id: newHiveId } });
     });
   }

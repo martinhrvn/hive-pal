@@ -15,6 +15,13 @@ import {
 } from 'shared-schemas';
 import { toTraceabilityData } from '../harvests/harvest-traceability';
 import { PrismaService } from '../prisma/prisma.service';
+import { QueenMovementService } from '../queens/queen-movement.service';
+import {
+  ImportedIds,
+  QueenLinksImport,
+  queensOf,
+  toQueenData,
+} from './queen-import';
 import { toLotData } from '../lots/lot-mapping';
 import { LotNumbersService } from '../lots/lot-numbers.service';
 import { CustomLoggerService } from '../logger/logger.service';
@@ -42,6 +49,7 @@ export class AccountTransferImportRunner {
     private readonly logger: CustomLoggerService,
     private readonly jobs: AccountTransferService,
     private readonly lotNumbers: LotNumbersService,
+    private readonly queenMovements: QueenMovementService,
   ) {
     this.logger.setContext('AccountTransferImportRunner');
   }
@@ -92,6 +100,7 @@ export class AccountTransferImportRunner {
       // Before the apiaries, whose harvests refer to lots by number.
       await this.importLots(userId, envelope.userConfig, summary);
 
+      const imported: ImportedIds = { hives: new Map(), queens: new Map() };
       for (let i = 0; i < envelope.apiaries.length; i++) {
         const a = envelope.apiaries[i];
         await this.jobs.setProgress(
@@ -99,7 +108,7 @@ export class AccountTransferImportRunner {
           `Importing apiary ${i + 1} of ${envelope.apiaries.length} (${a.name})`,
         );
         try {
-          await this.importApiary(userId, a, extracted, summary);
+          await this.importApiary(userId, a, extracted, summary, imported);
           summary.apiariesImported++;
         } catch (err) {
           const msg = (err as Error).message;
@@ -112,6 +121,8 @@ export class AccountTransferImportRunner {
           });
         }
       }
+
+      await this.importQueenLinks(envelope, imported, summary);
 
       await this.jobs.setProgress(jobId, 'Importing user settings');
       await this.importUserConfig(userId, envelope.userConfig, summary);
@@ -248,11 +259,32 @@ export class AccountTransferImportRunner {
     };
   }
 
+  /** Movements and lineage of the imported queens, across apiaries. */
+  private async importQueenLinks(
+    envelope: ExportEnvelope,
+    imported: ImportedIds,
+    summary: ImportSummary,
+  ): Promise<void> {
+    const links = new QueenLinksImport(envelope, imported, this.queenMovements);
+    for (const { queen } of envelope.apiaries.flatMap(queensOf)) {
+      try {
+        await this.prisma.$transaction((tx) => links.add(tx, queen));
+      } catch (err) {
+        const error = (err as Error).message;
+        summary.warnings.push(
+          `History of queen "${queen.name ?? queen.id}" failed to import: ${error}`,
+        );
+        this.logger.warn({ message: 'Queen history import failed', error });
+      }
+    }
+  }
+
   private async importApiary(
     userId: string,
     a: ExportEnvelope['apiaries'][number],
     extracted: ExtractedZip,
     summary: ImportSummary,
+    imported: ImportedIds,
   ): Promise<void> {
     const hiveIdMap = new Map<string, string>();
     const inspectionIdMap = new Map<string, string>();
@@ -346,7 +378,7 @@ export class AccountTransferImportRunner {
       }
     }
 
-    await this.prisma.$transaction(
+    const apiaryId = await this.prisma.$transaction(
       async (tx) => {
         const importDate = new Date().toISOString().slice(0, 10);
         const country = countryCodeForCoordinates(a.latitude, a.longitude);
@@ -467,78 +499,17 @@ export class AccountTransferImportRunner {
           }
         }
 
-        // Queens + movements (intra-apiary FKs)
-        for (const h of a.hives) {
-          const newHiveId = hiveIdMap.get(h.id)!;
-          for (const q of h.queens) {
-            const newQueen = await tx.queen.create({
-              data: {
-                hiveId: newHiveId,
-                name: q.name ?? null,
-                marking: q.marking ?? null,
-                color: q.color ?? null,
-                clipped: q.clipped ?? false,
-                year: q.year ?? null,
-                source: q.source ?? null,
-                status: q.status as never,
-                installedAt: q.installedAt ? new Date(q.installedAt) : null,
-                replacedAt: q.replacedAt ? new Date(q.replacedAt) : null,
-                // Older exports have no timestamp: keep the default (now)
-                statusChangedAt: q.statusChangedAt
-                  ? new Date(q.statusChangedAt)
-                  : undefined,
-                cellCappedAt: q.cellCappedAt ? new Date(q.cellCappedAt) : null,
-                emergedAt: q.emergedAt ? new Date(q.emergedAt) : null,
-                notes: q.notes ?? null,
-                breeder: q.breeder ?? null,
-                line: q.line ?? null,
-                matingType: (q.matingType ?? null) as never,
-                matingStation: q.matingStation ?? null,
-                matedAt: q.matedAt ? new Date(q.matedAt) : null,
-                gentleness: q.gentleness ?? null,
-                hygiene: q.hygiene ?? null,
-                swarmResistance: q.swarmResistance ?? null,
-                honeyProduction: q.honeyProduction ?? null,
-              },
-            });
-            queenIdMap.set(q.id, newQueen.id);
-            for (const m of q.movements) {
-              await tx.queenMovement.create({
-                data: {
-                  queenId: newQueen.id,
-                  fromHiveId: m.fromHiveId
-                    ? (hiveIdMap.get(m.fromHiveId) ?? null)
-                    : null,
-                  toHiveId: m.toHiveId
-                    ? (hiveIdMap.get(m.toHiveId) ?? null)
-                    : null,
-                  movedAt: new Date(m.movedAt),
-                  reason: m.reason ?? null,
-                  notes: m.notes ?? null,
-                },
-              });
-            }
-          }
+        // Queens; their movements and mothers follow after all apiaries
+        for (const { queen, hiveId } of queensOf(a)) {
+          const { id } = await tx.queen.create({
+            data: {
+              ...toQueenData(queen),
+              apiaryId: apiary.id,
+              hiveId: hiveId && hiveIdMap.get(hiveId),
+            },
+          });
+          queenIdMap.set(queen.id, id);
         }
-
-        // Lineage, once every queen of this apiary exists (a mother may be
-        // exported after her daughter). Mothers outside the apiary are dropped.
-        const lineageUpdates = a.hives.flatMap((h) =>
-          h.queens.flatMap((q) => {
-            const motherQueenId = q.motherQueenId
-              ? queenIdMap.get(q.motherQueenId)
-              : undefined;
-            return motherQueenId
-              ? [
-                  tx.queen.update({
-                    where: { id: queenIdMap.get(q.id)! },
-                    data: { motherQueenId },
-                  }),
-                ]
-              : [];
-          }),
-        );
-        await Promise.all(lineageUpdates);
 
         // Harvests
         for (const h of a.harvests) {
@@ -742,9 +713,14 @@ export class AccountTransferImportRunner {
           });
           summary.membersLinked++;
         }
+        return apiary.id;
       },
       { timeout: 120_000, maxWait: 10_000 },
     );
+    for (const [oldId, id] of hiveIdMap) {
+      imported.hives.set(oldId, { id, apiaryId });
+    }
+    for (const [oldId, id] of queenIdMap) imported.queens.set(oldId, id);
   }
 
   private async createActionSubtype(

@@ -7,6 +7,8 @@ import {
   QueenResponse,
   QueenDetail,
   RecordQueenTransfer,
+  HiveQueenStay,
+  UpdateQueenMovement,
 } from 'shared-schemas';
 import type { UseQueryOptions } from '@tanstack/react-query';
 
@@ -72,10 +74,10 @@ export const useQueenHistory = (queenId: string) => {
 };
 
 export const useHiveQueenHistory = (hiveId: string) => {
-  return useQuery<QueenResponse[]>({
+  return useQuery<HiveQueenStay[]>({
     queryKey: QUEENS_KEYS.hiveHistory(hiveId),
     queryFn: async () => {
-      const response = await apiClient.get<QueenResponse[]>(
+      const response = await apiClient.get<HiveQueenStay[]>(
         `/api/queens/hive/${hiveId}/history`,
       );
       return response.data;
@@ -122,22 +124,11 @@ export const useUpdateQueen = () => {
   });
 };
 
-export const useRecordQueenTransfer = () => {
+/** Changes where she was or is, which her page, lists and hives all show. */
+const useMovementMutation = <T>(send: (input: T) => Promise<unknown>) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({
-      queenId,
-      data,
-    }: {
-      queenId: string;
-      data: RecordQueenTransfer;
-    }) => {
-      const response = await apiClient.post<QueenDetail>(
-        `/api/queens/${queenId}/transfer`,
-        data,
-      );
-      return response.data;
-    },
+    mutationFn: send,
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: QUEENS_KEYS.all }),
@@ -146,6 +137,34 @@ export const useRecordQueenTransfer = () => {
     },
   });
 };
+
+export const useRecordQueenTransfer = () =>
+  useMovementMutation(
+    ({ queenId, data }: { queenId: string; data: RecordQueenTransfer }) =>
+      apiClient.post<QueenDetail>(`/api/queens/${queenId}/transfer`, data),
+  );
+
+type MovementRef = { queenId: string; movementId: string };
+
+export const useUpdateQueenMovement = () =>
+  useMovementMutation(
+    ({
+      queenId,
+      movementId,
+      data,
+    }: MovementRef & { data: UpdateQueenMovement }) =>
+      apiClient.patch<QueenDetail>(
+        `/api/queens/${queenId}/movements/${movementId}`,
+        data,
+      ),
+  );
+
+export const useDeleteQueenMovement = () =>
+  useMovementMutation(({ queenId, movementId }: MovementRef) =>
+    apiClient.delete<QueenDetail>(
+      `/api/queens/${queenId}/movements/${movementId}`,
+    ),
+  );
 
 export const useDeleteQueen = () => {
   const queryClient = useQueryClient();

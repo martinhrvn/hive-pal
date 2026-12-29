@@ -151,7 +151,7 @@ describe('Colony split (e2e)', () => {
   it('moves the queen to the daughter when queenDisposition = MOVED_TO_NEW', async () => {
     const { hive, box } = await makeSourceHive('Mother B', 10);
     const queen = await prisma.queen.create({
-      data: { hiveId: hive.id, status: 'ACTIVE' },
+      data: { hiveId: hive.id, apiaryId, status: 'ACTIVE' },
     });
 
     const res = await request(app.getHttpServer())
@@ -583,7 +583,7 @@ describe('Colony split (e2e)', () => {
   it('records a mated queen on the mother and reminds in the apiary of the mother', async () => {
     const { hive, box } = await makeSourceHive('Requeened', 10);
     const oldQueen = await prisma.queen.create({
-      data: { hiveId: hive.id, status: 'ACTIVE' },
+      data: { hiveId: hive.id, apiaryId, status: 'ACTIVE' },
     });
     const targetApiary = await prisma.apiary.create({
       data: getRandomApiary({ userId, name: 'Out Apiary' }),

@@ -106,6 +106,11 @@ const queenMovementExportSchema = z.looseObject({
   id: idStringSchema,
   fromHiveId: idStringSchema.nullable(),
   toHiveId: idStringSchema.nullable(),
+  // Names as recorded; missing in older exports
+  fromHiveName: z.string().nullable().optional(),
+  fromApiaryName: z.string().nullable().optional(),
+  toHiveName: z.string().nullable().optional(),
+  toApiaryName: z.string().nullable().optional(),
   movedAt: z.string(),
   reason: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
@@ -335,6 +340,8 @@ const apiaryExportSchema = z.looseObject({
   settings: z.unknown().nullable().optional(),
   featurePhotoId: idStringSchema.nullable().optional(),
   hives: z.array(hiveExportSchema).default([]),
+  // Queens that are not in a hive
+  queens: z.array(queenExportSchema).default([]),
   harvests: z.array(harvestExportSchema).default([]),
   batchInspections: z.array(batchInspectionExportSchema).default([]),
   quickChecks: z.array(quickCheckExportSchema).default([]),
@@ -426,6 +433,7 @@ export const exportEnvelopeSchema = z.looseObject({
 export type ExportEnvelope = z.infer<typeof exportEnvelopeSchema>;
 export type ApiaryExport = z.infer<typeof apiaryExportSchema>;
 export type HiveExport = z.infer<typeof hiveExportSchema>;
+export type QueenExport = z.infer<typeof queenExportSchema>;
 export type InspectionExport = z.infer<typeof inspectionExportSchema>;
 export type ActionExport = z.infer<typeof actionExportSchema>;
 export type PhotoExport = z.infer<typeof photoExportSchema>;

@@ -8,6 +8,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { HiveUpdatedEvent } from '../events/hive.events';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
+import { QueenMovementService } from '../queens/queen-movement.service';
 
 import { z } from 'zod';
 import { Prisma } from '@/prisma/client';
@@ -118,6 +119,7 @@ export class ActionsService {
     private prisma: PrismaService,
     private usersService: UsersService,
     private eventEmitter: EventEmitter2,
+    private queenMovements: QueenMovementService,
   ) {}
 
   /**
@@ -881,21 +883,14 @@ export class ActionsService {
           });
         }
 
-        // So does the installation of a queen the split added, unless she has
-        // changed status since.
+        // So do the moves of the queens involved, and the status of a queen the
+        // split added, unless it has changed since.
+        await this.queenMovements.redate(tx, { splitId }, newDate);
         const newQueenId = existingAction.splitAction?.newQueenId;
         if (newQueenId) {
           await tx.queen.updateMany({
             where: { id: newQueenId, statusChangedAt: existingAction.date },
-            data: { installedAt: newDate, statusChangedAt: newDate },
-          });
-          await tx.queenMovement.updateMany({
-            where: {
-              queenId: newQueenId,
-              fromHiveId: null,
-              movedAt: existingAction.date,
-            },
-            data: { movedAt: newDate },
+            data: { statusChangedAt: newDate },
           });
         }
 
@@ -969,6 +964,7 @@ export class ActionsService {
           where: { id: { in: pair.map((a) => a.id) } },
           data: { date: newDate },
         });
+        await this.queenMovements.redate(tx, { combineId }, newDate);
         const absorbedHiveId = pair.find(
           (a) => a.combineAction?.role === 'ABSORBED',
         )?.hiveId;
@@ -1033,6 +1029,7 @@ export class ActionsService {
           await tx.splitAction.deleteMany({
             where: { splitId: split.splitId },
           });
+          await this.queenMovements.unlink(tx, { splitId: split.splitId });
           await tx.action.deleteMany({
             where: { id: { in: pair.map((a) => a.id) } },
           });
@@ -1055,6 +1052,9 @@ export class ActionsService {
           });
           await tx.combineAction.deleteMany({
             where: { combineId: combine.combineId },
+          });
+          await this.queenMovements.unlink(tx, {
+            combineId: combine.combineId,
           });
           await tx.action.deleteMany({
             where: { id: { in: pair.map((a) => a.id) } },

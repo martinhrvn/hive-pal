@@ -56,6 +56,7 @@ function fakePrisma(
         ),
     },
     hive: none,
+    queen: none,
     harvest: { findMany: () => Promise.resolve(harvests) },
     batchInspection: none,
     quickCheck: none,

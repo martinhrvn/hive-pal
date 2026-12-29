@@ -5,6 +5,7 @@ import { createReadStream, createWriteStream } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { ZipArchive, type ZipEntryData } from 'archiver';
+import { Prisma } from '@/prisma/client';
 import { CURRENT_EXPORT_VERSION } from 'shared-schemas';
 import { toTraceabilityJson } from '../harvests/harvest-traceability';
 import { toLotFields } from '../lots/lot-mapping';
@@ -78,6 +79,48 @@ function safeExt(fileName: string, mimeType: string): string {
   };
   return map[mimeType] ?? '';
 }
+
+const toQueenJson = (
+  q: Prisma.QueenGetPayload<{ include: { movements: true } }>,
+) => ({
+  id: q.id,
+  name: q.name,
+  marking: q.marking,
+  color: q.color,
+  clipped: q.clipped,
+  year: q.year,
+  source: q.source,
+  status: q.status,
+  installedAt: q.installedAt?.toISOString() ?? null,
+  replacedAt: q.replacedAt?.toISOString() ?? null,
+  statusChangedAt: q.statusChangedAt.toISOString(),
+  cellCappedAt: q.cellCappedAt?.toISOString() ?? null,
+  emergedAt: q.emergedAt?.toISOString() ?? null,
+  notes: q.notes,
+  breeder: q.breeder,
+  line: q.line,
+  motherQueenId: q.motherQueenId,
+  matingType: q.matingType,
+  matingStation: q.matingStation,
+  matedAt: q.matedAt?.toISOString() ?? null,
+  gentleness: q.gentleness,
+  hygiene: q.hygiene,
+  swarmResistance: q.swarmResistance,
+  honeyProduction: q.honeyProduction,
+  movements: q.movements.map((m) => ({
+    id: m.id,
+    fromHiveId: m.fromHiveId,
+    toHiveId: m.toHiveId,
+    fromHiveName: m.fromHiveName,
+    fromApiaryName: m.fromApiaryName,
+    toHiveName: m.toHiveName,
+    toApiaryName: m.toApiaryName,
+    movedAt: m.movedAt.toISOString(),
+    reason: m.reason,
+    notes: m.notes,
+    createdAt: m.createdAt.toISOString(),
+  })),
+});
 
 interface ExportStats {
   apiariesExported: number;
@@ -298,6 +341,11 @@ export class AccountTransferExportRunner {
       },
     });
 
+    const hivelessQueens = await this.prisma.queen.findMany({
+      where: { apiaryId, hiveId: null },
+      include: { movements: true },
+    });
+
     const harvests = await this.prisma.harvest.findMany({
       where: { apiaryId },
       include: { harvestHives: true, lot: { select: { number: true } } },
@@ -392,41 +440,7 @@ export class AccountTransferExportRunner {
           addedAt: b.addedAt.toISOString(),
           winterized: b.winterized,
         })),
-        queens: h.queens.map((q) => ({
-          id: q.id,
-          name: q.name,
-          marking: q.marking,
-          color: q.color,
-          clipped: q.clipped,
-          year: q.year,
-          source: q.source,
-          status: q.status,
-          installedAt: q.installedAt?.toISOString() ?? null,
-          replacedAt: q.replacedAt?.toISOString() ?? null,
-          statusChangedAt: q.statusChangedAt.toISOString(),
-          cellCappedAt: q.cellCappedAt?.toISOString() ?? null,
-          emergedAt: q.emergedAt?.toISOString() ?? null,
-          notes: q.notes,
-          breeder: q.breeder,
-          line: q.line,
-          motherQueenId: q.motherQueenId,
-          matingType: q.matingType,
-          matingStation: q.matingStation,
-          matedAt: q.matedAt?.toISOString() ?? null,
-          gentleness: q.gentleness,
-          hygiene: q.hygiene,
-          swarmResistance: q.swarmResistance,
-          honeyProduction: q.honeyProduction,
-          movements: q.movements.map((m) => ({
-            id: m.id,
-            fromHiveId: m.fromHiveId,
-            toHiveId: m.toHiveId,
-            movedAt: m.movedAt.toISOString(),
-            reason: m.reason,
-            notes: m.notes,
-            createdAt: m.createdAt.toISOString(),
-          })),
-        })),
+        queens: h.queens.map(toQueenJson),
         inspections: h.inspections.map((i) => ({
           id: i.id,
           hiveId: i.hiveId,
@@ -494,6 +508,7 @@ export class AccountTransferExportRunner {
           createdAt: al.createdAt.toISOString(),
         })),
       })),
+      queens: hivelessQueens.map(toQueenJson),
       harvests: harvests.map((h) => ({
         id: h.id,
         date: h.date.toISOString(),
