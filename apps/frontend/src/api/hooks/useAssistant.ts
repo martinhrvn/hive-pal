@@ -94,7 +94,7 @@ export const useDeleteAssistantThread = (
 export type AssistantStreamCallbacks = {
   onToken: (token: string) => void;
   onDone: (message: AssistantMessageResponse) => void;
-  onError: (message: string) => void;
+  onError: () => void;
 };
 
 /**
@@ -122,7 +122,7 @@ export async function streamAssistantMessage(
   });
 
   if (!response.ok || !response.body) {
-    callbacks.onError(`Assistant request failed (${response.status})`);
+    callbacks.onError();
     return;
   }
 
@@ -146,7 +146,7 @@ export async function streamAssistantMessage(
       } else if (event.type === 'done' && event.message) {
         callbacks.onDone(event.message);
       } else if (event.type === 'error') {
-        callbacks.onError(event.content ?? 'Assistant error');
+        callbacks.onError();
       }
     } catch {
       // Skip malformed events.

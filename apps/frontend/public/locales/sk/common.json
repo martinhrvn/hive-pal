@@ -45,7 +45,10 @@
     "liebefelder": "Liebefeldská metóda",
     "varroaManagement": "Kontrola klieštika",
     "treatmentProducts": "Prípravky na ošetrenie",
-    "documentation": "Dokumentácia"
+    "documentation": "Dokumentácia",
+    "assistant": "AI asistent",
+    "sidebar": "Bočný panel",
+    "toggleSidebar": "Zobraziť alebo skryť bočný panel"
   },
   "actions": {
     "save": "Uložiť",
@@ -1710,7 +1713,11 @@
     "recording": "Nahráva sa...",
     "start": "Začať nahrávanie",
     "hint": "Nahrajte hlasové poznámky k tejto prehliadke",
-    "empty": "Žiadne zvukové nahrávky"
+    "empty": "Žiadne zvukové nahrávky",
+    "accessDenied": "Prístup k mikrofónu bol zamietnutý. Ak chcete nahrávať zvuk, povoľte ho.",
+    "notFound": "Nenašiel sa žiadny mikrofón. Pripojte ho a skúste to znova.",
+    "startFailed": "Nahrávanie sa nepodarilo spustiť",
+    "recordingFailed": "Pri nahrávaní nastala chyba"
   },
   "fab": {
     "addInspection": "Pridať prehliadku",
@@ -1720,7 +1727,10 @@
   "qrScanner": {
     "title": "Naskenovať QR kód",
     "description": "Namierte fotoaparát na QR kód úľa a prejdite naň",
-    "cameraUnavailable": "Prístup k fotoaparátu nie je v tomto prehliadači dostupný."
+    "cameraUnavailable": "Prístup k fotoaparátu nie je v tomto prehliadači dostupný.",
+    "accessDenied": "Prístup k fotoaparátu bol zamietnutý. Ak chcete skenovať QR kódy, povoľte ho.",
+    "notFound": "Nenašiel sa žiadny fotoaparát. Pripojte ho a skúste to znova.",
+    "startFailed": "Fotoaparát sa nepodarilo spustiť."
   },
   "temperatureField": {
     "placeholder": "Zadajte teplotu"
