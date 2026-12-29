@@ -1,49 +1,49 @@
 {
   "common": {
-    "never": "Never",
-    "loading": "Loading…",
-    "unavailable": "Unavailable",
-    "saving": "Saving…",
-    "insight": "Insight",
-    "scale1": "Scale 1",
-    "scale2": "Scale 2",
-    "unknownError": "unknown error",
+    "never": "Nikdy",
+    "loading": "Načítava sa…",
+    "unavailable": "Nedostupné",
+    "saving": "Ukladá sa…",
+    "insight": "Zistenie",
+    "scale1": "Váha 1",
+    "scale2": "Váha 2",
+    "unknownError": "neznáma chyba",
     "fileInfo": "{{name}} ({{size}} KB)",
     "kgValue": "{{value}} kg",
     "celsiusValue": "{{value}} °C"
   },
   "loading": {
-    "fallback": "Loading…",
+    "fallback": "Načítava sa…",
     "messages": [
-      "Data bee-ing prepared...",
-      "Gathering fresh hive insights...",
-      "Worker bees are sorting the combs...",
-      "Extracting the sweet stuff...",
-      "Buzzing through your data...",
-      "Foraging for information...",
-      "Honey, we're processing your request...",
-      "The hive mind is thinking...",
-      "Uncapping the latest data...",
-      "Bee patient, results are on the way...",
-      "Pollinating your dashboard...",
-      "Waggle dance in progress...",
-      "Checking the queen's records...",
-      "Swarming through the database...",
-      "Building the comb, one cell at a time...",
-      "Hive got your data right here...",
-      "Beehind the scenes magic happening...",
-      "Cross-pollinating datasets...",
-      "Preparing a fresh batch of hive metrics..."
+      "Včielky pripravujú údaje...",
+      "Zbierame čerstvé správy z úľa...",
+      "Robotnice triedia plásty...",
+      "Vytáčame to najsladšie...",
+      "Bzučíme vo vašich údajoch...",
+      "Letíme na znášku informácií...",
+      "Vaša požiadavka zreje ako med...",
+      "Včelstvo premýšľa...",
+      "Odviečkujeme najnovšie údaje...",
+      "Trpezlivosť, výsledky už letia...",
+      "Opeľujeme váš prehľad...",
+      "Prebieha kývavý tanec...",
+      "Kontrolujeme záznamy matky...",
+      "Rojíme sa databázou...",
+      "Staviame plást, bunku po bunke...",
+      "Vaše údaje sú už na letáči...",
+      "V úli sa deje kúzlo...",
+      "Krížovo opeľujeme údaje...",
+      "Pripravujeme čerstvú dávku meraní..."
     ]
   },
   "page": {
     "title": "HiveHub",
     "subtitle": "Hmotnosť, mikroklíma, zvuk, prelet a upozornenia z vašich zariadení HiveHub.",
-    "refresh": "Refresh",
-    "refreshing": "Refreshing…",
-    "refreshError": "Could not refresh HiveHub data.",
-    "removeConfirm": "Remove {{name}} from your HivePal account? You can add it again with the claim code when no other users still have access.",
-    "removeSuccess": "HiveHub device removed from your account.",
+    "refresh": "Obnoviť",
+    "refreshing": "Obnovuje sa…",
+    "refreshError": "Údaje HiveHub sa nepodarilo obnoviť.",
+    "removeConfirm": "Odstrániť {{name}} z vášho účtu HivePal? Keď k zariadeniu nebude mať prístup žiadny iný používateľ, môžete ho znova pridať pomocou párovacieho kódu.",
+    "removeSuccess": "Zariadenie HiveHub bolo odstránené z vášho účtu.",
     "removeSuccessShared": "K tomuto zariadeniu HiveHub už nemáte prístup. Ostatní používatelia ho stále majú, takže jeho kód nároku zostáva používaný.",
     "releaseConfirm": "Úplne uvoľniť {{name}}? Všetci používatelia stratia prístup a zariadenie si možno znova nárokovať jeho kódom. Merania sa zachovajú.",
     "releaseSuccess": "Zariadenie HiveHub uvoľnené. Možno si ho znova nárokovať jeho kódom nároku.",
@@ -60,24 +60,24 @@
     }
   },
   "setup": {
-    "title": "Devices",
-    "removeScale": "Remove scale",
+    "title": "Zariadenia",
+    "removeScale": "Odstrániť váhu",
     "releaseScale": "Uvoľniť zariadenie",
-    "noDevices": "No devices claimed yet — open the setup to add one.",
+    "noDevices": "Zatiaľ žiadne pridané zariadenia. Otvorte nastavenie a pridajte prvé.",
     "selectDevice": "Zariadenie HiveHub",
     "noDevicesYet": "Zatiaľ nie je nárokované žiadne zariadenie HiveHub. Nárokujte si ho kódom, ktorý hub zobrazuje vo svojom portáli nastavenia."
   },
   "claim": {
-    "title": "Claim HiveHub device",
-    "description": "Claim codes are sent by the firmware with measurements until the device is claimed.",
-    "claimCode": "Claim code",
-    "displayName": "Display name",
-    "displayNamePlaceholder": "Hive scale north",
-    "claim": "Claim device",
-    "claiming": "Claiming…",
-    "success": "HiveHub device claimed.",
+    "title": "Pridať zariadenie HiveHub",
+    "description": "Kým zariadenie nepridáte, firmvér posiela s meraniami párovací kód.",
+    "claimCode": "Párovací kód",
+    "displayName": "Zobrazovaný názov",
+    "displayNamePlaceholder": "Úľová váha sever",
+    "claim": "Pridať zariadenie",
+    "claiming": "Pridáva sa…",
+    "success": "Zariadenie HiveHub bolo pridané.",
     "errors": {
-      "missingCode": "Enter the claim code printed/configured for the device."
+      "missingCode": "Zadajte párovací kód vytlačený na zariadení alebo nastavený v ňom."
     },
     "hive1Name": "Názov úľa 1",
     "hive2Name": "Názov úľa 2",
@@ -85,7 +85,7 @@
   },
   "mapping": {
     "title": "Úle",
-    "hiveNamePlaceholder": "Select or type a hive name",
+    "hiveNamePlaceholder": "Vyberte alebo napíšte názov úľa",
     "save": "Uložiť úle",
     "success": "Sloty úľov uložené do HiveHub.",
     "slotsDescription": "Pomenujte každý slot úľa a prepojte ho s úľom v HivePal. Vďaka prepojeniu prehliadky, stránka úľa a e-maily s upozorneniami vedia, ktorému včelstvu slot patrí. Zelená bodka označuje sloty, ktoré hub práve hlási.",
@@ -104,23 +104,23 @@
     "applySlot": "Použiť"
   },
   "status": {
-    "title": "Device status",
-    "deviceId": "Device ID",
-    "role": "Role",
-    "lastMeasurement": "Last measurement",
-    "sharing": "Sharing",
-    "sharingHint": "Grant admin or viewer access.",
-    "shareWithUser": "Share with different user",
-    "email": "Mail-address",
-    "viewer": "Viewer",
-    "admin": "Admin",
-    "sharing_progress": "Sharing…",
-    "grantAccess": "Grant access",
-    "shareSuccess": "HiveHub access shared.",
-    "accessRevoked": "Access revoked.",
-    "revokeAccess": "Revoke access",
+    "title": "Stav zariadenia",
+    "deviceId": "ID zariadenia",
+    "role": "Rola",
+    "lastMeasurement": "Posledné meranie",
+    "sharing": "Zdieľanie",
+    "sharingHint": "Udeľte prístup správcu alebo pozorovateľa.",
+    "shareWithUser": "Zdieľať s iným používateľom",
+    "email": "E-mailová adresa",
+    "viewer": "Pozorovateľ",
+    "admin": "Správca",
+    "sharing_progress": "Zdieľa sa…",
+    "grantAccess": "Udeliť prístup",
+    "shareSuccess": "Prístup k HiveHub bol udelený.",
+    "accessRevoked": "Prístup bol odobratý.",
+    "revokeAccess": "Odobrať prístup",
     "errors": {
-      "missingEmail": "Enter the email address of an existing HivePal user."
+      "missingEmail": "Zadajte e-mailovú adresu existujúceho používateľa HivePal."
     },
     "lastSeen": "Posledné hlásenie",
     "claimedAt": "Nárokované",
@@ -132,99 +132,99 @@
     "emailPlaceholder": "meno@example.com"
   },
   "calibration": {
-    "title": "Calibration",
-    "subtitle": "Guided fast-mode calibration for the raw scale readings.",
-    "instructionsAria": "Show scale calibration instructions",
-    "raw": "Raw {{value}}",
-    "notCapturedYet": "Not captured yet",
-    "rawCapture": "{{raw}} raw · {{time}}",
-    "openWizard": "Open calibration wizard",
-    "viewerNotice": "Viewer access can read measurements but cannot change calibration.",
-    "noConfig": "No config returned.",
+    "title": "Kalibrácia",
+    "subtitle": "Kalibrácia surových meraní váhy krok za krokom v rýchlom režime.",
+    "instructionsAria": "Zobraziť návod na kalibráciu váhy",
+    "raw": "Surová hodnota {{value}}",
+    "notCapturedYet": "Zatiaľ nezaznamenané",
+    "rawCapture": "{{raw}} surová hodnota · {{time}}",
+    "openWizard": "Otvoriť sprievodcu kalibráciou",
+    "viewerNotice": "Pozorovateľ môže čítať merania, ale nemôže meniť kalibráciu.",
+    "noConfig": "Zariadenie nevrátilo žiadnu konfiguráciu.",
     "workflow": {
-      "title": "Simple workflow",
-      "step1": "Start calibration mode and wait for fast readings.",
-      "step2": "Capture the empty scale reading.",
-      "step3": "Place a known weight and enter its kg value.",
-      "step4": "Capture the weighted reading and save.",
-      "step5": "The app stops calibration mode after saving."
+      "title": "Jednoduchý postup",
+      "step1": "Spustite režim kalibrácie a počkajte na rýchle merania.",
+      "step2": "Zaznamenajte hodnotu prázdnej váhy.",
+      "step3": "Položte na ňu známe závažie a zadajte jeho hmotnosť v kg.",
+      "step4": "Zaznamenajte hodnotu so závažím a uložte.",
+      "step5": "Po uložení aplikácia režim kalibrácie ukončí."
     },
     "mode": {
-      "title": "Fast calibration mode",
-      "activeBadge": "Active",
-      "activeDescription": "Active: new raw readings should arrive every few seconds.",
-      "queuedBadge": "Queued",
-      "queuedDescription": "Queued: waiting for the device to wake up once.",
-      "offBadge": "Off",
-      "offDescription": "Off: the scale is using normal battery-saving sleep."
+      "title": "Rýchly režim kalibrácie",
+      "activeBadge": "Aktívny",
+      "activeDescription": "Aktívny: nové surové merania by mali prichádzať každých pár sekúnd.",
+      "queuedBadge": "Vo fronte",
+      "queuedDescription": "Vo fronte: čaká sa, kým sa zariadenie raz zobudí.",
+      "offBadge": "Vypnutý",
+      "offDescription": "Vypnutý: váha používa bežný úsporný spánok."
     },
     "wizard": {
-      "title": "Scale calibration wizard",
-      "description": "Follow the steps in order. The app uses only fresh raw readings from calibration mode, then saves and stops fast mode automatically.",
-      "alertActiveTitle": "Fast readings are active",
-      "alertActiveDescription": "Latest reading: {{time}}.",
-      "alertQueuedTitle": "Calibration mode is queued",
-      "alertQueuedDescription": "The device needs one normal wake-up before it can receive the command.",
-      "alertStartTitle": "Start calibration mode first",
-      "alertStartDescription": "This disables the annoying deep-sleep delay for about 10 minutes.",
-      "starting": "Starting…",
-      "fastModeActive": "Fast mode active",
-      "startFastMode": "Start fast mode",
-      "stopping": "Stopping…",
-      "stopFastMode": "Stop fast mode",
-      "whichScale": "Which scale are you calibrating?",
-      "latestRaw": "Latest raw {{value}}",
-      "emptyScale": "Empty scale",
-      "emptyScaleHint": "Remove weight from {{scaleName}}, then wait for one fast reading.",
-      "captured": "Captured: {{value}}",
-      "captureEmptyRaw": "Capture empty raw",
-      "knownWeight": "Known weight",
-      "knownWeightHint": "Place the weight and enter its value in kg.",
-      "weightKg": "Weight / kg",
-      "captureWeightRaw": "Capture weight raw",
-      "saveResult": "Save result",
-      "saveResultHint": "The factor is calculated automatically.",
-      "offset": "Offset",
-      "factorRawPerKg": "Factor / raw per kg",
-      "saveAndStop": "Save and stop fast mode",
-      "noChangeTitle": "No usable raw change detected",
-      "noChangeDescription": "Check that the known weight is on the correct scale and wait for another fast reading."
+      "title": "Sprievodca kalibráciou váhy",
+      "description": "Postupujte krok za krokom. Aplikácia použije len čerstvé surové merania z režimu kalibrácie, výsledok uloží a rýchly režim sama ukončí.",
+      "alertActiveTitle": "Rýchle merania sú aktívne",
+      "alertActiveDescription": "Posledné meranie: {{time}}.",
+      "alertQueuedTitle": "Režim kalibrácie je vo fronte",
+      "alertQueuedDescription": "Zariadenie sa musí raz bežne zobudiť, aby mohlo príkaz prijať.",
+      "alertStartTitle": "Najskôr spustite režim kalibrácie",
+      "alertStartDescription": "Približne na 10 minút vypne zdržanie spôsobené hlbokým spánkom.",
+      "starting": "Spúšťa sa…",
+      "fastModeActive": "Rýchly režim je aktívny",
+      "startFastMode": "Spustiť rýchly režim",
+      "stopping": "Zastavuje sa…",
+      "stopFastMode": "Zastaviť rýchly režim",
+      "whichScale": "Ktorú váhu kalibrujete?",
+      "latestRaw": "Posledná surová hodnota {{value}}",
+      "emptyScale": "Prázdna váha",
+      "emptyScaleHint": "Odstráňte záťaž z váhy {{scaleName}} a počkajte na jedno rýchle meranie.",
+      "captured": "Zaznamenané: {{value}}",
+      "captureEmptyRaw": "Zaznamenať prázdnu váhu",
+      "knownWeight": "Známe závažie",
+      "knownWeightHint": "Položte závažie a zadajte jeho hmotnosť v kg.",
+      "weightKg": "Hmotnosť / kg",
+      "captureWeightRaw": "Zaznamenať so závažím",
+      "saveResult": "Uložiť výsledok",
+      "saveResultHint": "Koeficient sa vypočíta automaticky.",
+      "offset": "Posun",
+      "factorRawPerKg": "Koeficient / surová hodnota na kg",
+      "saveAndStop": "Uložiť a zastaviť rýchly režim",
+      "noChangeTitle": "Surová hodnota sa dostatočne nezmenila",
+      "noChangeDescription": "Skontrolujte, či je závažie na správnej váhe, a počkajte na ďalšie rýchle meranie."
     },
     "advanced": {
-      "title": "Advanced manual settings",
-      "sendInterval": "Send interval seconds",
-      "manualValues": "{{scaleName}} manual values",
-      "latestRawHint": "Latest raw: {{value}}. Weight is calculated as (raw - offset) / factor.",
-      "offsetLabel": "Offset / empty raw reading",
-      "useLatest": "Use latest",
-      "knownWeightLabel": "Known weight / kg",
-      "calculate": "Calculate",
-      "factorLabel": "Factor / raw counts per kg",
-      "saveManual": "Save manual config",
-      "configVersion": "Config version {{version}}. Use advanced settings only for fine tuning or recovery."
+      "title": "Rozšírené ručné nastavenia",
+      "sendInterval": "Interval odosielania v sekundách",
+      "manualValues": "Ručné hodnoty – {{scaleName}}",
+      "latestRawHint": "Posledná surová hodnota: {{value}}. Hmotnosť sa počíta ako (surová hodnota − posun) / koeficient.",
+      "offsetLabel": "Posun / surová hodnota prázdnej váhy",
+      "useLatest": "Použiť poslednú",
+      "knownWeightLabel": "Známa hmotnosť / kg",
+      "calculate": "Vypočítať",
+      "factorLabel": "Koeficient / surové jednotky na kg",
+      "saveManual": "Uložiť ručnú konfiguráciu",
+      "configVersion": "Verzia konfigurácie {{version}}. Rozšírené nastavenia používajte len na jemné doladenie alebo obnovu."
     },
     "toasts": {
-      "modeQueued": "Calibration mode queued. The scale will switch to fast readings when it wakes up.",
-      "stopQueued": "Calibration mode stop queued.",
-      "startModeFirst": "Start calibration mode and wait until fast readings are active.",
-      "captureEmptyFirst": "Capture the empty scale first.",
-      "enterKnownWeightFirst": "Enter the known weight in kg first.",
-      "waitForNewReading": "Wait for a new fast reading after placing the known weight, then capture again.",
-      "emptyCaptured": "{{scaleName}} empty reading captured.",
-      "weightedCaptured": "{{scaleName}} weighted reading captured.",
-      "calibrationSaved": "{{scaleName}} calibration saved.",
-      "configUpdated": "HiveHub config updated.",
-      "offsetSet": "{{scaleName}} offset set to latest raw reading.",
-      "factorCalculated": "{{scaleName}} factor calculated: {{factor}}"
+      "modeQueued": "Režim kalibrácie je vo fronte. Váha prejde na rýchle merania, keď sa zobudí.",
+      "stopQueued": "Ukončenie režimu kalibrácie je vo fronte.",
+      "startModeFirst": "Spustite režim kalibrácie a počkajte, kým budú aktívne rýchle merania.",
+      "captureEmptyFirst": "Najskôr zaznamenajte prázdnu váhu.",
+      "enterKnownWeightFirst": "Najskôr zadajte známu hmotnosť v kg.",
+      "waitForNewReading": "Po položení závažia počkajte na nové rýchle meranie a potom ho zaznamenajte znova.",
+      "emptyCaptured": "{{scaleName}}: hodnota prázdnej váhy zaznamenaná.",
+      "weightedCaptured": "{{scaleName}}: hodnota so závažím zaznamenaná.",
+      "calibrationSaved": "{{scaleName}}: kalibrácia uložená.",
+      "configUpdated": "Konfigurácia HiveHub bola aktualizovaná.",
+      "offsetSet": "{{scaleName}}: posun nastavený na poslednú surovú hodnotu.",
+      "factorCalculated": "{{scaleName}}: vypočítaný koeficient: {{factor}}"
     },
     "errors": {
-      "sendInterval": "Use a whole-number interval of at least 60 seconds.",
-      "offsetsWhole": "Scale offsets must be whole raw-count numbers.",
-      "factorsNonZero": "Scale factors must be non-zero numbers.",
-      "noLatestRaw": "No latest raw reading available for {{scaleName}} yet.",
-      "validOffset": "Enter a valid offset for {{scaleName}} first.",
-      "knownWeight": "Enter a known weight greater than 0 kg for {{scaleName}}.",
-      "factorNotCalculated": "{{scaleName}} factor could not be calculated. Check the latest raw, offset, and known weight."
+      "sendInterval": "Zadajte interval ako celé číslo, najmenej 60 sekúnd.",
+      "offsetsWhole": "Posun váhy musí byť celé číslo v surových jednotkách.",
+      "factorsNonZero": "Koeficient váhy musí byť nenulové číslo.",
+      "noLatestRaw": "Pre {{scaleName}} zatiaľ nie je k dispozícii žiadna surová hodnota.",
+      "validOffset": "Najskôr zadajte platný posun pre {{scaleName}}.",
+      "knownWeight": "Zadajte pre {{scaleName}} známu hmotnosť väčšiu ako 0 kg.",
+      "factorNotCalculated": "Koeficient pre {{scaleName}} sa nepodarilo vypočítať. Skontrolujte poslednú surovú hodnotu, posun a známu hmotnosť."
     },
     "tempco": {
       "title": "Teplotná kompenzácia",
@@ -279,21 +279,13 @@
     }
   },
   "firmware": {
-    "type": "Firmware type",
-    "selectType": "Select firmware type",
-    "version": "Version",
-    "binary": "Firmware binary",
-    "upload": "Upload firmware",
-    "uploading": "Uploading…",
-    "success": "Firmware {{version}} ({{target}}) uploaded and registered.",
-    "notice": {
-      "noPermission": "Only device owners and admins can upload firmware. Your role is “{{role}}”.",
-      "selectDevice": "Select a claimed device to upload firmware."
-    },
-    "errors": {
-      "missingFile": "Choose a firmware binary (.bin) to upload.",
-      "missingVersion": "Enter a version, e.g. 0.6.3."
-    },
+    "type": "Typ firmvéru",
+    "selectType": "Vyberte typ firmvéru",
+    "version": "Verzia",
+    "binary": "Súbor firmvéru",
+    "upload": "Nahrať firmvér",
+    "uploading": "Nahráva sa…",
+    "success": "Firmvér {{version}} ({{target}}) bol nahraný a zaregistrovaný.",
     "update": {
       "title": "Aktualizácia firmvéru",
       "description": "Váhy sa nikdy neaktualizujú samy — každé nové zostavenie tu schválite skôr, ako ho táto váha nainštaluje.",
@@ -307,6 +299,14 @@
       "queued": "Aktualizácia {{version}} schválená. Váha ju nainštaluje pri ďalšom hlásení.",
       "upToDate": "Firmvér je aktuálny ({{version}}).",
       "viewerNotice": "Aktualizácie firmvéru môžu použiť len vlastníci a administrátori zariadenia."
+    },
+    "notice": {
+      "noPermission": "Firmvér môžu nahrávať len vlastníci a správcovia zariadenia. Vaša rola je „{{role}}“.",
+      "selectDevice": "Vyberte pridané zariadenie, pre ktoré chcete nahrať firmvér."
+    },
+    "errors": {
+      "missingFile": "Vyberte súbor firmvéru (.bin), ktorý chcete nahrať.",
+      "missingVersion": "Zadajte verziu, napr. 0.6.3."
     },
     "board": {
       "cardTitle": "Firmvér",
@@ -392,27 +392,33 @@
     }
   },
   "sdData": {
-    "title": "Import SD card data",
-    "description": "Upload the data you downloaded from the scale in AP mode. Re-uploading the same file is safe — existing readings are skipped automatically.",
-    "file": "SD backup file",
-    "accepts": "Accepts measurements.ndjson or the hivescale-sd-data.tar download.",
-    "upload": "Upload SD data",
-    "importing": "Importing…",
-    "importSuccess_one": "Imported {{count}} new reading ({{duplicates}} duplicates skipped).",
-    "importSuccess_other": "Imported {{count}} new readings ({{duplicates}} duplicates skipped).",
+    "title": "Import údajov z SD karty",
+    "description": "Nahrajte údaje, ktoré ste stiahli z váhy v režime AP. Ten istý súbor môžete pokojne nahrať znova, existujúce merania sa automaticky preskočia.",
+    "file": "Súbor zálohy z SD karty",
+    "accepts": "Prijíma measurements.ndjson alebo stiahnutý súbor hivescale-sd-data.tar.",
+    "upload": "Nahrať údaje z SD karty",
+    "importing": "Importuje sa…",
+    "importSuccess_one": "Importované {{count}} nové meranie (preskočené duplikáty: {{duplicates}}).",
+    "importSuccess_few": "Importované {{count}} nové merania (preskočené duplikáty: {{duplicates}}).",
+    "importSuccess_many": "Importovaného {{count}} nového merania (preskočené duplikáty: {{duplicates}}).",
+    "importSuccess_other": "Importovaných {{count}} nových meraní (preskočené duplikáty: {{duplicates}}).",
     "notice": {
-      "noPermission": "Only device owners and admins can import SD data. Your role is “{{role}}”.",
-      "selectDevice": "Select a claimed device to import its SD card data."
+      "noPermission": "Údaje z SD karty môžu importovať len vlastníci a správcovia zariadenia. Vaša rola je „{{role}}“.",
+      "selectDevice": "Vyberte pridané zariadenie, do ktorého chcete importovať údaje z SD karty."
     },
     "errors": {
-      "missingFile": "Choose the .ndjson backup or the .tar SD download to upload."
+      "missingFile": "Vyberte zálohu .ndjson alebo stiahnutý súbor .tar, ktorý chcete nahrať."
     },
     "result": {
-      "imported": "{{inserted}} new readings imported, {{duplicates}} duplicates skipped.",
-      "parsed_one": "Parsed {{count}} record",
-      "parsed_other": "Parsed {{count}} records",
-      "skipped_one": " · {{count}} unreadable line skipped.",
-      "skipped_other": " · {{count}} unreadable lines skipped."
+      "imported": "Nové merania: {{inserted}}, preskočené duplikáty: {{duplicates}}.",
+      "parsed_one": "Spracovaný {{count}} záznam",
+      "parsed_few": "Spracované {{count}} záznamy",
+      "parsed_many": "Spracovaného {{count}} záznamu",
+      "parsed_other": "Spracovaných {{count}} záznamov",
+      "skipped_one": " · preskočený {{count}} nečitateľný riadok.",
+      "skipped_few": " · preskočené {{count}} nečitateľné riadky.",
+      "skipped_many": " · preskočeného {{count}} nečitateľného riadka.",
+      "skipped_other": " · preskočených {{count}} nečitateľných riadkov."
     },
     "mismatch": {
       "title": "Súbor z iného hubu",
@@ -427,136 +433,138 @@
     }
   },
   "panel": {
-    "ambientTemperature": "Ambient temperature",
-    "ambientHumidity": "Ambient humidity",
-    "batteryCharge": "Battery charge",
-    "solarInput": "Solar input",
-    "charging": "Charging",
+    "ambientTemperature": "Vonkajšia teplota",
+    "ambientHumidity": "Vonkajšia vlhkosť",
+    "batteryCharge": "Nabitie batérie",
+    "solarInput": "Solárny príkon",
+    "charging": "Nabíja sa",
     "general": {
-      "title": "General",
-      "description": "Ambient & power"
+      "title": "Všeobecné",
+      "description": "Prostredie a napájanie"
     },
-    "wirelessSensorsBattery": "Wireless sensors battery",
+    "wirelessSensorsBattery": "Batérie bezdrôtových snímačov",
     "sensorTypes": {
       "hiveHeart": "HiveHeart",
-      "inHive": "In-hive sensor",
-      "scale": "Scale"
+      "inHive": "Snímač v úli",
+      "scale": "Váha"
     }
   },
   "diagram": {
     "range": {
-      "all": "All",
-      "from": "From",
+      "all": "Všetko",
+      "from": "Od",
       "to": "To"
     },
     "marker": {
-      "inspection": "Inspection"
+      "inspection": "Prehliadka"
     }
   },
   "sound": {
     "bands": {
       "subBass": {
-        "label": "Sub-bass"
+        "label": "Sub-basy"
       },
       "hum": {
-        "label": "Hum"
+        "label": "Hučanie"
       },
       "piping": {
-        "label": "Piping"
+        "label": "Trúbenie matiek"
       },
       "stress": {
-        "label": "Stress"
+        "label": "Stres"
       },
       "high": {
-        "label": "High"
+        "label": "Vysoké"
       }
     }
   },
   "insights": {
-    "allClear": "All clear",
-    "confidence": "Confidence {{value}}%",
-    "source": "Source: {{source}}",
-    "hiveChannel": "Hive {{channel}}",
+    "allClear": "Všetko v poriadku",
+    "confidence": "Istota {{value}} %",
+    "source": "Zdroj: {{source}}",
+    "hiveChannel": "Úľ {{channel}}",
     "severity": {
-      "critical": "Critical",
-      "warning": "Warning",
-      "watch": "Watch",
+      "critical": "Kritické",
+      "warning": "Varovanie",
+      "watch": "Sledovať",
       "info": "Info"
     },
     "tooltip": {
-      "ariaLabel": "Which tests are performed?",
-      "title": "Tests performed",
-      "description": "Each detector runs on every measurement pass against the last 14 days of weight and hive-temperature data.",
-      "fullDocs": "Full documentation"
+      "ariaLabel": "Aké testy sa vykonávajú?",
+      "title": "Vykonávané testy",
+      "description": "Každý detektor sa spustí pri každom meraní na údajoch o hmotnosti a teplote úľa za posledných 14 dní.",
+      "fullDocs": "Úplná dokumentácia"
     },
     "detectors": [
       {
-        "title": "Pre-swarm watch (Phase 1)",
-        "detail": "24h brood-nest temperature std-dev ≥ 1.5× the 7-day baseline → watch."
+        "title": "Predrojové sledovanie (1. fáza)",
+        "detail": "24 h smerodajná odchýlka teploty plodiska ≥ 1,5× 7-dňová základná hodnota → sledovať."
       },
       {
-        "title": "Imminent swarm (Phase 2)",
-        "detail": "Brood temp ≥ 1.5 °C above 4h baseline, still rising ≥ 0.5 °C/h, above 36.5 °C → warning."
+        "title": "Blížiace sa rojenie (2. fáza)",
+        "detail": "Teplota plodiska ≥ 1,5 °C nad 4 h základnou hodnotou, stále stúpa ≥ 0,5 °C/h, nad 36,5 °C → varovanie."
       },
       {
-        "title": "Swarm event (Phase 3)",
-        "detail": "Weight drop ≥ 1.5 kg within ≤ 30 min. Daytime (09–17) → critical, otherwise warning."
+        "title": "Vyrojenie (3. fáza)",
+        "detail": "Pokles hmotnosti ≥ 1,5 kg do ≤ 30 min. Cez deň (09 – 17 h) → kritické, inak varovanie."
       },
       {
-        "title": "Queenlessness (fallback, no audio)",
-        "detail": "Active season + 7d hive-temp std-dev > 1.0 °C AND |weight change| < 0.2 kg → warning."
+        "title": "Strata matky (náhradná metóda bez zvuku)",
+        "detail": "Aktívna sezóna + 7-dňová smerodajná odchýlka teploty úľa > 1,0 °C A ZÁROVEŇ |zmena hmotnosti| < 0,2 kg → varovanie."
       },
       {
-        "title": "Robbing",
-        "detail": "Sustained weight loss ≥ 0.4 kg/h for ≥ 30 min, no swarm signature. Late afternoon (15–19) → warning, else watch."
+        "title": "Lúpež",
+        "detail": "Trvalý úbytok hmotnosti ≥ 0,4 kg/h počas ≥ 30 min bez znakov rojenia. Neskoro popoludní (15 – 19 h) → varovanie, inak sledovať."
       },
       {
-        "title": "Foraging intensity",
-        "detail": "24h weight delta: ≥ 1.0 kg = strong flow (info), ≥ 0.2 kg = moderate (info), ≤ −0.2 kg = negative (watch)."
+        "title": "Intenzita znášky",
+        "detail": "Zmena hmotnosti za 24 h: ≥ 1,0 kg = silná znáška (info), ≥ 0,2 kg = mierna (info), ≤ −0,2 kg = úbytok (sledovať)."
       },
       {
-        "title": "Brood cycle / colony state",
-        "detail": "24h hive-temp std-dev < 0.5 °C around 34–35 °C = active brood (info); > 2.0 °C = broodless / weak (watch)."
+        "title": "Plodový cyklus / stav včelstva",
+        "detail": "24 h smerodajná odchýlka teploty úľa < 0,5 °C okolo 34 – 35 °C = aktívny plod (info); > 2,0 °C = bez plodu / slabé (sledovať)."
       },
       {
-        "title": "Absconding / collapse trend",
-        "detail": "14d weight loss > 100 g/day AND widening daily temp std-dev (positive slope) → watch."
+        "title": "Trend opustenia úľa / kolapsu",
+        "detail": "Úbytok hmotnosti za 14 dní > 100 g/deň A ZÁROVEŇ rastúca denná smerodajná odchýlka teploty (kladný sklon) → sledovať."
       },
       {
-        "title": "Winter survival risk (Oct–Feb)",
-        "detail": "Min hive temp 7d < ambient mean + 2 °C, or weight loss > 300 g/week. Both → warning, one → watch."
+        "title": "Riziko pri prezimovaní (október – február)",
+        "detail": "Minimálna teplota úľa za 7 dní < vonkajší priemer + 2 °C alebo úbytok hmotnosti > 300 g/týždeň. Oboje → varovanie, jedno → sledovať."
       },
       {
-        "title": "Harvest window",
-        "detail": "Earlier 7d gain > 2 kg/week, now < 0.3 kg/week for ≥ 4 days → info."
+        "title": "Vhodný čas na vytáčanie",
+        "detail": "Predtým 7-dňový prírastok > 2 kg/týždeň, teraz < 0,3 kg/týždeň počas ≥ 4 dní → info."
       }
     ]
   },
   "history": {
-    "button": "History",
-    "title": "Insights history",
-    "description": "Past and current sensor-based alerts, including ones that have since resolved. Newest first.",
-    "summary": "{{count}} shown · {{active}} active",
-    "loadError": "Failed to load history: {{message}}",
-    "firstSeen": "First seen {{time}}",
-    "lastSeen": "Last seen {{time}}",
-    "resolvedAt": "Resolved {{time}}",
-    "peakConfidence": "Peak confidence {{value}}%",
-    "updates_one": "{{count}} update",
-    "updates_other": "{{count}} updates",
+    "button": "História",
+    "title": "História zistení",
+    "description": "Minulé aj aktuálne upozornenia zo snímačov vrátane už vyriešených. Najnovšie sú prvé.",
+    "summary": "Zobrazené: {{count}} · aktívne: {{active}}",
+    "loadError": "Históriu sa nepodarilo načítať: {{message}}",
+    "firstSeen": "Prvýkrát zistené {{time}}",
+    "lastSeen": "Naposledy zistené {{time}}",
+    "resolvedAt": "Vyriešené {{time}}",
+    "peakConfidence": "Najvyššia istota {{value}} %",
+    "updates_one": "{{count}} aktualizácia",
+    "updates_few": "{{count}} aktualizácie",
+    "updates_many": "{{count}} aktualizácie",
+    "updates_other": "{{count}} aktualizácií",
     "status": {
-      "active": "Active",
-      "resolved": "Resolved"
+      "active": "Aktívne",
+      "resolved": "Vyriešené"
     },
     "filter": {
-      "all": "All alerts",
-      "active": "Active only",
-      "resolved": "Resolved only"
+      "all": "Všetky upozornenia",
+      "active": "Len aktívne",
+      "resolved": "Len vyriešené"
     },
     "empty": {
-      "title": "No history yet",
-      "description": "No alerts have been recorded for this device.",
-      "descriptionFiltered": "No alerts have been recorded for this device matching this filter."
+      "title": "Zatiaľ žiadna história",
+      "description": "Pre toto zariadenie neboli zaznamenané žiadne upozornenia.",
+      "descriptionFiltered": "Pre toto zariadenie neboli zaznamenané žiadne upozornenia zodpovedajúce filtru."
     }
   },
   "inspectionMode": {

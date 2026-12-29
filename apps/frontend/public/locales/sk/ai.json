@@ -3,37 +3,41 @@
     "label": "AI"
   },
   "banner": {
-    "title": "AI suggestions available",
-    "pending_one": "{{count}} pending suggestion",
-    "pending_other": "{{count}} pending suggestions",
-    "conflicts_one": "{{count}} conflict",
-    "conflicts_other": "{{count}} conflicts",
+    "title": "K dispozícii sú návrhy AI",
+    "pending_one": "{{count}} čakajúci návrh",
+    "pending_few": "{{count}} čakajúce návrhy",
+    "pending_many": "{{count}} čakajúceho návrhu",
+    "pending_other": "{{count}} čakajúcich návrhov",
+    "conflicts_one": "{{count}} konflikt",
+    "conflicts_few": "{{count}} konflikty",
+    "conflicts_many": "{{count}} konfliktu",
+    "conflicts_other": "{{count}} konfliktov",
     "summary": "{{pending}}.",
     "summaryWithConflicts": "{{pending}}, {{conflicts}}.",
-    "acceptAllSafe": "Accept all safe",
-    "reviewConflicts": "Review conflicts",
-    "dismissAll": "Dismiss all"
+    "acceptAllSafe": "Prijať všetky bezpečné",
+    "reviewConflicts": "Skontrolovať konflikty",
+    "dismissAll": "Zamietnuť všetky"
   },
   "field": {
-    "conflict": "AI suggestion conflicts with existing value",
-    "available": "AI suggestion available",
-    "accept": "Accept",
-    "dismiss": "Dismiss"
+    "conflict": "Návrh AI je v rozpore s existujúcou hodnotou",
+    "available": "K dispozícii je návrh AI",
+    "accept": "Prijať",
+    "dismiss": "Zamietnuť"
   },
   "preview": {
-    "conflictNote": "Contains values that would overwrite existing content",
-    "contentNote": "Contains AI-suggested content",
-    "review": "Review",
-    "hidePreview": "Hide preview",
-    "current": "Current",
+    "conflictNote": "Obsahuje hodnoty, ktoré by prepísali existujúci obsah",
+    "contentNote": "Obsahuje obsah navrhnutý AI",
+    "review": "Skontrolovať",
+    "hidePreview": "Skryť náhľad",
+    "current": "Aktuálne",
     "ai": "AI",
-    "empty": "Empty",
-    "accept": "Accept",
-    "dismiss": "Dismiss"
+    "empty": "Prázdne",
+    "accept": "Prijať",
+    "dismiss": "Zamietnuť"
   },
   "suggestion": {
-    "conflict": "Conflicts with existing value",
-    "willFill": "Will fill this field"
+    "conflict": "V rozpore s existujúcou hodnotou",
+    "willFill": "Vyplní toto pole"
   },
   "assistant": {
     "chat": {
