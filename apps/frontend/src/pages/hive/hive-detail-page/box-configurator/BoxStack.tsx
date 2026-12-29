@@ -35,6 +35,7 @@ export const BoxStack = ({
     );
   }
 
+  const selectedId = editor?.selectedBox?.id;
   const topFirst = [...boxes].sort((a, b) => b.position - a.position);
   const frameSizeNames = new Map(frameSizes.map(fs => [fs.id, fs.name]));
 
@@ -59,10 +60,16 @@ export const BoxStack = ({
 
         {topFirst.map(box => (
           <div key={box.id}>
-            {box.hasExcluder ? <QueenExcluder /> : null}
+            {box.hasExcluder ? (
+              // Clear of the outline around a selected box.
+              <div className="pb-1.5">
+                <QueenExcluder />
+              </div>
+            ) : null}
             <BoxItem
               box={box}
-              isSelected={!!editor && editor.selectedBox?.id === box.id}
+              isSelected={selectedId !== undefined && selectedId === box.id}
+              isDimmed={selectedId !== undefined && selectedId !== box.id}
               frameSizeName={frameSizeNames.get(box.frameSizeId ?? '')}
             >
               {editor ? <BoxItemControls box={box} editor={editor} /> : null}

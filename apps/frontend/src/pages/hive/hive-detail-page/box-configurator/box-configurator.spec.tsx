@@ -234,3 +234,18 @@ test('shows and records maintenance', async ({ mount, page }) => {
     { details: { component: 'COVER', status: 'CLEANED' } },
   ]);
 });
+
+test('names the box whose settings are shown', async ({ mount, page }) => {
+  await mockApi(page);
+  await mount(`${STORY}/Configurator`);
+  await edit(page);
+  const title = page.locator('[data-slot="card-title"]').last();
+  await expect(title).toHaveText('Box 1: Brood');
+
+  await page.getByRole('button', { name: /^Select Box 2/ }).click();
+
+  await expect(title).toHaveText('Box 2: Honey');
+  await expect(
+    page.getByRole('button', { name: /^Select Box/, pressed: true }),
+  ).toHaveAccessibleName('Select Box 2: Honey');
+});

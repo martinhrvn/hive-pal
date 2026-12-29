@@ -28,10 +28,8 @@ export const BoxConfigPanel = ({ hiveId, ...fields }: BoxConfigPanelProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">
-          {t('boxConfigurator.boxProperties')}
-        </CardTitle>
-        <CardDescription>{boxLabel}</CardDescription>
+        <CardTitle className="text-lg">{boxLabel}</CardTitle>
+        <CardDescription>{t('boxConfigurator.boxProperties')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <BoxFields {...fields} />

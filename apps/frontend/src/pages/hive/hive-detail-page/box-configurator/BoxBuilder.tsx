@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useFrameSizes } from '@/api/hooks/useFrameSizes';
 import { BoxFields } from './BoxFields';
 import { BoxStack } from './BoxStack';
+import { useBoxLabel } from './use-box-label';
 import { createBox, useBoxLayout } from './use-box-layout';
 
 export interface BoxBuilderRef {
@@ -56,12 +57,15 @@ export const BoxBuilder = ({ initialBoxes = [], ref }: BoxBuilderProps) => {
           className="h-fit scroll-my-4 rounded-md border bg-card p-4"
         >
           {selectedBox ? (
-            <BoxFields
-              box={selectedBox}
-              onUpdate={layout.updateBox}
-              mainBox={layout.mainBox}
-              frameSizes={frameSizes}
-            />
+            <>
+              <BoxHeading box={selectedBox} />
+              <BoxFields
+                box={selectedBox}
+                onUpdate={layout.updateBox}
+                mainBox={layout.mainBox}
+                frameSizes={frameSizes}
+              />
+            </>
           ) : (
             <p className="py-8 text-center text-sm text-muted-foreground">
               {t('boxConfigurator.clickBoxToConfigure')}
@@ -72,3 +76,8 @@ export const BoxBuilder = ({ initialBoxes = [], ref }: BoxBuilderProps) => {
     </div>
   );
 };
+
+/** Says which box the fields below it belong to. */
+const BoxHeading = ({ box }: { box: Box }) => (
+  <p className="mb-5 text-lg font-semibold">{useBoxLabel(box)}</p>
+);

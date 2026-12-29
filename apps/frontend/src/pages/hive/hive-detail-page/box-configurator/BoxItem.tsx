@@ -20,6 +20,8 @@ const TYPE_TONE: Record<BoxTypeEnum, StatusTone> = {
 interface BoxItemProps {
   box: Box;
   isSelected?: boolean;
+  /** Another box is selected: steps back so that one stands out. */
+  isDimmed?: boolean;
   frameSizeName?: string;
   /** Laid over the drawing, e.g. `BoxItemControls`. */
   children?: React.ReactNode;
@@ -29,6 +31,7 @@ interface BoxItemProps {
 export const BoxItem = ({
   box,
   isSelected = false,
+  isDimmed = false,
   frameSizeName,
   children,
 }: BoxItemProps) => {
@@ -49,8 +52,8 @@ export const BoxItem = ({
       role="group"
       aria-label={boxLabel}
       className={cn(
-        'relative rounded-sm border-2 border-black/20 transition-shadow',
-        isSelected && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
+        'relative rounded-sm border-2 border-black/20 transition',
+        isSelected && 'z-10 ring-4 ring-honey ring-offset-2 ring-offset-card',
       )}
       style={{ height, backgroundColor: color }}
     >
@@ -100,6 +103,11 @@ export const BoxItem = ({
 
       {/* Wood grain */}
       <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0,transparent_2px,black_2px,black_4px)] opacity-2" />
+
+      {/* Fades the drawing only: its buttons would look disabled. */}
+      {isDimmed ? (
+        <div className="absolute -inset-0.5 rounded-sm bg-card/35" />
+      ) : null}
 
       {children}
     </div>
