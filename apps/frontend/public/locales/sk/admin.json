@@ -2,7 +2,7 @@
   "title": "Správa používateľov",
   "description": "Vytvárajte účty, vyhľadávajte používateľov a spravujte ich prístup",
   "table": {
-    "email": "Email",
+    "email": "E-mail",
     "name": "Meno",
     "role": "Rola",
     "country": "Krajina",

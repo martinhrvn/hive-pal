@@ -107,12 +107,13 @@ Not flagged by the lint rule, or left alone to keep the English unchanged:
 - [ ] `hivehub-firmware-card.tsx` uses `Intl.DateTimeFormat(undefined, …)`, ignoring the user's date preference
 
 **Slovak gaps (sk is hand-maintained)**
-- [ ] `hive.json`: large parts of what en has are missing, e.g. most of `split`
-- [ ] `hivescale.json`: ~270 values still identical to English
-- [ ] `apiary.json`: `form.inspectionType.*` values are empty strings
-- [ ] `common.json`: `reports.treatmentTotals*` and `reports.widget.apiaryDetails` missing
+- [x] `hive.json`: large parts of what en has are missing, e.g. most of `split`
+- [x] `hivescale.json`: ~270 values still identical to English
+- [x] `apiary.json`: `form.inspectionType.*` values are empty strings
+- [x] `common.json`: `reports.treatmentTotals*` and `reports.widget.apiaryDetails` missing
 - [x] `hive.json` `boxConfigurator.queenExcluder` says "Matečník nad týmto nadstavkom" (matečník = queen cell); should probably be "Materská mriežka nad týmto nadstavkom"
-- [ ] Native-speaker review of the Slovak added in the cleanup (e.g. "worker" loanword in admin worker tokens, "Prenos dát", "Predch.")
+- [x] Public pages: tools, swarm guides, varroa plan, features and releases
+- [ ] Native-speaker review of the Slovak added since the cleanup, above all the beekeeping terms on the public pages (e.g. "worker" loanword in admin worker tokens, "Prenos dát", "Predch.")
 
 **Other things noticed**
 - [ ] `nav-hives.tsx` has non-functional "View / Share / Delete Project" menu items (template leftovers)

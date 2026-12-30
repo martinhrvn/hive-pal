@@ -138,10 +138,10 @@
     "locationPlaceholder": "Popis polohy",
     "inspectionType": {
       "label": "Typ prehliadky",
-      "placeholder": "Vyber typ prehliadky",
+      "placeholder": "Vyberte typ prehliadky",
+      "description": "Možnosť „Na základe dát“ používa počty rámikov a automatické bodovanie. Možnosť „Subjektívny“ používa vlastné hodnotenie na škále 0 – 10.",
       "dataDriven": "Na základe dát",
-      "subjective": "Subjektívny",
-      "description": "Metóda  výpočtu z dát využíva počty snímok a automatické bodovanie. Metóda . Subjektívne sa využíva kvalitatívne hodnotenie na škále 0 – 10."
+      "subjective": "Subjektívny"
     }
   },
   "roles": {

@@ -1,11 +1,40 @@
 {
+  "feedTypes": {
+    "title": "Spôsoby kŕmenia",
+    "description": "Vaše vlastné krmivá (napr. komerčný invertný sirup) s hustotou a obsahom cukru. Vo formulári na kŕmenie sa zobrazujú vedľa štandardných typov.",
+    "empty": "Zatiaľ žiadne vlastné druhy krmiva.",
+    "add": "Pridať druh krmiva",
+    "name": "Názov",
+    "namePlaceholder": "napr. Apiinvert",
+    "form": "Forma",
+    "sugarContent": "Obsah cukru (% hmotnosti)",
+    "density": "Hustota (g/ml, len pre kvapaliny)",
+    "densityHint": "Pri tuhých krmivách nechajte prázdne — zadávajú sa iba podľa hmotnosti.",
+    "sugarShort": "{{value}} % cukor",
+    "densityShort": "{{value}} g/ml",
+    "saveFailed": "Druh krmiva sa nepodarilo uložiť. Skontrolujte, či sa tento názov už nenachádza v zozname.",
+    "deleteFailed": "Druh krmiva sa nepodarilo vymazať.",
+    "forms": {
+      "SYRUP": "Sirup",
+      "INVERT_SYRUP": "Invertný syrup",
+      "FONDANT": "Cukrové cesto",
+      "CANDY": "Cukrovo-medové cesto",
+      "DRY_SUGAR": "Kryštálový cukor",
+      "HONEY": "Med",
+      "PROTEIN": "Bielkovinové krmivo",
+      "OTHER": "Iné"
+    }
+  },
   "navigation": {
     "home": "Domov",
-    "dashboard": "Dashboard",
+    "dashboard": "Prehľad",
     "apiaries": "Včelnice",
     "hives": "Úle",
     "inspections": "Prehliadky",
     "queens": "Matky",
+    "allQueens": "Všetky matky",
+    "todos": "Úlohy",
+    "allTodos": "Všetky úlohy",
     "settings": "Nastavenia",
     "admin": "Administrácia",
     "users": "Používatelia",
@@ -23,29 +52,26 @@
     "allHarvests": "Všetky zbery",
     "reports": "Reporty",
     "metrics": "Metriky",
-    "allQueens": "Všetky matky",
-    "todos": "Úlohy",
-    "allTodos": "Všetky úlohy",
+    "files": "Súbory",
+    "calendar": "Kalendár",
+    "equipment": "Vybavenie",
+    "actions": "Hromadné pridanie",
     "tools": "Nástroje",
     "syrupCalculator": "Kalkulačka sirupu",
-    "calendar": "Kalendár",
-    "actions": "Hromadné pridanie",
+    "broodTimeline": "Vývoj plodu",
+    "swarmManagement": "Riadenie rojenia",
+    "liebefelder": "Liebefeldská metóda",
+    "varroaManagement": "Kontrola klieštika",
+    "documentation": "Dokumentácia",
     "hivehub": "HiveHub",
+    "treatmentProducts": "Prípravky na ošetrenie",
     "batchInspections": "Hromadné prehliadky",
     "frameSizes": "Rozmery rámikov",
     "media": "Médiá",
     "workerTokens": "Tokeny workerov",
     "more": "Viac",
     "brand": "Hive Pal",
-    "equipment": "Vybavenie",
-    "files": "Súbory",
     "lots": "Šarže",
-    "broodTimeline": "Vývoj plodu",
-    "swarmManagement": "Riadenie rojenia",
-    "liebefelder": "Liebefeldská metóda",
-    "varroaManagement": "Kontrola klieštika",
-    "treatmentProducts": "Prípravky na ošetrenie",
-    "documentation": "Dokumentácia",
     "assistant": "AI asistent",
     "sidebar": "Bočný panel",
     "toggleSidebar": "Zobraziť alebo skryť bočný panel"
@@ -248,6 +274,12 @@
     "generalSettings": "Všeobecné nastavenia",
     "configureLanguageRegional": "Nakonfigurujte jazyk a regionálne nastavenia",
     "dateFormat": "Formát dátumu",
+    "firstDayOfWeek": "Prvý deň týždňa",
+    "monday": "Pondelok",
+    "sunday": "Nedeľa",
+    "timeFormat": "Formát času",
+    "time24h": "24-hodinový (17:00)",
+    "time12h": "12-hodinový (5:00 PM)",
     "unitsOfMeasurement": "Jednotky merania",
     "metric": "Metrické (kg, km, °C)",
     "imperial": "Imperiálne (lbs, míle, °F)",
@@ -279,14 +311,41 @@
     "manageAccountInfo": "Spravujte informácie o vašom účte",
     "name": "Názov",
     "enterName": "Zadajte vaše meno",
-    "email": "Email",
+    "email": "E-mail",
     "enterEmail": "Zadajte váš e-mail",
     "password": "Heslo",
     "changePassword": "Zmeniť heslo účtu",
+    "passkeys": "Prístupové kľúče",
+    "passkeysDescription": "Prihlasujte sa bez hesla pomocou biometrie zariadenia alebo bezpečnostného kľúča",
+    "passkeyNamePlaceholder": "Názov (napr. MacBook Touch ID)",
+    "passkeyAdd": "Pridať prístupový kľúč",
+    "passkeyAdding": "Pridáva sa…",
+    "passkeyRemove": "Odstrániť",
+    "passkeyUnnamed": "Prístupový kľúč bez názvu",
+    "passkeyAddedOn": "Pridané {{date}}",
+    "passkeysLoading": "Načítava sa…",
+    "passkeysEmpty": "Zatiaľ žiadne prístupové kľúče.",
+    "passkeysLoadFailed": "Prístupové kľúče sa nepodarilo načítať",
+    "passkeyAddFailed": "Prístupový kľúč sa nepodarilo pridať",
+    "passkeyAddCancelled": "Registrácia prístupového kľúča bola zrušená alebo zlyhala",
+    "passkeyDeleteFailed": "Prístupový kľúč sa nepodarilo odstrániť",
     "saveSettings": "Uložiť nastavenia",
     "preferencesUpdated": "Vaše nastavenia boli úspešne aktualizované.",
     "failedToSavePreferences": "Nastavenia sa nepodarilo uložiť. Skúste to znova.",
     "saving": "Ukladanie...",
+    "dangerZone": "Nebezpečná zóna",
+    "dangerZoneDescription": "Nezvratné akcie s vaším účtom.",
+    "deleteAccount": "Odstrániť účet",
+    "deleteAccountDescription": "Natrvalo odstráni váš účet a všetky vaše včelnice, úle, prehliadky, fotografie a ďalšie údaje. Nedá sa to vrátiť späť. Ak si chcete nechať kópiu, najskôr si údaje exportujte.",
+    "deleteAccountConfirmTitle": "Odstrániť váš účet?",
+    "deleteAccountConfirmDescription": "Natrvalo sa odstráni váš účet a všetky údaje, ktoré vlastníte. Včelnice, ktoré s vami zdieľajú iní, to neovplyvní a obsah, ktorý ste pridali do cudzích včelníc, sa zachová v anonymizovanej podobe. Túto akciu nemožno vrátiť späť.",
+    "deleteAccountExportReminder": "Chcete si nechať kópiu? Pred odstránením si údaje exportujte.",
+    "deleteAccountExportLink": "Exportovať moje údaje",
+    "deleteAccountTypeEmail": "Na potvrdenie zadajte svoju e-mailovú adresu {{email}}:",
+    "deleteAccountButton": "Odstrániť môj účet",
+    "deleteAccountDeleting": "Účet sa odstraňuje...",
+    "accountDeleted": "Váš účet bol odstránený.",
+    "deleteAccountFailed": "Účet sa nepodarilo odstrániť. Skúste to znova.",
     "data": {
       "title": "Dáta",
       "description": "Exportujte dáta svojho účtu ako zálohu alebo ich importujte z predchádzajúceho exportu.",
@@ -381,11 +440,22 @@
     "activeCount_other": "{{count}} aktívnych upozornení"
   },
   "calendar": {
+    "title": "Kalendár",
     "both": "Obe",
     "inspections": "Prehliadky",
     "actions": "Akcie",
-    "unknownHive": "Neznámy úľ",
+    "today": "Dnes",
+    "noEventsScheduled": "Žiadne naplánované udalosti",
+    "sevenDayViewTitle": "{{date}} – 7-dňové zobrazenie",
+    "previousWeek": "Predchádzajúci týždeň",
+    "previousDay": "Predchádzajúci deň",
+    "nextDay": "Nasledujúci deň",
+    "nextWeek": "Nasledujúci týždeň",
+    "dayHeader": "{{date}}",
+    "noEvents": "Žiadne udalosti",
+    "overdueInspections": "Prehliadky po termíne ({{overdueInspectionsSize}})",
     "viewInspection": "Zobraziť prehliadku",
+    "unknownHive": "Neznámy úľ",
     "inspectionCount_one": "{{count}} prehliadka",
     "inspectionCount_few": "{{count}} prehliadky",
     "inspectionCount_many": "{{count}} prehliadok",
@@ -396,11 +466,93 @@
     "actionCount_other": "{{count}} akcií",
     "inspectionOf": "Prehliadka úľa <hiveLink>{{hiveName}}</hiveLink>",
     "actionsList": "Akcie: {{types}}",
-    "actionOn": "{{type}} – <hiveLink>{{hiveName}}</hiveLink>",
-    "title": "Kalendár",
-    "today": "Dnes",
-    "noEvents": "Žiadne udalosti",
-    "overdueInspections": "Prehliadky po termíne ({{overdueInspectionsSize}})"
+    "actionOn": "{{type}} – <hiveLink>{{hiveName}}</hiveLink>"
+  },
+  "quickAdd": {
+    "title": "Pridať záznam",
+    "quickCheck": "Rýchla kontrola",
+    "inspection": "Prehliadka",
+    "action": "Akcia",
+    "photo": "Fotografia",
+    "document": "Dokument"
+  },
+  "photo": {
+    "title": "Pridať fotografiu",
+    "description": "Nahrajte fotografiu, prípadne aj s popisom.",
+    "caption": "Popis",
+    "optional": "nepovinné",
+    "captionPlaceholder": "Opíšte fotografiu...",
+    "selectPhoto": "Vyberte fotografiu",
+    "upload": "Nahrať fotografiu",
+    "uploading": "Nahráva sa...",
+    "uploadSuccess": "Fotografia bola nahraná",
+    "uploadFailed": "Fotografiu sa nepodarilo nahrať",
+    "replace": "Nahradiť",
+    "featurePhoto": "Hlavná fotografia",
+    "deleteTitle": "Vymazať fotografiu?",
+    "deleteDescription": "Túto akciu nie je možné vrátiť. Fotografia sa natrvalo vymaže.",
+    "deleted": "Fotografia bola vymazaná",
+    "deleteFailed": "Nepodarilo sa vymazať fotografiu",
+    "featureAlt": "Fotografia {{name}}",
+    "fileInfo": "{{name}} ({{size}} MB)",
+    "count_one": "{{count}} fotografia",
+    "count_few": "{{count}} fotografie",
+    "count_many": "{{count}} fotografií",
+    "count_other": "{{count}} fotografií",
+    "lightboxTitle": "Fotografia",
+    "featurePhotoAlt": "Hlavná fotografia"
+  },
+  "document": {
+    "title": "Pridať dokument",
+    "description": "Nahrajte PDF alebo naskenovaný dokument.",
+    "titleField": "Názov",
+    "titlePlaceholder": "Názov dokumentu",
+    "notes": "Poznámky",
+    "optional": "nepovinné",
+    "notesPlaceholder": "Pridajte poznámky k dokumentu...",
+    "selectFile": "Vyberte súbor (PDF, JPEG, PNG)",
+    "upload": "Nahrať dokument",
+    "uploading": "Nahráva sa...",
+    "uploadSuccess": "Dokument bol nahraný",
+    "uploadFailed": "Dokument sa nepodarilo nahrať",
+    "deleteTitle": "Vymazať dokument?",
+    "deleteDescription": "Túto akciu nie je možné vrátiť. Dokument sa natrvalo vymaže.",
+    "deleted": "Dokument bol vymazaný",
+    "deleteFailed": "Nepodarilo sa vymazať dokument"
+  },
+  "files": {
+    "title": "Súbory",
+    "allFiles": "Všetky súbory",
+    "photos": "Fotografie",
+    "documents": "Dokumenty",
+    "audio": "Zvuk",
+    "search": "Hľadať súbory...",
+    "filterByHive": "Filtrovať podľa úľa",
+    "filterByType": "Filtrovať podľa typu",
+    "noFiles": "Zatiaľ žiadne nahrané súbory",
+    "name": "Názov",
+    "type": "Typ",
+    "hive": "Úľ",
+    "size": "Veľkosť",
+    "status": "Stav",
+    "download": "Stiahnuť",
+    "delete": "Odstrániť",
+    "sendToAi": "Poslať do AI",
+    "sendAllPending": "Poslať všetky do AI ({{count}})",
+    "sentToAi": "Nahrávky odoslané do AI: {{count}}",
+    "audioStatus": {
+      "notTranscribed": "Neprepísané",
+      "queued": "V poradí",
+      "transcribing": "Prepisuje sa…",
+      "failed": "Prepis zlyhal",
+      "transcribed": "Prepísané",
+      "analyzing": "Analyzuje sa…",
+      "analysisFailed": "Analýza zlyhala",
+      "ready": "Návrhy AI sú pripravené"
+    },
+    "audioDeleteTitle": "Odstrániť zvukovú nahrávku?",
+    "audioDeleted": "Nahrávka bola odstránená",
+    "apiary": "Včelnica"
   },
   "quickCheck": {
     "title": "Rýchla kontrola",
@@ -464,6 +616,11 @@
     "photos": "Fotografie",
     "documents": "Dokumenty",
     "fromInspection": "Z prehliadky",
+    "today": "Dnes",
+    "yesterday": "Včera",
+    "filterEventType": "Typ",
+    "filterDateRange": "Obdobie",
+    "filterHive": "Úľ",
     "undoSplit": "Zrušiť delenie",
     "actionLabel": {
       "feeding": "Kŕmenie",
@@ -502,77 +659,6 @@
       "combineAbsorbed": "Spojenie včelstiev: pripojený k úľu",
       "varroaCount": "Počítanie klieštika: {{result}} ({{method}})",
       "varroaControl": "Zásah proti klieštikovi: {{summary}}"
-    },
-    "today": "Dnes",
-    "yesterday": "Včera"
-  },
-  "reports": {
-    "title": "Reporty",
-    "selectApiary": "Vyberte včelnicu na zobrazenie reportov",
-    "tabs": {
-      "overview": "Prehľad",
-      "charts": "Grafy",
-      "trends": "Trendy"
-    },
-    "honeyProduction": "Produkcia medu",
-    "feedingTotals": "Celkové prikrmovanie",
-    "healthScores": "Zdravotné skóre",
-    "hiveComparison": "Porovnanie úľov",
-    "table": {
-      "hiveName": "Úľ",
-      "honey": "Med",
-      "sugarFed": "Cukor",
-      "overall": "Celkové",
-      "population": "Populácia",
-      "stores": "Zásoby",
-      "queen": "Matka",
-      "lastInspection": "Posledná prehliadka",
-      "kgValue": "{{value}} kg",
-      "notAvailable": "Nedostupné"
-    },
-    "charts": {
-      "hiveScoreTrends": "Trendy skóre úľov",
-      "sugarKg": "Cukor (kg)",
-      "honeyKg": "Med (kg)",
-      "noInspectionData": "Za vybrané obdobie nie sú k dispozícii žiadne údaje z prehliadok",
-      "scoreType": "Typ skóre:"
-    },
-    "periods": {
-      "1month": "1 mesiac",
-      "3months": "3 mesiace",
-      "6months": "6 mesiacov",
-      "ytd": "Od začiatku roka",
-      "1year": "1 rok",
-      "all": "Všetko"
-    },
-    "filters": {
-      "period": "Obdobie",
-      "selectPeriod": "Vyberte obdobie"
-    },
-    "export": {
-      "title": "Export",
-      "csv": "Exportovať CSV",
-      "pdf": "Exportovať PDF",
-      "success": "Report bol úspešne exportovaný",
-      "error": "Nepodarilo sa exportovať report"
-    },
-    "widget": {
-      "title": "Štatistiky včelnice",
-      "viewReports": "Zobraziť reporty",
-      "noApiary": "Vyberte včelnicu na zobrazenie štatistík",
-      "apiaryDetails": "Detail včelnice"
-    },
-    "feedingTotalsDescription": "Celkové množstvo skrmeného cukru na úľ (kg)",
-    "honeyProductionDescription": "Celkové množstvo získaného medu na úľ (kg)",
-    "harvests": {
-      "title": "Zbery",
-      "date": "Dátum",
-      "weight": "Hmotnosť",
-      "lotNumber": "Číslo šarže",
-      "moisture": "Vlhkosť",
-      "honeyType": "Druh medu",
-      "bestBefore": "Minimálna trvanlivosť do",
-      "empty": "V tomto období nie sú žiadne dokončené zbery."
     }
   },
   "syrupCalculator": {
@@ -638,681 +724,1529 @@
           "answer": "Na jeden liter hotového roztoku 1:1 potrebujete približne 613 g vody a 613 g bieleho kryštálového cukru. Presné množstvá závisia od pomeru a konečného objemu — táto kalkulačka ich počíta na základe vytlačenia objemu sacharózou."
         }
       ]
+    },
+    "meta": {
+      "title": "Kalkulačka cukrového roztoku pre včelárov – Hive Pal",
+      "description": "Bezplatná kalkulačka cukrového roztoku pre včelárov. Vypočíta presné množstvo cukru a vody pre roztok 1:1, 3:2 alebo 2:1 pri ľubovoľnom objeme nádoby, v metrických aj imperiálnych jednotkách.",
+      "ogDescription": "Bezplatná kalkulačka cukrového roztoku pre včely. Presné množstvo cukru a vody pre pomery 1:1, 3:2 alebo 2:1 pri ľubovoľnom objeme nádoby.",
+      "appName": "Kalkulačka cukrového roztoku",
+      "appDescription": "Bezplatná kalkulačka roztoku na kŕmenie včiel. Vypočíta presné množstvo cukru a vody pre pomery 1:1, 3:2 alebo 2:1 pri ľubovoľnom objeme nádoby, v metrických aj imperiálnych jednotkách.",
+      "howTo": {
+        "name": "Ako pripraviť cukrový roztok pre včely",
+        "description": "Postup krok za krokom na prípravu cukrového roztoku 1:1, 3:2 alebo 2:1 na kŕmenie včiel, s množstvom cukru a vody vypočítaným pre ľubovoľný objem nádoby.",
+        "steps": [
+          {
+            "name": "Odmerajte vodu",
+            "text": "Odmerajte {{water}} ({{waterWeight}}) vody."
+          },
+          {
+            "name": "Zohrejte vodu",
+            "text": "Vodu zohrejte, kým nebude teplá (nie vriaca)."
+          },
+          {
+            "name": "Pridajte cukor",
+            "text": "Pridajte {{sugar}} bieleho kryštálového cukru."
+          },
+          {
+            "name": "Miešajte, kým sa nerozpustí",
+            "text": "Miešajte, kým sa cukor úplne nerozpustí."
+          },
+          {
+            "name": "Pred kŕmením nechajte vychladnúť",
+            "text": "Roztok nechajte pred kŕmením vychladnúť na izbovú teplotu."
+          }
+        ]
+      }
+    }
+  },
+  "liebefelder": {
+    "title": "Liebefeldská metóda odhadu",
+    "description": "Odhad sily včelstva",
+    "intro": "Liebefeldská metóda odhaduje silu včelstva podľa plochy plástov meranej v osminách (kroky po 1/8): koľko z nej pokrývajú včely, plod, peľ a zásoby. Hodnoty odhadu a sezónne odporúčania vychádzajú z pomôcky na odhad populácie od Dr. Pie Aumeier z Nemecka.",
+    "source": "Zdroj: Dr. Pia Aumeier, Nemecko",
+    "frameType": {
+      "title": "Typ rámika",
+      "description": "Vyberte rozmer rámika, ktorý používate v úli. Určuje hodnoty odhadu na jednu osminu.",
+      "custom": "Vlastný",
+      "customDescription": "Zadajte vlastné hodnoty odhadu pre jednu osminu strany plásta.",
+      "names": {
+        "zander": "Zander",
+        "dnm": "Deutsch-Normal",
+        "langstroth": "Langstroth",
+        "dadant": "Dadant"
+      },
+      "customHint": "Zadajte rozmery strany plásta. Hive Pal odvodí včely, trúdy, plodové bunky, peľ a zásoby na 1/8 z rámika Zander prepočtom podľa plochy rámika.",
+      "customWidth": "Šírka (mm)",
+      "customHeight": "Výška (mm)",
+      "customDerived": "Odvodené z rámika Zander ({{dimensions}}) pri {{ratio}}× ploche. Vypočítané hodnoty na 1/8 nájdete v prehľade hodnôt."
+    },
+    "counts": {
+      "title": "Počty – spolu osminy",
+      "description": "Pre každú kategóriu sčítajte osminy plochy na všetkých stranách plástov. Na jednej osmine je približne {{bees}} včiel ({{frame}}). Plod a zásoby sú nepovinné, potrebné sú na hodnotenie oddelkov a zásob.",
+      "decrease": "Znížiť",
+      "increase": "Zvýšiť"
+    },
+    "fields": {
+      "bees": "Včely",
+      "beesHint": "plocha plástov pokrytá vrstvou včiel, počítajú sa obe strany",
+      "cappedWorkerBrood": "Zaviečkovaný robotničí plod",
+      "cappedWorkerBroodHint": "vyliahne sa do 0 – 12 dní",
+      "openWorkerBrood": "Otvorený robotničí plod",
+      "openWorkerBroodHint": "vyliahne sa do 13 – 21 dní",
+      "droneBrood": "Trúdí plod",
+      "droneBroodHint": "zaviečkovaný 0 – 14 dní, otvorený 15 – 24 dní",
+      "pollen": "Peľ",
+      "pollenHint": "uložený včelí chlieb",
+      "feed": "Krmivo / med",
+      "feedHint": "zaviečkované alebo otvorené zásoby"
+    },
+    "result": {
+      "title": "Výsledok",
+      "empty": "Zadajte vyššie počty osmín a zobrazí sa odhad.",
+      "bees": "Včely",
+      "wabengassen": "Obsadené uličky",
+      "wabengassenNote": "≈ 1 000 včiel v každej",
+      "strengthField": "Pole sily",
+      "strengthFieldNote": "do záznamu o prehliadke",
+      "cappedBrood": "Zaviečkovaný robotničí plod",
+      "openBrood": "Otvorený robotničí plod",
+      "droneBrood": "Trúdí plod",
+      "cells": "buniek",
+      "pollen": "Peľ",
+      "feed": "Krmivo / med",
+      "emergeNote": "Počas najbližších 12 dní sa zo zaviečkovaného robotničieho plodu vyliahne približne {{cells}} včiel, teda ďalšie obsadené uličky: asi {{gassen}}. Úľ včas rozšírte."
+    },
+    "evaluation": {
+      "title": "Sezónne hodnotenie",
+      "description": "Porovnajte namerané včelstvo so sezónnymi hodnotami od Dr. Pie Aumeier z Nemecka.",
+      "selectPrompt": "Vyberte obdobie, podľa ktorého chcete včelstvo zhodnotiť.",
+      "enterCountsFirst": "Najskôr zadajte počty vyššie.",
+      "contexts": {
+        "split_mid_may": "Oddelok do polovice mája",
+        "split_end_may": "Oddelok do konca mája",
+        "split_mid_june": "Oddelok do polovice júna",
+        "winter_aug": "Zazimovanie, polovica augusta",
+        "winter_oct": "Zazimovanie, koniec októbra"
+      },
+      "checks": {
+        "minBees": "≥ {{min}} včiel (namerané: ~{{measured}})",
+        "minCappedBrood": "≥ {{min}} zaviečkovaných robotničích buniek (namerané: ~{{measured}})",
+        "minOpenBrood": "≥ {{min}} otvorených robotničích buniek (namerané: ~{{measured}})"
+      },
+      "splitNote": "Bezplodový páriaci oddelok (Begattungsableger) vytvorený do polovice mája potrebuje iba ≥ 1 000 včiel a žiadny plod.",
+      "winterAug": {
+        "check": "> 15 000 včiel bez ohľadu na plod (namerané: ~{{measured}})",
+        "note": "Platí pre zabehnuté včelstvá v polovici augusta: takto silné včelstvo visí až k dnu vo viac ako 5 uličkách. Slabšie, zmenšujúce sa včelstvá a tohtoročné oddelky sa hodnotia až koncom októbra."
+      },
+      "winterOct": {
+        "ready": "Pripravené na zimu: približne {{bees}} včiel, obsadené uličky: {{gassen}} (5 alebo viac obsadených uličiek; viac ako 5 000 včiel).",
+        "minimal": "Minimálna sila na zazimovanie: približne {{bees}} včiel v 4 uličkách (okolo 5 000 včiel).",
+        "atRisk": "Vysoké riziko úhynu v zime: približne {{bees}} včiel, obsadené uličky: {{gassen}} (3 alebo menej obsadených uličiek; menej ako 5 000 včiel). Včelstvo spojte alebo zrušte.",
+        "note": "Hodnoťte čo najneskôr, po chladnej noci (≈ 5 °C), spočítaním uličiek obsadených včelami."
+      }
+    },
+    "reference": {
+      "title": "Jedna osmina strany plásta ({{frame}}) obsahuje…",
+      "bees": "Včely",
+      "drones": "Trúdy",
+      "workerBroodCells": "Robotničí plod (zaviečkovaný/otvorený)",
+      "droneBroodCells": "Trúdí plod (zaviečkovaný/otvorený)",
+      "pollenG": "Peľ",
+      "feedG": "Krmivo / med",
+      "cellsValue": "{{value}} buniek"
+    },
+    "tips": {
+      "coverage": {
+        "title": "Ako odhadnúť pokrytie",
+        "pullFrames": {
+          "title": "Vyberte každý rámik",
+          "description": "Vyberajte rámiky po jednom. Na každú stranu sa pozrite kolmo a v osminách odhadnite, akú časť plochy plásta pokrývajú včely, plod, peľ alebo zásoby."
+        },
+        "bothSides": {
+          "title": "Počítajte obe strany",
+          "description": "Každý rámik má dve strany. Rámik úplne pokrytý včelami z oboch strán pridá k súčtu 16 osmín."
+        },
+        "roundDown": {
+          "title": "Pri pochybnostiach zaokrúhlite nadol",
+          "description": "Podhodnotiť je bezpečnejšie ako nadhodnotiť, preto zaokrúhlite na najbližšiu nižšiu osminu."
+        }
+      },
+      "emergence": {
+        "title": "Kedy sa plod vyliahne?",
+        "capped": {
+          "title": "Zaviečkovaný robotničí plod",
+          "description": "Všetky práve zaviečkované robotničie bunky sa vyliahnu do 0 – 12 dní."
+        },
+        "open": {
+          "title": "Otvorený robotničí plod",
+          "description": "Otvorené robotničie bunky sa vyliahnu do 13 – 21 dní."
+        },
+        "drone": {
+          "title": "Trúdí plod",
+          "description": "Zaviečkované trúdie bunky sa vyliahnu do 0 – 14 dní, otvorené do 15 – 24 dní."
+        },
+        "ruleOfThumb": {
+          "title": "Pravidlo na zapamätanie",
+          "description": "Približne 1 000 vyliahnutých včiel zaplní jednu uličku. Úľ rozšírte skôr, než ho včelstvo prerastie."
+        }
+      },
+      "feed": {
+        "title": "Potrebné zásoby",
+        "yearRound": {
+          "title": "Počas celého roka",
+          "description": "Vždy aspoň 1 kg zásob, pri produkčných včelstvách aj pri oddelkoch."
+        },
+        "warmRegion": {
+          "title": "Zazimovanie, teplejšia oblasť (napr. Severné Porýnie-Vestfálsko)",
+          "description": "Produkčné včelstvá: 13 kg čistého cukru = 18 kg / 13 l roztoku ≈ 8 plných plástov Zander. Oddelky: 10 kg cukru = 14 kg / 10 l roztoku ≈ 6 plných plástov Zander."
+        },
+        "coolRegion": {
+          "title": "Zazimovanie, chladnejšia oblasť (napr. Bádensko-Württembersko, Bavorsko)",
+          "description": "Produkčné včelstvá: 20 kg čistého cukru = 28 kg / 20 l roztoku ≈ 12 plných plástov Zander. Oddelky: 15 kg cukru = 21 kg / 15 l roztoku ≈ 9 plných plástov Zander."
+        },
+        "spring": {
+          "title": "Pred jarnou znáškou (február – marec)",
+          "description": "Vo vlhkom a chladnom predjarí: aspoň 10 kg zostávajúcich zásob."
+        }
+      },
+      "development": {
+        "title": "Dĺžka vývoja do vyliahnutia",
+        "queen": {
+          "title": "Matka – 16 dní",
+          "description": "Od vajíčka (rojenie alebo tichá výmena): 3 dni vajíčko + 5 dní larva + 8 dní kukla. Matky z núdzových matečníkov založených na približne 2-dňovej larve sa vyliahnu už po 11 dňoch. Vo včelstve je jedna matka."
+        },
+        "worker": {
+          "title": "Robotnica – 21 dní",
+          "description": "Z oplodneného vajíčka: 3 dni vajíčko + 6 dní larva + 12 dní kukla. Včelstvo má 5 000 – 40 000 robotníc."
+        },
+        "drone": {
+          "title": "Trúd – 24 dní",
+          "description": "Z neoplodneného vajíčka: 3 dni vajíčko + 7 dní larva + 14 dní kukla. Včelstvo má 0 – 1 000 trúdov."
+        }
+      }
+    },
+    "meta": {
+      "title": "Kalkulačka sily včelstva liebefeldskou metódou – Hive Pal",
+      "description": "Bezplatná kalkulačka liebefeldskej metódy (Liebefelder Schätzmethode). Odhadnite počet včiel, plodových buniek, peľ a zásoby počítaním osmín plástov, so sezónnym hodnotením podľa Dr. Pie Aumeier.",
+      "ogDescription": "Odhadnite silu včelstva liebefeldskou metódou: včely, plod, peľ a zásoby z počtu osmín plástov, spolu so sezónnym hodnotením sily.",
+      "appName": "Kalkulačka sily včelstva liebefeldskou metódou",
+      "appDescription": "Bezplatná kalkulačka liebefeldskej metódy (Liebefelder Schätzmethode). Odhadnite počet včiel, plodových buniek, peľ a zásoby počítaním osmín plástov, so sezónnym hodnotením podľa Dr. Pie Aumeier."
+    }
+  },
+  "broodTimeline": {
+    "title": "Časová os vývoja plodu",
+    "description": "Vývojové štádiá matky, robotnice a trúda od vajíčka po dospelú včelu",
+    "intro": "Prehľad vývoja včelieho plodu od vajíčka po dospelú včelu. Matky sa liahnu po 16 dňoch, robotnice po 21 a trúdy po 24 dňoch. Vývoj má štyri štádiá: vajíčko, larva, kukla a dospelý jedinec. Vyberte začiatočný dátum a zistite dni zaviečkovania a vyliahnutia pre plánovanie prehliadok.",
+    "beeType": "Typ včely",
+    "beeTypeDescription": "Vyberte kastu a zobrazí sa časová os jej vývoja",
+    "queen": "Matka",
+    "worker": "Robotnica",
+    "drone": "Trúd",
+    "compareAll": "Porovnať všetky",
+    "dateSelector": "Začiatočný dátum",
+    "dateSelectorDescription": "Ak chcete na časovej osi vidieť aj dátumy, vyberte, kedy boli nakladené vajíčka",
+    "pickDate": "Vyberte dátum",
+    "timeline": "Časová os vývoja",
+    "totalDays": "Spolu: {{days}} dní",
+    "daysUnit": "dní",
+    "stage": {
+      "egg": "Vajíčko",
+      "larva": "Larva",
+      "pupa": "Kukla",
+      "adult": "Dospelý jedinec"
+    },
+    "days": "{{start}}. – {{end}}. deň",
+    "day": "{{day}}. deň",
+    "durationOne": "1 deň",
+    "durationOther": "{{count}} d",
+    "queenEggDesc": "Nakladené do matečníkovej misky",
+    "queenLarvaDesc": "Kŕmená výlučne materskou kašičkou",
+    "queenPupaDesc": "Zaviečkovaná, rýchlo sa vyvíja",
+    "queenAdultDesc": "Vyliahne sa a do niekoľkých dní sa pári",
+    "workerEggDesc": "Drobné biele vajíčko stojace v bunke",
+    "workerLarvaDesc": "Kŕmená materskou kašičkou, potom včelím chlebom a medom",
+    "workerPupaDesc": "Zaviečkovaná bunka, premena",
+    "workerAdultDesc": "Vyliahne sa ako plne vyvinutá robotnica",
+    "droneEggDesc": "Väčšie bunky, neoplodnené vajíčka",
+    "droneLarvaDesc": "Kŕmenie podobné ako pri robotniciach",
+    "dronePupaDesc": "Zaviečkovaná, vyvíja sa na trúda",
+    "droneAdultDesc": "Vyliahne sa ako trúd",
+    "funFacts": "Zaujímavosti",
+    "fact1Title": "Matka a robotnica",
+    "fact1Description": "Jediný rozdiel medzi matkou a robotnicou je v potrave. Z lariev kŕmených výlučne materskou kašičkou sa vyvinú matky, a to už za 16 dní, kým robotnice potrebujú 21 dní.",
+    "fact2Title": "Vývoj trúda",
+    "fact2Description": "Trúdy sa vyvíjajú najdlhšie (24 dní) a pochádzajú z neoplodnených vajíčok. Nemajú otca, ale majú starého otca!",
+    "fact3Title": "Štádium vajíčka",
+    "fact3Description": "Všetky tri kasty majú rovnako dlhé, 3-dňové štádium vajíčka. Matka kladie každé vajíčko do bunky zvislo a to sa pred vyliahnutím postupne nakláňa.",
+    "fact4Title": "Kedy sa bunky viečkujú",
+    "fact4Description": "Robotnice viečkujú matečníky na 8. deň, robotničie bunky na 9. deň a trúdie bunky na 10. deň. Podľa zaviečkovaných buniek ľahšie zistíte, čo sa v nich vyvíja.",
+    "faq": {
+      "title": "Časté otázky",
+      "items": [
+        {
+          "question": "Ako dlho sa včela medonosná vyvíja?",
+          "answer": "Matky sa liahnu po 16 dňoch, robotnice po 21 dňoch a trúdy po 24 dňoch. Všetky prechádzajú štyrmi štádiami: vajíčko (3 dni), larva, kukla a dospelý jedinec. Dĺžka štádia larvy a kukly sa však medzi kastami líši."
+        },
+        {
+          "question": "Kedy sa viečkujú robotničie bunky?",
+          "answer": "Robotničí plod sa viečkuje na 9. deň, keď si larva upradie zámotok a začne sa kukliť. Robotnice sa liahnu na 21. deň."
+        },
+        {
+          "question": "Kedy sa viečkujú matečníky a kedy sa liahnu matky?",
+          "answer": "Matečníky sa viečkujú na 8. deň a mladé matky sa liahnu na 16. deň od nakladenia vajíčka. Matky sa vyvíjajú najrýchlejšie, pretože počas celého štádia larvy dostávajú materskú kašičku."
+        },
+        {
+          "question": "Ako dlho trvá, kým sa vyliahnu trúdy?",
+          "answer": "Trúdy potrebujú od vajíčka po vyliahnutie 24 dní, najviac zo všetkých kást. Trúdie bunky sa viečkujú približne na 10. deň."
+        }
+      ]
+    },
+    "meta": {
+      "title": "Časová os vývoja včelieho plodu – Hive Pal",
+      "description": "Bezplatná časová os vývoja plodu matky, robotnice a trúda. Zobrazte si každé štádium (vajíčko, larva, kukla, dospelý jedinec) po dňoch a vypočítajte dátumy zaviečkovania alebo vyliahnutia od ľubovoľného dátumu.",
+      "ogDescription": "Vývojové štádiá plodu matky, robotnice a trúda po dňoch, s vypočítanými dátumami.",
+      "appName": "Časová os vývoja včelieho plodu",
+      "appDescription": "Vývojové štádiá včelieho plodu (vajíčko, larva, kukla, dospelý jedinec) matiek, robotníc a trúdov. Vypočítajte dátumy zaviečkovania a vyliahnutia od ľubovoľného začiatočného dátumu."
     }
   },
   "swarmManagement": {
-    "backToOverview": "Back to Swarm Management",
-    "eyebrow": "Swarm control guidance",
-    "title": "Swarm Management",
+    "backToOverview": "Späť na riadenie rojenia",
+    "eyebrow": "Sprievodca protirojovými opatreniami",
+    "title": "Riadenie rojenia",
+    "intro": "Bezplatné príručky protirojových opatrení pre včelárov. Porovnajte osvedčené metódy, napríklad Demaree, naplánujte si následné prehliadky a znížte riziko, že počas rušnej jarnej sezóny prídete o včelstvá rojením.",
     "cards": {
-      "available": "Available",
-      "comingSoon": "Coming soon",
-      "placeholderCta": "Not available yet",
+      "available": "Dostupné",
+      "comingSoon": "Už čoskoro",
+      "placeholderCta": "Zatiaľ nedostupné",
       "demaree": {
-        "title": "Demaree Method",
-        "description": "A swarm-control method that separates the queen from most brood, reducing congestion while keeping the colony strong and productive.",
-        "detail": "Review the method, generate a follow-up plan, and save the checkpoints as scheduled inspections.",
-        "cta": "Open guide"
+        "title": "Metóda Demaree",
+        "description": "Protirojová metóda, ktorá oddelí matku od väčšiny plodu, zmierni preplnenie úľa a zachová včelstvo silné a produktívne.",
+        "detail": "Prečítajte si metódu, vytvorte plán následných zásahov a kontroly si uložte ako naplánované prehliadky.",
+        "cta": "Otvoriť príručku"
       },
       "pagden": {
-        "title": "Pagden split",
+        "title": "Pagdenovo delenie",
         "description": "Placeholder for a future guide covering the classic artificial swarm split.",
-        "detail": "",
-        "cta": ""
+        "detail": "Prečítajte si metódu, vytvorte plán následných zásahov a kontroly si uložte ako naplánované prehliadky.",
+        "cta": "Otvoriť príručku"
       },
       "artificialSwarm": {
-        "title": "Artificial swarm",
+        "title": "Umelý roj",
         "description": "Placeholder for a future guide focused on moving flying bees and brood apart.",
-        "detail": "",
-        "cta": ""
+        "detail": "Prečítajte si metódu, vytvorte plán následných zásahov a kontroly si uložte ako naplánované prehliadky.",
+        "cta": "Otvoriť príručku"
       }
     },
     "aside": {
-      "title": "Choosing a method",
-      "description": "Use this section to compare swarm-control approaches and pick the one that fits your hive setup, labour rhythm, and management style.",
+      "title": "Výber metódy",
+      "description": "Porovnajte si protirojové postupy a vyberte ten, ktorý vyhovuje vašim úľom, času a štýlu včelárenia.",
       "points": [
-        "Start with a method whose follow-up schedule you can reliably meet during the swarm season.",
-        "Prefer techniques that match your preferred brood arrangement, available equipment, and comfort finding queens quickly.",
-        "Once you choose a method, open its guide page for the step-by-step reference and planning tools."
+        "Začnite metódou, ktorej následné kontroly dokážete počas rojovej sezóny spoľahlivo dodržať.",
+        "Uprednostnite postup, ktorý zodpovedá vášmu usporiadaniu plodiska, vybaveniu a tomu, ako rýchlo viete nájsť matku.",
+        "Keď si metódu vyberiete, otvorte jej príručku s postupom krok za krokom a plánovačom."
       ],
-      "criticalTimingTitle": "Critical timing",
-      "criticalTimingLead": "The first follow-up is the point where timing matters most.",
-      "criticalTimingDetail": "If that queen-cell check slips beyond the recommended window, cells may be close to emergence and the colony can quickly return to swarm mode."
+      "criticalTimingTitle": "Kritické načasovanie",
+      "criticalTimingLead": "Pri prvej kontrole záleží na načasovaní najviac.",
+      "criticalTimingDetail": "Ak sa kontrola matečníkov posunie za odporúčané obdobie, matky v nich môžu byť tesne pred vyliahnutím a včelstvo sa môže rýchlo vrátiť k rojovej nálade."
     },
     "demaree": {
-      "badge": "Reference method",
-      "title": "Demaree Method",
-      "description": "A reference Demaree workflow for strong colonies showing swarm pressure, with practical follow-up timing built into an inspection planner.",
-      "overviewTitle": "Method overview",
-      "overviewLead": "Use the Demaree method when the colony is strong, the queen is laying well, and you want to ease swarm pressure without breaking the production colony into separate units.",
+      "badge": "Referenčná metóda",
+      "title": "Metóda Demaree",
+      "description": "Referenčný postup Demaree pre silné včelstvá v rojovej nálade s plánovačom prehliadok, ktorý zohľadňuje načasovanie následných kontrol.",
+      "intro": "Metóda Demaree je klasický protirojový postup pre silné včelstvá, ktorý zachová včelstvo pohromade a zmierni preplnenie. Matka zostáva pod materskou mriežkou a má voľné plásty na kladenie. Väčšina plodu sa presunie nad dva medníky, ďalej od matky a jej feromónov. Kontroly urobte približne na 7. – 8., 14. – 15. a 21. – 22. deň a odstráňte núdzové matečníky skôr, než sa matky vyliahnu.",
+      "overviewTitle": "Prehľad metódy",
+      "overviewLead": "Metódu Demaree použite, keď je včelstvo silné, matka dobre kladie a chcete zmierniť rojovú náladu bez rozdelenia produkčného včelstva na samostatné jednotky.",
       "overviewPoints": [
-        "Read through the full method before opening the hive, then carry it out consistently so the brood moves, box order, and flying-bee return pattern all support the same plan.",
-        "Keep the laying queen below the excluder with room to continue laying, move most brood above, and give the colony space upward so congestion does not rebuild immediately.",
-        "Once the initial setup is finished, generate the follow-up plan from the actual setup date and treat the warning banners as prompts to review your timing, especially around the day 7 to 8 queen-cell check."
+        "Pred otvorením úľa si prečítajte celý postup a potom ho dôsledne dodržte, aby presun plodu, poradie nadstavkov aj návrat lietaviek smerovali k rovnakému cieľu.",
+        "Kladúcu matku nechajte pod mriežkou s dostatkom miesta na kladenie, väčšinu plodu presuňte hore a dajte včelstvu priestor smerom nahor, aby sa úľ hneď znova nepreplnil.",
+        "Po prvom zásahu vytvorte plán kontrol podľa skutočného dátumu zásahu. Upozornenia berte ako podnet na úpravu termínov, najmä pri kontrole matečníkov na 7. až 8. deň."
       ],
-      "prerequisitesTitle": "Prerequisites",
+      "prerequisitesTitle": "Čo potrebujete",
       "prerequisites": [
-        "Check that the hive is a strong colony with enough bees and brood to justify the method.",
-        "Confirm there is clear swarm pressure, such as congestion, charged queen cells, or a colony building hard into the flow.",
-        "Make sure you can find and confidently retain the laying queen in the lower brood box.",
-        "Have a queen excluder ready, with at least two honey supers available to stack above it.",
-        "Prepare a spare brood box with drawn comb so the colony can be rearranged without leaving the queen cramped.",
-        "Choose a settled weather window so the colony can reorganise without a prolonged interruption."
+        "Overte, že včelstvo je silné a má dosť včiel a plodu, aby sa metóda oplatila.",
+        "Uistite sa, že je zjavná rojová nálada: preplnený úľ, matečníky s larvami alebo prudký rozvoj včelstva na začiatku znášky.",
+        "Uistite sa, že dokážete nájsť kladúcu matku a bezpečne ju udržať v spodnom plodisku.",
+        "Pripravte si materskú mriežku a aspoň dva medníky, ktoré na ňu položíte.",
+        "Pripravte si náhradný plodový nadstavok s vystavanými plástmi, aby matka po preusporiadaní nemala málo miesta.",
+        "Vyberte obdobie ustáleného počasia, aby sa včelstvo mohlo preusporiadať bez dlhého prerušenia."
       ],
-      "stepsTitle": "Method Detail",
-      "stepsDescription": "If unexpected queen cells are found during an inspection follow the steps below",
+      "stepsTitle": "Podrobný postup",
+      "stepsDescription": "Ak pri prehliadke nájdete neočakávané matečníky, postupujte takto",
       "methodDetail": {
         "preparation": {
-          "title": "Preparation",
+          "title": "Príprava",
           "items": [
             {
-              "text": "Find a spare brood box with foundation or drawn comb.",
+              "text": "Pripravte si náhradný plodový nadstavok s medzistienkami alebo vystavanými plástmi.",
               "children": [
-                "Using foundation may reduce honey crop as the bees will use a lot of stores for wax generation."
+                "Pri medzistienkach môže byť menej medu, pretože včely spotrebujú veľa zásob na tvorbu vosku."
               ]
             },
             {
-              "text": "Move the brood box(es) off the hive floor and place the new empty box at the bottom."
+              "text": "Zložte plodové nadstavky z dna úľa a naspodok položte nový prázdny nadstavok."
             }
           ]
         },
         "huntTheQueen": {
-          "title": "Hunt the Queen",
+          "title": "Nájdite matku",
           "items": [
             {
-              "text": "Inspect the old brood box(es) and locate the Queen."
+              "text": "Prezrite pôvodné plodové nadstavky a nájdite matku."
             },
             {
-              "text": "Take her and the frame she was found on and place it in the centre of the new box, removing any queen cells that are on that frame."
+              "text": "Preneste ju aj s rámikom, na ktorom ste ju našli, do stredu nového nadstavku. Z tohto rámika odstráňte všetky matečníky."
             }
           ]
         },
         "broodManipulation": {
-          "title": "Brood Manipulation",
+          "title": "Presun plodu",
           "items": [
             {
-              "text": "If using double brood, manipulate the frames so that all brood is in a single box.",
+              "text": "Ak máte plod v dvoch nadstavkoch, preusporiadajte rámiky tak, aby bol všetok v jednom.",
               "children": [
-                "If there are more than will fit, add the remainder to the bottom box with the queen and redistribute the empty frames."
+                "Ak sa všetok nezmestí, zvyšok dajte do spodného nadstavku k matke a prázdne rámiky rozdeľte."
               ]
             },
             {
-              "text": "Make sure to knock down all queen cells.",
+              "text": "Odstráňte všetky matečníky.",
               "children": [
-                "With the queen safe you can shake bees off the frames to make sure you find them all."
+                "Keď je matka v bezpečí, môžete včely z rámikov striasť, aby ste matečníky určite našli všetky."
               ]
             },
             {
-              "text": "(Double Brood) - You should now have three brood boxes.",
+              "text": "(Dva plodové nadstavky) – Teraz by ste mali mať tri plodové nadstavky.",
               "children": [
-                "Box with the queen, mostly empty directly on the hive floor.",
-                "Box with no brood - place this on top of the queen to retain double brood status.",
-                "Box with all the brood - keep this aside for now."
+                "Nadstavok s matkou, väčšinou prázdny, priamo na dne úľa.",
+                "Nadstavok bez plodu. Položte ho nad matku, aby ste zachovali plodisko v dvoch nadstavkoch.",
+                "Nadstavok so všetkým plodom. Zatiaľ ho odložte nabok."
               ]
             }
           ]
         },
         "reassembly": {
-          "title": "Reassembly",
+          "title": "Zloženie úľa",
           "items": [
             {
-              "text": "Put the queen excluder on top of the new brood boxes."
+              "text": "Na nové plodisko položte materskú mriežku."
             },
             {
-              "text": "Add the supers (minimum 2, add extra if more space is required)."
+              "text": "Pridajte medníky (aspoň 2, viac, ak treba viac miesta)."
             },
             {
-              "text": "Place an additional queen excluder over the supers."
+              "text": "Na medníky položte druhú materskú mriežku."
             },
             {
-              "text": "The box with all the brood now goes on top of the supers."
+              "text": "Nadstavok so všetkým plodom položte úplne hore nad medníky."
             },
             {
-              "text": "Fit crown board and roof and the job is done."
+              "text": "Nasaďte strop a strechu a je hotovo."
             }
           ]
         }
       },
-      "advantagesTitle": "Why the method works",
-      "advantagesDescription": "The Demaree method relieves swarm pressure by redistributing brood and flying bees without splitting the colony into separate working units.",
+      "advantagesTitle": "Prečo metóda funguje",
+      "advantagesDescription": "Metóda Demaree zmierňuje rojovú náladu prerozdelením plodu a lietaviek bez rozdelenia včelstva na samostatné jednotky.",
       "advantages": [
-        "The queen keeps laying in the lower box while the upper brood area loses the support pattern that usually feeds swarm preparation.",
-        "Flying bees continue to return to the original stand, which helps maintain activity below and reduces congestion in the brood moved upward.",
-        "Because the colony stays together, the method can preserve honey-gathering momentum better than a full artificial split."
+        "Matka ďalej kladie v spodnom nadstavku, kým horné plodisko stráca podmienky, ktoré zvyčajne vedú k príprave na rojenie.",
+        "Lietavky sa naďalej vracajú na pôvodné stanovište, čo udržiava aktivitu dole a zmierňuje preplnenie pri plode presunutom nahor.",
+        "Keďže včelstvo zostáva spolu, metóda dokáže zachovať tempo znášky lepšie ako úplné rozdelenie."
       ],
-      "followUpTitle": "Follow-up timing",
-      "followUpDayHeader": "Day",
-      "followUpTaskHeader": "Task",
+      "followUpTitle": "Načasovanie kontrol",
+      "followUpDayHeader": "Deň",
+      "followUpTaskHeader": "Úloha",
       "followUp": [
         {
-          "day": "Day 7-8",
-          "task": "Inspect the brood-above-super box for queen cells and remove any that have been started."
+          "day": "7. – 8. deň",
+          "task": "Prezrite plodový nadstavok nad medníkmi a odstráňte všetky založené matečníky."
         },
         {
-          "day": "Day 14-15",
-          "task": "Review again for any late-started queen cells and confirm the brood arrangement still supports the Demaree setup."
+          "day": "14. – 15. deň",
+          "task": "Znova skontrolujte neskoro založené matečníky a overte, či rozloženie plodu stále zodpovedá metóde Demaree."
         },
         {
-          "day": "Day 21-22",
-          "task": "Carry out a final review to decide whether the colony can be normalised or still needs close swarm-pressure monitoring."
+          "day": "21. – 22. deň",
+          "task": "Urobte záverečnú kontrolu a rozhodnite, či sa včelstvo môže vrátiť do bežného usporiadania, alebo rojovú náladu treba ďalej sledovať."
         }
       ],
-      "prosConsTitle": "Pros and Cons",
-      "prosTitle": "Advantages",
-      "consTitle": "Disadvantages",
+      "prosConsTitle": "Výhody a nevýhody",
+      "prosTitle": "Výhody",
+      "consTitle": "Nevýhody",
       "pros": [
-        "Works well as a swarm control method.",
-        "Can be used for queen-right cell raising when queen rearing, without the need to set up another colony.",
-        "Comb renewal is simple.",
-        "Good brood combs can be drawn out in the top box.",
-        "The effect is similar to an artificial swarm, but the colony is kept together."
+        "Dobre funguje ako protirojové opatrenie.",
+        "Pri chove matiek sa dá využiť na chov matečníkov vo včelstve s matkou, bez zakladania ďalšieho včelstva.",
+        "Jednoduchá obnova plástov.",
+        "V hornom nadstavku si včely môžu vystavať pekné plodové plásty.",
+        "Účinok je podobný ako pri umelom roji, ale včelstvo zostáva spolu."
       ],
       "cons": [
-        "As with other swarm control methods one queen cell missed in the top box may result in a swarm.",
-        "Large colonies result, so probably not a good method for beginners as bees need to be shaken off all combs.",
-        "There may be heavy lifting.",
-        "Regular inspections are essential.",
-        "You MUST understand the basics."
-      ]
+        "Ako pri iných protirojových metódach, jeden prehliadnutý matečník v hornom nadstavku môže viesť k vyrojeniu.",
+        "Vznikajú veľké včelstvá a včely treba striasť zo všetkých plástov, preto metóda asi nie je vhodná pre začiatočníkov.",
+        "Môže ísť o zdvíhanie ťažkých bremien.",
+        "Pravidelné prehliadky sú nevyhnutné.",
+        "MUSÍTE ovládať základy."
+      ],
+      "faq": {
+        "title": "Časté otázky",
+        "items": [
+          {
+            "question": "Čo je metóda Demaree?",
+            "answer": "Metóda Demaree je klasický protirojový postup, ktorý v jednom úli zvisle oddelí kladúcu matku od väčšiny plodu. Matka zostáva pod materskou mriežkou na prevažne prázdnych plástoch a plod sa presunie nad dva alebo viac medníkov, takže včelstvo zostáva spolu a rojová nálada ustupuje."
+          },
+          {
+            "question": "Kedy použiť metódu Demaree?",
+            "answer": "Pri silných včelstvách so zjavnou rojovou náladou, teda pri výraznom preplnení, matečníkoch s larvami alebo prudkom rozvoji počas znášky, keď chcete včelstvo zachovať celé a nedeliť ho."
+          },
+          {
+            "question": "Kedy po zásahu Demaree robiť prehliadky?",
+            "answer": "Na 7. – 8., 14. – 15. a 21. – 22. deň po zásahu. Najdôležitejšia je kontrola na 7. – 8. deň: núdzové matečníky založené v rojovej nálade treba odstrániť skôr, než sa okolo 14. – 16. dňa priblíži vyliahnutie matiek."
+          },
+          {
+            "question": "Vznikne metódou Demaree samostatný oddelok?",
+            "answer": "Nie. Na rozdiel od umelého roja alebo Pagdenovho delenia zostávajú pri metóde Demaree všetky včely v jednom úli. Včelstvo ďalej pracuje ako jeden celok, čo často zachová tempo znášky lepšie ako delenie."
+          },
+          {
+            "question": "Aké vybavenie potrebujem na metódu Demaree?",
+            "answer": "Potrebujete materskú mriežku (niekedy dve), náhradný plodový nadstavok s vystavanými plástmi alebo medzistienkami a aspoň dva medníky, ktoré vložíte medzi matku a presunutý plod."
+          },
+          {
+            "question": "Aké je najväčšie riziko metódy Demaree?",
+            "answer": "Najväčším rizikom je prehliadnuť matečník v hornom plodovom nadstavku pri kontrole na 7. – 8. deň. Ak sa nad mriežkou vyliahne mladá matka, včelstvo sa stále môže vyrojiť. Všetky matečníky ľahšie nájdete, ak včely z každého plodového rámika strasiete."
+          }
+        ]
+      },
+      "meta": {
+        "title": "Metóda Demaree: príručka a plánovač protirojových opatrení – Hive Pal",
+        "description": "Bezplatná príručka a plánovač prehliadok pre protirojovú metódu Demaree. Čo potrebujete, postup krok za krokom, načasovanie kontrol a výhody a nevýhody pre včelárov.",
+        "ogDescription": "Protirojová metóda Demaree krok za krokom, s načasovaním kontrol a plánovačom prehliadok.",
+        "appName": "Príručka a plánovač protirojovej metódy Demaree",
+        "appDescription": "Príručka a plánovač prehliadok pre protirojovú metódu Demaree: čo potrebujete, postup krok za krokom, výhody a nevýhody a načasovanie kontrol.",
+        "howTo": {
+          "name": "Ako vykonať protirojovú metódu Demaree",
+          "description": "Postup Demaree krok za krokom na zmiernenie rojovej nálady v silnom včelstve bez jeho rozdelenia.",
+          "steps": [
+            {
+              "name": "Príprava",
+              "text": "Na dno úľa pod doterajšie plodisko položte náhradný plodový nadstavok s vystavanými plástmi alebo medzistienkami."
+            },
+            {
+              "name": "Nájdite matku",
+              "text": "Nájdite kladúcu matku, preneste ju aj s rámikom do stredu nového spodného nadstavku a z rámika odstráňte všetky matečníky."
+            },
+            {
+              "name": "Presun plodu",
+              "text": "Plodové rámiky sústreďte hore a odstráňte každý matečník. Včely z rámikov straste, aby ste žiadny neprehliadli."
+            },
+            {
+              "name": "Zloženie úľa",
+              "text": "Postupne položte materskú mriežku, dva alebo viac medníkov, druhú materskú mriežku a navrch plodový nadstavok. Nasaďte strop a strechu."
+            },
+            {
+              "name": "Kontrola na 7. – 8. deň",
+              "text": "V hornom plodovom nadstavku skontrolujte núdzové matečníky a odstráňte všetky založené."
+            },
+            {
+              "name": "Kontrola na 14. – 15. deň",
+              "text": "Znova skontrolujte neskoro založené matečníky a overte, či rozloženie plodu stále zodpovedá metóde Demaree."
+            },
+            {
+              "name": "Kontrola na 21. – 22. deň",
+              "text": "Urobte záverečnú kontrolu a rozhodnite, či sa včelstvo môže vrátiť do bežného usporiadania, alebo ho treba ďalej pozorne sledovať."
+            }
+          ]
+        }
+      }
     },
     "planner": {
-      "title": "Demaree inspection planner",
-      "description": "Generate the standard checkpoints, adjust dates if needed, and save them as scheduled inspections for one hive.",
-      "hiveLabel": "Hive",
-      "hivePlaceholder": "Select a hive",
-      "startDateLabel": "Demaree setup date",
-      "startDatePlaceholder": "Pick the setup date",
-      "generate": "Generate checkpoints",
-      "selectedHive": "Selected hive",
-      "emptyState": "Choose a hive and setup date, then generate the follow-up checkpoints.",
-      "notesLabel": "Inspection notes",
-      "notesChecklistLabel": "Checklist",
-      "checkpointPrefix": "Demaree checkpoint:",
-      "dayOffset_one": "Day {{count}}",
-      "dayOffset_other": "Day {{count}}",
-      "save": "Save scheduled inspections",
-      "saving": "Saving inspections...",
-      "saveSuccess_one": "Saved {{count}} Demaree checkpoint as scheduled inspection.",
-      "saveSuccess_other": "Saved {{count}} Demaree checkpoints as scheduled inspections.",
-      "partialSave": "Saved {{successCount}} checkpoints, but {{failedCount}} failed. Review upcoming inspections before retrying.",
-      "saveError": "Unable to save the Demaree plan. Some inspections may not have been created.",
-      "noHives": "You need at least one hive in the active apiary before you can create a Demaree plan.",
+      "title": "Plánovač prehliadok Demaree",
+      "description": "Vytvorte štandardné kontroly, podľa potreby upravte dátumy a uložte ich ako naplánované prehliadky pre jeden úľ.",
+      "hiveLabel": "Úľ",
+      "hivePlaceholder": "Vyberte úľ",
+      "startDateLabel": "Dátum zásahu Demaree",
+      "startDatePlaceholder": "Vyberte dátum zásahu",
+      "generate": "Vytvoriť kontroly",
+      "selectedHive": "Vybraný úľ",
+      "emptyState": "Vyberte úľ a dátum zásahu a potom vytvorte následné kontroly.",
+      "notesLabel": "Poznámky k prehliadke",
+      "notesChecklistLabel": "Kontrolný zoznam",
+      "checkpointPrefix": "Kontrola Demaree:",
+      "dayOffset_one": "{{count}}. deň",
+      "dayOffset_few": "{{count}}. deň",
+      "dayOffset_many": "{{count}}. deň",
+      "dayOffset_other": "{{count}}. deň",
+      "save": "Uložiť naplánované prehliadky",
+      "saving": "Ukladajú sa prehliadky...",
+      "saveSuccess_one": "{{count}} kontrola Demaree bola uložená ako naplánovaná prehliadka.",
+      "saveSuccess_few": "{{count}} kontroly Demaree boli uložené ako naplánované prehliadky.",
+      "saveSuccess_many": "{{count}} kontroly Demaree bolo uložených ako naplánované prehliadky.",
+      "saveSuccess_other": "{{count}} kontrol Demaree bolo uložených ako naplánované prehliadky.",
+      "partialSave": "Uložené kontroly: {{successCount}}, neúspešné: {{failedCount}}. Pred ďalším pokusom si pozrite nadchádzajúce prehliadky.",
+      "saveError": "Plán Demaree sa nepodarilo uložiť. Niektoré prehliadky sa možno nevytvorili.",
+      "noHives": "Na vytvorenie plánu Demaree potrebujete v aktívnej včelnici aspoň jeden úľ.",
+      "signInTitle": "Prihláste sa a naplánujte si prehliadky",
+      "signInDescription": "Vytvorte si bezplatný účet, vygenerujte kontroly Demaree, priraďte ich k niektorému zo svojich úľov a uložte ako naplánované prehliadky.",
+      "signInCta": "Prihlásiť sa",
+      "registerCta": "Vytvoriť bezplatný účet",
+      "atAGlanceTitle": "V skratke",
+      "atAGlanceDescription": "Rýchly prehľad štandardných kontrol Demaree.",
       "checkpoints": {
         "setup": {
-          "title": "Initial Demaree setup",
-          "summary": "Perform the brood rearrangement, confirm the laying queen is below the excluder, and leave the colony with room above.",
+          "title": "Úvodný zásah Demaree",
+          "summary": "Preusporiadajte plod, overte, že kladúca matka je pod mriežkou, a nechajte včelstvu priestor nad ňou.",
           "checklist": [
-            "Confirm the laying queen is in the lower brood box.",
-            "Place the brood and supers in the planned Demaree order.",
-            "Record any details you want visible at the next inspection."
+            "Overte, že kladúca matka je v spodnom plodovom nadstavku.",
+            "Plod a medníky uložte v poradí podľa metódy Demaree.",
+            "Zapíšte si všetko, čo chcete mať pri ďalšej prehliadke poruke."
           ]
         },
         "queenCellCheck": {
-          "title": "Queen-cell check",
-          "summary": "Inspect the upper brood area around day 7 to 8 and remove emergency queen cells before they approach emergence.",
+          "title": "Kontrola matečníkov",
+          "summary": "Približne na 7. až 8. deň prezrite horné plodisko a odstráňte núdzové matečníky skôr, než sa priblíži vyliahnutie matiek.",
           "checklist": [
-            "Inspect every brood frame above the excluder for queen cells.",
-            "Remove queen cells started during the swarm impulse.",
-            "Confirm the queen still has room and activity below."
+            "Na každom plodovom rámiku nad mriežkou skontrolujte matečníky.",
+            "Odstráňte matečníky založené v rojovej nálade.",
+            "Overte, že matka má dole stále dosť miesta a je tam aktivita."
           ]
         },
         "secondQueenCellCheck": {
-          "title": "Second queen-cell check",
-          "summary": "Recheck about a week later to catch any late-started cells and make sure the brood nest remains balanced.",
+          "title": "Druhá kontrola matečníkov",
+          "summary": "Asi o týždeň kontrolu zopakujte, aby ste zachytili neskoro založené matečníky a overili, že plodisko je stále vyvážené.",
           "checklist": [
-            "Look again for newly started or missed queen cells.",
-            "Check whether brood and stores need to be rebalanced.",
-            "Note whether the colony is settling or still crowding upward."
+            "Znova hľadajte nové alebo prehliadnuté matečníky.",
+            "Skontrolujte, či netreba prerozdeliť plod a zásoby.",
+            "Zapíšte si, či sa včelstvo upokojuje, alebo sa stále tlačí nahor."
           ]
         },
         "colonyReview": {
-          "title": "Colony review",
-          "summary": "Confirm swarm pressure has eased, decide whether to normalise the stack, and record any next steps.",
+          "title": "Kontrola včelstva",
+          "summary": "Overte, že rojová nálada ustúpila, rozhodnite, či úľ vrátiť do bežného usporiadania, a zapíšte si ďalšie kroky.",
           "checklist": [
-            "Assess whether the colony can return to a more normal arrangement.",
-            "Check space, brood pattern, and nectar intake across the stack.",
-            "Schedule any additional inspection you want beyond the standard plan."
+            "Posúďte, či sa včelstvo môže vrátiť do bežnejšieho usporiadania.",
+            "Skontrolujte priestor, plod a prínos nektáru vo všetkých nadstavkoch.",
+            "Naplánujte si ďalšie prehliadky, ktoré chcete nad rámec štandardného plánu."
           ]
         }
       }
     },
     "warnings": {
-      "bannerTitle": "Timing warnings",
+      "bannerTitle": "Upozornenia na načasovanie",
       "lateQueenCellCheck": {
-        "title": "First queen-cell check is later than day 8",
-        "description": "This delay increases the risk of queen cells reaching emergence before you remove them. Try to keep the first follow-up within the 7 to 8 day window."
+        "title": "Prvá kontrola matečníkov je neskôr ako na 8. deň",
+        "description": "Pri takom oneskorení je väčšie riziko, že sa matky vyliahnu skôr, než matečníky odstránite. Prvú kontrolu sa snažte stihnúť na 7. až 8. deň."
       },
       "unsafeCheckpointSpacing": {
-        "title": "Checkpoint spacing looks risky",
-        "description": "These follow-up inspections are spread unusually far apart or packed too tightly, which can make queen-cell control and brood review less reliable."
+        "title": "Rozostupy kontrol sú rizikové",
+        "description": "Kontroly sú od seba nezvyčajne vzdialené alebo príliš blízko, takže sledovanie matečníkov a plodu môže byť menej spoľahlivé."
       },
       "illogicalScheduleOrder": {
-        "title": "Checkpoint order is no longer chronological",
-        "description": "One of the later checkpoints is scheduled on or before an earlier visit. Reorder the dates before saving the plan."
+        "title": "Kontroly už nie sú v časovom poradí",
+        "description": "Niektorá neskoršia kontrola je naplánovaná na rovnaký alebo skorší deň ako tá pred ňou. Pred uložením plánu upravte dátumy."
       }
     },
     "pagden": {
-      "badge": "",
-      "title": "",
-      "description": "",
-      "intro": "",
-      "overviewTitle": "",
-      "overviewLead": "",
+      "badge": "Referenčná metóda",
+      "title": "Pagdenovo delenie",
+      "description": "Klasický spôsob delenia: matka sa presunie do nového úľa na pôvodnom stanovišti a pôvodné včelstvo s plodom sa odsunie nabok.",
+      "intro": "Pagdenovo delenie je osvedčený spôsob, ako zabrániť rojeniu a zároveň rozmnožiť včelstvá. Kladúca matka sa oddelí od väčšiny plodu tak, že sa presunie do nového úľa na pôvodnom stanovišti. Lietavky sa vracajú k matke, kým pôvodné včelstvo s plodom stojí neďaleko a z existujúcich matečníkov si vychová novú matku. Kontroly urobte približne na 7. – 8., 14. – 15. a 21. – 22. deň: sledujte vývoj matečníkov a overte, že sa nová matka spárila a kladie.",
+      "overviewTitle": "Prehľad metódy",
+      "overviewLead": "Pagdenovo delenie použite, keď chcete zvládnuť rojovú náladu a mať matku aj plod v činných včelstvách a keď máte náhradný úľ s vystavanými plástmi.",
       "overviewPoints": [
-        "",
-        "",
-        ""
+        "Matka sa presunie do nového úľa na pôvodnom stanovišti, takže sa k nej lietavky vracajú a nové včelstvo rýchlo zosilnie.",
+        "Pôvodné včelstvo s plodom sa odsunie nabok a nechajú sa mu matečníky. Vychová si novú matku, takže získate ďalšie včelstvo.",
+        "Obe včelstvá zostávajú činné a produktívne, preto je Pagdenovo delenie dobrou voľbou, keď chcete popri tlmení rojenia zvýšiť počet včelstiev."
       ],
-      "prerequisitesTitle": "",
+      "prerequisitesTitle": "Čo potrebujete",
       "prerequisites": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Overte, že včelstvo je silné a má dosť včiel a plodu, aby sa delenie oplatilo.",
+        "Nájdite kladúcu matku a bezpečne ju zaistite, budete ju prenášať do nového úľa.",
+        "Pripravte si náhradné dno, plodový nadstavok s vystavanými plástmi, materskú mriežku, strop a strechu.",
+        "Pre pôvodné včelstvo s plodom si pripravte druhé dno a stojan.",
+        "Vyberte obdobie ustáleného počasia, aby sa obe včelstvá mohli preusporiadať bez dlhého prerušenia."
       ],
-      "stepsTitle": "",
-      "stepsDescription": "",
+      "stepsTitle": "Podrobný postup",
+      "stepsDescription": "Pri Pagdenovom delení postupujte takto",
       "methodDetail": {
         "preparation": {
-          "title": "",
+          "title": "Príprava",
           "items": [
             {
-              "text": ""
+              "text": "Pripravte si náhradný plodový nadstavok s vystavanými plástmi (nie s medzistienkami, tie rozvoj nového včelstva spomaľujú)."
             },
             {
-              "text": ""
+              "text": "Niekoľko metrov od pôvodného miesta pripravte druhé dno a stojan."
             }
           ]
         },
         "relocateQueen": {
-          "title": "",
+          "title": "Presuňte matku",
           "items": [
             {
-              "text": ""
+              "text": "Prezrite pôvodný úľ a nájdite kladúcu matku."
             },
             {
-              "text": ""
+              "text": "Rámik s matkou vložte do stredu nového plodového nadstavku a odstráňte z neho všetky matečníky."
             },
             {
-              "text": ""
+              "text": "Nový nadstavok doplňte vystavanými plástmi, aby mala matka kde klásť."
             },
             {
-              "text": ""
+              "text": "Nový nadstavok položte na pôvodné dno, sem sa budú lietavky vracať."
             }
           ]
         },
         "queenCells": {
-          "title": "",
+          "title": "Pôvodné včelstvo",
           "items": [
             {
-              "text": ""
+              "text": "Pôvodný úľ (teraz bez matky) presuňte na druhé dno o niekoľko metrov ďalej."
             },
             {
-              "text": ""
+              "text": "Prezrite všetky plodové rámiky a nechajte jeden alebo dva pekné, dobre umiestnené matečníky. Neodstraňujte všetky, pôvodné včelstvo potrebuje matečník na vychovanie novej matky."
             },
             {
-              "text": ""
+              "text": "Overte, že pôvodné včelstvo má dosť zásob a miesta na rozvoj."
             }
           ]
         },
         "reassembly": {
-          "title": "",
+          "title": "Zloženie úľa",
           "items": [
             {
-              "text": ""
+              "text": "Ak chcete pridať medníky, položte na nový úľ (s matkou) materskú mriežku."
             },
             {
-              "text": ""
+              "text": "Medníky pridávajte podľa znášky."
             },
             {
-              "text": ""
+              "text": "Na oba úle nasaďte strop a strechu."
             }
           ]
         }
       },
-      "advantagesTitle": "",
-      "advantagesDescription": "",
+      "advantagesTitle": "Prečo metóda funguje",
+      "advantagesDescription": "Pagdenovo delenie zmierňuje rojovú náladu tým, že oddelí matku od plodu, a pritom zachová dve produktívne včelstvá.",
       "advantages": [
-        "",
-        "",
-        ""
+        "Matka na pôvodnom stanovišti priťahuje lietavky, takže nové včelstvo rýchlo zosilnie a ďalej nosí.",
+        "Pôvodné včelstvo s plodom sa odsunie nabok s matečníkmi, vychová si novú matku a stane sa druhým produktívnym včelstvom.",
+        "Obe včelstvá zostávajú činné a môžu nosiť med alebo zosilnieť na zimu."
       ],
-      "followUpTitle": "",
-      "followUpDayHeader": "",
-      "followUpTaskHeader": "",
+      "followUpTitle": "Načasovanie kontrol",
+      "followUpDayHeader": "Deň",
+      "followUpTaskHeader": "Úloha",
       "followUp": [
         {
-          "day": "",
-          "task": ""
+          "day": "7. – 8. deň",
+          "task": "Prezrite pôvodné včelstvo a nechajte jeden alebo dva dobre umiestnené a dobre vyvinuté matečníky. Včelstvo potrebuje aspoň jeden, aby si vychovalo novú matku."
         },
         {
-          "day": "",
-          "task": ""
+          "day": "14. – 15. deň",
+          "task": "Overte, že ponechaný matečník je zaviečkovaný a vyvíja sa. Pohľadajte ďalšie založené matečníky a nadbytočné odstráňte, nechajte len jeden."
         },
         {
-          "day": "",
-          "task": ""
+          "day": "21. – 22. deň",
+          "task": "Urobte záverečnú kontrolu, zhodnoťte obe včelstvá a rozhodnite o ďalších krokoch v sezóne."
         }
       ],
-      "prosConsTitle": "",
-      "prosTitle": "",
-      "consTitle": "",
+      "prosConsTitle": "Výhody a nevýhody",
+      "prosTitle": "Výhody",
+      "consTitle": "Nevýhody",
       "pros": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Účinné protirojové opatrenie, pri ktorom zostanú dve produktívne včelstvá.",
+        "Matka na pôvodnom stanovišti priťahuje lietavky a včelstvo rýchlo zosilnie.",
+        "Obe včelstvá môžu nosiť med.",
+        "Jednoduchšie ako niektoré iné metódy, bez zložitého vrstvenia nadstavkov a mriežok.",
+        "Vhodné na zvýšenie počtu včelstiev popri tlmení rojenia."
       ],
       "cons": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Matku treba nájsť a preniesť, čo si vyžaduje zručnosť a istotu.",
+        "Potrebujete náhradný úľ s vystavanými plástmi a druhé dno.",
+        "V pôvodnom včelstve sa vyliahne mladá matka, ktorá sa ešte musí úspešne spáriť.",
+        "Pravidelné prehliadky a kontrola matečníkov sú nevyhnutné.",
+        "Nevhodné pre začiatočníkov, ktorí nemajú skúsenosti s manipuláciou s matkou."
       ],
       "faq": {
-        "title": "",
+        "title": "Časté otázky",
         "items": [
           {
-            "question": "",
-            "answer": ""
+            "question": "Čo je Pagdenovo delenie?",
+            "answer": "Pagdenovo delenie je protirojová metóda, pri ktorej sa kladúca matka presunie do nového úľa na pôvodnom stanovišti a pôvodné včelstvo s plodom sa odsunie nabok. Lietavky sa vracajú k matke a posilňujú nové včelstvo, kým pôvodné včelstvo si vychová novú matku."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "Kedy použiť Pagdenovo delenie?",
+            "answer": "Pri silných včelstvách so zjavnou rojovou náladou, keď chcete zabrániť rojeniu a mať dve produktívne včelstvá. Hodí sa, ak máte náhradné vybavenie a viete s istotou nájsť a preniesť matku."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "Aké je najväčšie riziko Pagdenovho delenia?",
+            "answer": "Hlavným rizikom je nechať v pôvodnom včelstve priveľa matečníkov. Prvá vyliahnutá mladá matka sa môže vyrojiť s časťou včiel, ak sú tam ďalšie zaviečkované matečníky. Pri kontrole na 7. – 8. deň nechajte jeden alebo dva dobre umiestnené a včely z rámikov straste, aby ste našli všetky. Neodstraňujte ich však všetky, včelstvo potrebuje jeden na vychovanie novej matky."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "Ako dlho trvá, kým má pôvodné včelstvo novú matku?",
+            "answer": "Pôvodné včelstvo si z najmladších lariev vychová núdzovú matku. Tá sa vyliahne približne na 16. deň a potrebuje 1 – 2 týždne, aby sa spárila a začala klásť. V pôvodnom včelstve teda matka zvyčajne kladie na 21. – 28. deň."
           }
         ]
       },
       "planner": {
-        "title": "",
-        "description": "",
-        "selectHiveLabel": "",
-        "selectHivePlaceholder": "",
-        "startDateLabel": "",
-        "startDatePlaceholder": "",
-        "generateButton": "",
-        "saveButton": "",
-        "checkpointPrefix": "",
-        "notesChecklistLabel": "",
-        "savedSuccess": "",
-        "savedPartial": "",
-        "savedError": "",
-        "noHivesMessage": "",
+        "title": "Plánovač prehliadok pre Pagdenovo delenie",
+        "description": "Vytvorte štandardné kontroly, podľa potreby upravte dátumy a uložte ich ako naplánované prehliadky pre jeden úľ.",
+        "selectHiveLabel": "Úľ",
+        "selectHivePlaceholder": "Vyberte úľ",
+        "startDateLabel": "Dátum Pagdenovho delenia",
+        "startDatePlaceholder": "Vyberte dátum delenia",
+        "generateButton": "Vytvoriť kontroly",
+        "saveButton": "Uložiť naplánované prehliadky",
+        "checkpointPrefix": "Kontrola po Pagdenovom delení:",
+        "notesChecklistLabel": "Kontrolný zoznam",
+        "savedSuccess": "Kontroly po Pagdenovom delení uložené ako naplánované prehliadky: {{count}}.",
+        "savedPartial": "Uložené kontroly: {{successCount}}, neúspešné: {{failedCount}}. Pred ďalším pokusom si pozrite nadchádzajúce prehliadky.",
+        "savedError": "Plán Pagdenovho delenia sa nepodarilo uložiť. Niektoré prehliadky sa možno nevytvorili.",
+        "noHivesMessage": "Na vytvorenie plánu Pagdenovho delenia potrebujete v aktívnej včelnici aspoň jeden úľ.",
         "checkpoints": {
           "setup": {
-            "title": "",
-            "summary": "",
+            "title": "Pagdenovo delenie",
+            "summary": "Presuňte matku do nového úľa na pôvodnom stanovišti, pôvodné včelstvo s plodom odsuňte nabok a nechajte v ňom jeden alebo dva dobre umiestnené matečníky.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Nájdite kladúcu matku a presuňte ju do nového úľa na pôvodnom stanovišti.",
+              "Pôvodné včelstvo s plodom presuňte o niekoľko metrov ďalej.",
+              "V pôvodnom včelstve nechajte jeden alebo dva dobre vyvinuté a dobre umiestnené matečníky. Včelstvo potrebuje aspoň jeden, aby si vychovalo novú matku."
             ]
           },
           "queenCellCheck": {
-            "title": "",
-            "summary": "",
+            "title": "Kontrola matečníkov",
+            "summary": "Približne na 7. až 8. deň prezrite pôvodné včelstvo a nechajte v ňom jediný, najlepšie umiestnený a dobre vyvinutý matečník, z ktorého sa vyliahne nová matka.",
             "checklist": [
-              "",
-              "",
-              ""
+              "V pôvodnom včelstve skontrolujte matečníky na každom plodovom rámiku.",
+              "Nechajte jeden dobre umiestnený a dobre vyvinutý matečník a ostatné odstráňte, znížite tak riziko porojov.",
+              "Overte, že pôvodné včelstvo má dosť zásob a miesta."
             ]
           },
           "secondQueenCellCheck": {
-            "title": "",
-            "summary": "",
+            "title": "Druhá kontrola matečníkov",
+            "summary": "Asi o týždeň kontrolu zopakujte, aby ste zachytili neskoro založené matečníky a overili, že sa nová matka vyvíja.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Znova hľadajte nové alebo prehliadnuté matečníky.",
+              "Skontrolujte, či sa pôvodné včelstvo normálne vyvíja.",
+              "Zapíšte si, či sa nová matka liahne alebo sa už vyliahla."
             ]
           },
           "colonyReview": {
-            "title": "",
-            "summary": "",
+            "title": "Kontrola včelstva",
+            "summary": "Zhodnoťte obe včelstvá, overte, že nová matka kladie, a rozhodnite o ďalších krokoch v sezóne.",
             "checklist": [
-              "",
-              "",
-              ""
+              "V novom včelstve skontrolujte kladenie a zásoby.",
+              "Overte, že v pôvodnom včelstve je kladúca matka.",
+              "V oboch včelstvách posúďte priestor, plod a prínos nektáru."
             ]
           }
         }
       },
       "warnings": {
         "lateQueenCellCheck": {
-          "title": "",
-          "description": ""
+          "title": "Prvá kontrola matečníkov je neskôr ako na 8. deň",
+          "description": "Pri takom oneskorení je väčšie riziko, že sa matky vyliahnu skôr, než matečníky skontrolujete a zredukujete. Prvú kontrolu sa snažte stihnúť na 7. až 8. deň."
         },
         "unsafeCheckpointSpacing": {
-          "title": "",
-          "description": ""
+          "title": "Rozostupy kontrol sú rizikové",
+          "description": "Kontroly sú od seba nezvyčajne vzdialené alebo príliš blízko, takže sledovanie matečníkov môže byť menej spoľahlivé."
         },
         "illogicalScheduleOrder": {
-          "title": "",
-          "description": ""
+          "title": "Kontroly už nie sú v časovom poradí",
+          "description": "Niektorá neskoršia kontrola je naplánovaná na rovnaký alebo skorší deň ako tá pred ňou. Pred uložením plánu upravte dátumy."
+        }
+      },
+      "meta": {
+        "title": "Pagdenovo delenie: príručka a plánovač protirojových opatrení – Hive Pal",
+        "description": "Bezplatná príručka a plánovač prehliadok pre Pagdenovo delenie včelstva. Čo potrebujete, postup krok za krokom, načasovanie kontrol a výhody a nevýhody pre včelárov.",
+        "ogDescription": "Pagdenovo delenie krok za krokom ako protirojové opatrenie, s načasovaním kontrol a plánovačom prehliadok.",
+        "appName": "Príručka a plánovač Pagdenovho delenia",
+        "appDescription": "Príručka a plánovač prehliadok pre Pagdenovo delenie včelstva: čo potrebujete, postup krok za krokom, výhody a nevýhody a načasovanie kontrol.",
+        "howTo": {
+          "name": "Ako vykonať Pagdenovo delenie",
+          "description": "Pagdenov postup krok za krokom: rojovú náladu zmiernite presunom matky do nového úľa na pôvodnom stanovišti a premiestnením pôvodného včelstva s plodom.",
+          "steps": [
+            {
+              "name": "Príprava",
+              "text": "Pripravte si náhradný plodový nadstavok s vystavanými plástmi a o niekoľko metrov ďalej druhé dno a stojan."
+            },
+            {
+              "name": "Presuňte matku",
+              "text": "Nájdite kladúcu matku a aj s rámikom ju vložte do nového plodového nadstavku na pôvodnom stanovišti. Lietavky sa vracajú k nej."
+            },
+            {
+              "name": "Pôvodné včelstvo",
+              "text": "Pôvodný úľ presuňte o niekoľko metrov ďalej. Nechajte v ňom jeden alebo dva dobre umiestnené matečníky, aby si včelstvo vychovalo novú matku."
+            },
+            {
+              "name": "Zloženie úľa",
+              "text": "Na nový úľ podľa potreby pridajte materskú mriežku a medníky. Na oba úle nasaďte strop a strechu."
+            },
+            {
+              "name": "Kontrola na 7. – 8. deň",
+              "text": "Prezrite pôvodné včelstvo a nechajte jeden dobre umiestnený matečník."
+            },
+            {
+              "name": "Kontrola na 14. – 15. deň",
+              "text": "Overte, že ponechaný matečník je zaviečkovaný a vyvíja sa. Prípadné ďalšie matečníky odstráňte."
+            },
+            {
+              "name": "Kontrola na 21. – 22. deň",
+              "text": "Overte, že nová matka v pôvodnom včelstve je spárená a kladie."
+            }
+          ]
         }
       }
     },
     "artificialSwarm": {
-      "badge": "",
-      "title": "",
-      "description": "",
-      "intro": "",
-      "overviewTitle": "",
-      "overviewLead": "",
+      "badge": "Referenčná metóda",
+      "title": "Umelý roj",
+      "description": "Protirojová metóda, pri ktorej matka zostáva v pôvodnom úli a na pôvodnom stanovišti vznikne nové včelstvo z rámika s matečníkom.",
+      "intro": "Umelý roj je praktická protirojová metóda, keď matku neviete nájsť alebo ju nechcete prenášať. Pôvodné včelstvo sa presunie na nové miesto a na pôvodné stanovište sa postaví nový úľ s jedným plodovým rámikom s vajíčkami alebo s matečníkom, doplnený vystavanými plástmi. Lietavky sa vracajú na pôvodné stanovište a nový úľ rýchlo zosilnie. Kontroly urobte približne na 7. – 8., 14. – 15. a 21. – 22. deň: skontrolujte matečníky a sledujte obe včelstvá.",
+      "overviewTitle": "Prehľad metódy",
+      "overviewLead": "Umelý roj použite, keď chcete zvládnuť rojovú náladu bez hľadania matky alebo keď chcete matku nechať v pôvodnom včelstve a popri tom vytvoriť nové.",
       "overviewPoints": [
-        "",
-        "",
-        ""
+        "Matka zostáva v pôvodnom včelstve, ktoré sa presunie na nové miesto.",
+        "Na pôvodné stanovište sa postaví nový úľ s jedným plodovým rámikom s matečníkom, ktorý priťahuje lietavky.",
+        "Nové včelstvo sa rozvíja z matečníka, kým v pôvodnom matka ďalej kladie. Vzniknú tak dve produktívne včelstvá."
       ],
-      "prerequisitesTitle": "",
+      "prerequisitesTitle": "Čo potrebujete",
       "prerequisites": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Overte, že včelstvo je silné a má dosť včiel a plodu, aby sa delenie oplatilo.",
+        "Nájdite rámik s matečníkom (alebo taký, na ktorom matečník vznikne) a presuňte ho do nového úľa.",
+        "Pre nové včelstvo si pripravte náhradné dno, plodový nadstavok s vystavanými plástmi a strechu.",
+        "Pripravte si druhé miesto pre pôvodné včelstvo.",
+        "Vyberte obdobie ustáleného počasia, aby sa obe včelstvá mohli preusporiadať bez dlhého prerušenia."
       ],
-      "stepsTitle": "",
-      "stepsDescription": "",
+      "stepsTitle": "Podrobný postup",
+      "stepsDescription": "Pri vytváraní umelého roja postupujte takto",
       "methodDetail": {
         "preparation": {
-          "title": "",
+          "title": "Príprava",
           "items": [
             {
-              "text": ""
+              "text": "Pripravte si náhradný plodový nadstavok s vystavanými plástmi (nie s medzistienkami, tie rozvoj nového včelstva spomaľujú)."
             },
             {
-              "text": ""
+              "text": "Niekoľko metrov od pôvodného miesta pripravte druhé dno a stojan."
             }
           ]
         },
         "relocateQueen": {
-          "title": "",
+          "title": "Presuňte pôvodné včelstvo",
           "items": [
             {
-              "text": ""
+              "text": "Pôvodný úľ (s matkou) presuňte na nové miesto o niekoľko metrov ďalej."
             },
             {
-              "text": ""
+              "text": "Prezrite plodové rámiky a nájdite jeden s matečníkom (alebo taký, na ktorom matečník vznikne)."
             },
             {
-              "text": ""
+              "text": "Na plodových rámikoch pôvodného včelstva odstráňte všetky ostatné matečníky."
             }
           ]
         },
         "queenCells": {
-          "title": "",
+          "title": "Založte nové včelstvo",
           "items": [
             {
-              "text": ""
+              "text": "Nový plodový nadstavok položte na pôvodné dno, sem sa budú lietavky vracať."
             },
             {
-              "text": ""
+              "text": "Rámik s matečníkom vložte do stredu nového nadstavku."
             },
             {
-              "text": ""
+              "text": "Nový nadstavok doplňte vystavanými plástmi a postarajte sa o dostatok zásob."
             }
           ]
         },
         "reassembly": {
-          "title": "",
+          "title": "Zloženie úľa",
           "items": [
             {
-              "text": ""
+              "text": "Ak chcete pridať medníky, položte na nový úľ materskú mriežku."
             },
             {
-              "text": ""
+              "text": "Medníky pridávajte podľa znášky."
             },
             {
-              "text": ""
+              "text": "Na oba úle nasaďte strop a strechu."
             }
           ]
         }
       },
-      "advantagesTitle": "",
-      "advantagesDescription": "",
+      "advantagesTitle": "Prečo metóda funguje",
+      "advantagesDescription": "Umelý roj zmierňuje rojovú náladu tým, že na pôvodnom stanovišti vznikne nové včelstvo a matka zostane v pôvodnom.",
       "advantages": [
-        "",
-        "",
-        ""
+        "Matka sa neprenáša, takže metóda je jednoduchšia, keď sa matka ťažko hľadá alebo s ňou nechcete manipulovať.",
+        "Lietavky sa vracajú na pôvodné stanovište a nové včelstvo rýchlo zosilnie.",
+        "V pôvodnom včelstve matka ďalej kladie. Včelstvo zostáva produktívne, nosí med alebo silnie na zimu."
       ],
-      "followUpTitle": "",
-      "followUpDayHeader": "",
-      "followUpTaskHeader": "",
+      "followUpTitle": "Načasovanie kontrol",
+      "followUpDayHeader": "Deň",
+      "followUpTaskHeader": "Úloha",
       "followUp": [
         {
-          "day": "",
-          "task": ""
+          "day": "7. – 8. deň",
+          "task": "Prezrite nové včelstvo, overte, že sa matečník vyvíja, a skontrolujte, či nepribudli ďalšie matečníky."
         },
         {
-          "day": "",
-          "task": ""
+          "day": "14. – 15. deň",
+          "task": "V novom včelstve skontrolujte zaviečkované matečníky a overte, že sa pôvodné včelstvo upokojuje."
         },
         {
-          "day": "",
-          "task": ""
+          "day": "21. – 22. deň",
+          "task": "Urobte záverečnú kontrolu, zhodnoťte obe včelstvá a rozhodnite o ďalších krokoch v sezóne."
         }
       ],
-      "prosConsTitle": "",
-      "prosTitle": "",
-      "consTitle": "",
+      "prosConsTitle": "Výhody a nevýhody",
+      "prosTitle": "Výhody",
+      "consTitle": "Nevýhody",
       "pros": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Účinné protirojové opatrenie bez hľadania a prenášania matky.",
+        "Lietavky sa vracajú na pôvodné stanovište a nové včelstvo rýchlo zosilnie.",
+        "Obe včelstvá zostávajú produktívne a môžu nosiť med.",
+        "Jednoduchšie ako metódy, pri ktorých treba manipulovať s matkou.",
+        "Vhodné na zvýšenie počtu včelstiev popri tlmení rojenia."
       ],
       "cons": [
-        "",
-        "",
-        "",
-        "",
-        ""
+        "Treba nájsť rámik s vhodným matečníkom.",
+        "Potrebujete náhradný úľ s vystavanými plástmi a druhé dno.",
+        "Nové včelstvo závisí od toho, či sa matečník úspešne vyvinie.",
+        "Pravidelné prehliadky a sledovanie matečníka sú nevyhnutné.",
+        "Pôvodné včelstvo môže mať bez dôslednej starostlivosti naďalej rojovú náladu."
       ],
       "faq": {
-        "title": "",
+        "title": "Časté otázky",
         "items": [
           {
-            "question": "",
-            "answer": ""
+            "question": "Čo je umelý roj?",
+            "answer": "Umelý roj je protirojová metóda, pri ktorej matka zostáva v pôvodnom včelstve (presunutom na nové miesto) a na pôvodné stanovište sa postaví nový úľ s jedným rámikom s matečníkom. Lietavky sa vracajú do nového úľa a včelstvo sa rozvíja z matečníka."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "Kedy použiť umelý roj?",
+            "answer": "Keď chcete zvládnuť rojovú náladu, ale matku neviete nájsť alebo ju nechcete prenášať. Hodí sa, ak máte náhradné vybavenie a viete nájsť vhodný matečník."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "Ktorý rámik presunúť do nového úľa?",
+            "answer": "Do nového úľa presuňte jeden plodový rámik s matečníkom (alebo taký, na ktorom matečník vznikne). Rámik by mal mať dosť zásob a byť v strede nového nadstavku, aby sa matečník správne vyvíjal."
           },
           {
-            "question": "",
-            "answer": ""
+            "question": "Ako dlho trvá, kým nová matka začne klásť?",
+            "answer": "Matka sa z matečníka vyliahne približne na 16. deň a potrebuje 1 – 2 týždne, aby sa spárila a začala klásť. V novom včelstve teda matka zvyčajne kladie na 21. – 28. deň."
           }
         ]
       },
       "planner": {
-        "title": "",
-        "description": "",
-        "selectHiveLabel": "",
-        "selectHivePlaceholder": "",
-        "startDateLabel": "",
-        "startDatePlaceholder": "",
-        "generateButton": "",
-        "saveButton": "",
-        "checkpointPrefix": "",
-        "notesChecklistLabel": "",
-        "savedSuccess": "",
-        "savedPartial": "",
-        "savedError": "",
-        "noHivesMessage": "",
+        "title": "Plánovač prehliadok pre umelý roj",
+        "description": "Vytvorte štandardné kontroly, podľa potreby upravte dátumy a uložte ich ako naplánované prehliadky pre jeden úľ.",
+        "selectHiveLabel": "Úľ",
+        "selectHivePlaceholder": "Vyberte úľ",
+        "startDateLabel": "Dátum umelého roja",
+        "startDatePlaceholder": "Vyberte dátum vytvorenia roja",
+        "generateButton": "Vytvoriť kontroly",
+        "saveButton": "Uložiť naplánované prehliadky",
+        "checkpointPrefix": "Kontrola umelého roja:",
+        "notesChecklistLabel": "Kontrolný zoznam",
+        "savedSuccess": "Kontroly umelého roja uložené ako naplánované prehliadky: {{count}}.",
+        "savedPartial": "Uložené kontroly: {{successCount}}, neúspešné: {{failedCount}}. Pred ďalším pokusom si pozrite nadchádzajúce prehliadky.",
+        "savedError": "Plán umelého roja sa nepodarilo uložiť. Niektoré prehliadky sa možno nevytvorili.",
+        "noHivesMessage": "Na vytvorenie plánu umelého roja potrebujete v aktívnej včelnici aspoň jeden úľ.",
         "checkpoints": {
           "setup": {
-            "title": "",
-            "summary": "",
+            "title": "Vytvorenie umelého roja",
+            "summary": "Pôvodné včelstvo odsuňte nabok, na pôvodné stanovište postavte nový úľ s rámikom s matečníkom a ostatné matečníky odstráňte.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Pôvodné včelstvo s matkou presuňte na nové miesto.",
+              "Nájdite jeden rámik s matečníkom a presuňte ho do nového úľa na pôvodnom stanovišti.",
+              "Na plodových rámikoch pôvodného včelstva odstráňte všetky ostatné matečníky."
             ]
           },
           "queenCellCheck": {
-            "title": "",
-            "summary": "",
+            "title": "Kontrola matečníkov",
+            "summary": "Približne na 7. až 8. deň prezrite nové včelstvo, overte, že sa matečník vyvíja, a skontrolujte, či nepribudli ďalšie.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Prezrite nové včelstvo a overte, že sa matečník vyvíja.",
+              "Skontrolujte, či včely nezaložili ďalšie matečníky.",
+              "Overte, že nové včelstvo má dosť zásob a miesta."
             ]
           },
           "secondQueenCellCheck": {
-            "title": "",
-            "summary": "",
+            "title": "Druhá kontrola matečníkov",
+            "summary": "Asi o týždeň overte, že matečník je zaviečkovaný, a skontrolujte pôvodné včelstvo.",
             "checklist": [
-              "",
-              "",
-              ""
+              "Overte, že matečník je zaviečkovaný a normálne sa vyvíja.",
+              "V pôvodnom včelstve skontrolujte, či nepribudli nové matečníky.",
+              "V oboch včelstvách posúďte priestor a zásoby."
             ]
           },
           "colonyReview": {
-            "title": "",
-            "summary": "",
+            "title": "Kontrola včelstva",
+            "summary": "Zhodnoťte obe včelstvá, overte, že sa nová matka liahne alebo už kladie, a rozhodnite o ďalších krokoch v sezóne.",
             "checklist": [
-              "",
-              "",
-              ""
+              "V novom včelstve skontrolujte vyliahnutie matky alebo kladenie.",
+              "Overte, že sa pôvodné včelstvo upokojuje a matka normálne kladie.",
+              "V oboch včelstvách posúďte priestor, plod a prínos nektáru."
             ]
           }
         }
       },
       "warnings": {
         "lateQueenCellCheck": {
-          "title": "",
-          "description": ""
+          "title": "Prvá kontrola matečníkov je neskôr ako na 8. deň",
+          "description": "Pri takom oneskorení je väčšie riziko, že vám unikne vývoj matečníka. Prvú kontrolu sa snažte stihnúť na 7. až 8. deň."
         },
         "unsafeCheckpointSpacing": {
-          "title": "",
-          "description": ""
+          "title": "Rozostupy kontrol sú rizikové",
+          "description": "Kontroly sú od seba nezvyčajne vzdialené alebo príliš blízko, takže sledovanie môže byť menej spoľahlivé."
         },
         "illogicalScheduleOrder": {
-          "title": "",
-          "description": ""
+          "title": "Kontroly už nie sú v časovom poradí",
+          "description": "Niektorá neskoršia kontrola je naplánovaná na rovnaký alebo skorší deň ako tá pred ňou. Pred uložením plánu upravte dátumy."
+        }
+      },
+      "meta": {
+        "title": "Umelý roj: príručka a plánovač protirojových opatrení – Hive Pal",
+        "description": "Bezplatná príručka a plánovač prehliadok pre umelý roj ako protirojové opatrenie. Čo potrebujete, postup krok za krokom, načasovanie kontrol a výhody a nevýhody pre včelárov.",
+        "ogDescription": "Umelý roj krok za krokom ako protirojové opatrenie, keď matku neviete nájsť, s načasovaním kontrol a plánovačom prehliadok.",
+        "appName": "Príručka a plánovač umelého roja",
+        "appDescription": "Príručka a plánovač prehliadok pre umelý roj ako protirojové opatrenie: čo potrebujete, postup krok za krokom, výhody a nevýhody a načasovanie kontrol.",
+        "howTo": {
+          "name": "Ako vytvoriť umelý roj",
+          "description": "Postup vytvorenia umelého roja krok za krokom: pôvodné včelstvo sa odsunie nabok a na pôvodné stanovište sa postaví nový úľ s rámikom s matečníkom.",
+          "steps": [
+            {
+              "name": "Príprava",
+              "text": "Pripravte si náhradný plodový nadstavok s vystavanými plástmi a o niekoľko metrov ďalej druhé dno a stojan."
+            },
+            {
+              "name": "Presuňte pôvodné včelstvo",
+              "text": "Pôvodný úľ (s matkou) presuňte na nové miesto. Nájdite rámik s matečníkom alebo vajíčkami a ostatné matečníky zredukujte."
+            },
+            {
+              "name": "Založte nové včelstvo",
+              "text": "Na pôvodné stanovište postavte nový plodový nadstavok s vybraným plodovým rámikom v strede, doplnený vystavanými plástmi."
+            },
+            {
+              "name": "Zloženie úľa",
+              "text": "Na nový úľ podľa potreby pridajte materskú mriežku a medníky. Na oba úle nasaďte strop a strechu."
+            },
+            {
+              "name": "Kontrola na 7. – 8. deň",
+              "text": "Prezrite nové včelstvo, overte, že sa matečník vyvíja, a skontrolujte, či nepribudli ďalšie."
+            },
+            {
+              "name": "Kontrola na 14. – 15. deň",
+              "text": "Overte, že matečník je zaviečkovaný a vyvíja sa. Skontrolujte pôvodné včelstvo."
+            },
+            {
+              "name": "Kontrola na 21. – 22. deň",
+              "text": "Overte, že nová matka v novom včelstve je spárená a kladie."
+            }
+          ]
         }
       }
     },
     "cushmanCredit": {
-      "text": "",
-      "linkLabel": ""
+      "text": "Zdrojom informácií o metódach je včelársky web Davea Cushmana.",
+      "linkLabel": "včelársky web Davea Cushmana"
+    },
+    "meta": {
+      "title": "Protirojové metódy pre včelárov – Hive Pal",
+      "description": "Bezplatné príručky protirojových metód pre včelárov. Porovnajte metódu Demaree, Pagdenovo delenie a umelý roj a naplánujte si následné prehliadky.",
+      "ogDescription": "Porovnajte osvedčené protirojové metódy a naplánujte si následné prehliadky.",
+      "collectionName": "Protirojové metódy pre včelárov",
+      "collectionDescription": "Príručky protirojových metód vrátane metódy Demaree, Pagdenovho delenia a umelého roja: čo potrebujete, postup krok za krokom a načasovanie následných prehliadok.",
+      "parts": {
+        "demaree": {
+          "name": "Metóda Demaree",
+          "description": "Referenčný postup protirojovej metódy Demaree s plánovačom prehliadok."
+        },
+        "pagden": {
+          "name": "Pagdenovo delenie",
+          "description": "Referenčný postup Pagdenovho delenia s plánovačom prehliadok."
+        },
+        "artificial": {
+          "name": "Umelý roj",
+          "description": "Referenčný postup vytvorenia umelého roja s plánovačom prehliadok."
+        }
+      }
+    }
+  },
+  "varroaManagement": {
+    "eyebrow": "Bezplatný nástroj",
+    "title": "Plán boja proti klieštikovi",
+    "intro": "Celosezónny harmonogram boja proti klieštikovi pre produkčné včelstvá (Wirtschaftsvölker) a odložky (Ableger) podľa osvedčeného konceptu Dr. Pie Aumeier, Dr. Gerharda Liebiga a Dr. Otta Boeckinga. Hlavné pravidlo: nikdy neliečte podľa pevného kalendára. Najprv zmerajte prirodzený spad klieštika a ošetrite len vtedy, keď prekročí hranicu.",
+    "columns": {
+      "production": {
+        "title": "Produkčné včelstvo",
+        "subtitle": "Wirtschaftsvolk (vrátane zmetenca)"
+      },
+      "nucleus": {
+        "title": "Odložok",
+        "subtitle": "Ableger (mladé včelstvo)"
+      }
+    },
+    "treatments": {
+      "biotech": "Biotechnicky",
+      "lactic": "Kyselina mliečna",
+      "formic": "Kyselina mravčia",
+      "oxalic": "Kyselina šťaveľová"
+    },
+    "legend": {
+      "title": "Legenda:",
+      "threshold": "červený rámček = ošetrite len vtedy, keď je denný prirodzený spad klieštika nad uvedenou hranicou"
+    },
+    "timeline": {
+      "springSummer": {
+        "time": "Apríl – júl",
+        "production": {
+          "badge": "3 – 4×",
+          "title": "Vyrezávanie trúdieho plodu",
+          "items": [
+            "Keď kvitnú čerešne, rozšírte každé včelstvo o materskú mriežku a medník a do horného plodového nadstavku zaveste medzi krajný plást a vystavané plásty prázdny trúdí rámik.",
+            "Rámik vyrežte najskôr po 14 a najneskôr po 24 dňoch, trúdy sa nikdy nesmú vyliahnuť. Od apríla do júla to opakujte čo najčastejšie."
+          ]
+        },
+        "nucleus": {
+          "badge": "1×",
+          "title": "Postrek kyselinou mliečnou",
+          "items": [
+            "V bezplodovom období hneď po vytvorení odložku postriekajte včely na každom pláste (z oboch strán, asi 3 streknutia na stranu) 15 % kyselinou mliečnou.",
+            "Pri silnom napadnutí klieštikom ošetrenie po niekoľkých dňoch zopakujte."
+          ],
+          "note": "Používajte rukavice, dlhý odev a ochranné okuliare. Od postriekaných včelstiev sa v tom istom roku nesmie odoberať med."
+        }
+      },
+      "endOfJuly": {
+        "time": "Koniec júla",
+        "production": {
+          "monitor": "Po poslednom vytáčaní vložte podložku presne na 3 dni a spočítajte prirodzený spad klieštika.",
+          "threshold": {
+            "condition": "Prirodzený spad nad 10 klieštikov denne:",
+            "action": "1× núdzové ošetrenie"
+          },
+          "note": "Potrebné len veľmi zriedka. Pod hranicou neošetrujte, šetrite plod aj včely."
+        },
+        "nucleus": {
+          "monitor": "3-dňové meranie spadu.",
+          "threshold": {
+            "condition": "Prirodzený spad nad 5 klieštikov denne:",
+            "action": "1× núdzové ošetrenie"
+          },
+          "note": "Potrebné len veľmi zriedka. Pod hranicou neošetrujte."
+        }
+      },
+      "lateAugust": {
+        "time": "2. polovica augusta",
+        "production": {
+          "title": "Začiatok podletnej starostlivosti",
+          "items": [
+            "Zúžte včelstvo odobratím spodného plodového nadstavku (hygiena plástov).",
+            "1× ošetrenie kyselinou mravčou.",
+            "Potom doplňte zimné zásoby v jednej veľkej dávke."
+          ],
+          "note": "Alternatíva: dosiahnite bezplodový stav metódou „rozdeľ a ošetri“ a namiesto kyseliny mravčej použite kyselinu šťaveľovú, pozrite si podrobný návod nižšie."
+        },
+        "nucleus": {
+          "title": "Bez ošetrenia",
+          "items": [
+            "Stačí ďalej prikrmovať malými dávkami a nechať včelstvo, aby sa rozvíjalo a vystavalo plásty."
+          ]
+        }
+      },
+      "september": {
+        "time": "Začiatok – polovica septembra",
+        "production": {
+          "monitor": "Po skončení kŕmenia: 3-dňové meranie spadu.",
+          "threshold": {
+            "condition": "Prirodzený spad nad 5 klieštikov denne:",
+            "action": "1× ošetrenie"
+          },
+          "note": "Pod hranicou už ďalšie ošetrenie netreba."
+        },
+        "nucleus": {
+          "monitor": "3-dňové meranie spadu.",
+          "threshold": {
+            "condition": "Prirodzený spad nad 1 klieštika denne:",
+            "action": "1× ošetrenie"
+          },
+          "note": "Po ošetrení nasleduje kŕmenie na zimu."
+        }
+      },
+      "novemberDecember": {
+        "time": "Koniec novembra – polovica decembra",
+        "production": {
+          "monitor": "V zimnom bezplodovom období: 3-dňové meranie spadu.",
+          "threshold": {
+            "condition": "Prirodzený spad nad 1 klieštika denne:",
+            "action": "1× zimné doliečenie"
+          },
+          "note": "Na včely v obsadených uličkách nakvapkajte 30 – 50 ml 3,5 % roztoku kyseliny šťaveľovej. Pod hranicou ošetrenie netreba."
+        },
+        "nucleus": {
+          "monitor": "V zimnom bezplodovom období: 3-dňové meranie spadu.",
+          "threshold": {
+            "condition": "Prirodzený spad nad 1 klieštika denne:",
+            "action": "1× zimné doliečenie"
+          },
+          "note": "Nakvapkajte 30 – 50 ml 3,5 % roztoku kyseliny šťaveľovej. Pod hranicou ošetrenie netreba."
+        }
+      }
+    },
+    "divideAndTreat": {
+      "title": "Rozdeľ a ošetri (Teilen und Behandeln)",
+      "summary": "Máte dosť kyseliny mravčej? Metóda „rozdeľ a ošetri“ dostane produkčné včelstvo po poslednom vytáčaní do bezplodového stavu, takže jediné ošetrenie kyselinou šťaveľovou alebo mliečnou zasiahne každého klieštika bez ohľadu na počasie. Tu je postup s letákom a plodovým oddelkom krok za krokom.",
+      "intro": {
+        "0": "Koncom júla má silné produkčné včelstvo až 30 000 včiel a 30 000 plodových buniek. Čím viac plodu, tým ťažšie sa kyselinou mravčou dosiahne dobrý výsledok bez poškodenia plodu, najmä v chladnom a vlhkom počasí. Metóda „rozdeľ a ošetri“, vyvinutá z rotačného systému z Celle v nemeckom projekte „Betriebsweisen im Vergleich“, sa tomuto problému úplne vyhne: včelstvo sa rozdelí na dve časti, ktoré sa v bezplodovom stave dajú spoľahlivo ošetriť kyselinou šťaveľovou alebo mliečnou nezávisle od počasia.",
+        "1": "Produkčné včelstvo rozdelíte na leták s matkou a plodový oddelok bez matky. Stačí vám náhradné dno, strop alebo fólia, veko a klietka na matku s uzáverom z medocukrového cesta alebo marshmallow. Päť návštev včelnice a spolu asi 15 minút práce zbaví včelstvo klieštika v dvoch krokoch, umožní úplnú obnovu plástov a ak chcete, popri tom získate mladú matku a nové včelstvo."
+      },
+      "concepts": {
+        "flightling": {
+          "title": "Leták (Flugling)",
+          "subtitle": "Včelstvo lietaviek s matkou",
+          "points": [
+            "Vytočený medník aj so včelami, položený na pôvodné dno na pôvodnom mieste. Vracajú sa doň všetky lietavky.",
+            "Zostáva v ňom stará matka v klietke s cestovým uzáverom, kým ju robotnice neoslobodia.",
+            "Ihneď je bez plodu: každý klieštik sedí na včelách, takže jediné ošetrenie v deň X+2 zasiahne všetky.",
+            "Dva dni po rozdelení má až dve tretiny včiel, matka je už voľná a znova kladie."
+          ]
+        },
+        "broodling": {
+          "title": "Plodový oddelok (Brutling)",
+          "subtitle": "Včelstvo s plodom bez matky",
+          "points": [
+            "Oba plodové nadstavky na novom dne, buď priamo na letáku (s rovnakým smerom letu), alebo o niekoľko metrov ďalej.",
+            "Obsahuje všetok plod a približne 90 % klieštikov, lietavky však stráca v prospech letáka.",
+            "Z najmladších lariev si vychová núdzovú matku, ktorá sa asi v 90 % prípadov úspešne spári.",
+            "V deň X+21, keď sa vyliahne všetok robotničí plod, je bez plodu. Vtedy ho ošetrite."
+          ]
+        }
+      },
+      "stepsTitle": "Krok za krokom",
+      "steps": {
+        "preparation": {
+          "day": "Pred dňom X",
+          "title": "Príprava",
+          "items": [
+            "Medzi polovicou júla a polovicou augusta vytočte letný med. Materskú mriežku odneste domov a zasuňte podložku na meranie spadu.",
+            "Ak sa dá, vytočený medník o deň neskôr vráťte a nechajte včely, aby ho dva až tri dni čistili.",
+            "Z 2 – 3 dní, keď bola podložka vložená, spočítajte prirodzený spad: nemal by presiahnuť 30 klieštikov denne. Silnejšie napadnuté včelstvá sa môžu zrútiť pred dňom X+21, preto ich radšej ošetrite kyselinou mravčou."
+          ]
+        },
+        "dayZero": {
+          "day": "Deň X",
+          "title": "Rozdeľte včelstvo",
+          "items": [
+            "Za pekného počasia včelstvo rozoberte. Medník aj so včelami položte na pôvodné dno, vznikne z neho leták. Ak v ňom nie sú vôbec žiadne zásoby, zaveste doň plást so zásobami (1 – 2 kg, zvyčajne ho nájdete na kraji horného plodového nadstavku).",
+            "V plodisku nájdite matku (zvyčajne je v hornom nadstavku), zatvorte ju do klietky s uzáverom z medocukrového cesta alebo marshmallow a klietku zaveste do letáka.",
+            "Neviete matku nájsť alebo sa včely príliš bránia? Do letáka namiesto nej zaveste jeden plást s otvoreným plodom a o dva dni ho vymeňte za matku. V plodovom oddelku, kde je už menej včiel, sa hľadá oveľa ľahšie. Z dňa X+21 sa potom stane X+23.",
+            "Oba plodové nadstavky (staršie plásty dole) položte na nové dno, buď priamo na leták v rovnakom smere, alebo o niekoľko metrov ďalej. Vznikne z nich plodový oddelok. Nikdy ho nedávajte hneď vedľa letáka, lietavky by sa zalietavali do väčšej jednotky.",
+            "Letáče oboch jednotiek zúžte asi na 2 cm. Plodový oddelok nemá niekoľko dní matku ani lietavky a hrozí mu vylúpenie.",
+            "V deň delenia nikdy nepodávajte tekuté krmivo, vyvoláva lúpež."
+          ]
+        },
+        "dayTwo": {
+          "day": "Deň X+2",
+          "title": "Ošetrite leták",
+          "items": [
+            "V letáku je teraz až dve tretiny včiel, matka je voľná a kladie.",
+            "Skoro ráno, keď včely sedia tesne pri sebe, nakvapkajte 100 – 200 ml 3,5 % roztoku kyseliny šťaveľovej. Ešte lepšie je cez deň vybrať každý plást a včely postriekať 3 % roztokom kyseliny šťaveľovej (postrek v lete účinkuje lepšie ako kvapkanie).",
+            "Stačí jedno ošetrenie: asi 90 % klieštikov je v plode a na mladuškách, teda v plodovom oddelku.",
+            "Ak nečakáte neskorú znášku, dajte teraz letáku až 6 litrov roztoku. Potom už do októbra nič, aby ste neobmedzili plodovanie."
+          ]
+        },
+        "dayTwentyOne": {
+          "day": "Deň X+21",
+          "title": "Ošetrite plodový oddelok",
+          "items": [
+            "Všetok robotničí plod sa už vyliahol, oddelok je teda bez plodu. Núdzová matka je zvyčajne vyliahnutá, ale ešte nekladie, preto zbytočne nehľadajte vajíčka.",
+            "Plodový oddelok rozoberte a zúžte na jeden nadstavok: staré plásty odoberte (zvyčajne 10 starších zo spodku) a včely z nich straste do oddelku alebo pred letáč. Ak je v plodových plástoch lesný alebo vresový med, môžete ich odobrať všetky a včelstvo dať na medzistienky s jedným plástom so zásobami.",
+            "Ošetrite rovnako ako predtým leták: v bezplodovom stave nakvapkajte alebo nastriekajte kyselinu šťaveľovú.",
+            "Často tu treba druhé ošetrenie o štyri dni: ak do týždňa po ošetrení spadne viac ako 5 000 klieštikov, ošetrenie ihneď zopakujte.",
+            "Kŕmte po ošetrení alebo počkajte, kým mladá matka preukázateľne kladie. Kladúca matka znižuje riziko lúpeže."
+          ]
+        },
+        "dayTwentyEight": {
+          "day": "Deň X+28",
+          "title": "Skontrolujte mladú matku",
+          "items": [
+            "Bolo posledný týždeň počasie na párenie (20 °C, slnečno, bezvetrie)? Potom je v 9 z 10 plodových oddelkov mladá kladúca matka. Skontrolujte vajíčka.",
+            "Ak v oddelku kladúca matka nie je, zrušte ho tak, že včely z plástov strasiete pred letáč letáka."
+          ]
+        },
+        "october": {
+          "day": "Október",
+          "title": "Spojte ich alebo zazimujte oddelene",
+          "items": [
+            "Ak chcete jedno silné včelstvo, jednoducho položte plodový oddelok na leták, noviny netreba. Spravidla prežije matka horného včelstva. Ak má prežiť konkrétna matka, druhú vopred odstráňte. Neskorým spojením získate mimoriadne silné zimné včelstvo s mladou matkou.",
+            "Ak si necháte obe jednotky, prikŕmte každú tak, aby šla do zimy aspoň s 15 kg zásob (pri prázdnych plástoch asi 15 litrov roztoku), ideálne v skorej a neskorej dávke."
+          ]
+        }
+      },
+      "advantagesTitle": "Prečo „rozdeľ a ošetri“?",
+      "advantages": [
+        "Boj proti klieštikovi nezávislý od počasia a v termíne, ktorý si zvolíte, bez starostí s odparovaním kyseliny mravčej.",
+        "V jednom zásahu aj úplná hygiena a obnova plástov.",
+        "Med sa dá získať aj z plodísk zanesených medom (vrátane neskorého lesného alebo vresového).",
+        "Netreba hľadať a vylamovať nechcené núdzové matečníky ako pri niekoľkotýždňovom klietkovaní matky.",
+        "Matke nehrozí nebezpečenstvo z niekoľkotýždňového klietkovania: asi jednu z piatich klietkovaných matiek robotnice po vypustení neprijmú. Táto metóda sa tomu úplne vyhne.",
+        "Po októbrovom spojení oboch častí zvyčajne mimoriadne silné zimné včelstvá s mladými matkami.",
+        "Alebo namiesto spojenia získate v júli či auguste ďalšie včelstvo zadarmo."
+      ],
+      "caution": {
+        "title": "Kedy ju nepoužiť",
+        "body": "Pred delením spočítajte prirodzený spad. Nad približne 30 klieštikov denne je plod taký napadnutý, že liahnuce sa včely plodového oddelku rýchlo hynú a oddelok sa pred dňom X+21 zrúti. Takéto včelstvá radšej hneď ošetrite kyselinou mravčou.",
+        "robbing": "V deň delenia tiež nikdy nepodávajte tekuté krmivo. Plodový oddelok bez matky a s málom strážkyň by iné včely ihneď vylúpili."
+      }
+    },
+    "monitoring": {
+      "title": "Meranie prirodzeného spadu klieštika (Gemülldiagnose)",
+      "summary": "Každé rozhodnutie o ošetrení v tomto pláne závisí od jedného čísla: denného prirodzeného spadu klieštika. Takto ho zmeriate správne.",
+      "intro": "Priskoro, pričasto, prineskoro: podletné ošetrenie proti klieštikovi len zriedka zodpovedá potrebám včelstva. Kto meria prirodzený spad vhodnou podložkou, presne vie, ako na tom ktoré včelstvo je, zasiahne cielene a vyhne sa nepríjemným prekvapeniam.",
+      "items": [
+        "Použite zasieťované dno (oká 3 mm), pod ktoré sa dá zasunúť podložka tak, aby sa k nej včely nedostali.",
+        "Pred meraním odstráňte zúženie letáča aj zábrany proti myšiam.",
+        "Podložku zasuňte presne na 3 dni pred každým plánovaným ošetrením (prvýkrát koncom júla, pred prvým ošetrením).",
+        "Podložku vytiahnite a spočítajte tmavé aj svetlohnedé klieštiky, podľa potreby lupou.",
+        "Počet vydeľte tromi: dostanete denný prirodzený spad, na ktorý sa vzťahujú všetky hranice v pláne."
+      ],
+      "conversionTitle": "Čo znamená jeden mŕtvy klieštik denne",
+      "conversion": [
+        "Koniec júla – polovica augusta: vo včelstve je približne 150 – 250 živých klieštikov",
+        "Začiatok – polovica septembra: približne 250 – 350 živých klieštikov",
+        "Koniec novembra: približne 500 živých klieštikov"
+      ],
+      "note": "Podložku nenechávajte vloženú natrvalo. Priťahuje mravce a vijačky a treba ju len na meranie (alebo počas ošetrenia kyselinou mravčou). Vymývanie vzoriek včiel je prácnejšie a nie je spoľahlivejšie ako rozbor spadu."
+    },
+    "aside": {
+      "thresholdsTitle": "Hranice ošetrenia",
+      "thresholdsDescription": "Ošetrenie je naliehavo potrebné, keď je denný prirodzený spad klieštika nad:",
+      "periodHeader": "Kedy",
+      "productionHeader": "Prod.",
+      "nucleusHeader": "Odl.",
+      "thresholdRows": [
+        {
+          "period": "Polovica júla – polovica augusta (po vytáčaní)",
+          "production": "10/deň",
+          "nucleus": "5/deň"
+        },
+        {
+          "period": "Začiatok – polovica septembra (po kŕmení)",
+          "production": "5/deň",
+          "nucleus": "1/deň"
+        },
+        {
+          "period": "Polovica novembra – začiatok decembra",
+          "production": "1/deň",
+          "nucleus": "1/deň"
+        }
+      ],
+      "thresholdsNote": "Denný prirodzený spad klieštika meraný presne 3 dni podložkou pod zasieťovaným dnom.",
+      "principleTitle": "Neliečte naslepo!",
+      "principleBody": "V čom je úspech tohto postupu: prirodzený spad sa meria na zasieťovaných dnách s podložkami, namiesto liečenia podľa pevného kalendára. Každé ošetrenie zodpovedá skutočnému napadnutiu a vývoju včelstva. Od roku 2008 sa postup používa po celom Nemecku v 140 hobby, profesionálnych a výskumných včelniciach a straty včelstiev udržal na 7 % alebo nižšie, bez chémie počas znášky a bez prípravkov, ktoré zanechávajú rezíduá alebo vyvolávajú odolnosť klieštika.",
+      "sourceTitle": "Zdroj",
+      "sourceBody": "Koncept Dr. Pie Aumeier, vypracovaný s Dr. Gerhardom Liebigom a Dr. Ottom Boeckingom na Ruhr-Universität Bochum v projekte „Imkerberatung NRW“. Metóda „rozdeľ a ošetri“ podľa článku v časopise Deutsches Bienen-Journal (DNB 07/2017)."
+    },
+    "meta": {
+      "title": "Plán boja proti klieštikovi: harmonogram pre produkčné včelstvá a odložky – Hive Pal",
+      "description": "Bezplatný celosezónny harmonogram ošetrení proti klieštikovi pre produkčné včelstvá a odložky. Hranice spadu, vyrezávanie trúdieho plodu, načasovanie kyseliny mravčej a šťaveľovej a metóda „rozdeľ a ošetri“ krok za krokom.",
+      "ogDescription": "Kedy ktoré včelstvo ošetriť proti klieštikovi: harmonogram podľa hraníc spadu a metóda „rozdeľ a ošetri“.",
+      "appName": "Plán boja proti klieštikovi pre produkčné včelstvá a odložky",
+      "appDescription": "Celosezónny harmonogram ošetrení proti klieštikovi pre produkčné včelstvá a odložky podľa hraníc prirodzeného spadu, s návodom na metódu „rozdeľ a ošetri“ krok za krokom.",
+      "howTo": {
+        "name": "Ako mať klieštika pod kontrolou počas celej sezóny",
+        "description": "Plán boja proti klieštikovi v piatich krokoch: vyrezávanie trúdieho plodu, tvorba odložkov, meranie spadu, kyselina mravčia a kyselina šťaveľová v bezplodovom období.",
+        "steps": [
+          {
+            "name": "Apríl až júl: vyrezávajte trúdí plod",
+            "text": "Od apríla do júla 3 – 4× vyrežte z produkčných včelstiev zaviečkovaný trúdí plod."
+          },
+          {
+            "name": "Apríl až júl: nové odložky ošetrite kyselinou mliečnou",
+            "text": "Odložky v bezplodovom období po vytvorení raz postriekajte 15 % kyselinou mliečnou."
+          },
+          {
+            "name": "Koniec júla: po vytáčaní zmerajte spad",
+            "text": "Prirodzený spad merajte presne 3 dni. Kyselinou mravčou ošetrite len pri spade nad 10 klieštikov denne (produkčné včelstvo) alebo nad 5 klieštikov denne (odložok)."
+          },
+          {
+            "name": "August/september: podletná starostlivosť",
+            "text": "Produkčné včelstvo zúžte, raz ošetrite kyselinou mravčou, nakŕmte a znova zmerajte spad. Alebo dosiahnite bezplodový stav metódou „rozdeľ a ošetri“ a použite kyselinu šťaveľovú."
+          },
+          {
+            "name": "Koniec novembra až polovica decembra: kyselina šťaveľová",
+            "text": "V zimnom bezplodovom období raz nakvapkajte kyselinu šťaveľovú, ak prirodzený spad presiahne 1 klieštika denne."
+          }
+        ]
+      }
+    }
+  },
+  "reports": {
+    "title": "Reporty",
+    "selectApiary": "Vyberte včelnicu na zobrazenie reportov",
+    "tabs": {
+      "overview": "Prehľad",
+      "charts": "Grafy",
+      "trends": "Trendy"
+    },
+    "honeyProduction": "Produkcia medu",
+    "feedingTotals": "Celkové prikrmovanie",
+    "healthScores": "Zdravotné skóre",
+    "hiveComparison": "Porovnanie úľov",
+    "table": {
+      "hiveName": "Úľ",
+      "honey": "Med",
+      "sugarFed": "Cukor",
+      "overall": "Celkové",
+      "population": "Populácia",
+      "stores": "Zásoby",
+      "queen": "Matka",
+      "lastInspection": "Posledná prehliadka",
+      "kgValue": "{{value}} kg",
+      "notAvailable": "Nedostupné"
+    },
+    "charts": {
+      "hiveScoreTrends": "Trendy skóre úľov",
+      "sugarKg": "Cukor (kg)",
+      "honeyKg": "Med (kg)",
+      "noInspectionData": "Za vybrané obdobie nie sú k dispozícii žiadne údaje z prehliadok",
+      "scoreType": "Typ skóre:"
+    },
+    "periods": {
+      "1month": "1 mesiac",
+      "3months": "3 mesiace",
+      "6months": "6 mesiacov",
+      "ytd": "Od začiatku roka",
+      "1year": "1 rok",
+      "all": "Všetko"
+    },
+    "filters": {
+      "period": "Obdobie",
+      "selectPeriod": "Vyberte obdobie"
+    },
+    "export": {
+      "title": "Export",
+      "csv": "Exportovať CSV",
+      "pdf": "Exportovať PDF",
+      "success": "Report bol úspešne exportovaný",
+      "error": "Nepodarilo sa exportovať report"
+    },
+    "widget": {
+      "title": "Štatistiky včelnice",
+      "viewReports": "Zobraziť reporty",
+      "apiaryDetails": "Detail včelnice",
+      "noApiary": "Vyberte včelnicu na zobrazenie štatistík"
+    },
+    "treatmentTotals": "Použité účinné látky (za všetky prípravky)",
+    "treatmentTotalsEmpty": "Za toto obdobie nie sú zaznamenané žiadne ošetrenia.",
+    "feedingTotalsDescription": "Celkové množstvo skrmeného cukru na úľ (kg)",
+    "honeyProductionDescription": "Celkové množstvo získaného medu na úľ (kg)",
+    "harvests": {
+      "title": "Zbery",
+      "date": "Dátum",
+      "weight": "Hmotnosť",
+      "lotNumber": "Číslo šarže",
+      "moisture": "Vlhkosť",
+      "honeyType": "Druh medu",
+      "bestBefore": "Minimálna trvanlivosť do",
+      "empty": "V tomto období nie sú žiadne dokončené zbery."
     }
   },
   "footer": {
@@ -1397,15 +2331,6 @@
     }
   },
   "marketing": {
-    "toolsIndex": {
-      "items": {
-        "liebefelder": {
-          "title": "Liebefelder Schätzmethode",
-          "body": "Odhadnite silu včelstva a počet včiel počítaním obsadených strán rámikov po osminách — štandardná metóda Švajčiarskeho centra pre výskum včiel."
-        }
-      }
-    },
-    "brand": "Hive Pal",
     "nav": {
       "features": "Funkcie",
       "freeTools": "Bezplatné nástroje",
@@ -1562,32 +2487,217 @@
         "signup": "Zaregistrujte sa zadarmo",
         "github": "Zobraziť na GitHube"
       }
-    }
+    },
+    "features": {
+      "meta": {
+        "title": "Funkcie – všetko, čo Hive Pal robí pre včelárov",
+        "description": "Spoznajte všetky funkcie Hive Pal: hlasové prehliadky s AI a automatickým prepisom, správa úľov a matiek, hromadné prehliadky, plánovanie a prehľady, sledovanie zberov, spolupráca a open-source softvér s vlastným hostingom, ktorý chráni súkromie.",
+        "ogTitle": "Funkcie Hive Pal – hlasové prehliadky s AI a správa včelstiev",
+        "ogDescription": "Hlasové prehliadky s AI, správa úľov a matiek, plánovanie, prehľady, spolupráca a open source s vlastným hostingom. Pozrite si všetko, čo Hive Pal dokáže."
+      },
+      "hero": {
+        "eyebrow": "Všetko na jednom mieste",
+        "title": "Všetko, čo potrebujete na <accent>starostlivosť o včely</accent>.",
+        "lede": "Hive Pal spája hlasové prehliadky s AI, záznamy o včelstvách a matkách, plánovanie, prehľady a spoluprácu v jednej open-source platforme, ktorá je zadarmo a môžete si ju prevádzkovať sami.",
+        "ctaSignup": "Zaregistrujte sa — je to zadarmo",
+        "ctaSelfHost": "Vlastný hosting",
+        "tagline": "Licencia MIT · vlastný hosting · hlas na prvom mieste"
+      },
+      "groups": {
+        "inspections": {
+          "label": "Prehliadky a záznamy",
+          "title": "Každá prehliadka zaznamenaná do detailov",
+          "lede": "Zapisujte si, čo pri úli vidíte, do prehľadných prehliadok s rovnakou štruktúrou a nájdite to hneď, keď to budete potrebovať.",
+          "items": {
+            "structured": {
+              "title": "Štruktúrované prehliadky",
+              "body": "Zaznamenávajte plod, zásoby, povahu včiel, priestor a stav matky do rovnakých polí, aby sa včelstvá dali porovnávať medzi návštevami aj sezónami."
+            },
+            "quickChecks": {
+              "title": "Rýchle kontroly",
+              "body": "Zjednodušená prehliadka na rýchlu obchôdzku včelnice, keď si chcete zapísať len to podstatné a ísť ďalej."
+            },
+            "batch": {
+              "title": "Hromadné prehliadky",
+              "body": "Prehliadnite celú včelnicu naraz: prechádzajte úľ za úľom bez toho, aby ste každý záznam otvárali ručne."
+            },
+            "scheduled": {
+              "title": "Naplánované prehliadky a pripomienky",
+              "body": "Plánujte ďalšie návštevy a dostávajte pripomienky úloh aj novinky o vydaniach, aby sa medzi návštevami na nič nezabudlo."
+            },
+            "photos": {
+              "title": "Fotografie a pozorovania",
+              "body": "Ku každej prehliadke pripojte fotografie a voľné poznámky a zdokumentujte príznaky chorôb, plásty alebo čokoľvek, čo stojí za ďalší pohľad."
+            },
+            "actions": {
+              "title": "Úkony a ošetrenia",
+              "body": "Kŕmenie, ošetrenia a ďalšie zásahy zaznamenávajte ako súčasť prehliadky a budujte si úplnú históriu každého včelstva."
+            }
+          }
+        },
+        "colony": {
+          "label": "Správa včelstiev a úľov",
+          "title": "Prehľad vo včelniciach, úľoch a matkách",
+          "lede": "Jasný obraz o vašom včelárení, od včelníc až po rámiky a pôvod matiek.",
+          "items": {
+            "apiaries": {
+              "title": "Viacero včelníc",
+              "body": "Zoskupte úle podľa miesta, s poznámkami a miestnym počasím pre každú včelnicu."
+            },
+            "hiveConfig": {
+              "title": "Zostava úľa",
+              "body": "Sledujte nadstavky, rámiky a zostavu každého úľa, aby záznam zodpovedal skutočnému vybaveniu na včelnici."
+            },
+            "queens": {
+              "title": "Sledovanie matiek",
+              "body": "Sledujte označenie, pôvod, rodokmeň, výkonnosť a výmeny každej matky a udržte si silné včelstvá."
+            },
+            "equipment": {
+              "title": "Plánovanie vybavenia",
+              "body": "Naplánujte si nadstavky, rámiky a ďalšie vybavenie pre všetky úle, aby ste vedeli, čo pripraviť pred sezónou."
+            },
+            "qrCodes": {
+              "title": "QR kódy",
+              "body": "Vytvorte a vytlačte si QR štítky na úle a na včelnici sa po naskenovaní dostanete rovno k správnemu záznamu."
+            },
+            "hiveScale": {
+              "title": "Sledovanie úľových váh",
+              "body": "Pripojte úľové váhy a sledujte vývoj hmotnosti: znášku, spotrebu a prezimovanie na jeden pohľad."
+            }
+          }
+        },
+        "planning": {
+          "label": "Plánovanie a prehľady",
+          "title": "Majte prehľad o celej sezóne, nielen o dnešku",
+          "lede": "Premeňte svoje záznamy na plán a obraz o tom, ako sa vašim včelstvám darí.",
+          "items": {
+            "calendar": {
+              "title": "Kalendár",
+              "body": "Jeden kalendár prehliadok a naplánovaných úloh zo všetkých včelníc, aby ste vždy videli, čo vás čaká najbližší týždeň."
+            },
+            "reports": {
+              "title": "Prehľady a štatistiky",
+              "body": "Zhrňte svoje údaje do prehľadov o zdraví a produktivite včelstiev a včas odhaľte trendy aj slabé včelstvá."
+            },
+            "harvest": {
+              "title": "Sledovanie zberov",
+              "body": "Zaznamenávajte zbery medu, dátumy spracovania a výnosy podľa úľov a sezón a zistite skutočnú produkciu."
+            },
+            "assistant": {
+              "title": "AI asistent",
+              "body": "Pýtajte sa na svoju včelnicu a nechajte si pomôcť vyznať sa v záznamoch, priamo v aplikácii."
+            },
+            "mcp": {
+              "title": "Spolupracuje s AI asistentmi (MCP)",
+              "body": "Pripojte Claude a ďalších klientov MCP: po tom, čo im povolíte prístup, môžu čítať záznamy z včelnice a zapisovať za vás prehliadky, kŕmenia a úlohy."
+            },
+            "bulkActions": {
+              "title": "Hromadné úkony",
+              "body": "Ten istý úkon zapíšte naraz pre viacero úľov, namiesto upravovania po jednom."
+            }
+          }
+        },
+        "collaboration": {
+          "label": "Spolupráca a zdieľanie",
+          "title": "Včelárenie je málokedy práca pre jedného",
+          "lede": "Starajte sa o včely s partnermi, spolkom alebo zverencami a zdieľajte, čo treba, bez odovzdania prístupových údajov.",
+          "items": {
+            "sharing": {
+              "title": "Zdieľanie včelnice",
+              "body": "Pozvite ďalších včelárov k spolupráci na včelnici, aby celý tím pracoval s rovnakými záznamami."
+            },
+            "inviteLinks": {
+              "title": "Pozývacie odkazy",
+              "body": "Pošlite odkaz a rýchlo niekoho pridajte do včelnice, bez ručného nastavovania účtov."
+            },
+            "sharedViews": {
+              "title": "Zdieľané zobrazenia",
+              "body": "Umožnite mentorovi alebo spolku nahliadať do včelstiev či údajov bez možnosti úprav."
+            }
+          }
+        },
+        "data": {
+          "label": "Vaše údaje, vaše pravidlá",
+          "title": "Open source, súkromie a prenositeľnosť",
+          "lede": "Hive Pal je slobodný softvér, ktorý si môžete prevádzkovať sami. Vaše záznamy zostávajú vaše.",
+          "items": {
+            "openSource": {
+              "title": "Open source (MIT)",
+              "body": "Celá aplikácia má licenciu MIT. Čítajte jej kód, upravujte ho, kontrolujte alebo doň prispievajte, nič nie je skryté."
+            },
+            "selfHostable": {
+              "title": "Vlastný hosting",
+              "body": "Spustíte ju všade, kde beží Docker: na serveri, notebooku alebo Raspberry Pi. Hostovaná verzia používa rovnaký kód."
+            },
+            "importExport": {
+              "title": "Import a export",
+              "body": "Údaje môžete voľne vkladať aj sťahovať. Vaša včelárska história nikdy nezostane uzamknutá v aplikácii."
+            },
+            "privacyAI": {
+              "title": "AI, ktorá chráni súkromie",
+              "body": "Hlasové a AI funkcie používajú otvorené modely (faster-whisper + Ollama) a môžu bežať na vašom vlastnom hardvéri, cloud tretej strany netreba."
+            },
+            "multilingual": {
+              "title": "Viacjazyčnosť",
+              "body": "Používajte Hive Pal vo svojom jazyku. Preklady vytvára komunita cez Weblate a stále pribúdajú."
+            },
+            "pwa": {
+              "title": "Inštalácia a práca offline",
+              "body": "Nainštalujte si aplikáciu do telefónu ako PWA a pracujte na včelnici, aj keď vypadne signál."
+            }
+          }
+        }
+      },
+      "tools": {
+        "label": "Bez registrácie",
+        "title": "Bezplatné nástroje, ktoré môžete hneď použiť",
+        "lede": "Kalkulačky a plánovače, ktoré fungujú v prehliadači bez účtu. Ukážka toho, ako Hive Pal uvažuje o včelárení.",
+        "seeAll": "Zobraziť všetky nástroje"
+      },
+      "cta": {
+        "title": "Chcete to <accent>vyskúšať</accent>?",
+        "lede": "Zaregistrujte sa do hostovanej verzie alebo si stiahnite zdrojový kód a prevádzkujte ju sami. Tak či onak je zadarmo.",
+        "signup": "Zaregistrovať sa zadarmo",
+        "github": "Zobraziť na GitHube"
+      }
+    },
+    "toolsIndex": {
+      "meta": {
+        "title": "Bezplatné nástroje pre včelárov – Hive Pal",
+        "description": "Bezplatné open-source kalkulačky a príručky pre včelárov. Kalkulačka cukrového roztoku, časová os vývoja plodu a postupy riadenia rojenia.",
+        "ogDescription": "Bezplatné kalkulačky a príručky pre včelárov, bez registrácie."
+      },
+      "eyebrow": "Bezplatné nástroje",
+      "title": "Včelárske nástroje bez registrácie",
+      "intro": "Open-source kalkulačky a príručky, ktoré môžete používať priamo v prehliadači. Uložte si ich medzi záložky na včelnicu.",
+      "items": {
+        "syrup": {
+          "title": "Kalkulačka cukrového roztoku",
+          "body": "Presné množstvo cukru a vody pre roztok 1:1, 3:2 alebo 2:1 pri ľubovoľnom objeme nádoby. V metrických aj imperiálnych jednotkách."
+        },
+        "brood": {
+          "title": "Časová os vývoja plodu",
+          "body": "Prehľad vývojových štádií matky, robotnice a trúda po dňoch, s výpočtom dátumov od ľubovoľného začiatočného dňa."
+        },
+        "swarm": {
+          "title": "Riadenie rojenia",
+          "body": "Protirojová metóda Demaree krok za krokom, s načasovaním ďalších zásahov a plánovačom prehliadok."
+        },
+        "liebefelder": {
+          "title": "Liebefeldská metóda odhadu",
+          "body": "Odhadnite silu včelstva a počet včiel počítaním obsadených strán rámikov po osminách — štandardná metóda Švajčiarskeho centra pre výskum včiel."
+        },
+        "varroa": {
+          "title": "Plán boja proti klieštikovi",
+          "body": "Celosezónny harmonogram ošetrení pre produkčné včelstvá a odložky s hranicami spadu klieštika a metódou „rozdeľ a ošetri“ vysvetlenou krok za krokom."
+        }
+      }
+    },
+    "brand": "Hive Pal"
   },
-  "files": {
-    "apiary": "Včelnica"
-  },
-  "photo": {
-    "featureAlt": "Fotografia {{name}}",
-    "fileInfo": "{{name}} ({{size}} MB)",
-    "count_one": "{{count}} fotografia",
-    "count_few": "{{count}} fotografie",
-    "count_many": "{{count}} fotografií",
-    "count_other": "{{count}} fotografií",
-    "lightboxTitle": "Fotografia",
-    "featurePhotoAlt": "Hlavná fotografia",
-    "deleteTitle": "Vymazať fotografiu?",
-    "deleteDescription": "Túto akciu nie je možné vrátiť. Fotografia sa natrvalo vymaže.",
-    "deleted": "Fotografia bola vymazaná",
-    "deleteFailed": "Nepodarilo sa vymazať fotografiu"
-  },
-  "imageDisplay": {
-    "label": "Obrázky: {{mode}}",
-    "modes": {
-      "banner": "Banner",
-      "side": "Bočne",
-      "hidden": "Skryté"
-    }
+  "pwa": {
+    "updateAvailable": "K dispozícii je nová verzia",
+    "reload": "Načítať znova"
   },
   "actionTypes": {
     "feeding": "Kŕmenie",
@@ -1604,6 +2714,88 @@
     "combine": "Spojenie",
     "varroaCount": "Klieštik",
     "varroaControl": "Zásah proti klieštikovi"
+  },
+  "table": {
+    "columns": "Stĺpce",
+    "toggleColumns": "Zobraziť stĺpce",
+    "resetColumns": "Obnoviť predvolené",
+    "search": "Hľadať",
+    "noResults": "Žiadne výsledky",
+    "clearSearch": "Zrušiť hľadanie",
+    "sortAscending": "Zoradiť vzostupne",
+    "sortDescending": "Zoradiť zostupne",
+    "clearSort": "Zrušiť zoradenie",
+    "noMatches": "Týmto filtrom nič nezodpovedá",
+    "clearFilters": "Zrušiť filtre"
+  },
+  "treatmentProducts": {
+    "title": "Prípravky na ošetrenie",
+    "subtitle": "Definujte si vlastné prípravky na ošetrenie a zloženie ich účinných látok.",
+    "add": "Pridať prípravok",
+    "noComposition": "Zloženie nie je nastavené",
+    "withdrawalDays": "Ochranná lehota: {{d}} dní",
+    "withdrawalUnknown": "Ochranná lehota: neuvedená",
+    "editTitle": "Upraviť prípravok",
+    "dialogHint": "Nastavte fyzickú formu a účinné látky s ich koncentráciou.",
+    "name": "Názov",
+    "form": "Fyzická forma",
+    "method": "Aplikácia (voliteľné)",
+    "defaultUnit": "Jednotka množstva",
+    "withdrawal": "Ochranná lehota (dni)",
+    "composition": "Účinné látky",
+    "addIngredient": "Pridať látku",
+    "density": "Hustota (g/ml)",
+    "densityHint": "Hustota je potrebná na prepočet medzi jednotkou množstva a koncentráciou meranou inak.",
+    "advanced": "Rozšírené",
+    "cancel": "Zrušiť",
+    "save": "Uložiť",
+    "deleteTitle": "Vymazať prípravok na ošetrenie?",
+    "deleteDesc": "Týmto odstránite svoj vlastný prípravok. Túto akciu nie je možné vrátiť.",
+    "toasts": {
+      "created": "Prípravok na ošetrenie bol vytvorený",
+      "createFailed": "Prípravok sa nepodarilo vytvoriť",
+      "updated": "Prípravok na ošetrenie bol aktualizovaný",
+      "updateFailed": "Prípravok sa nepodarilo aktualizovať",
+      "deleted": "Prípravok na ošetrenie bol vymazaný",
+      "deleteFailed": "Prípravok sa nepodarilo vymazať",
+      "ingredientAdded": "Účinná látka bola pridaná",
+      "ingredientAddFailed": "Účinnú látku sa nepodarilo pridať"
+    },
+    "loading": "Načítava sa…",
+    "namePlaceholder": "VarroMed",
+    "ingredientPlaceholder": "Účinná látka"
+  },
+  "imageDisplay": {
+    "label": "Obrázky: {{mode}}",
+    "modes": {
+      "banner": "Banner",
+      "side": "Bočne",
+      "hidden": "Skryté"
+    }
+  },
+  "releasesPage": {
+    "meta": {
+      "title": "Poznámky k vydaniam – Hive Pal",
+      "description": "Sledujte najnovšie funkcie, vylepšenia a opravy chýb v Hive Pal. Pozrite si, čo je nové v každom vydaní."
+    },
+    "brand": "Hive Pal",
+    "openSource": "Open source",
+    "home": "Domov",
+    "github": "GitHub",
+    "signIn": "Prihlásiť sa",
+    "startFree": "Začať zadarmo",
+    "backToHome": "Späť domov",
+    "title": "Poznámky k vydaniam",
+    "intro": "Sledujte najnovšie funkcie, vylepšenia a opravy chýb v Hive Pal. Vývoj môžete sledovať na <githubLink>GitHube</githubLink>.",
+    "versionBadge": "v{{version}}",
+    "latest": "Najnovšie",
+    "empty": "Zatiaľ nie sú k dispozícii žiadne poznámky k vydaniam.",
+    "footer": {
+      "tagline": "Bezplatná open-source platforma na správu včelstiev. Včelárenie s ňou bude jednoduchšie, produktívnejšie a príjemnejšie.",
+      "documentation": "Dokumentácia",
+      "reportIssue": "Nahlásiť problém",
+      "copyright": "© 2025 Hive Pal. Vydané pod licenciou MIT. Všetky práva vyhradené."
+    }
   },
   "breadcrumbs": {
     "queen": "Matka",
@@ -1629,6 +2821,23 @@
     "backToHome": "Späť na domovskú stránku",
     "persists": "Ak problém pretrváva, skontrolujte svoje internetové pripojenie alebo to skúste neskôr."
   },
+  "publicLayout": {
+    "brand": "Hive Pal",
+    "logoAlt": "Logo Hive Pal",
+    "openSource": "Open source",
+    "liebefelder": "Liebefeldská metóda",
+    "docs": "Dokumentácia",
+    "signIn": "Prihlásiť sa",
+    "startFree": "Začať zadarmo",
+    "tagline": "Bezplatná open-source platforma na správu včelstiev.",
+    "freeTools": "Bezplatné nástroje",
+    "project": "Projekt",
+    "documentation": "Dokumentácia",
+    "releaseNotes": "Poznámky k vydaniam",
+    "github": "GitHub",
+    "privacyPolicy": "Zásady ochrany osobných údajov",
+    "copyright": "© {{year}} Hive Pal. Vydané pod licenciou MIT."
+  },
   "frameSizeToasts": {
     "submitted": "Rozmer rámika bol odoslaný na posúdenie",
     "submitFailed": "Rozmer rámika sa nepodarilo odoslať",
@@ -1653,56 +2862,6 @@
     "width": "Šírka (mm)",
     "height": "Výška (mm)",
     "depth": "Hĺbka (mm)"
-  },
-  "table": {
-    "columns": "Stĺpce",
-    "toggleColumns": "Zobraziť stĺpce",
-    "resetColumns": "Obnoviť predvolené",
-    "search": "Hľadať",
-    "noResults": "Žiadne výsledky",
-    "clearSearch": "Zrušiť hľadanie",
-    "sortAscending": "Zoradiť vzostupne",
-    "sortDescending": "Zoradiť zostupne",
-    "clearSort": "Zrušiť zoradenie",
-    "noMatches": "Týmto filtrom nič nezodpovedá",
-    "clearFilters": "Zrušiť filtre"
-  },
-  "treatmentProducts": {
-    "toasts": {
-      "created": "Prípravok na ošetrenie bol vytvorený",
-      "createFailed": "Prípravok sa nepodarilo vytvoriť",
-      "updated": "Prípravok na ošetrenie bol aktualizovaný",
-      "updateFailed": "Prípravok sa nepodarilo aktualizovať",
-      "deleted": "Prípravok na ošetrenie bol vymazaný",
-      "deleteFailed": "Prípravok sa nepodarilo vymazať",
-      "ingredientAdded": "Účinná látka bola pridaná",
-      "ingredientAddFailed": "Účinnú látku sa nepodarilo pridať"
-    },
-    "title": "Prípravky na ošetrenie",
-    "subtitle": "Definujte si vlastné prípravky na ošetrenie a zloženie ich účinných látok.",
-    "add": "Pridať prípravok",
-    "noComposition": "Zloženie nie je nastavené",
-    "withdrawalDays": "Ochranná lehota: {{d}} dní",
-    "withdrawalUnknown": "Ochranná lehota: neuvedená",
-    "editTitle": "Upraviť prípravok",
-    "dialogHint": "Nastavte fyzickú formu a účinné látky s ich koncentráciou.",
-    "name": "Názov",
-    "form": "Fyzická forma",
-    "method": "Aplikácia (voliteľné)",
-    "defaultUnit": "Jednotka množstva",
-    "withdrawal": "Ochranná lehota (dni)",
-    "composition": "Účinné látky",
-    "addIngredient": "Pridať látku",
-    "density": "Hustota (g/ml)",
-    "densityHint": "Hustota je potrebná na prepočet medzi jednotkou množstva a koncentráciou meranou inak.",
-    "advanced": "Rozšírené",
-    "cancel": "Zrušiť",
-    "save": "Uložiť",
-    "deleteTitle": "Vymazať prípravok na ošetrenie?",
-    "deleteDesc": "Týmto odstránite svoj vlastný prípravok. Túto akciu nie je možné vrátiť.",
-    "loading": "Načítava sa…",
-    "namePlaceholder": "VarroMed",
-    "ingredientPlaceholder": "Účinná látka"
   },
   "audioRecorder": {
     "notSupported": "Tento prehliadač nepodporuje nahrávanie zvuku.",
@@ -1739,32 +2898,6 @@
     "increment": "Zvýšiť hodnotu",
     "decrement": "Znížiť hodnotu"
   },
-  "feedTypes": {
-    "title": "Spôsoby kŕmenia",
-    "description": "Vaše vlastné krmivá (napr. komerčný invertný sirup) s hustotou a obsahom cukru. Vo formulári na kŕmenie sa zobrazujú vedľa štandardných typov.",
-    "empty": "Zatiaľ žiadne vlastné druhy krmiva.",
-    "add": "Pridať druh krmiva",
-    "name": "Názov",
-    "namePlaceholder": "napr. Apiinvert",
-    "form": "Forma",
-    "sugarContent": "Obsah cukru (% hmotnosti)",
-    "density": "Hustota (g/ml, len pre kvapaliny)",
-    "densityHint": "Pri tuhých krmivách nechajte prázdne — zadávajú sa iba podľa hmotnosti.",
-    "sugarShort": "{{value}} % cukor",
-    "densityShort": "{{value}} g/ml",
-    "saveFailed": "Druh krmiva sa nepodarilo uložiť. Skontrolujte, či sa tento názov už nenachádza v zozname.",
-    "deleteFailed": "Druh krmiva sa nepodarilo vymazať.",
-    "forms": {
-      "SYRUP": "Syrup",
-      "INVERT_SYRUP": "Invertný syrup",
-      "FONDANT": "Cukrové cesto",
-      "CANDY": "Cukrovo-medové cesto",
-      "DRY_SUGAR": "Kryštálový cukor",
-      "HONEY": "Med",
-      "PROTEIN": "Bielkovinové krmivo",
-      "OTHER": "Iné"
-    }
-  },
   "pagination": {
     "label": "Stránkovanie",
     "pageOf": "Strana {{page}} z {{pages}}"
@@ -1789,6 +2922,7 @@
     "perDay": "{{value}} klieštikov/deň",
     "mitesCount_one": "{{count}} klieštik",
     "mitesCount_few": "{{count}} klieštiky",
+    "mitesCount_many": "{{count}} klieštika",
     "mitesCount_other": "{{count}} klieštikov",
     "aboveThreshold": "Na hranici liečenia {{threshold}} % alebo nad ňou",
     "notesOptional": "Poznámky (nepovinné)",
@@ -1865,19 +2999,5 @@
         "OTHER": "Opíšte zásah v poznámkach."
       }
     }
-  },
-  "document": {
-    "deleteTitle": "Vymazať dokument?",
-    "deleteDescription": "Túto akciu nie je možné vrátiť. Dokument sa natrvalo vymaže.",
-    "deleted": "Dokument bol vymazaný",
-    "deleteFailed": "Nepodarilo sa vymazať dokument"
-  },
-  "quickAdd": {
-    "title": "Pridať záznam",
-    "inspection": "Prehliadka",
-    "quickCheck": "Rýchla kontrola",
-    "action": "Akcia",
-    "photo": "Fotografia",
-    "document": "Dokument"
   }
 }
