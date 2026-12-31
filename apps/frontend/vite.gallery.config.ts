@@ -10,6 +10,9 @@ import tailwindcss from '@tailwindcss/vite';
  * API calls are left unproxied: component tests mock them with page.route().
  */
 export default defineConfig({
+  // Not the default node_modules/.vite: sharing it with the app's dev server
+  // makes a component test run delete the bundles a running dev server serves.
+  cacheDir: 'node_modules/.vite-gallery',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
