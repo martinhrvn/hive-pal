@@ -21,6 +21,8 @@ type DatePickerPopoverProps = Omit<
   /** Days before this one cannot be picked. */
   readonly minDate?: Date;
   readonly align?: 'start' | 'center' | 'end';
+  /** How to show the date; the user's preferred format by default. */
+  readonly formatLabel?: (date: Date) => string;
 };
 
 /**
@@ -34,6 +36,7 @@ export const DatePickerPopover: React.FC<DatePickerPopoverProps> = ({
   placeholder,
   minDate,
   align = 'start',
+  formatLabel,
   className,
   ...buttonProps
 }) => {
@@ -52,7 +55,11 @@ export const DatePickerPopover: React.FC<DatePickerPopoverProps> = ({
           {...buttonProps}
         >
           <CalendarIcon className="size-4" />
-          {date ? formatDate(date) : <span>{placeholder}</span>}
+          {date ? (
+            (formatLabel ?? formatDate)(date)
+          ) : (
+            <span>{placeholder}</span>
+          )}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align={align}>

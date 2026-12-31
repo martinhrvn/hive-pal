@@ -28,6 +28,7 @@ import { NavHives } from '@/components/nav-hives.tsx';
 import { NavUser } from '@/components/nav-user';
 import { NavAdmin } from '@/components/nav-admin';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { TOOLS } from '@/components/tool-page/tools';
 import { ApiarySwitcher } from '@/components/apiary-switcher.tsx';
 import {
   Sidebar,
@@ -182,38 +183,10 @@ const getNavItems = (t: TFunction<'common'>, aiEnabled: boolean): NavItem[] => [
     title: t('navigation.tools', { defaultValue: 'Tools' }),
     url: '/tools/syrup-calculator',
     icon: Wrench,
-    items: [
-      {
-        title: t('navigation.syrupCalculator', {
-          defaultValue: 'Syrup Calculator',
-        }),
-        url: '/tools/syrup-calculator',
-      },
-      {
-        title: t('navigation.broodTimeline', {
-          defaultValue: 'Brood Timeline',
-        }),
-        url: '/tools/brood-timeline',
-      },
-      {
-        title: t('navigation.swarmManagement', {
-          defaultValue: 'Swarm Management',
-        }),
-        url: '/tools/swarm-management',
-      },
-      {
-        title: t('navigation.liebefelder', {
-          defaultValue: 'Liebefelder Method',
-        }),
-        url: '/tools/liebefelder',
-      },
-      {
-        title: t('navigation.varroaManagement', {
-          defaultValue: 'Varroa Management',
-        }),
-        url: '/tools/varroa-management',
-      },
-    ],
+    items: TOOLS.map(tool => ({
+      title: t(`navigation.${tool.navKey}`),
+      url: tool.to,
+    })),
   },
   {
     title: t('navigation.settings', { defaultValue: 'Settings' }),

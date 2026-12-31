@@ -27,6 +27,7 @@ import {
   ToolPageHeader,
   TipsCard,
   ToolFaq,
+  ToolSignupCard,
   buildFaqJsonLd,
   buildHowToJsonLd,
   type HowToStepItem,
@@ -36,8 +37,7 @@ import {
 } from '@/components/tool-page';
 import { useUnitFormat } from '@/hooks/use-unit-format';
 import type { UnitPreference } from '@/utils/unit-conversion';
-
-type Ratio = '1:1' | '3:2' | '2:1';
+import { syrupForVolume, type SyrupRatio } from './syrup-math';
 
 interface ContainerPreset {
   label: string;
@@ -60,15 +60,6 @@ const IMPERIAL_CONTAINERS: ContainerPreset[] = [
   { label: '2 gal', valueLiters: 7.57082 },
 ];
 
-const RATIOS: { id: Ratio; sugar: number; water: number }[] = [
-  { id: '1:1', sugar: 1, water: 1 },
-  { id: '3:2', sugar: 3, water: 2 },
-  { id: '2:1', sugar: 2, water: 1 },
-];
-
-// 1 gram of dissolved sucrose occupies ~0.63 mL of volume
-const ML_PER_GRAM_SUGAR = 0.63;
-
 // Unit symbols for the custom-volume input; symbols are not translated.
 const VOLUME_INPUT_UNIT: Record<UnitPreference, string> = {
   metric: 'L',
@@ -78,26 +69,6 @@ const VOLUME_INPUT_UNIT: Record<UnitPreference, string> = {
 /** Rounds to `decimals` and drops trailing decimal zeros: 1.50 → "1.5", 310 → "310". */
 function formatNum(value: number, decimals: number = 0): string {
   return String(Number(value.toFixed(decimals)));
-}
-
-/**
- * Calculate sugar syrup ingredients for a given container volume and ratio.
- *
- * For ratio S:W (sugar:water by weight), with W grams of water and S*W/W grams of sugar:
- *   totalVolumeML = waterML + sugarGrams * ML_PER_GRAM_SUGAR
- *   sugarGrams = waterGrams * (S/W)
- *   totalVolumeML = waterGrams + waterGrams * (S/W) * ML_PER_GRAM_SUGAR
- *   waterGrams = totalVolumeML / (1 + (S/W) * ML_PER_GRAM_SUGAR)
- */
-function calculateSyrup(containerLiters: number, sugar: number, water: number) {
-  const totalML = containerLiters * 1000;
-  const ratio = sugar / water;
-  const waterGrams = totalML / (1 + ratio * ML_PER_GRAM_SUGAR);
-  const sugarGrams = waterGrams * ratio;
-  const waterLiters = waterGrams / 1000;
-  const totalGrams = waterGrams + sugarGrams;
-
-  return { waterLiters, waterGrams, sugarGrams, totalGrams };
 }
 
 export function SyrupCalculatorPage() {
@@ -113,22 +84,20 @@ export function SyrupCalculatorPage() {
 
   const isImperial = units === 'imperial';
 
-  const [ratio, setRatio] = useState<Ratio>('1:1');
+  const [ratio, setRatio] = useState<SyrupRatio>('1:1');
   const [selectedContainer, setSelectedContainer] = useState<number | null>(1);
   const [customVolumeLiters, setCustomVolumeLiters] = useState<number>(1);
   const [isCustomContainer, setIsCustomContainer] = useState(false);
 
   const containers = isImperial ? IMPERIAL_CONTAINERS : METRIC_CONTAINERS;
 
-  const { sugar, water } = RATIOS.find(r => r.id === ratio)!;
-
   const containerLiters = isCustomContainer
     ? customVolumeLiters
     : (selectedContainer ?? 1);
 
   const results = useMemo(
-    () => calculateSyrup(containerLiters, sugar, water),
-    [containerLiters, sugar, water],
+    () => syrupForVolume(containerLiters, ratio),
+    [containerLiters, ratio],
   );
 
   const formatWeight = (grams: number): string => {
@@ -362,6 +331,13 @@ export function SyrupCalculatorPage() {
             </div>
           </CardContent>
         </Card>
+
+        <ToolSignupCard
+          className="mb-4"
+          title={t('syrupCalculator.signup.title')}
+          body={t('syrupCalculator.signup.body')}
+          cta={t('syrupCalculator.signup.cta')}
+        />
 
         {/* Instructions */}
         <Card>

@@ -1,18 +1,7 @@
-import { Beaker, Bug, Microscope, ShieldCheck, Waypoints } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ToolMeta, ToolPageHeader } from '@/components/tool-page';
+import { TOOLS, ToolMeta, ToolPageHeader } from '@/components/tool-page';
 import { useLocalizedPath } from '@/hooks/use-language-navigation';
-
-// Tool structure (route + icon + i18n key) lives in code; copy comes from i18n
-// under `marketing.toolsIndex.*`.
-const TOOLS = [
-  { to: '/tools/syrup-calculator', key: 'syrup', icon: Beaker },
-  { to: '/tools/brood-timeline', key: 'brood', icon: Bug },
-  { to: '/tools/swarm-management', key: 'swarm', icon: Waypoints },
-  { to: '/tools/liebefelder', key: 'liebefelder', icon: Microscope },
-  { to: '/tools/varroa-management', key: 'varroa', icon: ShieldCheck },
-] as const;
 
 export function ToolsIndexPage() {
   const localize = useLocalizedPath();

@@ -23,7 +23,7 @@ A modern beekeeping management application designed for both mobile and desktop 
 - **Reports & Analytics**: Surface colony-health and productivity trends over time
 - **QR Codes**: Print and scan hive labels to jump straight to the right record
 - **Collaboration**: Share apiaries with other beekeepers via invite links
-- **Free Tools**: Browser-based calculators and planners (syrup calculator, brood timeline, swarm management) — no signup required
+- **Free Tools**: Browser-based calculators and planners (sugar syrup, varroa mites, winter feed, queen marking colors, queen rearing, splits, honey jars and more) — no signup required
 - **Mobile-First & Offline-Ready**: Optimized for field use and installable as a PWA that keeps working without signal
 - **Multilingual**: Available in multiple languages with community translations
 - **Data Portability**: Import and export your data — your records stay yours
