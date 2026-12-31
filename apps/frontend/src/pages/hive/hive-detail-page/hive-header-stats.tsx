@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { subMonths } from 'date-fns';
-import { useInspections } from '@/api/hooks';
+import { useInspections } from '@/api/hooks/useInspections';
 import { InspectionStatus, ObservationSchemaType } from 'shared-schemas';
 import { TrendIndicator } from '@/components/common/trend-indicator';
 import { largestRemainder } from '@/utils/math';
 import { FRAME_FIELDS } from '@/constants/frame-fields';
 import { useTranslation } from 'react-i18next';
+import { EditorialCardStrip } from '@/components/common/editorial-card';
 
 // ─── Field config ─────────────────────────────────────────────────────────────
 
@@ -19,7 +20,6 @@ type NumericObsKey = keyof Pick<
   | 'nectarFrames'
   | 'honeyFrames'
   | 'emptyFrames'
-  | 'strength'
   | 'queenCells'
 >;
 
@@ -34,12 +34,6 @@ const TREND_FIELDS: {
   color: string;
   isFrameCount: boolean;
 }[] = [
-  {
-    key: 'strength',
-    shortLabelKey: 'hive:detail.statShort.strength',
-    color: '#6366f1',
-    isFrameCount: false,
-  },
   ...FRAME_FIELDS.map(ff => ({
     key: ff.obsKey as NumericObsKey,
     shortLabelKey: ff.shortLabelKey,
@@ -98,7 +92,7 @@ const CompactStatItem = ({
       <span className="text-xs text-muted-foreground">{shortLabel}</span>
     </div>
     <div className="flex items-baseline gap-1 mt-0.5">
-      <span className="text-xl font-bold tabular-nums">
+      <span className="text-xl font-semibold tabular-nums">
         {current}
         {unit}
       </span>
@@ -211,7 +205,8 @@ export const HiveHeaderStats = ({ hiveId }: { hiveId: string }) => {
 
       const current = withData[0].observations![field.key];
       const previous = withData[1]?.observations?.[field.key];
-      if (current == null) continue;
+      // Strength has its own fact; no queen cells is nothing to report.
+      if (!current) continue;
 
       result.push({
         fieldKey: field.key,
@@ -236,7 +231,7 @@ export const HiveHeaderStats = ({ hiveId }: { hiveId: string }) => {
   if (chips.length === 0) return null;
 
   return (
-    <div>
+    <EditorialCardStrip>
       <p className="text-xs font-medium text-muted-foreground mb-2">
         {t('detail.broodNestStats')}
       </p>
@@ -267,6 +262,6 @@ export const HiveHeaderStats = ({ hiveId }: { hiveId: string }) => {
           />
         ))}
       </div>
-    </div>
+    </EditorialCardStrip>
   );
 };

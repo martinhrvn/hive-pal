@@ -2,9 +2,9 @@
 name: ui-polish-pass
 description:
   Polish + React-hygiene pass over one Hive Pal frontend page and its component
-  tree (no redesign). Audits with taste-skill (polish rules only),
-  composition-patterns and react-best-practices, then applies theme tokens,
-  shared primitives, perf/bug fixes, composition cleanups and i18n. Use when
+  tree. Audits with design-audit, composition-patterns and
+  react-best-practices, then applies layout fixes, theme tokens, shared
+  primitives, perf/bug fixes, composition cleanups and i18n. Use when
   asked to "polish", "clean up", "tidy" or "go down the tree" of a page such as
   the dashboard, hive detail, inspections or apiary pages.
 ---
@@ -12,40 +12,30 @@ description:
 # UI polish pass (Hive Pal frontend)
 
 Repeatable version of the dashboard pass (commit `28ba0e2b`). Goal: the page
-looks consistent and finished, and its component tree is fast and idiomatic,
-**without** a visual redesign or rewrite.
+looks consistent and finished, and its component tree is fast and idiomatic.
+Layout changes are welcome where the audit shows wasted space or weak
+hierarchy; a new visual style or a rewrite is not the goal.
 
 ## 0. Scope first
 
 1. Identify the page entry (`apps/frontend/src/pages/...`) and walk every
    component it renders, down to leaves. Skip `components/ui/*` (shadcn
    registry files — don't customize them).
-2. Read the companion skills' rule lists: `/composition-patterns`,
-   `/react-best-practices`. From taste-skill use **only** the general polish
-   rules (it is not meant for dashboards): one accent, one radius scale,
-   skeletons, empty states with a CTA, focus/active states, uniform icon sizes.
+2. Read the companion skills: [`design-audit`](../design-audit/SKILL.md) for
+   tokens and visual rules, `/composition-patterns` and
+   `/react-best-practices` for code.
 3. Run the audit (an Explore/Plan agent per subtree works well) and group
-   findings into: tokens/visual, shared primitives, perf + real bugs,
-   composition, timeline-like big components, i18n.
+   findings into: visual (the `design-audit` report), shared primitives, perf +
+   real bugs, composition, timeline-like big components, i18n.
 4. Ask the user which groups are in scope (AskUserQuestion, multiSelect), then
    write a plan and get it approved before editing.
 
-## 1. Theme tokens — reuse, don't invent
+## 1. Visual design
 
-Tokens already exist in `src/index.css` (`:root`, `.dark`, `@theme inline`):
-
-| Token | Use for |
-|---|---|
-| `honey`, `honey-foreground`, `honey-muted` | the single brand accent (icon circles, highlights, active nav) |
-| `success` / `warning` / `info` (+ `-foreground`, `-muted`) | status pills, metric tones |
-| `destructive` | danger |
-| `foreground`, `muted-foreground`, `muted`, `border`, `card`, `accent` | everything neutral |
-
-Swap pattern: `stone-*`/`gray-*` → neutral tokens, `amber-*` → `honey*`,
-`sky`/`blue` → `info`, `emerald`/`green` → `success`, `red` → `destructive`.
-Any hardcoded palette colour with a `dark:` twin is a smell — the token handles
-both modes. Only add a new token if nothing above fits, and add it to all three
-blocks. CSS isn't in the prettier script: don't run prettier on `index.css`.
+Follow [`design-audit`](../design-audit/SKILL.md): hierarchy, icons, color
+tokens, spacing, type scale, glass and interaction states. It is the single
+source for those rules; don't restate them here. Get approval before removing
+or moving content.
 
 ## 2. Shared primitives — use these before writing new markup
 
@@ -71,26 +61,7 @@ If the same markup appears 2+ times, extract it next to these (cva for
 variants, `asChild` via `radix-ui` Slot, keep variants object un-exported to
 satisfy react-refresh lint).
 
-## 3. Visual polish checklist
-
-- One radius scale: cards `rounded-xl` (via `Card`), rows/inputs `rounded-md`,
-  pills `rounded-full`.
-- Consistent section rhythm (`space-y-8` between sections, same header
-  component everywhere). No stray `mt-*` inside `space-y-*`.
-- Skeletons shaped like the final layout instead of `Loading...`; gate on the
-  right `isPending`/`isLoading` so empty states never flash.
-- Every empty state has a CTA.
-- `focus-visible:ring-2 focus-visible:ring-ring` on every clickable surface;
-  `active:scale-[0.98]` on cards/menu items.
-- Icons sized with `size-*` (`size-4` inline, `size-3.5` in pills).
-- No `<button>` inside `<a>`: use the stretched-link card pattern (title `Link`
-  with `after:absolute after:inset-0`, interactive bits in a `relative z-10`
-  layer).
-- Navigation = `Link`, not `navigate()` in onClick. No `alert()`.
-- Fraunces (`font-display`) only for large headlines. `font-overline` for small
-  caps labels. No arbitrary `text-[10px]` sizes.
-
-## 4. Perf + real bugs (react-best-practices)
+## 3. Perf + real bugs (react-best-practices)
 
 Look specifically for:
 
@@ -112,7 +83,7 @@ Look specifically for:
   error toast on submit; forms use `<form onSubmit>` typed
   `React.SubmitEvent<HTMLFormElement>`.
 
-## 5. Composition (composition-patterns)
+## 4. Composition (composition-patterns)
 
 - Boolean props that every caller sets the same way → delete them.
 - 10+ callback props → one `handlers` object or a context read with `use()`.
@@ -122,7 +93,7 @@ Look specifically for:
 - Mode booleans → explicit variant components (`MenuItemLink` vs
   `MenuItemButton`).
 
-## 6. i18n
+## 5. i18n
 
 - Every user-visible string, `aria-label` and `alt` goes through `t`.
 - Edit **only** `public/locales/en` and `public/locales/sk` (others are
@@ -133,7 +104,7 @@ Look specifically for:
   copy.
 - Leave the public/SEO `<title>` strings alone.
 
-## 7. Verify (from `apps/frontend`)
+## 6. Verify (from `apps/frontend`)
 
 ```bash
 pnpm typecheck            # never `npx tsc`
@@ -148,7 +119,7 @@ env -u LD_LIBRARY_PATH devenv shell -- sh -c 'cd apps/frontend && pnpm test:ct'
 - If the dev stack is running, check light + dark, desktop + mobile, empty
   states, and the network tab for per-item requests.
 
-## 8. Report
+## 7. Report
 
 Summarise grouped by: bugs fixed, look & feel, composition, behaviour changes
 the user will notice, i18n, and what was deliberately left (with the reason).

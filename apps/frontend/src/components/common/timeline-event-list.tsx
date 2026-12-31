@@ -1,23 +1,22 @@
 import { createContext, memo, use, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { format, subMonths, isToday, isYesterday, startOfDay } from 'date-fns';
+import { format, isSameDay, isToday, subMonths } from 'date-fns';
 import {
-  CalendarIcon,
-  ActivityIcon,
-  DropletsIcon,
-  ChevronDownIcon,
-  FileTextIcon,
-  Crown,
-  X,
   AlertCircle,
+  CalendarIcon,
+  Camera,
+  CheckCircle,
+  ChevronDownIcon,
+  ClipboardCheck,
+  ClipboardList,
+  FileTextIcon,
+  type LucideIcon,
+  MoreHorizontal,
   Pencil,
   Trash2,
-  ClipboardCheck,
-  Camera,
-  MoreVertical,
-  CheckCircle,
   Undo2,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -47,12 +46,8 @@ import {
   varroaControlSummary,
   varroaMethodLabel,
 } from '@/lib/varroa';
-import {
-  type ActionTone,
-  actionTextClass,
-  getActionMeta,
-  maintenanceComponentLabel,
-} from '@/lib/action-meta';
+import { getActionMeta, maintenanceComponentLabel } from '@/lib/action-meta';
+import { pendingInspections } from '@/lib/inspection-order';
 import {
   getFeedingAmountLabel,
   getFeedTypeLabel,
@@ -67,6 +62,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useScheduledInspectionActions } from '@/api/hooks/useScheduledInspectionActions';
 import { useHive } from '@/api/hooks/useHives';
+import { AuthContext } from '@/context/auth-context/auth-context';
 import { useDateFormat } from '@/hooks/use-date-format';
 import { cn } from '@/lib/utils';
 import { StatusPill } from './status-pill';
@@ -91,6 +87,8 @@ export type TimelineEvent = {
 /** A timeline event with values the list needs repeatedly, computed once. */
 type DecoratedEvent = TimelineEvent & {
   timestamp: number;
+  /** Planned inspection, listed above the history until it is done. */
+  isUpcoming: boolean;
   isOverdue: boolean;
 };
 
@@ -114,7 +112,8 @@ export type DateRangeFilter = 'all' | '1month' | '3months' | '6months' | 'year';
  */
 export interface TimelineEventHandlers {
   onInspectionClick?: (inspection: InspectionResponse) => void;
-  onActionClick?: (action: ActionResponse) => void;
+  /** Where an action's row leads; rows without a target aren't clickable. */
+  getActionHref?: (action: ActionResponse) => string | undefined;
   onEditAction?: (action: ActionResponse) => void;
   onDeleteAction?: (action: ActionResponse) => void;
   /** Shown on SPLIT actions only: fully revert the split (undo endpoint). */
@@ -132,6 +131,8 @@ export interface TimelineEventListProps {
   documents?: DocumentResponse[];
   isLoading?: boolean;
   maxDisplayed?: number;
+  /** Heading shown on the same line as the filters. */
+  title?: string;
   emptyMessage?: string;
   handlers?: TimelineEventHandlers;
   getHiveName?: (hiveId: string) => string | undefined;
@@ -158,12 +159,13 @@ const useTimelineRow = () => {
 };
 
 const DATE_STYLES = {
-  day: { month: 'short', day: 'numeric' },
-  dayWithYear: { month: 'short', day: 'numeric', year: 'numeric' },
-  weekday: { weekday: 'long' },
+  full: { dateStyle: 'full' },
+  month: { month: 'long', year: 'numeric' },
+  monthDay: { month: 'short', day: 'numeric' },
+  weekday: { weekday: 'short' },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>;
 
-// One formatter per language and style, shared by every row and divider.
+// One formatter per language and style, shared by every row and heading.
 const dateFormatters = new Map<string, Intl.DateTimeFormat>();
 const formatLocalized = (
   date: Date,
@@ -179,178 +181,36 @@ const formatLocalized = (
   return formatter.format(date);
 };
 
-const formatEntryDate = (
-  date: string,
-  t: TFunction,
-  language: string,
-): string => {
-  const d = new Date(date);
-  if (isToday(d)) return t('common:timeline.today');
-  if (isYesterday(d)) return t('common:timeline.yesterday');
-  const sameYear = d.getFullYear() === new Date().getFullYear();
-  return formatLocalized(d, language, sameYear ? 'day' : 'dayWithYear');
-};
-
-const formatDayContext = (
-  date: Date,
-  t: TFunction,
-  language: string,
-): string => {
-  if (isToday(date)) return t('common:timeline.today');
-  if (isYesterday(date)) return t('common:timeline.yesterday');
-  return formatLocalized(date, language, 'weekday');
-};
-
-const HEXAGON_CLIP =
-  'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)';
-
-// Categorical marker palette: each event kind keeps a recognisable hue.
-type MarkerTone =
-  | 'amber'
-  | 'success'
-  | 'rose'
-  | 'info'
-  | 'teal'
-  | 'violet'
-  | 'orange'
-  | 'yellow'
-  | 'stone'
-  | 'red'
-  | 'scheduled';
-
-const markerToneClasses: Record<
-  MarkerTone,
-  { fill: string; ring: string; dot: string }
-> = {
-  amber: {
-    fill: 'bg-honey',
-    ring: 'bg-honey/25',
-    dot: 'bg-honey-muted',
-  },
-  success: {
-    fill: 'bg-success',
-    ring: 'bg-success/25',
-    dot: 'bg-success-muted',
-  },
-  rose: {
-    fill: 'bg-rose-500 dark:bg-rose-400',
-    ring: 'bg-rose-200/60 dark:bg-rose-500/20',
-    dot: 'bg-rose-50 dark:bg-rose-950',
-  },
-  info: {
-    fill: 'bg-info',
-    ring: 'bg-info/25',
-    dot: 'bg-info-muted',
-  },
-  teal: {
-    fill: 'bg-teal-500 dark:bg-teal-400',
-    ring: 'bg-teal-200/60 dark:bg-teal-500/20',
-    dot: 'bg-teal-50 dark:bg-teal-950',
-  },
-  violet: {
-    fill: 'bg-violet-500 dark:bg-violet-400',
-    ring: 'bg-violet-200/60 dark:bg-violet-500/20',
-    dot: 'bg-violet-50 dark:bg-violet-950',
-  },
-  orange: {
-    fill: 'bg-orange-500 dark:bg-orange-400',
-    ring: 'bg-orange-200/60 dark:bg-orange-500/20',
-    dot: 'bg-orange-50 dark:bg-orange-950',
-  },
-  yellow: {
-    fill: 'bg-yellow-600 dark:bg-yellow-400',
-    ring: 'bg-yellow-200/60 dark:bg-yellow-500/20',
-    dot: 'bg-yellow-50 dark:bg-yellow-950',
-  },
-  stone: {
-    fill: 'bg-muted-foreground/60',
-    ring: 'bg-muted',
-    dot: 'bg-background',
-  },
-  red: {
-    fill: 'bg-destructive',
-    ring: 'bg-destructive/20',
-    dot: 'bg-background',
-  },
-  scheduled: {
-    fill: 'bg-background ring-1 ring-honey/70 ring-inset',
-    ring: 'bg-honey/15',
-    dot: 'bg-honey',
-  },
-};
-
-const Hexagon: React.FC<{ tone: MarkerTone; pulse?: boolean }> = ({
-  tone,
-  pulse,
-}) => {
-  const cls = markerToneClasses[tone];
-  return (
-    <span className="relative inline-flex items-center justify-center size-4 shrink-0">
-      <span
-        className={cn(
-          'absolute inset-[-4px]',
-          cls.ring,
-          pulse && 'animate-pulse',
-        )}
-        style={{ clipPath: HEXAGON_CLIP }}
-        aria-hidden
-      />
-      <span
-        className={cn('relative size-full', cls.fill)}
-        style={{ clipPath: HEXAGON_CLIP }}
-        aria-hidden
-      />
-      <span
-        className={cn('absolute size-1 rounded-full', cls.dot)}
-        aria-hidden
-      />
-    </span>
-  );
-};
-
-const pillTriggerClass = (active: boolean) =>
-  cn(
-    'h-8 w-auto rounded-full border bg-background/70 backdrop-blur-sm gap-1.5 px-2.5 text-xs font-medium transition-colors focus:ring-ring/40',
-    active
-      ? 'border-honey/80 text-foreground ring-1 ring-honey/20'
-      : 'text-foreground/80 hover:border-ring/60',
-  );
-
-const pillIconClass = (active: boolean) =>
-  cn(
-    'size-3 shrink-0',
-    active ? 'text-honey-foreground' : 'text-muted-foreground',
-  );
-
-// Revealed on row hover / keyboard focus; always visible on touch screens,
-// which have no hover.
-const rowActionClass =
-  'relative z-10 size-6 text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
-
 /**
- * The row's title. When the row can be opened this is a button stretched over
+ * The row's title. When the row can be opened this is a link or button stretched over
  * the whole (`relative`) row, so mouse and keyboard share one target. Other
  * controls in the row must sit above it with `relative z-10`.
  */
 const RowTitle: React.FC<{
+  href?: string;
   onOpen?: () => void;
-  className?: string;
   children: React.ReactNode;
-}> = ({ onOpen, className, children }) =>
-  onOpen ? (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={cn(
-        'cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring',
-        className,
-      )}
-    >
+}> = ({ href, onOpen, children }) => {
+  const className = cn(
+    'font-medium',
+    (href || onOpen) &&
+      'cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring',
+  );
+  if (href) {
+    return (
+      <Link to={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return onOpen ? (
+    <button type="button" onClick={onOpen} className={className}>
       {children}
     </button>
   ) : (
     <span className={className}>{children}</span>
   );
+};
 
 // Label when an action has no (matching) details, e.g. legacy records.
 const FALLBACK_ACTION_LABEL_KEYS: Partial<Record<ActionType, string>> = {
@@ -490,55 +350,31 @@ const getActionLabel = (action: ActionResponse, t: TFunction): string => {
   return fallbackKey ? t(fallbackKey) : action.type;
 };
 
-const getEventTone = (event: DecoratedEvent): MarkerTone => {
-  if (event.type === 'inspection') {
-    const ins = event.data as InspectionResponse;
-    if (ins.status === InspectionStatus.SCHEDULED) {
-      return event.isOverdue ? 'red' : 'scheduled';
-    }
-    if (ins.status === InspectionStatus.CANCELLED) return 'stone';
-    return 'amber';
-  }
-  if (event.type === 'quick-check') return 'success';
-  if (event.type === 'photo') return 'violet';
-  if (event.type === 'document') return 'info';
-  if (event.type === 'action') {
-    const a = event.data as ActionResponse;
-    return ACTION_MARKER_TONE[getActionMeta(a.type).tone];
-  }
-  return 'stone';
-};
-
-// Action markers follow the shared action colours.
-const ACTION_MARKER_TONE: Record<ActionTone, MarkerTone> = {
-  orange: 'orange',
-  rose: 'rose',
-  yellow: 'yellow',
-  teal: 'teal',
-  success: 'success',
-  info: 'info',
-  neutral: 'stone',
-};
-
-type DayGroup = {
+type TimelineSection = {
   key: string;
-  date: Date;
+  label: string;
   events: DecoratedEvent[];
 };
 
-const groupEventsByDay = (events: DecoratedEvent[]): DayGroup[] => {
-  const map = new Map<string, DayGroup>();
+/** Upcoming inspections first, then the history by month. */
+const groupIntoSections = (
+  events: DecoratedEvent[],
+  upcomingLabel: string,
+  language: string,
+): TimelineSection[] => {
+  const sections = new Map<string, TimelineSection>();
   for (const event of events) {
-    const date = startOfDay(event.timestamp);
-    const key = format(date, 'yyyy-MM-dd');
-    let group = map.get(key);
-    if (!group) {
-      group = { key, date, events: [] };
-      map.set(key, group);
-    }
-    group.events.push(event);
+    const label = event.isUpcoming
+      ? upcomingLabel
+      : formatLocalized(new Date(event.timestamp), language, 'month');
+    const key = event.isUpcoming
+      ? 'upcoming'
+      : format(event.timestamp, 'yyyy-MM');
+    const section = sections.get(key);
+    if (section) section.events.push(event);
+    else sections.set(key, { key, label, events: [event] });
   }
-  return Array.from(map.values());
+  return Array.from(sections.values());
 };
 
 const matchesActionFilter = (
@@ -596,17 +432,25 @@ const toEvents = (
     type,
     data,
     timestamp: new Date(data.date).getTime(),
+    isUpcoming: false,
     isOverdue: false,
   }));
 
 const toInspectionEvents = (inspections: InspectionResponse[]) => {
   const now = Date.now();
-  return toEvents('inspection', inspections).map((event, index) => ({
-    ...event,
-    isOverdue:
-      inspections[index].status === InspectionStatus.SCHEDULED &&
-      event.timestamp < now,
-  }));
+  const pending = new Set(pendingInspections(inspections));
+  return toEvents('inspection', inspections).map((event, index) => {
+    const inspection = inspections[index];
+    const isUpcoming = pending.has(inspection);
+    return {
+      ...event,
+      isUpcoming,
+      isOverdue:
+        isUpcoming &&
+        (inspection.status === InspectionStatus.OVERDUE ||
+          event.timestamp < now),
+    };
+  });
 };
 
 const buildTimelineEvents = (
@@ -633,10 +477,12 @@ const buildTimelineEvents = (
     ]
       .flat()
       .filter(event => event.timestamp >= startTime && matchesHive(event))
-      // Overdue inspections first, then newest first.
+      // Upcoming inspections first, the most pressing on top, then newest first.
       .sort((a, b) => {
-        if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
-        return b.timestamp - a.timestamp;
+        if (a.isUpcoming !== b.isUpcoming) return a.isUpcoming ? -1 : 1;
+        return a.isUpcoming
+          ? a.timestamp - b.timestamp
+          : b.timestamp - a.timestamp;
       })
   );
 };
@@ -647,7 +493,7 @@ const HiveBadge: React.FC<{ data: TimelineEvent['data'] }> = ({ data }) => {
   const name = hiveId ? getHiveName?.(hiveId) : undefined;
   if (!name) return null;
   return (
-    <Badge variant="outline" className="text-xs py-0 ml-1">
+    <Badge variant="outline" className="py-0 text-xs font-normal">
       {name}
     </Badge>
   );
@@ -673,305 +519,457 @@ const CombineCounterpartLink: React.FC<{ action: ActionResponse }> = ({
   return (
     <Link
       to={`/hives/${counterpartId}`}
-      className="relative z-10 ml-1 font-medium underline-offset-2 hover:underline"
+      className="relative z-10 font-medium underline-offset-2 hover:underline"
     >
       {name}
     </Link>
   );
 };
 
-const DeleteRowButton: React.FC<{ onDelete: () => void }> = ({ onDelete }) => {
+interface RowMenuItem {
+  label: string;
+  Icon: LucideIcon;
+  onSelect: () => void;
+  destructive?: boolean;
+}
+
+// 32px button with a 44px touch target.
+const rowControlClass =
+  'relative z-10 size-8 text-muted-foreground after:absolute after:-inset-1.5 hover:text-foreground';
+
+const RowMenu: React.FC<{ items: RowMenuItem[] }> = ({ items }) => {
   const { t } = useTranslation('common');
+  if (items.length === 0) return null;
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={t('actions.delete')}
-      className={cn(rowActionClass, 'hover:text-destructive')}
-      onClick={onDelete}
-    >
-      <Trash2 className="size-3" />
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className={rowControlClass}
+          aria-label={t('actions.openMenu')}
+        >
+          <MoreHorizontal />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        {items.map(({ label, Icon, onSelect, destructive }) => (
+          <DropdownMenuItem
+            key={label}
+            variant={destructive ? 'destructive' : 'default'}
+            onSelect={onSelect}
+          >
+            <Icon />
+            {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
 
-const InspectionEntry: React.FC<{ event: DecoratedEvent }> = ({ event }) => {
+const useDeleteItem = (onDelete: (() => void) | undefined): RowMenuItem[] => {
   const { t } = useTranslation('common');
-  const { getHiveName, onInspectionClick, onDoInspection, onReschedule } =
-    useTimelineRow();
-  const inspection = event.data as InspectionResponse;
-  const isScheduled = inspection.status === InspectionStatus.SCHEDULED;
-  const isCancelled = inspection.status === InspectionStatus.CANCELLED;
-  const { isOverdue } = event;
-  const [expanded, setExpanded] = useState(false);
-  const expandable = !isCancelled && hasInspectionDetails(inspection);
-  const toggleLabel = expanded
-    ? t('common:timeline.hideDetails')
-    : t('common:timeline.showDetails');
+  return onDelete
+    ? [
+        {
+          label: t('actions.delete'),
+          Icon: Trash2,
+          onSelect: onDelete,
+          destructive: true,
+        },
+      ]
+    : [];
+};
+
+/** Secondary text under a row's title: notes, captions and the like. */
+const RowNote: React.FC<{ className?: string; children: React.ReactNode }> = ({
+  className,
+  children,
+}) => (
+  <p
+    className={cn(
+      'mt-0.5 max-w-prose text-sm break-words text-muted-foreground',
+      className,
+    )}
+  >
+    {children}
+  </p>
+);
+
+/** The day in the left column, written out once per day for sighted users. */
+const RowDate: React.FC<{ event: DecoratedEvent; showDay: boolean }> = ({
+  event,
+  showDay,
+}) => {
+  const { t, i18n } = useTranslation('common');
+  const date = new Date(event.timestamp);
+  const fullDate = formatLocalized(date, i18n.language, 'full');
+  const monthDay = formatLocalized(date, i18n.language, 'monthDay');
+  const weekday = isToday(date)
+    ? t('timeline.today')
+    : formatLocalized(date, i18n.language, 'weekday');
+  return (
+    <time dateTime={date.toISOString()} className="pt-2.5 text-sm tabular-nums">
+      <span className="sr-only">{fullDate}</span>
+      {showDay && (
+        <span aria-hidden className="flex flex-wrap items-baseline gap-x-1.5">
+          {event.isUpcoming ? (
+            <span className="font-medium">{monthDay}</span>
+          ) : (
+            <>
+              <span className="min-w-4 font-medium">{date.getDate()}</span>
+              <span className="text-xs text-muted-foreground">{weekday}</span>
+            </>
+          )}
+        </span>
+      )}
+    </time>
+  );
+};
+
+interface EntryProps {
+  event: DecoratedEvent;
+  showDay: boolean;
+}
+
+/**
+ * One line of the timeline: day, icon, title with its facts, then time and a
+ * single control at the end. `children` go below the title.
+ */
+const TimelineRow: React.FC<
+  EntryProps & {
+    Icon: LucideIcon;
+    iconClassName?: string;
+    title: string;
+    href?: string;
+    onOpen?: () => void;
+    /** Short extras on the title's line. */
+    facts?: React.ReactNode;
+    /** Menu or toggle at the end of the row. */
+    control?: React.ReactNode;
+    children?: React.ReactNode;
+  }
+> = ({
+  event,
+  showDay,
+  Icon,
+  iconClassName,
+  title,
+  href,
+  onOpen,
+  facts,
+  control,
+  children,
+}) => {
+  const { formatTime } = useDateFormat();
+  const { data } = event;
+  const ownName = use(AuthContext)?.user?.name;
+  const isAllDay = 'isAllDay' in data && data.isAllDay;
+  const author =
+    'createdByUserName' in data ? data.createdByUserName : undefined;
+  // Beside the title on phones, at the end of the row on wider screens.
+  const meta = (
+    <span className="flex gap-2 text-xs leading-5 text-muted-foreground tabular-nums">
+      {author && author !== ownName && (
+        <span className="max-w-36 truncate">{author}</span>
+      )}
+      {!isAllDay && formatTime(event.date)}
+    </span>
+  );
 
   return (
-    <>
+    <li className="group/row grid grid-cols-[3rem_2rem_minmax(0,1fr)] gap-x-2 pb-1 sm:grid-cols-[4.5rem_2rem_minmax(0,1fr)] sm:gap-x-3">
+      <RowDate event={event} showDay={showDay} />
+
+      <div className="relative -mb-1 flex justify-center">
+        <span
+          aria-hidden
+          className="absolute inset-y-0 w-px bg-border group-first/row:top-5 group-last/row:bottom-auto group-last/row:h-5 group-only/row:hidden"
+        />
+        {/* Opaque backing, so the line doesn't show through the tint. */}
+        <span className="relative mt-1 size-8 rounded-full bg-background">
+          <span
+            className={cn(
+              'flex size-full items-center justify-center rounded-full bg-muted text-muted-foreground',
+              iconClassName,
+            )}
+          >
+            <Icon className="size-4" aria-hidden />
+          </span>
+        </span>
+      </div>
+
       <div
         className={cn(
-          'relative rounded-md -mx-2 px-2 py-1.5 transition-colors',
-          isOverdue
-            ? 'bg-destructive/5 hover:bg-destructive/10 ring-1 ring-inset ring-destructive/20'
-            : !isScheduled && 'hover:bg-accent/70',
+          'relative flex min-w-0 items-start gap-2 rounded-md pl-2 transition-colors',
+          (href || onOpen) && 'hover:bg-accent/60',
         )}
       >
-        <div className="flex items-start justify-between gap-1.5">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {isOverdue ? (
-                <AlertCircle className="size-3.5 text-destructive-foreground shrink-0" />
-              ) : (
-                <CalendarIcon
-                  className={cn(
-                    'size-3.5 shrink-0',
-                    isScheduled ? 'text-honey' : 'text-muted-foreground',
-                  )}
-                />
-              )}
-              <RowTitle
-                onOpen={
-                  onInspectionClick && !isScheduled
-                    ? () => onInspectionClick(inspection)
-                    : undefined
-                }
-                className="font-medium text-sm text-foreground"
-              >
-                {isScheduled
-                  ? t('common:timeline.inspectHive', {
-                      hiveName: getHiveName?.(inspection.hiveId) ?? '',
-                    })
-                  : t('common:timeline.inspection')}
-              </RowTitle>
-              {!isScheduled && <HiveBadge data={inspection} />}
-              {isOverdue && (
-                <StatusPill tone="danger" size="sm">
-                  {t('common:timeline.overdue')}
-                </StatusPill>
-              )}
-              {isScheduled && !isOverdue && (
-                <StatusPill tone="warning" size="sm">
-                  {t('common:timeline.scheduled')}
-                </StatusPill>
-              )}
-              {isCancelled && (
-                <StatusPill size="sm">
-                  {t('common:timeline.cancelled')}
-                </StatusPill>
-              )}
-            </div>
-
-            {!isScheduled && !isCancelled && inspection.observations && (
-              <div className="flex items-center gap-1.5 mt-1.5 flex-wrap tabular-nums">
-                {inspection.observations.strength !== null && (
-                  <StatusPill size="sm">
-                    <ActivityIcon />
-                    {t('common:timeline.strength')}:{' '}
-                    {inspection.observations.strength}
-                  </StatusPill>
-                )}
-                {inspection.observations.honeyStores !== null && (
-                  <StatusPill tone="warning" size="sm">
-                    <DropletsIcon />
-                    {t('common:timeline.honey')}:{' '}
-                    {inspection.observations.honeyStores}
-                  </StatusPill>
-                )}
-                {inspection.observations.queenSeen !== null && (
-                  <StatusPill
-                    tone={
-                      inspection.observations.queenSeen ? 'warning' : 'neutral'
-                    }
-                    size="sm"
-                  >
-                    <Crown />
-                    {inspection.observations.queenSeen
-                      ? t('common:timeline.queenSeen')
-                      : t('common:timeline.queenNotSeen')}
-                  </StatusPill>
-                )}
-              </div>
-            )}
-
-            {inspection.notes && (
-              <div className="flex items-start gap-1.5 mt-1.5 text-xs text-muted-foreground">
-                <FileTextIcon className="size-3 mt-0.5 shrink-0" />
-                <p
-                  className={cn(
-                    'min-w-0 break-words',
-                    expanded ? 'whitespace-pre-wrap' : 'line-clamp-2',
-                  )}
-                >
-                  {inspection.notes}
-                </p>
-              </div>
-            )}
+        <div className="min-w-0 flex-1 py-2.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
+            <RowTitle href={href} onOpen={onOpen}>
+              {title}
+            </RowTitle>
+            <HiveBadge data={data} />
+            {facts}
+            <span className="sm:hidden">{meta}</span>
           </div>
-
-          {expandable && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative z-10 size-7 shrink-0 opacity-60 hover:opacity-100"
-              title={toggleLabel}
-              aria-label={toggleLabel}
-              aria-expanded={expanded}
-              aria-controls={`inspection-details-${inspection.id}`}
-              onClick={() => setExpanded(prev => !prev)}
-            >
-              <ChevronDownIcon
-                className={cn(
-                  'size-4 transition-transform',
-                  expanded && 'rotate-180',
-                )}
-              />
-            </Button>
-          )}
-
-          {isScheduled && !isCancelled && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7 shrink-0 opacity-60 hover:opacity-100"
-                >
-                  <MoreVertical className="size-4" />
-                  <span className="sr-only">
-                    {t('common:actions.openMenu')}
-                  </span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuItem onClick={() => onDoInspection(inspection)}>
-                  <CheckCircle className="size-4 mr-2" />
-                  {t('common:timeline.doInspection')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onReschedule(inspection)}>
-                  <CalendarIcon className="size-4 mr-2" />
-                  {t('common:timeline.reschedule')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+          {children}
         </div>
+        <span className="pt-2.5 max-sm:hidden">{meta}</span>
+        <span className="mt-1 size-8 shrink-0">{control}</span>
       </div>
-      {/* Outside the row, which the title button covers. */}
+    </li>
+  );
+};
+
+const Fact: React.FC<{ label: string; value: number }> = ({ label, value }) => (
+  <span className="text-muted-foreground">
+    {label}{' '}
+    <span className="inline-block min-w-4 text-foreground tabular-nums">
+      {value}
+    </span>
+  </span>
+);
+
+const InspectionFacts: React.FC<{ inspection: InspectionResponse }> = ({
+  inspection: { observations },
+}) => {
+  const { t } = useTranslation('common');
+  if (!observations) return null;
+  const { strength, honeyStores, queenSeen } = observations;
+  return (
+    <>
+      {strength != null && (
+        <Fact label={t('timeline.strength')} value={strength} />
+      )}
+      {honeyStores != null && (
+        <Fact label={t('timeline.honey')} value={honeyStores} />
+      )}
+      {queenSeen != null && (
+        <span className="text-muted-foreground">
+          {queenSeen ? t('timeline.queenSeen') : t('timeline.queenNotSeen')}
+        </span>
+      )}
+    </>
+  );
+};
+
+const ScheduledInspectionEntry: React.FC<EntryProps> = row => {
+  const { t } = useTranslation('common');
+  const { onDoInspection, onReschedule } = useTimelineRow();
+  const inspection = row.event.data as InspectionResponse;
+  const { isOverdue } = row.event;
+
+  return (
+    <TimelineRow
+      {...row}
+      Icon={isOverdue ? AlertCircle : CalendarIcon}
+      iconClassName={
+        isOverdue
+          ? 'bg-destructive/10 text-destructive-foreground'
+          : 'bg-honey-muted text-honey-foreground'
+      }
+      title={t('timeline.inspection')}
+      facts={
+        isOverdue && (
+          <StatusPill tone="danger" size="sm">
+            {t('timeline.overdue')}
+          </StatusPill>
+        )
+      }
+      control={
+        <RowMenu
+          items={[
+            {
+              label: t('timeline.doInspection'),
+              Icon: CheckCircle,
+              onSelect: () => onDoInspection(inspection),
+            },
+            {
+              label: t('timeline.reschedule'),
+              Icon: CalendarIcon,
+              onSelect: () => onReschedule(inspection),
+            },
+          ]}
+        />
+      }
+    >
+      {inspection.notes && (
+        <RowNote className="line-clamp-2">{inspection.notes}</RowNote>
+      )}
+    </TimelineRow>
+  );
+};
+
+const PastInspectionEntry: React.FC<EntryProps> = row => {
+  const { t } = useTranslation('common');
+  const { onInspectionClick } = useTimelineRow();
+  const inspection = row.event.data as InspectionResponse;
+  const isCancelled = inspection.status === InspectionStatus.CANCELLED;
+  // Cancelled, or missed and followed by another inspection.
+  const notDone = inspection.status !== InspectionStatus.COMPLETED;
+  const [expanded, setExpanded] = useState(false);
+  const expandable = !notDone && hasInspectionDetails(inspection);
+  const toggleLabel = expanded
+    ? t('timeline.hideDetails')
+    : t('timeline.showDetails');
+  const detailsId = `inspection-details-${inspection.id}`;
+
+  return (
+    <TimelineRow
+      {...row}
+      Icon={ClipboardList}
+      iconClassName={
+        notDone ? undefined : 'bg-honey-muted text-honey-foreground'
+      }
+      title={t('timeline.inspection')}
+      onOpen={
+        onInspectionClick ? () => onInspectionClick(inspection) : undefined
+      }
+      facts={
+        notDone ? (
+          <span className="text-muted-foreground">
+            {isCancelled ? t('timeline.cancelled') : t('timeline.overdue')}
+          </span>
+        ) : (
+          <InspectionFacts inspection={inspection} />
+        )
+      }
+      control={
+        expandable && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className={rowControlClass}
+            title={toggleLabel}
+            aria-label={toggleLabel}
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={() => setExpanded(prev => !prev)}
+          >
+            <ChevronDownIcon
+              className={cn('transition-transform', expanded && 'rotate-180')}
+            />
+          </Button>
+        )
+      }
+    >
+      {inspection.notes && (
+        <RowNote className={expanded ? 'whitespace-pre-wrap' : 'line-clamp-2'}>
+          {inspection.notes}
+        </RowNote>
+      )}
       {expandable && expanded && (
-        <div id={`inspection-details-${inspection.id}`}>
+        // Above the title button, which covers the rest of the row.
+        <div id={detailsId} className="relative z-10 cursor-auto">
           <TimelineInspectionDetails inspection={inspection} />
         </div>
       )}
-    </>
+    </TimelineRow>
   );
 };
 
 const isReminderTag = (tag: string): boolean =>
   (reminderObservationSchema.options as readonly string[]).includes(tag);
 
-const QuickCheckEntry: React.FC<{ quickCheck: QuickCheckResponse }> = ({
-  quickCheck,
-}) => {
+const QuickCheckEntry: React.FC<EntryProps> = row => {
   const { t } = useTranslation(['common', 'inspection']);
   const { onDeleteQuickCheck } = useTimelineRow();
+  const quickCheck = row.event.data as QuickCheckResponse;
+  const menuItems = useDeleteItem(
+    onDeleteQuickCheck && (() => onDeleteQuickCheck(quickCheck)),
+  );
   return (
-    <div className="flex items-start gap-2">
-      <ClipboardCheck className="size-3.5 mt-0.5 text-success shrink-0" />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap text-sm font-medium text-foreground">
-          {t('common:quickCheck.title')}
-          <HiveBadge data={quickCheck} />
-        </div>
-        {quickCheck.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-1">
-            {quickCheck.tags.map(tag => (
-              <StatusPill key={tag} tone="success" size="sm">
-                {t(
-                  `inspection:observations.${isReminderTag(tag) ? 'reminder' : 'additional'}.${tag}`,
-                )}
-              </StatusPill>
-            ))}
-          </div>
-        )}
-        {quickCheck.note && (
-          <div className="text-xs text-muted-foreground mt-1 line-clamp-2">
-            {quickCheck.note}
-          </div>
-        )}
-        {quickCheck.photos.length > 0 && (
-          <div className="mt-1.5">
-            <PhotoGallery
-              quickCheckId={quickCheck.id}
-              photos={quickCheck.photos}
-            />
-          </div>
-        )}
-      </div>
-      {onDeleteQuickCheck && (
-        <DeleteRowButton onDelete={() => onDeleteQuickCheck(quickCheck)} />
+    <TimelineRow
+      {...row}
+      Icon={ClipboardCheck}
+      title={t('common:quickCheck.title')}
+      facts={
+        quickCheck.tags.length > 0 && (
+          <span className="flex flex-wrap gap-1">
+            {quickCheck.tags.map(tag => {
+              const isReminder = isReminderTag(tag);
+              return (
+                <StatusPill
+                  key={tag}
+                  tone={isReminder ? 'warning' : 'neutral'}
+                  size="sm"
+                >
+                  {t(
+                    `inspection:observations.${isReminder ? 'reminder' : 'additional'}.${tag}`,
+                  )}
+                </StatusPill>
+              );
+            })}
+          </span>
+        )
+      }
+      control={<RowMenu items={menuItems} />}
+    >
+      {quickCheck.note && (
+        <RowNote className="line-clamp-2">{quickCheck.note}</RowNote>
       )}
-    </div>
+      {quickCheck.photos.length > 0 && (
+        <div className="mt-2">
+          <PhotoGallery
+            quickCheckId={quickCheck.id}
+            photos={quickCheck.photos}
+          />
+        </div>
+      )}
+    </TimelineRow>
   );
 };
 
-const PhotoEntry: React.FC<{ photo: PhotoResponse }> = ({ photo }) => {
+const PhotoEntry: React.FC<EntryProps> = row => {
   const { t } = useTranslation('common');
   const { onDeletePhoto } = useTimelineRow();
+  const photo = row.event.data as PhotoResponse;
+  const menuItems = useDeleteItem(
+    onDeletePhoto && (() => onDeletePhoto(photo)),
+  );
   return (
-    <div className="flex items-start gap-2">
-      <Camera className="size-3.5 mt-0.5 text-violet-600 dark:text-violet-400 shrink-0" />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap text-sm font-medium text-foreground">
-          {t('common:timeline.photo')}
-          <HiveBadge data={photo} />
-        </div>
-        {photo.caption && (
-          <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-            {photo.caption}
-          </div>
-        )}
-        <StandalonePhotoPreview
-          photoId={photo.id}
-          fileName={photo.fileName}
-          caption={photo.caption}
-        />
-      </div>
-      {onDeletePhoto && (
-        <DeleteRowButton onDelete={() => onDeletePhoto(photo)} />
+    <TimelineRow
+      {...row}
+      Icon={Camera}
+      title={t('timeline.photo')}
+      control={<RowMenu items={menuItems} />}
+    >
+      {photo.caption && (
+        <RowNote className="line-clamp-2">{photo.caption}</RowNote>
       )}
-    </div>
+      <StandalonePhotoPreview
+        photoId={photo.id}
+        fileName={photo.fileName}
+        caption={photo.caption}
+      />
+    </TimelineRow>
   );
 };
 
-const DocumentEntry: React.FC<{ document: DocumentResponse }> = ({
-  document,
-}) => {
+const DocumentEntry: React.FC<EntryProps> = row => {
   const { onDeleteDocument } = useTimelineRow();
+  const document = row.event.data as DocumentResponse;
+  const menuItems = useDeleteItem(
+    onDeleteDocument && (() => onDeleteDocument(document)),
+  );
   return (
-    <div className="flex items-start gap-2">
-      <FileTextIcon className="size-3.5 mt-0.5 text-info shrink-0" />
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap text-sm font-medium text-foreground">
-          {document.title}
-          <HiveBadge data={document} />
-        </div>
-        {document.notes && (
-          <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-            {document.notes}
-          </div>
-        )}
-        <DocumentDownloadLink
-          documentId={document.id}
-          fileName={document.fileName}
-        />
-      </div>
-      {onDeleteDocument && (
-        <DeleteRowButton onDelete={() => onDeleteDocument(document)} />
+    <TimelineRow
+      {...row}
+      Icon={FileTextIcon}
+      title={document.title}
+      control={<RowMenu items={menuItems} />}
+    >
+      {document.notes && (
+        <RowNote className="line-clamp-2">{document.notes}</RowNote>
       )}
-    </div>
+      <DocumentDownloadLink
+        documentId={document.id}
+        fileName={document.fileName}
+      />
+    </TimelineRow>
   );
 };
 
@@ -985,213 +983,129 @@ const SplitQueenSourceLine: React.FC<{ action: ActionResponse }> = ({
   const queenlessRole = queenDisposition === 'MOVED_TO_NEW' ? 'SOURCE' : 'NEW';
   if (!queenSource || role !== queenlessRole) return null;
   return (
-    <div className="mt-0.5 text-xs text-muted-foreground">
+    <RowNote>
       {t('split.newQueenRow')}: {t(`split.queenSource.${queenSource}`)}
-    </div>
+    </RowNote>
   );
 };
 
-const ActionEntry: React.FC<{ action: ActionResponse }> = ({ action }) => {
+const ActionEntry: React.FC<EntryProps> = row => {
   const { t } = useTranslation(['common', 'hive']);
-  const { onActionClick, onEditAction, onDeleteAction, onUndoSplit } =
+  const { getActionHref, onEditAction, onDeleteAction, onUndoSplit } =
     useTimelineRow();
-  const { Icon } = getActionMeta(action.type);
+  const action = row.event.data as ActionResponse;
+  const { harvestId } = action;
+  // A harvest's own page is where its entry is changed.
+  const deleteItems = useDeleteItem(
+    onDeleteAction && !harvestId ? () => onDeleteAction(action) : undefined,
+  );
+  const menuItems: RowMenuItem[] = [];
+  if (onEditAction && !harvestId) {
+    menuItems.push({
+      label: t('common:actions.edit'),
+      Icon: Pencil,
+      onSelect: () => onEditAction(action),
+    });
+  }
+  if (onUndoSplit && action.type === ActionType.SPLIT) {
+    menuItems.push({
+      label: t('common:timeline.undoSplit'),
+      Icon: Undo2,
+      onSelect: () => onUndoSplit(action),
+    });
+  }
+  menuItems.push(...deleteItems);
 
   return (
-    <div
-      className={cn(
-        'relative flex items-start gap-2',
-        onActionClick &&
-          'rounded-md -mx-2 px-2 py-1 -mt-1 hover:bg-accent/70 transition-colors',
-      )}
-    >
-      <Icon
-        className={cn('mt-0.5 size-4 shrink-0', actionTextClass(action.type))}
-        aria-hidden
-      />
-      <div className="flex-1 min-w-0">
-        <div className="text-sm text-foreground/90">
-          <RowTitle
-            onOpen={onActionClick ? () => onActionClick(action) : undefined}
-          >
-            {getActionLabel(action, t)}
-          </RowTitle>
+    <TimelineRow
+      {...row}
+      Icon={getActionMeta(action.type).Icon}
+      title={getActionLabel(action, t)}
+      href={getActionHref?.(action)}
+      facts={
+        <>
           <CombineCounterpartLink action={action} />
-          <HiveBadge data={action} />
           {action.inspectionId && (
-            <StatusPill tone="warning" size="sm" asChild>
-              <Link
-                to={`/inspections/${action.inspectionId}`}
-                className="relative z-10 ml-1 align-middle font-normal"
-              >
-                {t('common:timeline.fromInspection')}
-              </Link>
-            </StatusPill>
-          )}
-        </div>
-        <SplitQueenSourceLine action={action} />
-        {action.notes && (
-          <div className="text-xs text-muted-foreground mt-0.5">
-            {action.notes}
-          </div>
-        )}
-      </div>
-      {!action.harvestId && (onEditAction || onDeleteAction) && (
-        <div className="flex items-center gap-0.5">
-          {onUndoSplit && action.type === ActionType.SPLIT && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className={rowActionClass}
-              title={t('common:timeline.undoSplit')}
-              aria-label={t('common:timeline.undoSplit')}
-              onClick={() => onUndoSplit(action)}
+            <Link
+              to={`/inspections/${action.inspectionId}`}
+              className="relative z-10 text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
-              <Undo2 className="size-3" />
-            </Button>
+              {t('common:timeline.fromInspection')}
+            </Link>
           )}
-          {onEditAction && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className={rowActionClass}
-              aria-label={t('common:actions.edit')}
-              onClick={() => onEditAction(action)}
-            >
-              <Pencil className="size-3" />
-            </Button>
-          )}
-          {onDeleteAction && (
-            <DeleteRowButton onDelete={() => onDeleteAction(action)} />
-          )}
-        </div>
-      )}
-    </div>
+        </>
+      }
+      control={<RowMenu items={menuItems} />}
+    >
+      <SplitQueenSourceLine action={action} />
+      {action.notes && <RowNote>{action.notes}</RowNote>}
+    </TimelineRow>
   );
 };
 
-const TimelineEventRow = memo(function TimelineEventRow({
-  event,
-}: {
-  event: DecoratedEvent;
-}) {
-  const { t, i18n } = useTranslation('common');
-  const { formatTime } = useDateFormat();
-  const tone = getEventTone(event);
-  const data = event.data;
-  const createdByUserName =
-    'createdByUserName' in data ? data.createdByUserName : undefined;
-
-  let entry: React.ReactNode;
-  switch (event.type) {
+const TimelineEventRow = memo(function TimelineEventRow(row: EntryProps) {
+  switch (row.event.type) {
     case 'inspection':
-      entry = <InspectionEntry event={event} />;
-      break;
+      return row.event.isUpcoming ? (
+        <ScheduledInspectionEntry {...row} />
+      ) : (
+        <PastInspectionEntry {...row} />
+      );
     case 'quick-check':
-      entry = <QuickCheckEntry quickCheck={data as QuickCheckResponse} />;
-      break;
+      return <QuickCheckEntry {...row} />;
     case 'photo':
-      entry = <PhotoEntry photo={data as PhotoResponse} />;
-      break;
+      return <PhotoEntry {...row} />;
     case 'document':
-      entry = <DocumentEntry document={data as DocumentResponse} />;
-      break;
+      return <DocumentEntry {...row} />;
     default:
-      entry = <ActionEntry action={data as ActionResponse} />;
+      return <ActionEntry {...row} />;
   }
-
-  return (
-    <div className="relative grid grid-cols-[28px_1fr] gap-x-3 sm:gap-x-4 pb-4 group/row">
-      {/* honeycomb marker + spine segment */}
-      <div className="relative flex justify-center pt-1.5">
-        <div
-          className="absolute top-0 bottom-[-16px] left-1/2 -translate-x-px w-px border-l border-dashed"
-          aria-hidden
-        />
-        <div className="relative z-10 bg-background p-0.5 rounded-full">
-          <Hexagon tone={tone} pulse={event.isOverdue} />
-        </div>
-      </div>
-
-      <div className="min-w-0 pt-0.5">
-        {/* date + time + author */}
-        <div className="flex items-center gap-2 mb-1">
-          <span className="font-overline tabular-nums text-muted-foreground">
-            {formatEntryDate(event.date, t, i18n.language)}
-            <span className="text-muted-foreground/50 mx-1.5">·</span>
-            <span className="text-muted-foreground/80">
-              {formatTime(event.date)}
-            </span>
-          </span>
-          {createdByUserName && (
-            <>
-              <span className="text-muted-foreground/50" aria-hidden>
-                ·
-              </span>
-              <span className="text-xs text-muted-foreground truncate">
-                {createdByUserName}
-              </span>
-            </>
-          )}
-        </div>
-        {entry}
-      </div>
-    </div>
-  );
 });
 
-const DayDivider: React.FC<{ date: Date; isFirst: boolean }> = ({
-  date,
-  isFirst,
-}) => {
-  const { t, i18n } = useTranslation('common');
-  const shortDate = formatLocalized(date, i18n.language, 'day');
-  return (
-    <div
-      className={cn(
-        'sticky top-0 z-20 grid grid-cols-[28px_1fr] gap-x-3 sm:gap-x-4 bg-background/80 backdrop-blur-md',
-        isFirst ? 'pb-2 pt-1' : 'pb-2 pt-3',
-      )}
-    >
-      <div aria-hidden />
-      <div className="flex items-center gap-2.5 min-w-0">
-        <span className="font-overline text-muted-foreground shrink-0 tabular-nums">
-          {formatDayContext(date, t, i18n.language)}
-          <span className="text-muted-foreground/50 mx-1.5">·</span>
-          {shortDate}
-        </span>
-        <div
-          className="h-px flex-1 bg-gradient-to-r from-border to-transparent"
-          aria-hidden
-        />
-      </div>
-    </div>
-  );
-};
-
 const TimelineSkeleton = () => (
-  <div className="relative" aria-busy="true">
-    {[1, 2, 3].map(i => (
-      <div
-        key={i}
-        className="relative grid grid-cols-[28px_1fr] gap-x-3 sm:gap-x-4 pb-6"
-      >
-        <div className="relative flex justify-center pt-1.5">
-          {i < 3 && (
-            <div className="absolute top-0 bottom-[-24px] left-1/2 -translate-x-px w-px border-l border-dashed" />
-          )}
-          <Skeleton
-            className="relative z-10 size-4 rounded-none"
-            style={{ clipPath: HEXAGON_CLIP }}
-          />
-        </div>
-        <div className="flex-1 space-y-2 pt-0.5">
-          <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-4 w-3/4" />
-        </div>
+  <div aria-busy="true" className="space-y-1">
+    <Skeleton className="mb-3 h-4 w-28" />
+    {[1, 2, 3, 4].map(i => (
+      <div key={i} className="flex h-10 items-center gap-3">
+        <Skeleton className="h-4 w-12 sm:w-18" />
+        <Skeleton className="size-8 rounded-full" />
+        <Skeleton className="h-4 w-1/2" />
       </div>
     ))}
   </div>
+);
+
+/** Quiet select in the toolbar; filled once it narrows the list. */
+const FilterSelect = <T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: { value: T; label: string }[];
+}) => (
+  <Select value={value} onValueChange={next => onChange(next as T)}>
+    <SelectTrigger
+      size="sm"
+      aria-label={label}
+      className={cn(
+        'border-transparent px-2 shadow-none hover:bg-accent dark:bg-transparent',
+        value === 'all' ? 'text-muted-foreground' : 'bg-accent dark:bg-accent',
+      )}
+    >
+      <SelectValue />
+    </SelectTrigger>
+    <SelectContent>
+      {options.map(option => (
+        <SelectItem key={option.value} value={option.value}>
+          {option.label}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
 );
 
 export const TimelineEventList: React.FC<TimelineEventListProps> = ({
@@ -1202,13 +1116,14 @@ export const TimelineEventList: React.FC<TimelineEventListProps> = ({
   documents,
   isLoading,
   maxDisplayed = 10,
+  title,
   emptyMessage,
   handlers,
   getHiveName,
   hives,
   children,
 }) => {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const [showAll, setShowAll] = useState(false);
   const [eventTypeFilter, setEventTypeFilter] =
     useState<EventTypeFilter>('all');
@@ -1260,9 +1175,10 @@ export const TimelineEventList: React.FC<TimelineEventListProps> = ({
     () => (showAll ? timelineEvents : timelineEvents.slice(0, maxDisplayed)),
     [showAll, timelineEvents, maxDisplayed],
   );
-  const groupedDays = useMemo(
-    () => groupEventsByDay(displayedEvents),
-    [displayedEvents],
+  const sections = useMemo(
+    () =>
+      groupIntoSections(displayedEvents, t('timeline.upcoming'), i18n.language),
+    [displayedEvents, t, i18n.language],
   );
 
   const hasActiveFilters =
@@ -1270,173 +1186,135 @@ export const TimelineEventList: React.FC<TimelineEventListProps> = ({
     dateRangeFilter !== 'all' ||
     hiveFilter !== 'all';
 
-  if (isLoading) {
-    return <TimelineSkeleton />;
-  }
+  const clearFilters = () => {
+    setEventTypeFilter('all');
+    setDateRangeFilter('all');
+    setHiveFilter('all');
+  };
 
   return (
     <TimelineRowContext value={rowContext}>
-      {/* Filter rail */}
-      <div className="flex gap-2 mb-5 flex-wrap items-center">
-        <Select
-          value={eventTypeFilter}
-          onValueChange={value => setEventTypeFilter(value as EventTypeFilter)}
+      <div
+        className="mb-4 flex flex-wrap items-center gap-2"
+        data-test="timeline-toolbar"
+      >
+        {title && <h2 className="mr-auto text-base font-semibold">{title}</h2>}
+        <div
+          className={cn(
+            'flex flex-wrap items-center gap-1',
+            title ? 'max-sm:order-last max-sm:-ml-2 max-sm:w-full' : '-ml-2',
+          )}
         >
-          <SelectTrigger
-            className={pillTriggerClass(eventTypeFilter !== 'all')}
-          >
-            <ActivityIcon
-              className={pillIconClass(eventTypeFilter !== 'all')}
+          <FilterSelect
+            label={t('timeline.filterEventType')}
+            value={eventTypeFilter}
+            onChange={setEventTypeFilter}
+            options={[
+              { value: 'all', label: t('timeline.allEvents') },
+              { value: 'inspections', label: t('timeline.inspections') },
+              { value: 'feeding', label: t('timeline.feeding') },
+              { value: 'treatment', label: t('timeline.treatments') },
+              { value: 'harvest', label: t('timeline.harvests') },
+              { value: 'quick-checks', label: t('quickCheck.title') },
+              { value: 'photos', label: t('timeline.photos') },
+              { value: 'documents', label: t('timeline.documents') },
+              { value: 'notes', label: t('timeline.notes') },
+              { value: 'other', label: t('timeline.other') },
+            ]}
+          />
+          <FilterSelect
+            label={t('timeline.filterDateRange')}
+            value={dateRangeFilter}
+            onChange={setDateRangeFilter}
+            options={[
+              { value: 'all', label: t('timeline.allTime') },
+              { value: '1month', label: t('timeline.lastMonth') },
+              { value: '3months', label: t('timeline.last3Months') },
+              { value: '6months', label: t('timeline.last6Months') },
+              { value: 'year', label: t('timeline.lastYear') },
+            ]}
+          />
+          {hives && hives.length > 0 && (
+            <FilterSelect
+              label={t('timeline.filterHive')}
+              value={hiveFilter}
+              onChange={setHiveFilter}
+              options={[
+                { value: 'all', label: t('timeline.allHives') },
+                ...hives.map(({ id, name }) => ({ value: id, label: name })),
+              ]}
             />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">
-              {t('common:timeline.allEvents')}
-            </SelectItem>
-            <SelectItem value="inspections">
-              {t('common:timeline.inspections')}
-            </SelectItem>
-            <SelectItem value="feeding">
-              {t('common:timeline.feeding')}
-            </SelectItem>
-            <SelectItem value="treatment">
-              {t('common:timeline.treatments')}
-            </SelectItem>
-            <SelectItem value="harvest">
-              {t('common:timeline.harvests')}
-            </SelectItem>
-            <SelectItem value="quick-checks">
-              {t('common:quickCheck.title')}
-            </SelectItem>
-            <SelectItem value="photos">
-              {t('common:timeline.photos')}
-            </SelectItem>
-            <SelectItem value="documents">
-              {t('common:timeline.documents')}
-            </SelectItem>
-            <SelectItem value="notes">{t('common:timeline.notes')}</SelectItem>
-            <SelectItem value="other">{t('common:timeline.other')}</SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Select
-          value={dateRangeFilter}
-          onValueChange={value => setDateRangeFilter(value as DateRangeFilter)}
-        >
-          <SelectTrigger
-            className={pillTriggerClass(dateRangeFilter !== 'all')}
-          >
-            <CalendarIcon
-              className={pillIconClass(dateRangeFilter !== 'all')}
-            />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('common:timeline.allTime')}</SelectItem>
-            <SelectItem value="1month">
-              {t('common:timeline.lastMonth')}
-            </SelectItem>
-            <SelectItem value="3months">
-              {t('common:timeline.last3Months')}
-            </SelectItem>
-            <SelectItem value="6months">
-              {t('common:timeline.last6Months')}
-            </SelectItem>
-            <SelectItem value="year">
-              {t('common:timeline.lastYear')}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-
-        {hives && hives.length > 0 && (
-          <Select value={hiveFilter} onValueChange={setHiveFilter}>
-            <SelectTrigger className={pillTriggerClass(hiveFilter !== 'all')}>
-              <Hexagon tone="amber" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">
-                {t('common:timeline.allHives')}
-              </SelectItem>
-              {hives.map(hive => (
-                <SelectItem key={hive.id} value={hive.id}>
-                  {hive.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setEventTypeFilter('all');
-              setDateRangeFilter('all');
-              setHiveFilter('all');
-            }}
-            className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
-          >
-            <X className="size-3" />
-            {t('common:timeline.clearFilters')}
-          </Button>
-        )}
-
-        {children && <div className="flex gap-2 ml-auto">{children}</div>}
+          )}
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 text-muted-foreground"
+              title={t('timeline.clearFilters')}
+              aria-label={t('timeline.clearFilters')}
+              onClick={clearFilters}
+            >
+              <X />
+            </Button>
+          )}
+        </div>
+        {children}
       </div>
 
-      <div className="relative">
-        {displayedEvents.length === 0 ? (
-          <div className="flex flex-col items-center text-center py-12 px-4 rounded-xl border border-dashed">
-            <div
-              className="size-10 mb-3 bg-honey-muted"
-              style={{ clipPath: HEXAGON_CLIP }}
-              aria-hidden
-            />
-            <p className="text-sm text-muted-foreground max-w-xs">
-              {hasActiveFilters
-                ? t('common:timeline.noMatchingFilters')
-                : (emptyMessage ?? t('common:timeline.noActivity'))}
-            </p>
-          </div>
-        ) : (
-          <>
-            {groupedDays.map((group, gi) => (
-              <div key={group.key}>
-                <DayDivider date={group.date} isFirst={gi === 0} />
-                {group.events.map(event => (
-                  <TimelineEventRow key={event.id} event={event} />
-                ))}
-              </div>
-            ))}
+      {isLoading && <TimelineSkeleton />}
 
-            {timelineEvents.length > maxDisplayed && (
-              <div className="grid grid-cols-[28px_1fr] gap-x-3 sm:gap-x-4 pt-1 pb-2">
-                <div />
-                <Button
-                  variant="ghost"
-                  onClick={() => setShowAll(!showAll)}
-                  className="justify-start text-xs h-8 px-2 text-muted-foreground hover:text-foreground w-fit"
-                >
-                  {showAll
-                    ? t('common:timeline.showLess')
-                    : t('common:timeline.showMore', {
-                        count: timelineEvents.length - maxDisplayed,
-                      })}
-                  <ChevronDownIcon
-                    className={cn(
-                      'size-3 transition-transform',
-                      showAll && 'rotate-180',
-                    )}
+      {!isLoading && sections.length === 0 && (
+        <p className="py-6 text-sm text-muted-foreground">
+          {hasActiveFilters
+            ? t('timeline.noMatchingFilters')
+            : (emptyMessage ?? t('timeline.noActivity'))}
+        </p>
+      )}
+
+      {!isLoading && sections.length > 0 && (
+        <div className="space-y-6">
+          {sections.map(section => (
+            <section key={section.key} aria-label={section.label}>
+              <h3 className="mb-1 text-sm text-muted-foreground first-letter:uppercase">
+                {section.label}
+              </h3>
+              <ol>
+                {section.events.map((event, index) => (
+                  <TimelineEventRow
+                    key={event.id}
+                    event={event}
+                    showDay={
+                      index === 0 ||
+                      !isSameDay(
+                        event.timestamp,
+                        section.events[index - 1].timestamp,
+                      )
+                    }
                   />
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
+                ))}
+              </ol>
+            </section>
+          ))}
+
+          {timelineEvents.length > maxDisplayed && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={() => setShowAll(!showAll)}
+            >
+              {showAll
+                ? t('timeline.showLess')
+                : t('timeline.showMore', {
+                    count: timelineEvents.length - maxDisplayed,
+                  })}
+              <ChevronDownIcon
+                className={cn('transition-transform', showAll && 'rotate-180')}
+              />
+            </Button>
+          )}
+        </div>
+      )}
 
       {rescheduleDialogElement}
     </TimelineRowContext>

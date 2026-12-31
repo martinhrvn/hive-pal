@@ -110,7 +110,11 @@ const Harness = ({
           inspections={inspections}
           actions={actions}
           quickChecks={quickChecks}
-          handlers={{ onInspectionClick: ins => setOpened(ins.id) }}
+          handlers={{
+            onInspectionClick: ins => setOpened(ins.id),
+            onEditAction: action => setOpened(`edit ${action.id}`),
+            onDeleteAction: action => setOpened(`delete ${action.id}`),
+          }}
         />
       </div>
     </MemoryRouter>
@@ -138,3 +142,18 @@ export const Split = ({
   role: 'SOURCE' | 'NEW';
   queenDisposition: 'STAYED_WITH_SOURCE' | 'MOVED_TO_NEW';
 }) => <Harness actions={[splitAction(role, queenDisposition)]} />;
+
+/** An overdue inspection among older entries, two of them on one day. */
+export const OverdueAndHistory = () => (
+  <Harness
+    inspections={[
+      detailedInspection,
+      {
+        ...bareInspection,
+        date: '2026-05-10T10:00:00.000Z',
+        status: InspectionStatus.OVERDUE,
+      },
+    ]}
+    quickChecks={[{ ...quickCheck, date: '2026-05-01T12:00:00.000Z' }]}
+  />
+);

@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 import { Crown, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useHiveQueenHistory } from '@/api/hooks';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useHiveQueenHistory } from '@/api/hooks/useQueens';
 import { useTranslation } from 'react-i18next';
 import { ActiveQueen } from 'shared-schemas';
 import { QueenTable } from '@/pages/queen/components/queen-table';
@@ -20,8 +21,9 @@ export const QueenHistoryTab: React.FC<QueenHistoryTabProps> = ({
 
   if (isLoading) {
     return (
-      <div className="flex h-32 items-center justify-center">
-        <div className="h-6 w-6 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-32 w-full" />
       </div>
     );
   }
@@ -29,11 +31,11 @@ export const QueenHistoryTab: React.FC<QueenHistoryTabProps> = ({
   if (!queens || queens.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
-        <Crown className="h-12 w-12 text-muted-foreground mb-4" />
+        <Crown className="size-12 text-muted-foreground mb-4" />
         <p className="text-muted-foreground mb-4">{t('list.noHiveHistory')}</p>
         <Button size="sm" asChild>
           <Link to={`/hives/${hiveId}/queens/create`}>
-            <Plus className="mr-1 h-4 w-4" />
+            <Plus className="size-4" />
             {t('actions.addQueen')}
           </Link>
         </Button>
@@ -44,7 +46,7 @@ export const QueenHistoryTab: React.FC<QueenHistoryTabProps> = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-medium">{t('title')}</h3>
+        <h3 className="text-lg font-semibold">{t('title')}</h3>
         <div className="flex gap-2">
           {activeQueen && (
             <Button variant="outline" size="sm" asChild>
@@ -55,7 +57,7 @@ export const QueenHistoryTab: React.FC<QueenHistoryTabProps> = ({
           )}
           <Button size="sm" asChild>
             <Link to={`/hives/${hiveId}/queens/create`}>
-              <Plus className="mr-1 h-4 w-4" />
+              <Plus className="size-4" />
               {activeQueen ? t('actions.replaceQueen') : t('actions.addQueen')}
             </Link>
           </Button>

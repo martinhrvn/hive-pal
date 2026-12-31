@@ -111,3 +111,52 @@ for (const { role, queenDisposition, shown } of [
     );
   });
 }
+
+test('lists an overdue inspection as upcoming, above the history', async ({
+  mount,
+  page,
+}) => {
+  const component = await mount(`${STORY}/OverdueAndHistory`);
+
+  await expect(component.getByRole('heading', { level: 3 })).toHaveText([
+    'Upcoming',
+    'May 2026',
+  ]);
+  const upcoming = component.getByRole('region', { name: 'Upcoming' });
+  await expect(upcoming.getByText('Overdue')).toBeVisible();
+
+  await upcoming.getByRole('button', { name: 'Open menu' }).click();
+  await expect(
+    page.getByRole('menuitem', { name: 'Do inspection' }),
+  ).toBeVisible();
+});
+
+test('writes the day once for entries on the same day', async ({ mount }) => {
+  const component = await mount(`${STORY}/OverdueAndHistory`);
+
+  const rows = component
+    .getByRole('region', { name: 'May 2026' })
+    .getByRole('listitem');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0).getByText('Fri', { exact: true })).toBeVisible();
+  await expect(rows.nth(1).getByText('Fri', { exact: true })).toHaveCount(0);
+  // Screen readers get the full date on every row.
+  await expect(rows.nth(1).locator('time')).toContainText(
+    'Friday, May 1, 2026',
+  );
+});
+
+for (const item of ['Edit', 'Delete']) {
+  test(`offers ${item} in an action's menu`, async ({ mount, page }) => {
+    const component = await mount(`${STORY}/Split`, {
+      role: 'NEW',
+      queenDisposition: 'STAYED_WITH_SOURCE',
+    });
+
+    await component.getByRole('button', { name: 'Open menu' }).click();
+    await page.getByRole('menuitem', { name: item }).click();
+    await expect(page.getByTestId('opened-inspection')).toHaveText(
+      `${item.toLowerCase()} split-NEW`,
+    );
+  });
+}

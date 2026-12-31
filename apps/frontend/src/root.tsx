@@ -99,8 +99,9 @@ function languageFromPathname(pathname: string): string {
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
 
+  // THEME_SCRIPT sets the theme class on <html> before React hydrates it.
   return (
-    <html lang={languageFromPathname(pathname)}>
+    <html lang={languageFromPathname(pathname)} suppressHydrationWarning>
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />

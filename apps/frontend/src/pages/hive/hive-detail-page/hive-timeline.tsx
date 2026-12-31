@@ -8,21 +8,17 @@ import {
   PhotoResponse,
   DocumentResponse,
 } from 'shared-schemas';
+import { useActions, useDeleteAction } from '@/api/hooks/useActions';
+import { useDeleteDocument, useDocuments } from '@/api/hooks/useDocuments';
+import { useUndoSplit } from '@/api/hooks/useHives';
+import { useInspections } from '@/api/hooks/useInspections';
+import { useDeletePhoto, usePhotos } from '@/api/hooks/usePhotos';
 import {
-  useActions,
-  useInspections,
-  useDeleteAction,
-  useQuickChecks,
   useDeleteQuickCheck,
-  usePhotos,
-  useDocuments,
-  useDeletePhoto,
-  useDeleteDocument,
-  useUndoSplit,
-} from '@/api/hooks';
+  useQuickChecks,
+} from '@/api/hooks/useQuickChecks';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
-import { Section } from '@/components/common/section';
 import { TimelineEventList } from '@/components/common/timeline-event-list';
 import { useApiaryPermission } from '@/hooks/useApiaryPermission';
 import { EditActionDialog } from './actions/edit-action-dialog';
@@ -239,8 +235,9 @@ export const HiveTimeline: React.FC<HiveTimelineProps> = ({
   if (!hiveId) return null;
 
   return (
-    <Section title={t('hive:timeline.title')}>
+    <>
       <TimelineEventList
+        title={t('hive:timeline.title')}
         inspections={inspections ?? []}
         actions={actions ?? []}
         quickChecks={quickChecks ?? []}
@@ -257,10 +254,8 @@ export const HiveTimeline: React.FC<HiveTimelineProps> = ({
         handlers={{
           onInspectionClick: inspection =>
             navigate(`/inspections/${inspection.id}`),
-          onActionClick: action =>
-            action.harvestId
-              ? navigate(`/harvests/${action.harvestId}`)
-              : undefined,
+          getActionHref: ({ harvestId }) =>
+            harvestId ? `/harvests/${harvestId}` : undefined,
           ...(canEdit && {
             onEditAction: setEditingAction,
             onDeleteAction: setDeletingAction,
@@ -309,9 +304,9 @@ export const HiveTimeline: React.FC<HiveTimelineProps> = ({
             </DialogDescription>
           </DialogHeader>
           {undoConflict && (
-            <Alert className="border-amber-200 bg-amber-50">
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
-              <AlertDescription className="text-amber-800">
+            <Alert className="border-warning/40 bg-warning-muted text-warning-foreground">
+              <AlertTriangle className="size-4" />
+              <AlertDescription className="text-warning-foreground">
                 {t('hive:timeline.undoSplitDialog.conflict')}
               </AlertDescription>
             </Alert>
@@ -351,16 +346,16 @@ export const HiveTimeline: React.FC<HiveTimelineProps> = ({
             (() => {
               const warning = getActionWarning(deletingAction);
               return warning ? (
-                <Alert className="border-amber-200 bg-amber-50">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
-                  <AlertDescription className="text-amber-800">
+                <Alert className="border-warning/40 bg-warning-muted text-warning-foreground">
+                  <AlertTriangle className="size-4" />
+                  <AlertDescription className="text-warning-foreground">
                     {warning.message}
                     {warning.linkTo && (
                       <>
                         {' '}
                         <Link
                           to={warning.linkTo}
-                          className="underline font-medium hover:text-amber-900"
+                          className="font-medium underline hover:no-underline"
                         >
                           {warning.linkText}
                         </Link>
@@ -473,6 +468,6 @@ export const HiveTimeline: React.FC<HiveTimelineProps> = ({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Section>
+    </>
   );
 };

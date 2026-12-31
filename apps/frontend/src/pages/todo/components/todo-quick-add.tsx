@@ -10,9 +10,11 @@ import { useCreateTodo } from '@/api/hooks/useTodos';
 interface TodoQuickAddProps {
   /** When set, new todos are assigned to this hive. */
   hiveId?: string;
+  /** Icon-only button, for narrow columns. */
+  compact?: boolean;
 }
 
-export function TodoQuickAdd({ hiveId }: TodoQuickAddProps) {
+export function TodoQuickAdd({ hiveId, compact }: TodoQuickAddProps) {
   const { t } = useTranslation('todo');
   const [title, setTitle] = useState('');
   const createTodo = useCreateTodo();
@@ -48,7 +50,9 @@ export function TodoQuickAdd({ hiveId }: TodoQuickAddProps) {
         ) : (
           <Plus className="size-4" />
         )}
-        <span className="hidden sm:inline">{t('quickAdd.button')}</span>
+        {!compact && (
+          <span className="hidden sm:inline">{t('quickAdd.button')}</span>
+        )}
       </Button>
     </form>
   );

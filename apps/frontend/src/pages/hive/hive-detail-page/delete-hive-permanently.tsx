@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { usePermanentlyDeleteHive } from '@/api/hooks';
+import { usePermanentlyDeleteHive } from '@/api/hooks/useHives';
 import { MenuItemButton } from '@/components/sidebar';
 import { ConfirmByTypingDialog } from '@/components/common/confirm-by-typing-dialog';
 
@@ -43,10 +43,10 @@ export const DeleteHivePermanently: React.FC<DeleteHivePermanentlyProps> = ({
   return (
     <>
       <MenuItemButton
-        icon={<Trash2 className="h-4 w-4" />}
+        icon={<Trash2 className="size-4" />}
         label={t('manage.deletePermanently')}
         onClick={() => setOpen(true)}
-        className="text-destructive hover:text-destructive"
+        className="text-destructive-foreground hover:text-destructive-foreground"
       />
       <ConfirmByTypingDialog
         open={open}

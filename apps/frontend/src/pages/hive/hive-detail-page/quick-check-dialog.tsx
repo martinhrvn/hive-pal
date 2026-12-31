@@ -14,7 +14,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ClipboardCheck, ImagePlus, X, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useFeatures, QUICK_CHECK_KEYS } from '@/api/hooks';
+import { useFeatures } from '@/api/hooks/useFeatures';
+import { QUICK_CHECK_KEYS } from '@/api/hooks/useQuickChecks';
 import { apiClient } from '@/api/client';
 import { cn } from '@/lib/utils';
 import { CreateQuickCheck, QuickCheckResponse } from 'shared-schemas';
@@ -218,7 +219,7 @@ export function QuickCheckDialog({
                   className={cn(
                     'cursor-pointer select-none',
                     selectedTags.includes(tag) &&
-                      'bg-blue-600 hover:bg-blue-700',
+                      'border-info/40 bg-info-muted text-info-foreground',
                   )}
                   onClick={() => toggleTag(tag)}
                 >
@@ -241,7 +242,7 @@ export function QuickCheckDialog({
                   className={cn(
                     'cursor-pointer select-none',
                     selectedTags.includes(tag) &&
-                      'bg-amber-600 hover:bg-amber-700',
+                      'border-warning/40 bg-warning-muted text-warning-foreground',
                   )}
                   onClick={() => toggleTag(tag)}
                 >
@@ -285,7 +286,7 @@ export function QuickCheckDialog({
                 <div className="flex flex-wrap gap-2 mb-2">
                   {selectedFiles.map((entry, index) => (
                     <div
-                      key={index}
+                      key={entry.previewUrl}
                       className="relative group w-16 h-16 rounded-md overflow-hidden border"
                     >
                       <img

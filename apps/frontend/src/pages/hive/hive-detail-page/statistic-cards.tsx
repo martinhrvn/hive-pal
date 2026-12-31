@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
-import { BarChart, CrownIcon } from 'lucide-react';
+import { BarChart, CrownIcon, Droplets } from 'lucide-react';
 import { BeeIcon } from '@/components/common/bee-icon.tsx';
-import { IconJarLogoIcon } from '@radix-ui/react-icons';
 import { Card } from '@/components/ui/card';
 import { HiveScore } from 'shared-schemas';
 import { getScoreLevelTextClass } from '@/lib/score-level';
@@ -23,7 +22,7 @@ const ScoreItem = ({ title, value, icon }: ScoreItemProps) => {
         <div className="text-sm font-medium text-muted-foreground">{title}</div>
       </div>
       <div
-        className={`flex items-baseline gap-1.5 text-3xl font-bold ${getScoreLevelTextClass(value)}`}
+        className={`flex items-baseline gap-1.5 text-3xl font-semibold ${getScoreLevelTextClass(value)}`}
       >
         <ScoreLevelCue value={value} iconClassName="size-4" />
         <span>{value?.toFixed(1) ?? '—'}</span>
@@ -67,7 +66,7 @@ const CompactScoreItem = ({ title, value, icon }: CompactScoreItemProps) => {
         <span className="text-xs text-muted-foreground">{title}</span>
       </div>
       <div
-        className={`flex items-baseline gap-1.5 text-xl font-bold ${getScoreLevelTextClass(value)}`}
+        className={`flex items-baseline gap-1.5 text-xl font-semibold ${getScoreLevelTextClass(value)}`}
       >
         <ScoreLevelCue value={value} />
         <span>{value?.toFixed(1) ?? '—'}</span>
@@ -124,9 +123,7 @@ export const StatisticCards = ({
           <CompactScoreItem
             title={t('hive:scores.stores')}
             value={honeyStores}
-            icon={
-              <IconJarLogoIcon className="size-3.5 text-muted-foreground/60" />
-            }
+            icon={<Droplets className="size-3.5 text-muted-foreground/60" />}
           />
           <CompactScoreItem
             title={t('hive:scores.queenScore')}
@@ -159,9 +156,7 @@ export const StatisticCards = ({
           <ScoreItem
             title={t('hive:scores.stores')}
             value={honeyStores}
-            icon={
-              <IconJarLogoIcon className="size-6 text-muted-foreground/60" />
-            }
+            icon={<Droplets className="size-6 text-muted-foreground/60" />}
           />
 
           <ScoreItem

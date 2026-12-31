@@ -571,6 +571,7 @@
     "maxPhotos": "Maximum 5 photos allowed. You can add {{remaining}} more."
   },
   "timeline": {
+    "upcoming": "Upcoming",
     "recentActivity": "Recent Activity",
     "noActivity": "No activity recorded yet",
     "noActivityApiary": "No activity recorded in this apiary yet",

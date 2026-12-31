@@ -63,7 +63,7 @@ export const BoxItemControls = ({
           type="button"
           size="icon"
           variant="ghost"
-          className="size-7 text-destructive"
+          className="size-7 text-destructive-foreground"
           aria-label={t('boxConfigurator.removeBox')}
           onClick={() => editor.removeBox(boxId)}
         >

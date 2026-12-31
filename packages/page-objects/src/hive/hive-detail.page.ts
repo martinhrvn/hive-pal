@@ -11,9 +11,9 @@ export class HiveDetailPage {
   readonly header: Locator;
   readonly statusButton: Locator;
   readonly established: Locator;
-  /** "Brood Nest Stats" chips (or score cards) in the header. */
+  /** "Brood Nest Stats" chips in the header; only with frame counts. */
   readonly stats: Locator;
-  /** Inline "Year: … <season>: … %" feeding summary; only after a feeding. */
+  /** "Sugar fed this year" fact in the header; only after a feeding. */
   readonly feedingSummary: Locator;
   readonly panel: Locator;
   /** Overview tab. */
@@ -44,17 +44,13 @@ export class HiveDetailPage {
   constructor(page: Page) {
     this.page = page;
     this.addInspectionButton = page
-      .getByRole('button', { name: 'Add Inspection' })
+      .getByRole('link', { name: 'Add Inspection' })
       .first();
     this.scheduleInspectionButton = page
-      .getByRole('button', { name: 'Schedule Inspection' })
+      .getByRole('link', { name: 'Schedule Inspection' })
       .first();
-    this.addQueenButton = page
-      .getByRole('button', { name: 'Add Queen' })
-      .first();
-    this.editHiveButton = page
-      .getByRole('button', { name: 'Edit Hive' })
-      .first();
+    this.addQueenButton = page.getByRole('link', { name: 'Add Queen' }).first();
+    this.editHiveButton = page.getByRole('link', { name: 'Edit Hive' }).first();
     this.header = page
       .getByRole('heading', { level: 1 })
       .locator('xpath=ancestor::section[1]');
@@ -78,9 +74,7 @@ export class HiveDetailPage {
       name: 'Add',
       exact: true,
     });
-    this.timeline = page.locator('section').filter({
-      has: page.getByRole('heading', { name: 'Activity Timeline' }),
-    });
+    this.timeline = page.locator('[data-test="timeline-toolbar"]');
     this.addEntryButton = page.getByRole('button', { name: 'Add Entry' });
     this.periodSelect = this.panel.getByRole('combobox').first();
     this.seasonsSettings = page
