@@ -126,8 +126,8 @@ function SlotSection({ slotRef }: Readonly<{ slotRef: HiveHubSlotRef }>) {
     inspectionCoversSlot(status.data.inspection, slot);
 
   const change = summary.weightChange;
-  const changeText =
-    change === null ? '—' : `${change > 0 ? '+' : ''}${change.toFixed(2)} kg`;
+  const sign = change !== null && change > 0 ? '+' : '';
+  const changeText = change === null ? '—' : `${sign}${change.toFixed(2)} kg`;
 
   return (
     <div className="space-y-3">
@@ -142,7 +142,6 @@ function SlotSection({ slotRef }: Readonly<{ slotRef: HiveHubSlotRef }>) {
         {status.data && (
           <HiveHubInspectionStatusBadge
             status={inspectionHere ? status.data : undefined}
-            className="text-[10px]"
           />
         )}
       </div>
@@ -156,10 +155,8 @@ function SlotSection({ slotRef }: Readonly<{ slotRef: HiveHubSlotRef }>) {
           label={t('hiveLink.card.weightChange24h')}
           value={changeText}
           className={cn(
-            change !== null &&
-              change > 0 &&
-              'text-emerald-700 dark:text-emerald-400',
-            change !== null && change < 0 && 'text-red-700 dark:text-red-400',
+            change !== null && change > 0 && 'text-success-foreground',
+            change !== null && change < 0 && 'text-destructive-foreground',
           )}
         />
         <Stat
@@ -223,7 +220,7 @@ export function HiveHubHiveCard({ hiveId }: Readonly<{ hiveId: string }>) {
         ))}
         <Button asChild variant="outline" size="sm" className="w-full">
           <Link to="/hivescale">
-            <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+            <ExternalLink className="size-3.5" />
             {t('hiveLink.card.openHiveHub')}
           </Link>
         </Button>

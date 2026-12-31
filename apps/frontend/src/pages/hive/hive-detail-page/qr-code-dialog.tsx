@@ -134,8 +134,12 @@ export function QRCodeDialog({ hiveId, hiveName }: QRCodeDialogProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="ghost" className="w-full justify-start" size="sm">
-          <QrCodeIcon className="mr-2 h-4 w-4" />
+        <Button
+          variant="ghost"
+          className="w-full justify-start gap-2.5 px-2 font-normal text-foreground/80 has-[>svg]:px-2 [&>svg]:text-muted-foreground"
+          size="sm"
+        >
+          <QrCodeIcon />
           {t('actions.qr')}
         </Button>
       </DialogTrigger>

@@ -6,14 +6,13 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { AppliedIngredientTotal } from 'shared-schemas';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { EditorialCardStrip } from '@/components/common/editorial-card';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { StatusPill } from '@/components/common/status-pill';
+import { cn } from '@/lib/utils';
 import {
   type HiveTreatmentSummary,
   useHiveTreatmentSummary,
-} from '@/api/hooks';
+} from '@/api/hooks/useTreatmentProducts';
 import { useDateFormat } from '@/hooks/use-date-format';
 
 /** Human-readable mass: mg below 1 g, otherwise g with up to 2 decimals. */
@@ -23,7 +22,7 @@ function formatMass(mg: number): string {
   return `${g >= 100 ? g.toFixed(0) : g.toFixed(2)} g`;
 }
 
-function WithdrawalPill({
+function Withdrawal({
   withdrawal,
 }: {
   readonly withdrawal: HiveTreatmentSummary['withdrawal'];
@@ -33,29 +32,19 @@ function WithdrawalPill({
 
   if (!withdrawal.inWithdrawal) {
     return (
-      <StatusPill
-        tone="success"
-        className="whitespace-normal"
-        data-test="withdrawal-clear"
-      >
-        <ShieldCheck aria-hidden />
+      <span data-test="withdrawal-clear">
         {t('treatmentSummary.safeToHarvest')}
-      </StatusPill>
+      </span>
     );
   }
 
   return (
-    <StatusPill
-      tone="danger"
-      className="whitespace-normal"
-      data-test="withdrawal-active"
-    >
-      <ShieldAlert aria-hidden />
+    <span className="font-medium" data-test="withdrawal-active">
       {t('treatmentSummary.inWithdrawal', {
         date: withdrawal.until ? formatDate(withdrawal.until) : '',
         product: withdrawal.product?.name ?? '',
       })}
-    </StatusPill>
+    </span>
   );
 }
 
@@ -65,62 +54,65 @@ function IngredientTotals({
   readonly totals: AppliedIngredientTotal[];
 }) {
   const { t } = useTranslation('hive');
-
-  if (totals.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        {t('treatmentSummary.empty')}
-      </p>
-    );
-  }
+  const incomplete = totals.reduce((sum, it) => sum + it.incompleteCount, 0);
 
   return (
-    <ul className="divide-y" data-test="ingredient-totals">
-      {totals.map(it => (
-        <li key={it.activeIngredientId} className="py-1.5 text-sm">
-          <div className="flex items-center justify-between gap-2">
-            <span>{it.name}</span>
+    <div className="space-y-1 text-xs">
+      <ul
+        className="flex flex-wrap gap-x-4 gap-y-1"
+        aria-label={t('treatmentSummary.title')}
+        data-test="ingredient-totals"
+      >
+        {totals.map(it => (
+          <li key={it.activeIngredientId}>
+            {it.name}{' '}
             <span className="font-medium tabular-nums">
               {formatMass(it.totalMg)}
             </span>
-          </div>
-          {it.incompleteCount > 0 && (
-            <p className="mt-0.5 flex items-start gap-1.5 text-xs text-warning-foreground">
-              <AlertTriangle className="mt-px size-3.5 shrink-0" aria-hidden />
-              {t('treatmentSummary.incompleteHint', { n: it.incompleteCount })}
-            </p>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function SummarySkeleton() {
-  const { t } = useTranslation('hive');
-  return (
-    <div className="space-y-3" role="status">
-      <span className="sr-only">{t('treatmentSummary.loading')}</span>
-      <Skeleton className="h-6 w-56 rounded-full" />
-      {[0, 1].map(row => (
-        <div key={row} className="flex items-center justify-between">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-4 w-14" />
-        </div>
-      ))}
+          </li>
+        ))}
+      </ul>
+      {incomplete > 0 && (
+        <p className="flex items-start gap-1.5 text-warning-foreground">
+          <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
+          {t('treatmentSummary.incompleteHint', { n: incomplete })}
+        </p>
+      )}
     </div>
   );
 }
 
-function SummaryContent({ hiveId }: { readonly hiveId: string }) {
+function StatusIcon({ data }: { readonly data: HiveTreatmentSummary }) {
+  if (!data.withdrawal.product) {
+    return <FlaskConical className="size-4 shrink-0" aria-hidden />;
+  }
+  return data.withdrawal.inWithdrawal ? (
+    <ShieldAlert className="size-4 shrink-0" aria-hidden />
+  ) : (
+    <ShieldCheck
+      className="size-4 shrink-0 text-success-foreground"
+      aria-hidden
+    />
+  );
+}
+
+/**
+ * Bottom line of the hive card: whether honey can be harvested, and the active
+ * ingredients applied so far. A warning during a withdrawal period, one quiet
+ * line afterwards, nothing for an untreated hive.
+ */
+export function TreatmentSummary({ hiveId }: { readonly hiveId: string }) {
   const { t } = useTranslation(['hive', 'common']);
   const { data, isPending, refetch } = useHiveTreatmentSummary(hiveId);
 
-  if (isPending) return <SummarySkeleton />;
+  if (isPending) return null;
 
   if (!data) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <EditorialCardStrip
+        muted
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
         <p className="text-sm text-muted-foreground">
           {t('hive:treatmentSummary.loadFailed')}
         </p>
@@ -132,34 +124,35 @@ function SummaryContent({ hiveId }: { readonly hiveId: string }) {
         >
           {t('common:actions.tryAgain')}
         </Button>
-      </div>
+      </EditorialCardStrip>
     );
   }
 
-  return (
-    <>
-      {data.withdrawal.product && (
-        <WithdrawalPill withdrawal={data.withdrawal} />
-      )}
-      <IngredientTotals totals={data.ingredientTotals} />
-    </>
-  );
-}
+  const { withdrawal, ingredientTotals } = data;
+  if (!withdrawal.product && ingredientTotals.length === 0) return null;
 
-/** Applied active ingredients of a hive and its withdrawal status. */
-export function TreatmentSummary({ hiveId }: { readonly hiveId: string }) {
-  const { t } = useTranslation('hive');
   return (
-    <Card data-test="treatment-summary-card">
-      <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <FlaskConical className="size-4" aria-hidden />
-          {t('treatmentSummary.title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <SummaryContent hiveId={hiveId} />
-      </CardContent>
-    </Card>
+    <EditorialCardStrip
+      muted
+      data-test="treatment-summary-card"
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm',
+        withdrawal.inWithdrawal
+          ? 'bg-warning-muted text-warning-foreground'
+          : 'text-muted-foreground',
+      )}
+    >
+      <div className="flex items-center gap-2">
+        <StatusIcon data={data} />
+        {withdrawal.product ? (
+          <Withdrawal withdrawal={withdrawal} />
+        ) : (
+          t('hive:treatmentSummary.title')
+        )}
+      </div>
+      {ingredientTotals.length > 0 && (
+        <IngredientTotals totals={ingredientTotals} />
+      )}
+    </EditorialCardStrip>
   );
 }

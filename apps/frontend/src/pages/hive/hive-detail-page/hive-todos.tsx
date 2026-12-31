@@ -23,16 +23,20 @@ export const HiveTodos = ({ hiveId, apiaryId }: HiveTodosProps) => {
   );
 
   return (
-    <Card className="mb-4">
-      <CardHeader className="pb-3">
+    <Card className="gap-3 py-4">
+      <CardHeader className="px-4">
         <CardTitle className="flex items-center gap-2 text-base">
-          <ListTodo className="h-4 w-4" />
+          <ListTodo className="size-4" />
           {t('hive.title')}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {canEdit && <TodoQuickAdd hiveId={hiveId} />}
-        <TodoList todos={hiveTodos} emptyMessage={t('hive.empty')} hideHive />
+      <CardContent className="px-4 space-y-3">
+        {canEdit && <TodoQuickAdd hiveId={hiveId} compact />}
+        {hiveTodos.length > 0 && <TodoList todos={hiveTodos} hideHive />}
+        {/* For editors the input alone already says the list is empty. */}
+        {hiveTodos.length === 0 && !canEdit && (
+          <p className="text-sm text-muted-foreground">{t('hive.empty')}</p>
+        )}
       </CardContent>
     </Card>
   );

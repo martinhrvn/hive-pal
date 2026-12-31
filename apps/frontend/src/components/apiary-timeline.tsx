@@ -1,16 +1,14 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useActions } from '@/api/hooks/useActions';
+import { useDeleteDocument, useDocuments } from '@/api/hooks/useDocuments';
+import { useHives } from '@/api/hooks/useHives';
+import { useInspections } from '@/api/hooks/useInspections';
+import { useDeletePhoto, usePhotos } from '@/api/hooks/usePhotos';
 import {
-  useInspections,
-  useActions,
-  useQuickChecks,
-  useHives,
   useDeleteQuickCheck,
-  usePhotos,
-  useDocuments,
-  useDeletePhoto,
-  useDeleteDocument,
-} from '@/api/hooks';
+  useQuickChecks,
+} from '@/api/hooks/useQuickChecks';
 import { useApiary } from '@/hooks/use-apiary';
 import { DashboardSection } from '@/components/dashboard/dashboard-section';
 import { DeleteConfirmDialog } from '@/components/common/delete-confirm-dialog';
@@ -24,7 +22,6 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
   InspectionResponse,
-  ActionResponse,
   QuickCheckResponse,
   PhotoResponse,
   DocumentResponse,
@@ -95,12 +92,9 @@ export const ApiaryTimeline = () => {
     () => ({
       onInspectionClick: (inspection: InspectionResponse) =>
         navigate(`/inspections/${inspection.id}`),
-      onActionClick: (action: ActionResponse) => {
-        if (action.harvestId) {
-          navigate(`/harvests/${action.harvestId}`);
-        } else if (action.hiveId) {
-          navigate(`/hives/${action.hiveId}`);
-        }
+      getActionHref: ({ harvestId, hiveId }) => {
+        if (harvestId) return `/harvests/${harvestId}`;
+        return hiveId ? `/hives/${hiveId}` : undefined;
       },
       ...(canEdit && {
         onDeleteQuickCheck: item => requestDelete({ kind: 'quickCheck', item }),

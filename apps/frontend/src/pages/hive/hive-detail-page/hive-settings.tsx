@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -33,7 +34,7 @@ import {
   type Season,
   type SeasonSource,
 } from 'shared-schemas';
-import { useUpdateHive } from '@/api/hooks';
+import { useUpdateHive } from '@/api/hooks/useHives';
 import { NumberField } from '@/components/common/number-field';
 import { SeasonsEditorProvider } from '@/components/seasons/season-editor-provider';
 import { SeasonListField } from '@/components/seasons/season-list-field';
@@ -228,7 +229,7 @@ export const HiveSettings: React.FC<HiveSettingsProps> = ({
   };
 
   if (!hive) {
-    return <div>{t('common:status.loading')}</div>;
+    return <Skeleton className="h-96 rounded-xl" />;
   }
 
   // The strip and the season list; editable inside a SeasonsEditorProvider
@@ -369,7 +370,7 @@ export const HiveSettings: React.FC<HiveSettingsProps> = ({
                 </div>
               </div>
 
-              <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 rounded-lg border bg-card/95 p-2 shadow-sm backdrop-blur">
+              <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 rounded-lg border bg-card/95 p-2 backdrop-blur">
                 {form.formState.isDirty && (
                   <span className="mr-auto text-sm text-muted-foreground">
                     {t('common:unsavedChanges')}

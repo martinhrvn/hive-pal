@@ -581,6 +581,7 @@
     "maxPhotos": "Povolených je najviac 5 fotografií. Môžete pridať ešte {{remaining}}."
   },
   "timeline": {
+    "upcoming": "Nadchádzajúce",
     "recentActivity": "Nedávna aktivita",
     "noActivity": "Zatiaľ nebola zaznamenaná žiadna aktivita",
     "noActivityApiary": "V tejto včelnici zatiaľ nebola zaznamenaná žiadna aktivita",

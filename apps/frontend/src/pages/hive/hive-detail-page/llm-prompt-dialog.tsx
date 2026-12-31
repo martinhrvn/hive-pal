@@ -12,7 +12,9 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { BotMessageSquare, Copy, Check, Send, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useHive, useInspections, useCreateAssistantThread } from '@/api/hooks';
+import { useCreateAssistantThread } from '@/api/hooks/useAssistant';
+import { useHive } from '@/api/hooks/useHives';
+import { useInspections } from '@/api/hooks/useInspections';
 import { useFeatures } from '@/api/hooks/useFeatures';
 import { generateHivePrompt } from './generate-hive-prompt';
 import { useTranslation } from 'react-i18next';
@@ -90,11 +92,11 @@ export function LlmPromptDialog({ hiveId, hiveName }: LlmPromptDialogProps) {
       <DialogTrigger asChild>
         <Button
           variant="ghost"
-          className="w-full justify-start"
+          className="w-full justify-start gap-2.5 px-2 font-normal text-foreground/80 has-[>svg]:px-2 [&>svg]:text-muted-foreground"
           size="sm"
           data-umami-event="LLM Prompt Open"
         >
-          <BotMessageSquare className="mr-2 h-4 w-4" />
+          <BotMessageSquare />
           {t('manage.llmPrompt', { defaultValue: 'LLM Prompt' })}
         </Button>
       </DialogTrigger>

@@ -605,6 +605,21 @@
     "combineUpdateSuccess": "Spojenie aktualizované — obidva záznamy na časovej osi majú nový dátum",
     "combineNotesPlaceholder": "Poznámky k tomuto spojeniu…"
   },
+  "facts": {
+    "lastInspection": "Posledná prehliadka",
+    "nextInspection": "Ďalšia: {{date}}",
+    "overdueSince": "Po termíne od {{date}}",
+    "noneScheduled": "Žiadna naplánovaná",
+    "strength": "Sila",
+    "mites": "Klieštiky",
+    "mitesPerDay": "Klieštiky/deň",
+    "colony": "Včelstvo",
+    "colonyScores": "Včelstvo (skóre z 10)",
+    "noQueen": "Bez matky",
+    "queenSince": "od {{date}}",
+    "fedThisYear": "Cukor podaný tento rok",
+    "feedingTarget": "{{season}}: {{amount}} z {{target}}"
+  },
   "detail": {
     "established": "Založený · {{date}}",
     "activeHive": "Aktívny úľ",

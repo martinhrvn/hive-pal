@@ -19,11 +19,6 @@
       "count": 1
     }
   },
-  "src/components/apiary-timeline.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/components/assistant/assistant-chat.tsx": {
     "no-restricted-imports": {
       "count": 1
@@ -179,11 +174,6 @@
       "count": 1
     }
   },
-  "src/pages/hive/hive-detail-page/action-sidebar.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/pages/hive/hive-detail-page/charts/useChartData.ts": {
     "no-restricted-imports": {
       "count": 1
@@ -204,67 +194,12 @@
       "count": 1
     }
   },
-  "src/pages/hive/hive-detail-page/delete-hive-permanently.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/feeding-section.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/hive-header-stats.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/hive-settings.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/hive-timeline.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/llm-prompt-dialog.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/page.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/queen-history-tab.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/queen-information.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/quick-check-dialog.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/pages/hive/hive-detail-page/record-weighing-dialog.tsx": {
     "no-restricted-imports": {
       "count": 1
     }
   },
   "src/pages/hive/hive-detail-page/split/split-wizard.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/hive/hive-detail-page/treatment-summary.tsx": {
     "no-restricted-imports": {
       "count": 1
     }

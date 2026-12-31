@@ -7,7 +7,7 @@ import { Locator, Page } from '@playwright/test';
  */
 export class HiveActionSidebar {
   readonly page: Page;
-  /** "Active Alerts" card; only there while the hive has open alerts. */
+  /** "Active Alerts" under the page header; only there while the hive has open alerts. */
   readonly alerts: Locator;
   readonly hiveActions: Locator;
   readonly manageHive: Locator;
@@ -28,7 +28,7 @@ export class HiveActionSidebar {
 
   constructor(page: Page) {
     this.page = page;
-    this.alerts = sidebarGroup(page, /^Active Alerts/);
+    this.alerts = page.getByRole('region', { name: 'Active Alerts' });
     this.hiveActions = sidebarGroup(page, 'Hive Actions');
     this.manageHive = sidebarGroup(page, 'Manage Hive');
     this.qrDialog = page
@@ -60,7 +60,7 @@ export class HiveActionSidebar {
     });
   }
 
-  /** One alert in the "Active Alerts" card, by (part of) its message. */
+  /** One alert in the "Active Alerts" section, by (part of) its message. */
   alert(text: string | RegExp): Locator {
     return this.alerts
       .locator('div')
@@ -70,12 +70,15 @@ export class HiveActionSidebar {
   }
 
   /**
-   * A sidebar button by its English label: Add Inspection, Mobile Inspection,
+   * A sidebar button or link by its English label: Add Inspection, Mobile Inspection,
    * Audio Inspection, Schedule Inspection, Add Queen, Split colony, Refresh
    * Data, Edit Hive, QR Code, LLM Prompt, Archive Hive, Delete Permanently.
    */
   action(label: string): Locator {
-    return this.page.getByRole('button', { name: label, exact: true }).first();
+    return this.page
+      .getByRole('button', { name: label, exact: true })
+      .or(this.page.getByRole('link', { name: label, exact: true }))
+      .first();
   }
 
   async openQrCode() {

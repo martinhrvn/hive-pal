@@ -585,6 +585,21 @@
     "combineUpdateSuccess": "Combine updated — both timeline entries were re-dated",
     "combineNotesPlaceholder": "Notes about this combine…"
   },
+  "facts": {
+    "lastInspection": "Last inspection",
+    "nextInspection": "Next: {{date}}",
+    "overdueSince": "Overdue since {{date}}",
+    "noneScheduled": "None scheduled",
+    "strength": "Strength",
+    "mites": "Mites",
+    "mitesPerDay": "Mites/day",
+    "colony": "Colony",
+    "colonyScores": "Colony (scores out of 10)",
+    "noQueen": "No queen",
+    "queenSince": "since {{date}}",
+    "fedThisYear": "Sugar fed this year",
+    "feedingTarget": "{{season}}: {{amount}} of {{target}}"
+  },
   "detail": {
     "established": "Established · {{date}}",
     "activeHive": "Active hive",
